@@ -85,7 +85,7 @@ func TestExamplesRoundTripThroughWorkspace(t *testing.T) {
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, createdExample)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, createdExample)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 
@@ -122,7 +122,7 @@ func TestExamplesRoundTripThroughWorkspace(t *testing.T) {
 		t.Errorf("examples must not be written inline in the request file:\n%s", requestYAML)
 	}
 
-	payload, err := loadKurloStorePayload(localPath, workspaceRoot)
+	payload, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -186,12 +186,12 @@ func TestLegacyExampleBodyFileIsInlinedOnNextSave(t *testing.T) {
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
-	if err := saveKurloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, createdExample)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, createdExample)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 	writeLegacyExampleBodyForTest(t, workspaceRoot, "created.body.txt", "legacy body\n")
 
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil || len(diagnostics) != 0 {
 		t.Fatalf("legacy body must load: %v %#v", err, diagnostics)
 	}
@@ -208,7 +208,7 @@ func TestLegacyExampleBodyFileIsInlinedOnNextSave(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(localPath, workspaceRoot, string(edited)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, string(edited)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(exampleDirFor(workspaceRoot), "created.body.txt")); !os.IsNotExist(err) {
@@ -229,10 +229,10 @@ func TestWorkspaceWithoutExamplesLoadsUnchanged(t *testing.T) {
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token", []string{"req-main"}, "")); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -250,7 +250,7 @@ func TestExampleBodyFileEscapingIsRefused(t *testing.T) {
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, createdExample)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, createdExample)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 	secret := filepath.Join(dir, "secret.txt")
@@ -259,7 +259,7 @@ func TestExampleBodyFileEscapingIsRefused(t *testing.T) {
 	}
 	writeLegacyExampleBodyForTest(t, workspaceRoot, "../../../../../secret.txt", "")
 
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -281,7 +281,7 @@ func TestExampleNamesAreMadeUniqueOnDisk(t *testing.T) {
     {"id":"ex-1","name":"Created","filesystemName":"created","response":{"statusCode":201,"bodyMediaType":"application/json","body":"{\"n\":1}","headers":[]}},
     {"id":"ex-2","name":"Created","filesystemName":"created","response":{"statusCode":201,"bodyMediaType":"application/json","body":"{\"n\":2}","headers":[]}}
   ]`
-	if err := saveKurloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, twoExamples)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, twoExamples)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 
@@ -292,7 +292,7 @@ func TestExampleNamesAreMadeUniqueOnDisk(t *testing.T) {
 		}
 	}
 
-	payload, err := loadKurloStorePayload(localPath, workspaceRoot)
+	payload, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -320,7 +320,7 @@ func TestExampleNamesDifferingOnlyInCaseGetSeparateFiles(t *testing.T) {
     {"id":"ex-1","name":"Alpha","filesystemName":"Alpha","response":{"statusCode":200,"bodyMediaType":"application/json","body":"{\"n\":1}","headers":[]}},
     {"id":"ex-2","name":"alpha","filesystemName":"alpha","response":{"statusCode":200,"bodyMediaType":"application/json","body":"{\"n\":2}","headers":[]}}
   ]`
-	if err := saveKurloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, twoExamples)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, exampleStorePayload(t, twoExamples)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 

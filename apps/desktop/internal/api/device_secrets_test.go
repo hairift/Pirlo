@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func runDeviceSecretFixture(t *testing.T, directAuth map[string]any, change func(store map[string]any), vars map[string]string) (int, string, []string, []string) {
@@ -48,7 +48,7 @@ func TestRunCLIStopsWhenASecretIsOnlyOnTheDevice(t *testing.T) {
 			if code != 1 || len(sent) != 0 || len(grants) != 0 {
 				t.Fatalf("exit %d, sent %q, token requests %q\n%s", code, sent, grants, out)
 			}
-			if !strings.Contains(out, "the "+tc.label+" is not in the workspace") || !strings.Contains(out, "--var") || strings.Contains(out, "kurloSecret") {
+			if !strings.Contains(out, "the "+tc.label+" is not in the workspace") || !strings.Contains(out, "--var") || strings.Contains(out, "pirloSecret") {
 				t.Fatalf("output:\n%s", out)
 			}
 		})
@@ -100,7 +100,7 @@ func TestRunCLIReportsAnEnvironmentSecretUnlessAScriptSetsIt(t *testing.T) {
 }
 
 func TestDeviceSecretsIgnoreFieldsTheAuthDoesNotUse(t *testing.T) {
-	stored := kurloSecretPlaceholder("request.r.auth.x")
+	stored := pirloSecretPlaceholder("request.r.auth.x")
 	for _, cfg := range []model.AuthConfig{
 		{Type: "oauth2", OAuth2GrantType: "client_credentials", OAuth2Password: stored},
 		{Type: "oauth2", OAuth2ClientAuth: "private_key_jwt", OAuth2Secret: stored},

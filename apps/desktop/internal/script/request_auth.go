@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func scriptRequestAuth(auth model.AuthConfig) map[string]any {

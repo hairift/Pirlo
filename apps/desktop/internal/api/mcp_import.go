@@ -153,7 +153,7 @@ func decodeWorkspaceImport(content, format, name string, sourceURL ...string) (w
 	case "postman":
 		bundle, err := importPostman(doc, defaultString(name, "Postman import"))
 		if names := postmanVaultReferences(content); err == nil && len(names) > 0 {
-			bundle.warnings = append(bundle.warnings, "The import uses Postman Vault references ("+strings.Join(names, ", ")+"). They work as written: {{vault:name}} reads the variable name. Ask the user to add these variables to an environment and link them to a secret provider in Kurlo.")
+			bundle.warnings = append(bundle.warnings, "The import uses Postman Vault references ("+strings.Join(names, ", ")+"). They work as written: {{vault:name}} reads the variable name. Ask the user to add these variables to an environment and link them to a secret provider in Pirlo.")
 		}
 		return bundle, err
 	case "insomnia":
@@ -588,7 +588,7 @@ func scrubImportValue(value any) {
 		for key, child := range node {
 			if raw, ok := child.(string); ok {
 				switch {
-				case strings.Contains(raw, "{{kurloSecret:"):
+				case strings.Contains(raw, "{{pirloSecret:"):
 					node[key] = importPlaceholder(key)
 				case (slices.Contains(requestAuthSecretFields, key) || slices.Contains(requestSettingSecretFields, key)) && secretFieldNeedsVault(raw):
 					node[key] = importPlaceholder(key)

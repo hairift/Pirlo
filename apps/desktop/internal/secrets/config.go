@@ -189,7 +189,7 @@ func ParseProvider(item map[string]any) (ProviderConfig, error) {
 		return config, fmt.Errorf("provider %q: %w", config.ID, err)
 	} else if ok {
 		if ttl > MaxCacheTTL {
-			return config, fmt.Errorf("provider %q: cacheTtl %s is longer than 24h; use session to keep values until Kurlo quits", config.ID, ttl)
+			return config, fmt.Errorf("provider %q: cacheTtl %s is longer than 24h; use session to keep values until Pirlo quits", config.ID, ttl)
 		}
 		config.CacheTTL = ttl
 	}

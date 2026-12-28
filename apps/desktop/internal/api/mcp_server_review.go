@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const mcpChangeMaxFileBytes = 512 * 1024
@@ -102,7 +102,7 @@ func diffWorkspaceFiles(before, after map[string][]byte) []model.AgentFileChange
 }
 
 func stageMCPStore(st *mcpStore, before map[string][]byte) (map[string][]byte, error) {
-	dir, err := os.MkdirTemp("", "kurlo-agent-stage-")
+	dir, err := os.MkdirTemp("", "pirlo-agent-stage-")
 	if err != nil {
 		return nil, err
 	}

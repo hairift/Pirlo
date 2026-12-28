@@ -1,13 +1,13 @@
 import { collectionRow } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { expect, test } from '@playwright/test';
 
 test.describe('Scale', { tag: '@scale' }, () => {
   test('stays responsive with ten thousand requests, 200-deep folders and unicode names', async ({ page }) => {
     test.setTimeout(180_000);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript((total) => {
       const deep = Array.from({ length: 200 }, (_, index) => `Уровень ${index} 📁`);
       const requests = Array.from({ length: total }, (_, index) => ({
@@ -19,7 +19,7 @@ test.describe('Scale', { tag: '@scale' }, () => {
         method: 'GET',
         url: `https://api.example.test/items/${index}`,
       }));
-      const store = window.__kurloE2E.store as Record<string, unknown>;
+      const store = window.__pirloE2E.store as Record<string, unknown>;
       store.collections = [{ id: 'collection-big', workspaceId: 'workspace-e2e', name: 'Big', filesystemName: 'Big' }];
       store.requests = requests;
     }, Number(process.env.SCALE_N ?? 10_000));
@@ -40,15 +40,15 @@ test.describe('Scale', { tag: '@scale' }, () => {
     const url = page.getByPlaceholder('Enter request URL or paste cURL…');
     await expect(url).toHaveValue('https://api.example.test/items/9997');
 
-    const savesBefore = await page.evaluate(() => (window.__kurloE2E.savedStores as unknown[]).length);
+    const savesBefore = await page.evaluate(() => (window.__pirloE2E.savedStores as unknown[]).length);
     const editStarted = Date.now();
     await url.fill('https://api.example.test/edited');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => (window.__kurloE2E.savedStores as unknown[]).length), { timeout: 30_000 }).toBeGreaterThan(savesBefore);
+    await expect.poll(() => page.evaluate(() => (window.__pirloE2E.savedStores as unknown[]).length), { timeout: 30_000 }).toBeGreaterThan(savesBefore);
     const saveMs = Date.now() - editStarted;
 
     const saved = await page.evaluate(() => {
-      const stores = window.__kurloE2E.savedStores as Array<{ requests: Array<{ id: string; url: string; folderPath: string[] }> }>;
+      const stores = window.__pirloE2E.savedStores as Array<{ requests: Array<{ id: string; url: string; folderPath: string[] }> }>;
       const last = stores[stores.length - 1];
       return { count: last.requests.length, edited: last.requests.find(r => r.id === 'big-9997')?.url, depth: last.requests.find(r => r.id === 'big-0')?.folderPath.length };
     });
@@ -63,8 +63,8 @@ test.describe('Scale', { tag: '@scale' }, () => {
 });
 
 test.describe('Perf fixtures', () => {
-  const fixtures = process.env.KURLO_PERF_FIXTURES ?? '';
-  test.skip(!fixtures, 'set KURLO_PERF_FIXTURES to the generated perf/fixtures folder');
+  const fixtures = process.env.PIRLO_PERF_FIXTURES ?? '';
+  test.skip(!fixtures, 'set PIRLO_PERF_FIXTURES to the generated perf/fixtures folder');
 
   test('stays responsive on the generated perf fixtures', async ({ page }) => {
     test.setTimeout(240_000);
@@ -75,9 +75,9 @@ test.describe('Perf fixtures', () => {
     const hugeBody = await readFile(`${fixtures}/huge-response.json`, 'utf8');
     await page.route('**/__perf/store.json', route => route.fulfill({ body: storeBody, contentType: 'application/json' }));
     await page.route('**/__perf/huge.json', route => route.fulfill({ body: hugeBody, contentType: 'application/json' }));
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      (window.__kurloE2E as Record<string, unknown>).perfStoreUrl = '/__perf/store.json';
+      (window.__pirloE2E as Record<string, unknown>).perfStoreUrl = '/__perf/store.json';
     });
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(String(error)));
@@ -89,7 +89,7 @@ test.describe('Perf fixtures', () => {
       timings[label] = Date.now() - started;
     };
 
-    const cdp = process.env.KURLO_PERF_PROFILE ? await page.context().newCDPSession(page) : null;
+    const cdp = process.env.PIRLO_PERF_PROFILE ? await page.context().newCDPSession(page) : null;
     if (cdp) {
       await cdp.send('Profiler.enable');
       await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
@@ -101,7 +101,7 @@ test.describe('Perf fixtures', () => {
     });
     if (cdp) {
       const { profile } = await cdp.send('Profiler.stop');
-      (await import('node:fs')).writeFileSync(process.env.KURLO_PERF_PROFILE!, JSON.stringify(profile));
+      (await import('node:fs')).writeFileSync(process.env.PIRLO_PERF_PROFILE!, JSON.stringify(profile));
     }
     await time('sidebar search', async () => {
       await page.getByRole('textbox', { name: 'Filter requests' }).fill('Заказ 04999');
@@ -119,7 +119,7 @@ test.describe('Perf fixtures', () => {
     await time('huge response', async () => {
       await page.evaluate(async () => {
         const body = await (await fetch('/__perf/huge.json')).text();
-        (window.__kurloE2E as Record<string, unknown>).hugeBody = body;
+        (window.__pirloE2E as Record<string, unknown>).hugeBody = body;
       });
     });
 

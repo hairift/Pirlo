@@ -151,7 +151,7 @@
   {/if}
 </div>
 {#if prompt}
-  <p class="var-popover-note">Kurlo asks for <strong>{prompt.label}</strong> each time you send the request{#if prompt.fallback}, starting with <code>{prompt.fallback}</code>{/if}. Answers stay in memory until you close the app.</p>
+  <p class="var-popover-note">Pirlo asks for <strong>{prompt.label}</strong> each time you send the request{#if prompt.fallback}, starting with <code>{prompt.fallback}</code>{/if}. Answers stay in memory until you close the app.</p>
 {:else if isDynamic}
   <p class="var-popover-note">{dynamicVariableDescription(variableKey)}</p>
   <p class="var-popover-note">A new value is generated on every send, for example <code>{resolveDynamicVariable(variableKey)}</code>.</p>

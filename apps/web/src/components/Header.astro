@@ -24,20 +24,20 @@ const links = [
 ];
 ---
 
-<div class="kurlo-header-shell" data-docs={useDocsHeader ? '' : undefined}>
-  <div class="kurlo-header">
-    <div class="kurlo-header-title">
-      <a class="kurlo-brand" href={base} aria-label="Kurlo home">
+<div class="pirlo-header-shell" data-docs={useDocsHeader ? '' : undefined}>
+  <div class="pirlo-header">
+    <div class="pirlo-header-title">
+      <a class="pirlo-brand" href={base} aria-label="Pirlo home">
         <img src={logo.src} alt="" width="30" height="30" />
-        <span>kurlo</span>
+        <span>pirlo</span>
       </a>
       {useDocsHeader && <a class="docs-home" href={`${base}docs/`} aria-current={path === DOCS_HOME ? 'page' : undefined}>Docs</a>}
     </div>
-    <div class="kurlo-header-search print:hidden">
+    <div class="pirlo-header-search print:hidden">
       <Search />
     </div>
-    <div class="kurlo-header-end sl-hidden md:sl-flex print:hidden">
-      <nav class="kurlo-header-nav" aria-label="Site">
+    <div class="pirlo-header-end sl-hidden md:sl-flex print:hidden">
+      <nav class="pirlo-header-nav" aria-label="Site">
         {links.map(link => (
           <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>
         ))}
@@ -73,27 +73,27 @@ const links = [
 </div>
 
 <style>
-  :global(html:has(.kurlo-header-shell[data-docs])) {
-    --kurlo-header-row-height: 3.625rem;
-    --sl-nav-height: calc(var(--kurlo-header-row-height) + 2.625rem);
+  :global(html:has(.pirlo-header-shell[data-docs])) {
+    --pirlo-header-row-height: 3.625rem;
+    --sl-nav-height: calc(var(--pirlo-header-row-height) + 2.625rem);
   }
-  :global(header.header:has(.kurlo-header-shell[data-docs])) {
+  :global(header.header:has(.pirlo-header-shell[data-docs])) {
     padding: 0;
     background: color-mix(in srgb, var(--sl-color-black) 94%, transparent);
   }
-  .kurlo-header-shell {
+  .pirlo-header-shell {
     height: 100%;
   }
-  .kurlo-header-shell[data-docs] {
+  .pirlo-header-shell[data-docs] {
     --docs-control-size: 2.25rem;
     --docs-control-radius: 0.55rem;
     --docs-hover: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
   }
-  .kurlo-header-shell[data-docs] .kurlo-header {
-    height: var(--kurlo-header-row-height);
+  .pirlo-header-shell[data-docs] .pirlo-header {
+    height: var(--pirlo-header-row-height);
     padding-inline: var(--sl-nav-pad-x);
   }
-  .kurlo-header {
+  .pirlo-header {
     display: flex;
     align-items: center;
     gap: var(--sl-nav-gap);
@@ -101,7 +101,7 @@ const links = [
     max-width: 98rem;
     margin-inline: auto;
   }
-  .kurlo-header-title {
+  .pirlo-header-title {
     display: flex;
     align-items: center;
     flex-shrink: 0;
@@ -110,7 +110,7 @@ const links = [
     padding: 0.25rem;
     margin: -0.25rem;
   }
-  .kurlo-brand {
+  .pirlo-brand {
     display: flex;
     align-items: center;
     gap: 0.55rem;
@@ -120,10 +120,10 @@ const links = [
     font-weight: 700;
     letter-spacing: -0.03em;
   }
-  .kurlo-brand img {
+  .pirlo-brand img {
     border-radius: 8px;
   }
-  .kurlo-header-shell[data-docs] .kurlo-brand {
+  .pirlo-header-shell[data-docs] .pirlo-brand {
     font-size: 1.2rem;
   }
   .docs-home {
@@ -148,21 +148,21 @@ const links = [
     border-color: transparent;
     color: var(--sl-color-accent-high);
   }
-  .kurlo-header-search {
+  .pirlo-header-search {
     display: flex;
     flex: 1 1 auto;
     justify-content: flex-start;
   }
-  .kurlo-header-end {
+  .pirlo-header-end {
     align-items: center;
     gap: 1.5rem;
   }
-  .kurlo-header-nav {
+  .pirlo-header-nav {
     display: flex;
     align-items: center;
     gap: 1.5rem;
   }
-  .kurlo-header-nav a {
+  .pirlo-header-nav a {
     font-family: var(--sl-font-mono);
     font-size: 0.75rem;
     font-weight: 500;
@@ -170,28 +170,28 @@ const links = [
     text-transform: uppercase;
     text-decoration: none;
   }
-  .kurlo-header-nav a {
+  .pirlo-header-nav a {
     color: var(--sl-color-gray-2);
     transition: color 0.15s ease;
   }
-  .kurlo-header-nav a:hover,
-  .kurlo-header-nav a[aria-current='page'] {
+  .pirlo-header-nav a:hover,
+  .pirlo-header-nav a[aria-current='page'] {
     color: var(--sl-color-white);
   }
-  .kurlo-header-shell[data-docs] .kurlo-header-end,
-  .kurlo-header-shell[data-docs] .kurlo-header-nav {
+  .pirlo-header-shell[data-docs] .pirlo-header-end,
+  .pirlo-header-shell[data-docs] .pirlo-header-nav {
     gap: 0.4rem;
   }
-  .kurlo-header-shell[data-docs] .kurlo-header-search {
+  .pirlo-header-shell[data-docs] .pirlo-header-search {
     justify-content: center;
     min-width: 0;
   }
-  .kurlo-header-shell[data-docs] .kurlo-header-search :global(button[data-open-modal]) {
+  .pirlo-header-shell[data-docs] .pirlo-header-search :global(button[data-open-modal]) {
     max-width: 26rem;
     height: var(--docs-control-size);
     border-radius: var(--docs-control-radius);
   }
-  .kurlo-header-shell[data-docs] .kurlo-header-nav a {
+  .pirlo-header-shell[data-docs] .pirlo-header-nav a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -205,16 +205,16 @@ const links = [
     letter-spacing: normal;
     text-transform: none;
   }
-  .kurlo-header-shell[data-docs] .kurlo-header-nav a:hover,
-  .kurlo-header-shell[data-docs] :global(starlight-theme-select label:hover) {
+  .pirlo-header-shell[data-docs] .pirlo-header-nav a:hover,
+  .pirlo-header-shell[data-docs] :global(starlight-theme-select label:hover) {
     background: var(--docs-hover);
   }
-  .kurlo-header-shell[data-docs] :global(starlight-theme-select label) {
+  .pirlo-header-shell[data-docs] :global(starlight-theme-select label) {
     width: 2.75rem;
     height: var(--docs-control-size);
     border-radius: var(--docs-control-radius);
   }
-  .kurlo-header-shell[data-docs] :global(starlight-theme-select select) {
+  .pirlo-header-shell[data-docs] :global(starlight-theme-select select) {
     width: 100%;
     height: 100%;
     margin: 0;
@@ -222,18 +222,18 @@ const links = [
     border-radius: inherit;
     color: transparent;
   }
-  .kurlo-header-shell[data-docs] :global(starlight-theme-select .label-icon) {
+  .pirlo-header-shell[data-docs] :global(starlight-theme-select .label-icon) {
     inset-inline-start: 0.5rem;
     font-size: 1rem;
   }
-  .kurlo-header-shell[data-docs] :global(starlight-theme-select .caret) {
+  .pirlo-header-shell[data-docs] :global(starlight-theme-select .caret) {
     inset-inline-end: 0.35rem;
     font-size: 0.875rem;
   }
   .docs-sections {
     display: flex;
     align-items: center;
-    height: calc(var(--sl-nav-height) - var(--kurlo-header-row-height));
+    height: calc(var(--sl-nav-height) - var(--pirlo-header-row-height));
     max-width: 98rem;
     margin-inline: auto;
     padding-inline: var(--sl-nav-pad-x);
@@ -283,7 +283,7 @@ const links = [
     padding-inline: 0.65rem;
     border: 0;
     border-radius: var(--docs-control-radius);
-    background: var(--kurlo-surface);
+    background: var(--pirlo-surface);
     color: var(--sl-color-white);
     font-size: 0.875rem;
     font-weight: 550;
@@ -313,42 +313,42 @@ const links = [
     padding-inline: 0.75rem;
   }
   @media (max-width: 49.999rem) {
-    :global(html:has(.kurlo-header-shell[data-docs])) {
-      --kurlo-header-row-height: 3.5rem;
-      --sl-nav-height: calc(var(--kurlo-header-row-height) + 3rem);
+    :global(html:has(.pirlo-header-shell[data-docs])) {
+      --pirlo-header-row-height: 3.5rem;
+      --sl-nav-height: calc(var(--pirlo-header-row-height) + 3rem);
       --sl-menu-button-size: 2.5rem;
     }
-    .kurlo-header-shell[data-docs] {
+    .pirlo-header-shell[data-docs] {
       --docs-control-size: 2.5rem;
     }
-    .kurlo-header-shell[data-docs] .kurlo-header {
+    .pirlo-header-shell[data-docs] .pirlo-header {
       gap: 0.5rem;
     }
-    :global([data-has-sidebar]) .kurlo-header-shell[data-docs] .kurlo-header {
+    :global([data-has-sidebar]) .pirlo-header-shell[data-docs] .pirlo-header {
       padding-inline-end: calc(var(--sl-nav-pad-x) + var(--sl-menu-button-size) + 0.5rem);
     }
-    :global(html:has(.kurlo-header-shell[data-docs]) .sl-menu-button) {
-      top: calc((var(--kurlo-header-row-height) - var(--sl-menu-button-size)) / 2);
+    :global(html:has(.pirlo-header-shell[data-docs]) .sl-menu-button) {
+      top: calc((var(--pirlo-header-row-height) - var(--sl-menu-button-size)) / 2);
       border: 1px solid var(--sl-color-hairline);
       border-radius: 0.55rem;
-      background: var(--kurlo-surface);
+      background: var(--pirlo-surface);
       color: var(--sl-color-white);
       box-shadow: none;
     }
-    :global(html:has(.kurlo-header-shell[data-docs]) .sl-menu-button:has(~ :popover-open)) {
+    :global(html:has(.pirlo-header-shell[data-docs]) .sl-menu-button:has(~ :popover-open)) {
       background: var(--sl-color-accent-low);
       color: var(--sl-color-accent-high);
     }
-    .kurlo-header-search,
-    .kurlo-header-shell[data-docs] .kurlo-header-search {
+    .pirlo-header-search,
+    .pirlo-header-shell[data-docs] .pirlo-header-search {
       justify-content: flex-end;
     }
-    .kurlo-header-search :global([data-open-modal]) {
+    .pirlo-header-search :global([data-open-modal]) {
       width: 2.25rem;
       justify-content: center;
       padding: 0;
     }
-    .kurlo-header-shell[data-docs] .kurlo-header-search :global([data-open-modal]) {
+    .pirlo-header-shell[data-docs] .pirlo-header-search :global([data-open-modal]) {
       width: var(--docs-control-size);
     }
     .docs-section-picker[popover] .docs-mobile-links {
@@ -362,19 +362,19 @@ const links = [
     }
   }
   @media (min-width: 50rem) {
-    .kurlo-header-shell:not([data-docs]) .kurlo-header-title {
+    .pirlo-header-shell:not([data-docs]) .pirlo-header-title {
       min-width: calc(var(--sl-sidebar-width) - 2 * var(--sl-nav-pad-x));
     }
-    .kurlo-header-shell:not([data-docs]) .kurlo-header-search {
+    .pirlo-header-shell:not([data-docs]) .pirlo-header-search {
       padding-inline-start: 0.5rem;
     }
   }
   @media (min-width: 64rem) {
-    .kurlo-header-shell[data-docs] .kurlo-header {
+    .pirlo-header-shell[data-docs] .pirlo-header {
       display: grid;
       grid-template-columns: minmax(0, 1fr) min(33vw, 26rem) minmax(0, 1fr);
     }
-    .kurlo-header-shell[data-docs] .kurlo-header-end {
+    .pirlo-header-shell[data-docs] .pirlo-header-end {
       justify-self: end;
     }
   }

@@ -98,7 +98,7 @@ func mcpDuplicateRequest(st *mcpStore, arguments json.RawMessage) (func() any, e
 		return nil, err
 	}
 	if _, exists := args.Patch["id"]; exists {
-		return nil, fmt.Errorf("Kurlo assigns the new request id")
+		return nil, fmt.Errorf("Pirlo assigns the new request id")
 	}
 	if err := validateMCPWorkspaceInput(args.Patch); err != nil {
 		return nil, err
@@ -118,7 +118,7 @@ func mcpCloneRequest(source map[string]any) (map[string]any, error) {
 		delete(request, key)
 	}
 	if err := validateMCPWorkspaceInput(request); err != nil {
-		return nil, fmt.Errorf("duplicate requests containing saved secrets in Kurlo: %w", err)
+		return nil, fmt.Errorf("duplicate requests containing saved secrets in Pirlo: %w", err)
 	}
 	id := uuid.NewString()
 	request["id"] = id
@@ -153,7 +153,7 @@ func mcpDuplicateCollection(st *mcpStore, arguments json.RawMessage) (func() any
 		delete(collection, key)
 	}
 	if err := validateMCPWorkspaceInput(collection); err != nil {
-		return nil, fmt.Errorf("duplicate collections containing saved secrets in Kurlo: %w", err)
+		return nil, fmt.Errorf("duplicate collections containing saved secrets in Pirlo: %w", err)
 	}
 	id := "collection-" + uuid.NewString()
 	collection["id"] = id

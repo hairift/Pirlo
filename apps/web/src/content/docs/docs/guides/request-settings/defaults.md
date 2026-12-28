@@ -7,14 +7,14 @@ When a request's settings have drifted and you are not sure which ones you chang
 
 ## Reset to defaults
 
-Click **Reset** at the top of the request Settings tab to restore Kurlo's built-in request values and clear collection override markers. Collection defaults can then apply again when the request is sent.
+Click **Reset** at the top of the request Settings tab to restore Pirlo's built-in request values and clear collection override markers. Collection defaults can then apply again when the request is sent.
 
 ## Where these settings live in your data
 
-Per-request settings are saved alongside the request. Local profile state is stored in encrypted `requests.json`; folder/Git workspaces store shareable settings in YAML. Settings are exported where the target format can represent them and preserved by Kurlo/OpenCollection round-trips.
+Per-request settings are saved alongside the request. Local profile state is stored in encrypted `requests.json`; folder/Git workspaces store shareable settings in YAML. Settings are exported where the target format can represent them and preserved by Pirlo/OpenCollection round-trips.
 
 ## See also
 
 - [Precedence](/docs/guides/collection-defaults/precedence/)
 - [HTTP transport](/docs/guides/request-settings/http-transport/)
-- [Request fields](/docs/reference/kurlo-yaml-format/request-fields/)
+- [Request fields](/docs/reference/pirlo-yaml-format/request-fields/)

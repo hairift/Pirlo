@@ -118,11 +118,11 @@ class LiveSiteTests(unittest.TestCase):
             "/deploy.json": json.dumps({"commit": "abc", "version": "1.2.3"}),
             "/": '<link rel="stylesheet" href="/_astro/site.css">',
             "/_astro/site.css": "body{}",
-            "/download/": "https://github.com/o/r/releases/download/v1.2.3/kurlo",
+            "/download/": "https://github.com/o/r/releases/download/v1.2.3/pirlo",
             "/docs/": "docs",
             "/changelog/": "changelog",
             "/llms.txt": "llms",
-            "/schemas/kurlo-workspace-yaml-v1.schema.json": "{}",
+            "/schemas/pirlo-workspace-yaml-v1.schema.json": "{}",
         }
 
     def check(self, target="production", headers=None):

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func (s *mcpServer) toolStartMock(ctx context.Context, arguments json.RawMessage) (any, error) {

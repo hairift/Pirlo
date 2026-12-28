@@ -7,7 +7,7 @@ These settings control how an HTTP request travels: which protocol version it us
 
 ## HTTP version
 
-Choose how Kurlo negotiates the protocol:
+Choose how Pirlo negotiates the protocol:
 
 | Value | Behaviour |
 |-------|-----------|
@@ -19,7 +19,7 @@ HTTP/3 is not supported yet.
 
 ## Redirect policy
 
-By default Kurlo follows up to **10 redirects**. You can change this and decide what to do with them:
+By default Pirlo follows up to **10 redirects**. You can change this and decide what to do with them:
 
 - **Follow redirects** — toggle. Off means a 3xx returns the redirect response itself, with the `Location` header visible in the Headers tab.
 - **Max redirects** — integer cap. Set to `0` to behave like *Follow off*.
@@ -31,7 +31,7 @@ By default Kurlo follows up to **10 redirects**. You can change this and decide 
 
 Turn on **Compress request body** to send the body gzipped with a `Content-Encoding: gzip` header. It applies to every body type, including files and form data. Use it for large payloads or to test that a server accepts compressed requests; a server that does not usually answers `400` or `415`.
 
-Kurlo leaves the body alone when the request already has a `Content-Encoding` header, and for a URL-encoded body signed with OAuth 1.0a.
+Pirlo leaves the body alone when the request already has a `Content-Encoding` header, and for a URL-encoded body signed with OAuth 1.0a.
 
 ## Connect to another address
 
@@ -47,15 +47,15 @@ Values can use `{{variables}}`. Set it in the collection's settings to cover all
 
 ## TLS / SSL verification
 
-The toggle **Enable SSL certificate verification** is on by default. Turning it off makes Kurlo accept any certificate the server presents, including self-signed and expired ones.
+The toggle **Enable SSL certificate verification** is on by default. Turning it off makes Pirlo accept any certificate the server presents, including self-signed and expired ones.
 
-When you disable it, Kurlo shows a one-time confirmation dialog explaining the risk. Re-enabling is one click in the same place.
+When you disable it, Pirlo shows a one-time confirmation dialog explaining the risk. Re-enabling is one click in the same place.
 
 :::caution
 Disabling SSL verification opens you to MITM attacks on that request. Only use it against a server you control or a known-good staging endpoint.
 :::
 
-For corporate root CAs, the cleaner fix is to install the CA into your system trust store — Kurlo uses the OS trust roots, so once the CA is trusted system-wide it works in Kurlo too.
+For corporate root CAs, the cleaner fix is to install the CA into your system trust store — Pirlo uses the OS trust roots, so once the CA is trusted system-wide it works in Pirlo too.
 
 ## See also
 

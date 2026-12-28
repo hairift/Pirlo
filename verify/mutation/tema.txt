@@ -1,0 +1,254 @@
+$ node --experimental-strip-types verify/tema.mjs
+mutate tema
+files apps/desktop/frontend/src/lib/pirlo.ts
+planted 142 edits, every one this command can make here.
+killed    49. The check failed on a planted defect.
+survived  93. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     49 of 142 caught of the defects that ran, 34.5%.
+
+survivors. Each is a defect the check did not notice.
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes 'light'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes 'true'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes 'canvas'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes '2d'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes '--tinta'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes 'dark'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes 'true'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes 'canvas'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes '2d'
+  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes '--tinta'
+  apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 13 becomes 14
+  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 8 becomes 9
+  apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 35 becomes 36
+  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 21 becomes 22
+  apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 15 becomes 16
+  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 11 becomes 12
+  apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 46 becomes 47
+  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 29 becomes 30
+  apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:11  number: 12 becomes 13
+  apps/desktop/frontend/src/lib/pirlo.ts:11  number: 9 becomes 10
+  apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 31 becomes 32
+  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 28 becomes 29
+  apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 97 becomes 98
+  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 91 becomes 92
+  apps/desktop/frontend/src/lib/pirlo.ts:17  condition: !document.startViewTransition || akar.dataset.tenang === 'true' ||... becomes true
+  apps/desktop/frontend/src/lib/pirlo.ts:17  operand: delete !document.startViewTransition ||
+  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes 'dark'
+  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes 'light'
+  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes 'true'
+  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes '2d'
+  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes '--tinta'
+  apps/desktop/frontend/src/lib/pirlo.ts:23  number: 360 becomes 361
+  apps/desktop/frontend/src/lib/pirlo.ts:24  arithmetic: * becomes /
+  apps/desktop/frontend/src/lib/pirlo.ts:24  arithmetic: / becomes *
+  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'dark'
+  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'light'
+  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'true'
+  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'canvas'
+  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes '--tinta'
+  apps/desktop/frontend/src/lib/pirlo.ts:26  condition: !kuas becomes true
+  apps/desktop/frontend/src/lib/pirlo.ts:26  condition: !kuas becomes false
+  apps/desktop/frontend/src/lib/pirlo.ts:28  arithmetic: * becomes /
+  apps/desktop/frontend/src/lib/pirlo.ts:29  number: 1 becomes 0
+  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: - becomes +
+  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: % becomes *
+  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: / becomes *
+  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: / becomes *
+  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: / becomes *
+  apps/desktop/frontend/src/lib/pirlo.ts:30  boolean: true becomes false
+  apps/desktop/frontend/src/lib/pirlo.ts:36  condition: !aktif becomes true
+  apps/desktop/frontend/src/lib/pirlo.ts:36  condition: !aktif becomes false
+  apps/desktop/frontend/src/lib/pirlo.ts:37  number: 1 becomes 0
+  apps/desktop/frontend/src/lib/pirlo.ts:37  arithmetic: - becomes +
+  apps/desktop/frontend/src/lib/pirlo.ts:37  arithmetic: / becomes *
+  apps/desktop/frontend/src/lib/pirlo.ts:37  number: 1050 becomes 1051
+  apps/desktop/frontend/src/lib/pirlo.ts:38  number: 2.04 becomes 3.04
+  apps/desktop/frontend/src/lib/pirlo.ts:38  arithmetic: * becomes /
+  apps/desktop/frontend/src/lib/pirlo.ts:38  arithmetic: - becomes +
+  apps/desktop/frontend/src/lib/pirlo.ts:39  number: 0 becomes 1
+  apps/desktop/frontend/src/lib/pirlo.ts:39  compare: < becomes <=
+  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: * becomes /
+  apps/desktop/frontend/src/lib/pirlo.ts:40  number: 4 becomes 5
+  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:40  number: 3 becomes 4
+  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: - becomes +
+  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: * becomes /
+  apps/desktop/frontend/src/lib/pirlo.ts:40  number: 24000 becomes 24001
+  apps/desktop/frontend/src/lib/pirlo.ts:42  number: 0 becomes 1
+  apps/desktop/frontend/src/lib/pirlo.ts:42  number: 0 becomes 1
+  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'dark'
+  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'light'
+  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'true'
+  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'canvas'
+  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes '2d'
+  apps/desktop/frontend/src/lib/pirlo.ts:43  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:43  arithmetic: + becomes -
+  apps/desktop/frontend/src/lib/pirlo.ts:44  condition: tahap < 1 becomes true
+  apps/desktop/frontend/src/lib/pirlo.ts:44  condition: tahap < 1 becomes false
+  apps/desktop/frontend/src/lib/pirlo.ts:44  compare: < becomes <=
+  apps/desktop/frontend/src/lib/pirlo.ts:44  number: 1 becomes 0
+  apps/desktop/frontend/src/lib/pirlo.ts:48  boolean: false becomes true
+  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'dark'
+  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'light'
+  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'true'
+  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'canvas'
+  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes '2d'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes 'light'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes 'true'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes 'canvas'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes '2d'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'dark' becomes '--tinta'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes 'dark'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes 'true'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes 'canvas'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes '2d'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:1  word: 'light' becomes '--tinta'
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  compare: === becomes !==. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes 'light'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes 'true'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes 'canvas'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes '2d'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes '--tinta'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'light' becomes 'dark'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'light' becomes 'true'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'light' becomes 'canvas'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'light' becomes '2d'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'light' becomes '--tinta'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes 'light'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes 'true'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes 'canvas'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes '2d'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:3  word: 'dark' becomes '--tinta'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:8  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 13 becomes 14
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 8 becomes 9
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 35 becomes 36
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:9  number: 21 becomes 22
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:9  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 15 becomes 16
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 11 becomes 12
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 46 becomes 47
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:10  number: 29 becomes 30
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:10  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:11  number: 12 becomes 13
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:11  number: 9 becomes 10
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:11  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 31 becomes 32
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 28 becomes 29
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: + becomes -
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 97 becomes 98
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:12  number: 91 becomes 92
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:12  arithmetic: * becomes /. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:17  condition: !document.startViewTransition || akar.dataset.tenang === 'true' ||... becomes true
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  condition: !document.startViewTransition || akar.dataset.tenang === 'true' ||... becomes false. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:17  operand: delete !document.startViewTransition ||
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  operand: delete || akar.dataset.tenang === 'true'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  operand: delete || matchMedia('(prefers-reduced-motion: reduce)').matches. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  logic: || becomes &&. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  compare: === becomes !==. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  word: 'true' becomes 'dark'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  word: 'true' becomes 'light'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  word: 'true' becomes 'canvas'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  word: 'true' becomes '2d'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  word: 'true' becomes '--tinta'. exit 1
+  killed    apps/desktop/frontend/src/lib/pirlo.ts:17  logic: || becomes &&. exit 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes 'dark'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes 'light'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes 'true'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes '2d'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:22  word: 'canvas' becomes '--tinta'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:23  number: 360 becomes 361
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:24  arithmetic: * becomes /
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:24  arithmetic: / becomes *
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'dark'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'light'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'true'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes 'canvas'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:25  word: '2d' becomes '--tinta'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:26  condition: !kuas becomes true
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:26  condition: !kuas becomes false
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:28  arithmetic: * becomes /
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:29  number: 1 becomes 0
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: - becomes +
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: % becomes *
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: / becomes *
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: / becomes *
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:29  arithmetic: / becomes *
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:30  boolean: true becomes false
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:36  condition: !aktif becomes true
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:36  condition: !aktif becomes false
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:37  number: 1 becomes 0
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:37  arithmetic: - becomes +
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:37  arithmetic: / becomes *
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:37  number: 1050 becomes 1051
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:38  number: 2.04 becomes 3.04
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:38  arithmetic: * becomes /
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:38  arithmetic: - becomes +
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:39  number: 0 becomes 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:39  compare: < becomes <=
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: * becomes /
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  number: 4 becomes 5
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: + becomes -
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  number: 3 becomes 4
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: - becomes +
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  arithmetic: * becomes /
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:40  number: 24000 becomes 24001
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:42  number: 0 becomes 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:42  number: 0 becomes 1
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'dark'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'light'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'true'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes 'canvas'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  word: '--tinta' becomes '2d'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  arithmetic: + becomes -
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:43  arithmetic: + becomes -
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:44  condition: tahap < 1 becomes true
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:44  condition: tahap < 1 becomes false
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:44  compare: < becomes <=
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:44  number: 1 becomes 0
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:48  boolean: false becomes true
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'dark'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'light'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'true'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes 'canvas'
+  survived  apps/desktop/frontend/src/lib/pirlo.ts:48  word: '--tinta' becomes '2d'

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestRouterAIConnectionUsesCreditsAndTextModels(t *testing.T) {
@@ -80,11 +80,11 @@ func TestRouterAIConnectionDefaultsAndRequest(t *testing.T) {
 	if state.Error != "" || len(state.Connections) != 1 || state.Connections[0].Label != "RouterAI" {
 		t.Fatalf("saved state = %+v", state)
 	}
-	resolved, key, err := resolveKurloAiRequest(model.AiRequest{Provider: model.AiProviderKurlo})
+	resolved, key, err := resolvePirloAiRequest(model.AiRequest{Provider: model.AiProviderPirlo})
 	if err != nil || key != "sk-router-request" || resolved.Provider != model.AiProviderOpenAI || resolved.HTTP.URL != server.URL+"/api/v1" || resolved.Model != "vendor/model" {
 		t.Fatalf("resolved = %+v, key = %q, err = %v", resolved, key, err)
 	}
-	out := app.SendAiRequest(model.AiRequest{Provider: model.AiProviderKurlo, Messages: []model.AiMessage{{Role: "user", Blocks: []model.AiBlock{{Type: model.AiBlockText, Text: "Hi"}}}}})
+	out := app.SendAiRequest(model.AiRequest{Provider: model.AiProviderPirlo, Messages: []model.AiMessage{{Role: "user", Blocks: []model.AiBlock{{Type: model.AiBlockText, Text: "Hi"}}}}})
 	if out.Error != "" || out.Text != "Done" || out.Usage.Cost != .03 {
 		t.Fatalf("response = %+v", out)
 	}
@@ -108,7 +108,7 @@ func TestRouterAICostCurrencyDoesNotMix(t *testing.T) {
 func TestRouterAIToolCallContinuesStreaming(t *testing.T) {
 	server := newAiTestServer(t,
 		sseScript{events: []string{
-			openAIChunkEvent(`{"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"lookup","arguments":"{\"term\":\"kurlo\"}"}}]},"finish_reason":"tool_calls"}]}`),
+			openAIChunkEvent(`{"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"lookup","arguments":"{\"term\":\"pirlo\"}"}}]},"finish_reason":"tool_calls"}]}`),
 			openAIChunkEvent(`[DONE]`),
 		}},
 		sseScript{events: []string{

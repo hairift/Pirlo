@@ -43,18 +43,18 @@ describe('loaders', () => {
   it('labels every bird loader for assistive technology', () => {
     const loader = readFileSync(join(SRC, 'lib/components/BirdLoader.svelte'), 'utf8');
     expect(loader).toMatch(/role="status" aria-label=\{label\}/);
-    expect(loader).toMatch(/<KurloBird mode="flying"/);
+    expect(loader).toMatch(/<PirloBird mode="flying"/);
   });
 
   it('settles the perched bird instead of animating it forever', () => {
-    const bird = readFileSync(join(SRC, 'lib/components/KurloBird.svelte'), 'utf8');
+    const bird = readFileSync(join(SRC, 'lib/components/PirloBird.svelte'), 'utf8');
     const rules = (selector: string) => [...bird.matchAll(new RegExp(`${selector}[^{]*\\{[^}]*\\}`, 'g'))].map(match => match[0]).join('\n');
-    const perched = rules('\\.kurlo-bird-perched');
-    const flying = rules('\\.kurlo-bird-flying');
+    const perched = rules('\\.pirlo-bird-perched');
+    const flying = rules('\\.pirlo-bird-flying');
     expect(perched).not.toMatch(/infinite/);
-    expect(perched).toMatch(/animation:\s*kurlo-bird-bob[^;]*\s3;/);
+    expect(perched).toMatch(/animation:\s*pirlo-bird-bob[^;]*\s3;/);
     expect(perched).toMatch(/animation-iteration-count:\s*2/);
     expect(flying).toMatch(/infinite/);
-    expect(bird).toMatch(/<svg[^>]*class="[^"]*kurlo-bird-bob/);
+    expect(bird).toMatch(/<svg[^>]*class="[^"]*pirlo-bird-bob/);
   });
 });

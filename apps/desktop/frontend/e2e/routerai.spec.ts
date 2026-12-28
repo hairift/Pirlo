@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { chooseRequestType } from './support/actions';
 import { agentStore, installAgentBridge } from './support/agent';
 import { applyTheme } from './support/contrast';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 import { captureDocsScreenshot } from './support/screenshots';
@@ -21,11 +21,11 @@ const models = Array.from({ length: 650 }, (_, i) => ({
 }));
 
 async function shot(page: Page, name: string) {
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-routerai-${name}-${test.info().project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-routerai-${name}-${test.info().project.name}.png`), animations: 'disabled' });
 }
 
 async function setup(page: Page, existing: typeof router[]) {
-  await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+  await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
   await installAgentBridge(page, existing);
   await page.addInitScript(({ router, models, existing }) => {
     const app = (window as E2EWindow).go.api.App as Record<string, unknown>;
@@ -62,7 +62,7 @@ async function setup(page: Page, existing: typeof router[]) {
         if (state.kind !== 'routerai') throw new Error('Expected RouterAI sign-in');
         state.status = success ? 'connected' : 'failed';
         if (success) connections.push({ ...router, default: !connections.length, model: '' });
-        window.__kurloE2E.emit('ai:connect', success ? { ...state, connection: router } : { ...state, error: 'RouterAI sign-in was declined.' });
+        window.__pirloE2E.emit('ai:connect', success ? { ...state, connection: router } : { ...state, error: 'RouterAI sign-in was declined.' });
       },
     });
   }, { router, models, existing });
@@ -77,7 +77,7 @@ async function settings(page: Page) {
   await page.getByLabel('Settings', { exact: true }).click();
   await page.getByRole('tab', { name: 'AI', exact: true }).click();
   const panel = page.locator('#settings-panel-ai');
-  await panel.getByRole('button', { name: /^Kurlo agent:/ }).click();
+  await panel.getByRole('button', { name: /^Pirlo agent:/ }).click();
   return panel;
 }
 
@@ -166,7 +166,7 @@ test('filters and reopens the agent picker with a model at the end of the catalo
   await page.setViewportSize({ width: 1050, height: 645 });
   await setup(page, [router]);
   await page.getByRole('button', { name: 'Agent', exact: true }).click();
-  const picker = page.getByRole('button', { name: /^Agent: Kurlo agent/ });
+  const picker = page.getByRole('button', { name: /^Agent: Pirlo agent/ });
   await picker.click();
   const search = page.getByRole('searchbox', { name: 'Filter RouterAI models' });
   const list = page.getByRole('radiogroup', { name: 'RouterAI model', exact: true });
@@ -186,7 +186,7 @@ test('filters and reopens the agent picker with a model at the end of the catalo
 });
 
 test('offers RouterAI in the request editor and filters out image-only models', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(models => {
     const app = (window as E2EWindow).go.api.App as Record<string, unknown>;
     app.SendRequest = async (req: { url: string }) => ({
@@ -223,7 +223,7 @@ test('offers RouterAI in the request editor and filters out image-only models', 
 });
 
 test('does not automatically send a custom key to a different provider', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'AI Request');
@@ -235,7 +235,7 @@ test('does not automatically send a custom key to a different provider', async (
   await page.keyboard.press('Escape');
   await picker.click();
   await expect(page.getByRole('button', { name: /Load the provider/ })).toBeVisible();
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests.some(request => request.url.includes('routerai.ru')))).toBe(false);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests.some(request => request.url.includes('routerai.ru')))).toBe(false);
 });
 
 test('shows local provider logos in Settings, the Add menu and the agent picker in both themes', async ({ page }) => {
@@ -291,7 +291,7 @@ test('shows local provider logos in Settings, the Add menu and the agent picker 
   await page.keyboard.press('Escape');
   await expect(panel).not.toBeVisible();
   await page.getByRole('button', { name: 'Agent', exact: true }).click();
-  await page.getByRole('button', { name: /^Agent: Kurlo agent/ }).click();
+  await page.getByRole('button', { name: /^Agent: Pirlo agent/ }).click();
   const picker = page.locator('.agent-pick-connection [data-provider]');
   await expect.poll(() => picker.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-provider')))).toEqual(names);
   await picker.last().scrollIntoViewIfNeeded();
@@ -370,7 +370,7 @@ test('keeps the chat picker inside the conversation when switching to RouterAI w
   const details = page.getByRole('complementary', { name: 'Chat details' });
   await page.getByRole('button', { name: 'Toggle chat details' }).click();
   await expect(details).toBeVisible();
-  const picker = page.getByRole('button', { name: /^Agent: Kurlo agent/ });
+  const picker = page.getByRole('button', { name: /^Agent: Pirlo agent/ });
   await expect(picker).toContainText('anthropic/claude-haiku-5.5');
   await picker.click();
   const menu = page.getByRole('dialog', { name: 'Choose agent and model' });
@@ -503,7 +503,7 @@ test('keeps model names and IDs accessible without a tooltip on hover or keyboar
   await setup(page, [router]);
   await page.getByRole('button', { name: 'Agent', exact: true }).click();
   await applyTheme(page, 'dark', 'nord');
-  const picker = page.getByRole('button', { name: /^Agent: Kurlo agent/ });
+  const picker = page.getByRole('button', { name: /^Agent: Pirlo agent/ });
   await picker.click();
   const menu = page.getByRole('dialog', { name: 'Choose agent and model' });
   const row = menu.getByRole('radio', { name: /vendor\/model-001/ });

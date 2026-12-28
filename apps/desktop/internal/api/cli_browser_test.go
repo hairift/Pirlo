@@ -60,7 +60,7 @@ func writeBrowserWorkspace(t *testing.T, baseURL string) string {
 		return strings.Join(append(lines, settings...), "\n") + "\n"
 	}
 
-	write("kurlo.yml", "version: 1\nformat: kurlo.workspace.yaml.v1\nworkspaceOrder:\n  - ws-demo\n")
+	write("pirlo.yml", "version: 1\nformat: pirlo.workspace.yaml.v1\nworkspaceOrder:\n  - ws-demo\n")
 	write("workspaces/Demo/workspace.yml", "version: 1\nworkspace:\n  id: ws-demo\n  name: Demo\n  filesystemName: Demo\n  collectionOrder:\n    - col-web\n")
 	write("workspaces/Demo/collections/Web/collection.yml", strings.Join([]string{
 		"version: 1",

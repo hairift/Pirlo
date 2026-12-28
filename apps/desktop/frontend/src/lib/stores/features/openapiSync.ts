@@ -34,7 +34,7 @@ type LocalSyncRecord = {
 
 type FetchedSpec = { kind: 'unchanged' } | { kind: 'spec'; spec: unknown; text: string; hash: string; etag: string; lastModified: string; sourceUrl: string };
 
-const LOCAL_KEY = 'kurlo.openapiSync.v1';
+const LOCAL_KEY = 'pirlo.openapiSync.v1';
 const TICK_MS = 60_000;
 
 const pendingSpecs = new Map<string, { spec: unknown; text: string; hash: string; sourceUrl: string }>();
@@ -344,7 +344,7 @@ export const openApiSyncFeature = {
       const saved = await this.persistRequestStore(nextRequests, undefined, this.openRequestIds, this.workspaces, nextCollections);
       if (!saved) {
         for (const request of updatedRequests) this.updateRequestDirtyState(request.id, request);
-        throw new Error('Kurlo could not save the workspace.');
+        throw new Error('Pirlo could not save the workspace.');
       }
       if (!await this.storeOpenApiBase(collection.id, pending.text)) return;
       pendingSpecs.delete(collection.id);

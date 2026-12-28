@@ -56,7 +56,7 @@ func TestFullSaveReplacesAnEarlierView(t *testing.T) {
 	if result := app.SaveRequestStoreView(`{"activeId":"req-other","activeWorkspaceId":"workspace-main","openIds":["req-other"]}`); !result.Ok {
 		t.Fatalf("save view: %s", result.Error)
 	}
-	if result := app.SaveRequestStoreWithError(kurloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
+	if result := app.SaveRequestStoreWithError(pirloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
 		t.Fatalf("full save: %s", result.Error)
 	}
 	if _, err := os.Stat(requestStoreViewPath(requestStorePath())); !os.IsNotExist(err) {

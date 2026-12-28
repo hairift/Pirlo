@@ -43,6 +43,6 @@ Saved messages are stored with the request as `savedMessages` in its YAML file, 
 ## Limits and details
 
 - **No scripts.** There is no Scripts tab: the handshake does not run pre-request or test scripts.
-- **Closing.** Sending a close frame ends the session even when the server never answers it: Kurlo waits one second for the server's reply, then closes the connection.
+- **Closing.** Sending a close frame ends the session even when the server never answers it: Pirlo waits one second for the server's reply, then closes the connection.
 - **Long logs.** The log shows 200 messages at a time, with **Show 200 older** below them.
 - **Saved message limits.** A request keeps up to 100 saved messages of up to 256 KB each; at the limit **Save current** is turned off until you delete one. From nine messages on, a search field above the list finds messages by name, content, event or argument. A request file that already holds more than 100 shows the first 100 and finds the rest by search; nothing is removed.

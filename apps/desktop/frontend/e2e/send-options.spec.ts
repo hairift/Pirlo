@@ -2,16 +2,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { chooseRequestSection } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { DOCS_VIEWPORT } from './support/config';
 import { captureDocsScreenshot } from './support/screenshots';
 
-const shot = (name: string) => ({ path: join(tmpdir(), `kurlo-send-${name}.png`), animations: 'disabled' as const });
-const sent = (page: Page) => page.evaluate(() => window.__kurloE2E.sentRequests);
+const shot = (name: string) => ({ path: join(tmpdir(), `pirlo-send-${name}.png`), animations: 'disabled' as const });
+const sent = (page: Page) => page.evaluate(() => window.__pirloE2E.sentRequests);
 
 async function newRequest(page: Page, url: string) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await page.getByLabel('Request URL').fill(url);
@@ -79,7 +79,7 @@ test('compresses the body and connects to another address from Settings', async 
 });
 
 test('shows a binary response as hex, page by page', async ({ page }) => {
-  await newRequest(page, 'https://api.kurlo.test/binary-response');
+  await newRequest(page, 'https://api.pirlo.test/binary-response');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.getByRole('button', { name: 'View hex' }).click();
   const dump = page.getByLabel('Response bytes');
@@ -112,9 +112,9 @@ test('shows the whole focus ring of the last toolbar button', async ({ page }) =
 });
 
 test('keeps a custom method in Duplicate as… no wider than its label needs', async ({ page }) => {
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     collections: [{ id: 'col', workspaceId: 'workspace-e2e', name: 'Cache' }],
-    requests: [{ id: 'purge', collectionId: 'col', name: 'Purge cache', requestType: 'http', method: 'PURGE', url: 'https://api.kurlo.test/cache' }],
+    requests: [{ id: 'purge', collectionId: 'col', name: 'Purge cache', requestType: 'http', method: 'PURGE', url: 'https://api.pirlo.test/cache' }],
     openIds: ['purge'],
     activeId: 'purge',
   });

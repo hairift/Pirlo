@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type cliKV struct {
@@ -200,7 +200,7 @@ type cliSavedRequest struct {
 	AiThinking           string   `json:"aiThinking"`
 	AiStream             *bool    `json:"aiStream"`
 	AiToolRequestIds     []string `json:"aiToolRequestIds"`
-	AiKurloTools         bool     `json:"aiKurloTools"`
+	AiPirloTools         bool     `json:"aiPirloTools"`
 	AiConnectionID       string   `json:"aiConnectionId"`
 
 	ID                 string            `json:"id"`

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type authSecretField struct {
@@ -47,14 +47,14 @@ func usedAuthSecrets(cfg model.AuthConfig) []authSecretField {
 }
 
 func storedOnDevice(value string) bool {
-	_, placeholder := kurloSecretKeyFromPlaceholder(strings.TrimSpace(value))
+	_, placeholder := pirloSecretKeyFromPlaceholder(strings.TrimSpace(value))
 	return placeholder
 }
 
 func checkDeviceSecrets(cfg model.AuthConfig) error {
 	for _, field := range usedAuthSecrets(cfg) {
 		if storedOnDevice(field.value) {
-			return fmt.Errorf("auth error: the %s is not in the workspace, because Kurlo keeps secrets on the device where they were entered. "+
+			return fmt.Errorf("auth error: the %s is not in the workspace, because Pirlo keeps secrets on the device where they were entered. "+
 				"Use a {{variable}} in Auth and pass its value to the run, for example with --var or --env-file", field.label)
 		}
 	}

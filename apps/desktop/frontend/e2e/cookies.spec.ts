@@ -2,7 +2,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { chooseRequestType } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -14,14 +14,14 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('shows the Cookie Sync approval code only while pairing', async ({ page }) => {
     await page.setViewportSize({ width: 348, height: 420 });
     await page.addInitScript(() => {
       const state = { browser: 'Test browser', domains: [], granted: [], pending: null as { code: string } | null, paired: false, connected: false };
       function sendMessage({ type }: { type: string }, respond: (value: typeof state) => void) {
-        if (type === 'kurlo:connect') state.pending = { code: '123456' };
-        if (type === 'kurlo:forget') state.pending = null;
+        if (type === 'pirlo:connect') state.pending = { code: '123456' };
+        if (type === 'pirlo:forget') state.pending = null;
         respond(state);
       }
       Object.assign(window, { browser: { runtime: { sendMessage } } });
@@ -39,7 +39,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(approval).toBeHidden();
     await expect(code).toBeEmpty();
     await connect.click();
-    await expect(page.locator('#headline')).toHaveText('Waiting for Kurlo');
+    await expect(page.locator('#headline')).toHaveText('Waiting for Pirlo');
     await expect(approval).toBeVisible();
     await expect(code).toHaveText('123456');
     await page.getByRole('button', { name: 'Forget' }).click();
@@ -56,12 +56,12 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('pairs a browser from the Sync Cookies tab and syncs into the open workspace', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders');
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
 
     const modal = page.locator('.cookie-main');
@@ -77,17 +77,17 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await expect(modal.locator('.cookie-sync-code')).toHaveCount(0);
     await modal.getByRole('button', { name: 'Show code' }).click();
-    await expect(modal.locator('.cookie-sync-code')).toHaveText(/^kurlo-3199-/);
+    await expect(modal.locator('.cookie-sync-code')).toHaveText(/^pirlo-3199-/);
     await modal.getByRole('button', { name: 'Copy' }).click();
     await expect(modal.getByRole('button', { name: 'Copied' })).toBeVisible();
     await modal.getByRole('button', { name: 'Hide' }).click();
 
-    await modal.getByRole('button', { name: /Add api\.kurlo\.test from the open request/ }).click();
-    await expect(modal.locator('.cookie-sync-chip')).toHaveText([/api\.kurlo\.test/]);
+    await modal.getByRole('button', { name: /Add api\.pirlo\.test from the open request/ }).click();
+    await expect(modal.locator('.cookie-sync-chip')).toHaveText([/api\.pirlo\.test/]);
 
-    await modal.getByPlaceholder('example.com').fill('https://Shop.Kurlo.test/cart?page=2');
+    await modal.getByPlaceholder('example.com').fill('https://Shop.Pirlo.test/cart?page=2');
     await modal.getByRole('button', { name: 'Add domain' }).click();
-    await expect(modal.locator('.cookie-sync-chip')).toHaveText([/api\.kurlo\.test/, /shop\.kurlo\.test/]);
+    await expect(modal.locator('.cookie-sync-chip')).toHaveText([/api\.pirlo\.test/, /shop\.pirlo\.test/]);
 
     await modal.getByPlaceholder('example.com').fill('nope');
     await modal.getByRole('button', { name: 'Add domain' }).click();
@@ -95,13 +95,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(modal.locator('.cookie-sync-chip')).toHaveCount(2);
 
     await page.evaluate(() => {
-      const state = window.__kurloE2E;
+      const state = window.__pirloE2E;
       state.cookieSync = {
         ...state.cookieSync,
         pending: {
           id: 'pair-1',
           browser: 'Chrome',
-          extensionId: 'kurlocookiesyncextension',
+          extensionId: 'pirlocookiesyncextension',
           code: '482913',
           requestedAt: Date.now(),
           expiresAt: Date.now() + 120000,
@@ -112,20 +112,20 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await expect(modal.getByText('Chrome wants to connect')).toBeVisible();
     await expect(modal.locator('.cookie-sync-approval-code')).toHaveText('482913');
-    await expect(modal.getByText(/kurlocookiesyncextension/)).toBeVisible();
+    await expect(modal.getByText(/pirlocookiesyncextension/)).toBeVisible();
     await captureDocsScreenshot(page, 'cookie-jar-sync-approval');
 
     await modal.getByRole('button', { name: 'Allow' }).click();
     await expect(modal.getByText('Chrome is connected')).toBeVisible();
     await expect(modal.locator('.cookie-sync-approval')).toHaveCount(0);
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter((entry: string) => entry.startsWith('ApproveCookieSyncPairing')))).toEqual(['ApproveCookieSyncPairing:pair-1']);
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter((entry: string) => entry.startsWith('ApproveCookieSyncPairing')))).toEqual(['ApproveCookieSyncPairing:pair-1']);
 
     await page.evaluate(async () => {
       const app = (window as E2EWindow).go.api.App;
       await app.UpsertCookie('workspace-e2e', {
         name: 'session',
         value: 'from-browser',
-        domain: 'api.kurlo.test',
+        domain: 'api.pirlo.test',
         path: '/',
         expiresAt: 0,
         session: true,
@@ -136,7 +136,7 @@ test.describe("Kurlo desktop browser E2E", () => {
         createdAt: Date.now(),
         updatedAt: Date.now(),
       });
-      window.__kurloE2E.emit('cookies:synced', {
+      window.__pirloE2E.emit('cookies:synced', {
         ...(await app.CookieSyncStatus()),
         paired: true,
         connected: true,
@@ -147,7 +147,7 @@ test.describe("Kurlo desktop browser E2E", () => {
           id: 'cookie-sync-1',
           timestamp: Date.now(),
           browser: 'Chrome',
-          domain: 'api.kurlo.test',
+          domain: 'api.pirlo.test',
           accepted: 1,
           skipped: 0,
           removed: 0,
@@ -160,16 +160,16 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(modal.locator('.cookie-sync-log')).toContainText('1 cookie synced');
 
     await page.evaluate(async () => {
-      const state = window.__kurloE2E;
-      state.cookieSync = { ...state.cookieSync, connected: true, browser: 'Chrome', unreadable: ['shop.kurlo.test'] };
+      const state = window.__pirloE2E;
+      state.cookieSync = { ...state.cookieSync, connected: true, browser: 'Chrome', unreadable: ['shop.pirlo.test'] };
       state.emit('cookies:synced', state.cookieSync);
     });
-    await expect(modal.getByText(/not allowed to read shop\.kurlo\.test/)).toBeVisible();
+    await expect(modal.getByText(/not allowed to read shop\.pirlo\.test/)).toBeVisible();
     await expect(modal.locator('.cookie-sync-chip.unreadable')).toHaveCount(1);
     await captureDocsScreenshot(page, 'cookie-jar-sync-paired');
 
-    await panel.getByRole('button', { name: /^api\.kurlo\.test/ }).click();
-    await expect(panel.getByRole('button', { name: /^api\.kurlo\.test/ })).toHaveAttribute('aria-current', 'page');
+    await panel.getByRole('button', { name: /^api\.pirlo\.test/ }).click();
+    await expect(panel.getByRole('button', { name: /^api\.pirlo\.test/ })).toHaveAttribute('aria-current', 'page');
     await expect(modal.locator('.cookie-row')).toContainText('session');
 
     await panel.getByRole('button', { name: /^Browser sync/ }).click();
@@ -184,9 +184,9 @@ test.describe("Kurlo desktop browser E2E", () => {
 
 test.describe('Cookie sync extension', () => {
   test('sets the extension up from the app and flags an outdated one', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      (window as any).go.api.App.AppInfo = async () => ({ name: 'Kurlo', version: '2.5.0', runtime: 'darwin/e2e', goVersion: 'e2e' });
+      (window as any).go.api.App.AppInfo = async () => ({ name: 'Pirlo', version: '2.5.0', runtime: 'darwin/e2e', goVersion: 'e2e' });
     });
     await page.goto('/');
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
@@ -198,34 +198,34 @@ test.describe('Cookie sync extension', () => {
     await expect(modal.getByText(/Load unpacked/)).toBeVisible();
     await expect(modal.locator('.cookie-sync-path')).toHaveText(/browser-extension\/chromium$/);
     await expect(modal.getByText(/Version 2\.5\.0/)).toBeVisible();
-    expect(await page.evaluate(() => (window.__kurloE2E.calls as string[]).filter(call => call.startsWith('InstallBrowserExtension')))).toEqual(['InstallBrowserExtension:chromium']);
+    expect(await page.evaluate(() => (window.__pirloE2E.calls as string[]).filter(call => call.startsWith('InstallBrowserExtension')))).toEqual(['InstallBrowserExtension:chromium']);
 
     await page.evaluate(() => {
-      const state = window.__kurloE2E as any;
+      const state = window.__pirloE2E as any;
       state.cookieSync = { ...state.cookieSync, enabled: true, running: true, paired: true, connected: true, browser: 'Chrome', extensionVersion: '1.0.0' };
       state.emit('cookies:synced', state.cookieSync);
     });
-    await expect(modal.getByText('The extension is older than Kurlo')).toBeVisible();
-    await expect(modal.getByText(/runs extension 1\.0\.0, Kurlo is 2\.5\.0/)).toBeVisible();
+    await expect(modal.getByText('The extension is older than Pirlo')).toBeVisible();
+    await expect(modal.getByText(/runs extension 1\.0\.0, Pirlo is 2\.5\.0/)).toBeVisible();
     await modal.getByRole('button', { name: 'Refresh files' }).click();
-    expect(await page.evaluate(() => (window.__kurloE2E.calls as string[]).filter(call => call.startsWith('InstallBrowserExtension')))).toHaveLength(2);
+    expect(await page.evaluate(() => (window.__pirloE2E.calls as string[]).filter(call => call.startsWith('InstallBrowserExtension')))).toHaveLength(2);
 
     await page.evaluate(() => {
-      const state = window.__kurloE2E as any;
+      const state = window.__pirloE2E as any;
       state.cookieSync = { ...state.cookieSync, extensionVersion: '2.5.0' };
       state.emit('cookies:synced', state.cookieSync);
     });
-    await expect(modal.getByText('The extension is older than Kurlo')).toHaveCount(0);
+    await expect(modal.getByText('The extension is older than Pirlo')).toHaveCount(0);
   });
 });
 
 test.describe('Cookie jar', () => {
   test('opens cookies as a page in its own tab, like the runner and mock', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders');
     await page.getByRole('button', { name: 'Environments', exact: true }).click();
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
     const rail = page.getByRole('button', { name: 'Cookies', exact: true });
@@ -245,76 +245,76 @@ test.describe('Cookie jar', () => {
     await expect(page.locator('aside.sidebar .cookie-panel')).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const main = page.locator('.cookie-main');
-    await main.getByRole('button', { name: 'Add cookie for api.kurlo.test' }).click();
+    await main.getByRole('button', { name: 'Add cookie for api.pirlo.test' }).click();
     const editor = main.getByRole('form', { name: 'Cookie editor' });
     await editor.getByLabel('Name').press('Escape');
     await expect(editor).toHaveCount(0);
     await page.getByRole('tab', { name: /New Request/ }).last().click();
     await expect(main).toHaveCount(0);
     await expect(rail).not.toHaveClass(/\bactive\b/);
-    await expect(page.getByLabel('Request URL')).toHaveValue('https://api.kurlo.test/orders');
+    await expect(page.getByLabel('Request URL')).toHaveValue('https://api.pirlo.test/orders');
     await tab.click();
     await expect(main).toBeVisible();
     await page.getByRole('button', { name: 'Close Cookies tab' }).click();
     await expect(tab).toHaveCount(0);
     await expect(main).toHaveCount(0);
-    await expect(page.getByLabel('Request URL')).toHaveValue('https://api.kurlo.test/orders');
+    await expect(page.getByLabel('Request URL')).toHaveValue('https://api.pirlo.test/orders');
   });
 
   test('lists many cookie domains without a show-more button', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.evaluate(() => {
       const now = Date.now();
-      (window.__kurloE2E as any).cookies['workspace-e2e'] = Array.from({ length: 400 }, (_, index) => ({
-        name: 'id', value: String(index), domain: `host-${String(index).padStart(3, '0')}.kurlo.test`, path: '/', expiresAt: 0, session: true,
+      (window.__pirloE2E as any).cookies['workspace-e2e'] = Array.from({ length: 400 }, (_, index) => ({
+        name: 'id', value: String(index), domain: `host-${String(index).padStart(3, '0')}.pirlo.test`, path: '/', expiresAt: 0, session: true,
         secure: false, httpOnly: false, sameSite: '', hostOnly: true, createdAt: now, updatedAt: now,
       }));
     });
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
     const panel = page.locator('.cookie-panel');
     const list = panel.locator('.cookie-domain-list');
-    await expect(panel.getByRole('button', { name: /^host-000\.kurlo\.test/ })).toBeVisible();
+    await expect(panel.getByRole('button', { name: /^host-000\.pirlo\.test/ })).toBeVisible();
     await expect(panel.locator('.show-more')).toHaveCount(0);
     expect(await panel.locator('.cookie-domain-item').count()).toBeLessThan(400);
     await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
-    await expect(panel.getByRole('button', { name: /^host-399\.kurlo\.test/ })).toBeVisible();
-    await panel.getByRole('button', { name: /^host-399\.kurlo\.test/ }).click();
-    await expect(page.locator('.cookie-main .page-header h1')).toHaveText('host-399.kurlo.test');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-cookies-page.png'), animations: 'disabled' });
+    await expect(panel.getByRole('button', { name: /^host-399\.pirlo\.test/ })).toBeVisible();
+    await panel.getByRole('button', { name: /^host-399\.pirlo\.test/ }).click();
+    await expect(page.locator('.cookie-main .page-header h1')).toHaveText('host-399.pirlo.test');
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-cookies-page.png'), animations: 'disabled' });
   });
 
   test('scrolls the cookie domain list with the wheel over a domain name', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.evaluate(() => {
-      (window.__kurloE2E as any).cookies['workspace-e2e'] = Array.from({ length: 400 }, (_, index) => ({
-        name: 'id', value: String(index), domain: `host-${String(index).padStart(3, '0')}.kurlo.test`, path: '/', hostOnly: true, session: true,
+      (window.__pirloE2E as any).cookies['workspace-e2e'] = Array.from({ length: 400 }, (_, index) => ({
+        name: 'id', value: String(index), domain: `host-${String(index).padStart(3, '0')}.pirlo.test`, path: '/', hostOnly: true, session: true,
       }));
     });
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
     const panel = page.locator('.cookie-panel');
     const list = panel.locator('.cookie-domain-list');
-    await expect(panel.getByRole('button', { name: /^host-000\.kurlo\.test/ })).toBeVisible();
+    await expect(panel.getByRole('button', { name: /^host-000\.pirlo\.test/ })).toBeVisible();
     const box = (await list.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect.poll(async () => {
       await page.mouse.wheel(0, 2000);
       return list.evaluate(node => node.scrollTop + node.clientHeight >= node.scrollHeight - 4);
     }).toBe(true);
-    await panel.getByRole('button', { name: /^host-399\.kurlo\.test/ }).click();
-    await expect(page.locator('.cookie-main .page-header h1')).toHaveText('host-399.kurlo.test');
+    await panel.getByRole('button', { name: /^host-399\.pirlo\.test/ }).click();
+    await expect(page.locator('.cookie-main .page-header h1')).toHaveText('host-399.pirlo.test');
   });
 
   test('keeps the cookie table header at the top edge while the list scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.evaluate(() => {
-      (window.__kurloE2E as any).cookies['workspace-e2e'] = Array.from({ length: 60 }, (_, index) => ({
-        name: `perf_${index}`, value: '', domain: 'api.kurlo.test', path: '/', hostOnly: true, secure: index % 2 === 0, httpOnly: false, sameSite: '', session: true,
+      (window.__pirloE2E as any).cookies['workspace-e2e'] = Array.from({ length: 60 }, (_, index) => ({
+        name: `perf_${index}`, value: '', domain: 'api.pirlo.test', path: '/', hostOnly: true, secure: index % 2 === 0, httpOnly: false, sameSite: '', session: true,
       }));
     });
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
@@ -331,15 +331,15 @@ test.describe('Cookie jar', () => {
   });
 
   test('picks a cookie expiry with the app date picker instead of the system one', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders');
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
     const main = page.locator('.cookie-main');
-    const stored = () => page.evaluate(() => (window.__kurloE2E as any).cookies['workspace-e2e'] ?? []);
-    await main.getByRole('button', { name: 'Add cookie for api.kurlo.test' }).click();
+    const stored = () => page.evaluate(() => (window.__pirloE2E as any).cookies['workspace-e2e'] ?? []);
+    await main.getByRole('button', { name: 'Add cookie for api.pirlo.test' }).click();
     const editor = main.getByRole('form', { name: 'Cookie editor' });
     await editor.getByLabel('Name').fill('token');
     await editor.getByLabel('Value').fill('t1');
@@ -350,7 +350,7 @@ test.describe('Cookie jar', () => {
     await trigger.click();
     const picker = page.getByRole('dialog', { name: 'Expires date' });
     await expect(picker).toBeVisible();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-date-picker-${test.info().project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-date-picker-${test.info().project.name}.png`), animations: 'disabled' });
     const today = await page.evaluate(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate() }; });
     await expect(picker.locator(`[data-day="${today.y}-${today.m}-${today.d}"]`)).toBeFocused();
     await page.keyboard.press('ArrowRight');
@@ -384,18 +384,18 @@ test.describe('Cookie jar', () => {
 
   test('manages cookies in a table with a fields and a raw editor', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders');
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
     const modal = page.locator('.cookie-main');
     const panel = page.locator('.cookie-panel');
-    const stored = () => page.evaluate(() => (window.__kurloE2E as any).cookies['workspace-e2e'] ?? []);
+    const stored = () => page.evaluate(() => (window.__pirloE2E as any).cookies['workspace-e2e'] ?? []);
 
     await expect(modal.getByText('No cookies yet')).toBeVisible();
-    await modal.getByRole('button', { name: 'Add cookie for api.kurlo.test' }).click();
+    await modal.getByRole('button', { name: 'Add cookie for api.pirlo.test' }).click();
     const editor = modal.getByRole('form', { name: 'Cookie editor' });
     await expect(editor.getByLabel('Name')).toBeFocused();
     await editor.getByLabel('Name').fill('bad name');
@@ -415,36 +415,36 @@ test.describe('Cookie jar', () => {
     await expect(row).toContainText('abc');
     await expect(row).toContainText('Session');
     await expect(row.locator('.tag')).toHaveText(['HttpOnly', 'Secure', 'Lax']);
-    expect(await stored()).toEqual([expect.objectContaining({ name: 'session', value: 'abc', domain: 'api.kurlo.test', hostOnly: true, secure: true, httpOnly: true, sameSite: 'lax', session: true })]);
+    expect(await stored()).toEqual([expect.objectContaining({ name: 'session', value: 'abc', domain: 'api.pirlo.test', hostOnly: true, secure: true, httpOnly: true, sameSite: 'lax', session: true })]);
 
     await modal.getByRole('button', { name: 'Edit cookie session' }).click();
     await expect(editor.getByLabel('Value')).toHaveValue('abc');
     await captureDocsScreenshot(page, 'cookie-jar-editor');
     await editor.getByRole('button', { name: 'Raw' }).click();
     await expect(editor.getByLabel('Raw cookie')).toHaveValue('session=abc; Path=/; Secure; HttpOnly; SameSite=Lax;');
-    await editor.getByLabel('Raw cookie').fill('session=xyz; Path=/; Domain=kurlo.test; Max-Age=3600; Secure; HttpOnly');
+    await editor.getByLabel('Raw cookie').fill('session=xyz; Path=/; Domain=pirlo.test; Max-Age=3600; Secure; HttpOnly');
     await editor.getByRole('button', { name: 'Fields' }).click();
     await expect(editor.getByLabel('Value')).toHaveValue('xyz');
     await expect(editor.getByLabel('Include subdomains')).toBeChecked();
     await editor.getByRole('button', { name: 'Save' }).click();
     await expect(editor).toHaveCount(0);
 
-    await expect(panel.getByRole('button', { name: /^kurlo\.test/ })).toHaveAttribute('aria-current', 'page');
+    await expect(panel.getByRole('button', { name: /^pirlo\.test/ })).toHaveAttribute('aria-current', 'page');
     const moved = modal.locator('.cookie-row', { hasText: 'session' });
     await expect(moved).toContainText('xyz');
     await expect(moved).toContainText('in 1 h');
     await expect(moved.locator('.tag')).toHaveText(['HttpOnly', 'Secure', 'Subdomains']);
-    expect(await stored()).toEqual([expect.objectContaining({ name: 'session', value: 'xyz', domain: 'kurlo.test', hostOnly: false, session: false })]);
+    expect(await stored()).toEqual([expect.objectContaining({ name: 'session', value: 'xyz', domain: 'pirlo.test', hostOnly: false, session: false })]);
 
     await page.evaluate(() => {
-      (window.__kurloE2E as any).cookies['workspace-e2e'].push({
-        name: 'refresh', value: '{{kurloSecret:cookie.refresh}}', domain: 'auth.kurlo.test', path: '/', expiresAt: 0, session: true,
+      (window.__pirloE2E as any).cookies['workspace-e2e'].push({
+        name: 'refresh', value: '{{pirloSecret:cookie.refresh}}', domain: 'auth.pirlo.test', path: '/', expiresAt: 0, session: true,
         secure: false, httpOnly: false, sameSite: '', hostOnly: true, createdAt: Date.now(), updatedAt: Date.now(),
       });
     });
     await modal.getByRole('button', { name: 'More cookie actions' }).click();
     await modal.getByRole('menuitem', { name: 'Reload from disk' }).click();
-    const authDomain = panel.getByRole('button', { name: /^auth\.kurlo\.test/ });
+    const authDomain = panel.getByRole('button', { name: /^auth\.pirlo\.test/ });
     await expect(authDomain.locator('.cookie-domain-dot.warning')).toHaveCount(1);
     await expect(authDomain).toContainText('some without a value');
     await authDomain.click();
@@ -460,24 +460,24 @@ test.describe('Cookie jar', () => {
     await editor.getByLabel('Path').fill('/auth');
     await editor.getByRole('button', { name: 'Save' }).click();
     await expect(editor).toHaveCount(0);
-    expect((await stored()).find((cookie: { name: string }) => cookie.name === 'refresh')).toEqual(expect.objectContaining({ value: '{{kurloSecret:cookie.refresh}}', path: '/auth' }));
+    expect((await stored()).find((cookie: { name: string }) => cookie.name === 'refresh')).toEqual(expect.objectContaining({ value: '{{pirloSecret:cookie.refresh}}', path: '/auth' }));
 
     await panel.getByLabel('Filter domains').fill('auth');
     await expect(panel.locator('.cookie-domain-item')).toHaveCount(1);
     await panel.getByLabel('Filter domains').fill('');
 
     await panel.getByRole('button', { name: 'Add domain' }).click();
-    await panel.getByLabel('New domain').fill('https://Shop.Kurlo.test/cart');
+    await panel.getByLabel('New domain').fill('https://Shop.Pirlo.test/cart');
     await panel.getByLabel('New domain').press('Enter');
-    await expect(panel.getByRole('button', { name: /^shop\.kurlo\.test/ })).toHaveAttribute('aria-current', 'page');
+    await expect(panel.getByRole('button', { name: /^shop\.pirlo\.test/ })).toHaveAttribute('aria-current', 'page');
     await expect(editor.getByLabel('Name')).toHaveValue('Cookie_1');
     await editor.getByRole('button', { name: 'Cancel' }).click();
-    await expect(modal.getByText('No cookies for shop.kurlo.test')).toBeVisible();
+    await expect(modal.getByText('No cookies for shop.pirlo.test')).toBeVisible();
     await modal.getByRole('button', { name: 'More cookie actions' }).click();
-    await modal.getByRole('menuitem', { name: 'Delete shop.kurlo.test' }).click();
+    await modal.getByRole('menuitem', { name: 'Delete shop.pirlo.test' }).click();
     await expect(panel.locator('.cookie-domain-item')).toHaveCount(2);
 
-    await panel.getByRole('button', { name: /^kurlo\.test/ }).click();
+    await panel.getByRole('button', { name: /^pirlo\.test/ }).click();
     await modal.getByRole('button', { name: 'Delete cookie session' }).click();
     await expect(panel.locator('.cookie-domain-item')).toHaveCount(1);
     await modal.getByRole('button', { name: 'More cookie actions' }).click();
@@ -495,11 +495,11 @@ test.describe('Cookie jar', () => {
   });
 
   test('filters Cookie header preview by SameSite under CORS emulation and displays SameSite warnings', async ({ page }, testInfo) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.evaluate(() => {
       const now = Date.now();
-      (window.__kurloE2E as any).cookies['workspace-e2e'] = [
+      (window.__pirloE2E as any).cookies['workspace-e2e'] = [
         { name: 'lax_cookie', value: '1', domain: 'api.other.test', path: '/', expiresAt: 0, session: true, secure: true, httpOnly: false, sameSite: 'lax', hostOnly: true, createdAt: now, updatedAt: now },
         { name: 'strict_cookie', value: '2', domain: 'api.other.test', path: '/', expiresAt: 0, session: true, secure: true, httpOnly: false, sameSite: 'strict', hostOnly: true, createdAt: now, updatedAt: now },
         { name: 'none_cookie', value: 'ok', domain: 'api.other.test', path: '/', expiresAt: 0, session: true, secure: true, httpOnly: false, sameSite: 'none', hostOnly: true, createdAt: now, updatedAt: now },
@@ -550,6 +550,6 @@ test.describe('Cookie jar', () => {
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await page.locator('.response-mini-tabs').getByRole('tab', { name: 'Body' }).click();
     await expect(page.locator('.response-warning')).toContainText('SameSite: cookie "lax_cookie" was not sent');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-cors-samesite-warning-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-cors-samesite-warning-${testInfo.project.name}.png`), animations: 'disabled' });
   });
 });

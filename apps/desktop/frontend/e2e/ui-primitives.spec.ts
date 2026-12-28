@@ -1,7 +1,7 @@
 import { applyTheme } from './support/contrast';
 import { reviewShot } from './support/reviewShot';
 import { chooseRequestSection, chooseRequestType } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { installSecretProviderBridge } from './support/secretProviders';
 import { expectResizeHandle, expectUnobstructed, zoomToMaximum } from './support/layout';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -21,7 +21,7 @@ async function titleStyle(title: Locator) {
 }
 
 async function newHttpRequest(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
@@ -34,18 +34,18 @@ test.describe('UI primitives', () => {
     await page.setViewportSize({ width: 1400, height: 860 });
     await newHttpRequest(page);
     const idle = page.locator('.response-idle');
-    await expect(idle.locator('.kurlo-bird')).toBeVisible();
+    await expect(idle.locator('.pirlo-bird')).toBeVisible();
     expect(await titleStyle(idle.locator('.empty-state-title'))).toEqual(TITLE);
     await page.getByRole('button', { name: 'History' }).click();
     const history = page.locator('.history-empty');
-    await expect(history.locator('.kurlo-bird')).toBeVisible();
+    await expect(history.locator('.pirlo-bird')).toBeVisible();
     expect(await titleStyle(history.locator('.empty-state-title'))).toEqual(TITLE);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-ui-empty-states.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-ui-empty-states.png'), animations: 'disabled' });
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
     for (const title of ['No chats yet', 'No archived chats']) {
       if (title === 'No archived chats') await page.getByRole('button', { name: 'Archived', exact: true }).click();
       const empty = page.locator('.agent-sidebar .empty-state-sidebar');
-      await expect(empty.locator('.kurlo-bird')).toBeVisible();
+      await expect(empty.locator('.pirlo-bird')).toBeVisible();
       await expect(empty.locator('.empty-state-title')).toHaveText(title);
       expect(await titleStyle(empty.locator('.empty-state-title'))).toEqual(TITLE);
     }
@@ -61,7 +61,7 @@ test.describe('UI primitives', () => {
     const rights = await page.locator('.request-editor .settings-row-split .switch-track').evaluateAll(tracks => tracks.map(track => Math.round(track.getBoundingClientRect().right)));
     expect(new Set(rights).size).toBe(1);
     await expect(page.locator('.request-editor .switch-state')).toHaveCount(0);
-    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'kurlo-ui-settings-rows.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-settings-rows.png'), animations: 'disabled' });
   });
 
   test('builds the request tables from one kv table with a Key placeholder', async ({ page }) => {
@@ -77,12 +77,12 @@ test.describe('UI primitives', () => {
     await expect(nameDivider).toBeHidden();
     await page.getByRole('button', { name: 'Show the response below the request' }).click();
     await expectResizeHandle(nameDivider, 'column');
-    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'kurlo-ui-kv-table.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-kv-table.png'), animations: 'disabled' });
   });
 
   test('highlights environment column dividers across the whole table like Headers', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{
         id: 'dev', workspaceId: 'workspace-e2e', name: 'Development',
         values: [
@@ -118,7 +118,7 @@ test.describe('UI primitives', () => {
     const reference = await line(key);
     expect(reference.width).toBe('1px');
     expect(reference.height).toBe((await key.boundingBox())!.height);
-    const dir = process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir();
+    const dir = process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir();
     await reviewShot(headers, { path: join(dir, 'headers-divider.png'), animations: 'disabled' });
     await page.getByRole('button', { name: 'Environments', exact: true }).click();
     await page.locator('.environment-item-main').filter({ hasText: 'Development' }).click();
@@ -160,14 +160,14 @@ test.describe('UI primitives', () => {
     const cookies = page.locator('.cookie-workspace');
     await expect(cookies.locator('.page-header h1')).toHaveText('Cookies');
     await expect(cookies.locator('.environment-workspace-head')).toHaveCount(0);
-    await expect(cookies.locator('.empty-state .kurlo-bird')).toBeVisible();
+    await expect(cookies.locator('.empty-state .pirlo-bird')).toBeVisible();
     expect(await titleStyle(cookies.locator('.empty-state-title'))).toEqual(TITLE);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-ui-cookies-empty.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-ui-cookies-empty.png'), animations: 'disabled' });
   });
 
   test('gives every message editor the same toolbar and an empty-editor hint', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     const tabs = async () => (await page.locator('.request-editor-tabs-shell [role="tab"]').allInnerTexts()).map(text => text.trim().split('\n')[0]);
 
@@ -178,13 +178,13 @@ test.describe('UI primitives', () => {
     await expect(kafkaToolbar.getByRole('button', { name: /Beautify/ })).toBeVisible();
     await expect(kafkaToolbar.getByRole('button', { name: /^Saved messages/ })).toBeVisible();
     await expect(page.locator('.kafka-producer .cm-placeholder')).toHaveText('{ "key": "value" }');
-    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'kurlo-ui-kafka-toolbar.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-kafka-toolbar.png'), animations: 'disabled' });
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'MQTT');
     expect(await tabs()).toEqual(['Docs', 'Message', 'Topics', 'Properties', 'Last Will', 'Auth', 'Vars', 'File', 'Settings']);
     await expect(page.locator('.message-value .cm-placeholder')).toHaveText('{ "key": "value" }');
-    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'kurlo-ui-mqtt-toolbar.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-mqtt-toolbar.png'), animations: 'disabled' });
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'Socket.IO Request');
@@ -195,24 +195,24 @@ test.describe('UI primitives', () => {
     await listen.check();
     await expect(listen).toBeChecked();
     await expect(page.locator('.request-editor-tabs-shell [role="tab"]', { hasText: 'Events' })).toContainText('1');
-    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'kurlo-ui-sio-events.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-sio-events.png'), animations: 'disabled' });
   });
 
   test('opens the request settings of a GraphQL request', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'GraphQL Request');
     await chooseRequestSection(page, 'Settings');
     await expect(page.locator('.request-editor-tabs-shell [role="tab"][aria-selected="true"]')).toHaveText('Settings');
     await expect(page.locator('.request-editor .settings-row-split', { hasText: 'Automatically follow redirects' })).toBeVisible();
-    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'kurlo-ui-graphql-settings.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-graphql-settings.png'), animations: 'disabled' });
   });
 
   test('draws one idle response with a bird and a shortcut for every protocol', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     const protocols = [
       ['HTTP Request', 'Send a request to see the response', 'to send'],
@@ -229,7 +229,7 @@ test.describe('UI primitives', () => {
       await page.getByLabel('New unsaved request').click();
       await chooseRequestType(page, label);
       const idle = page.getByTestId('response-idle');
-      await expect(idle.locator('.kurlo-bird')).toBeVisible();
+      await expect(idle.locator('.pirlo-bird')).toBeVisible();
       await expect(idle.locator('.empty-state-title')).toHaveText(title);
       expect(await titleStyle(idle.locator('.empty-state-title'))).toEqual(TITLE);
       await expect(idle.locator('.empty-state-hint')).toContainText(hint);
@@ -240,7 +240,7 @@ test.describe('UI primitives', () => {
 
   test('lines up Kafka topic bounds and MQTT message properties with their tables', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 800 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'Kafka');
@@ -273,15 +273,15 @@ test.describe('UI primitives', () => {
 
   test('counts every event a long stream sent and says how many it keeps', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'SSE');
-    await page.getByLabel('Request URL').fill('https://sse.kurlo.test/events');
+    await page.getByLabel('Request URL').fill('https://sse.pirlo.test/events');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await expect(page.locator('.sse-event-row').first()).toBeVisible();
     await page.evaluate(async () => {
-      const e2e = (window as any).__kurloE2E;
+      const e2e = (window as any).__pirloE2E;
       const sessionId = e2e.sseConnects.at(-1).sessionId;
       for (let start = 0; start < 4997; start += 1666) {
         const events = Array.from({ length: Math.min(1666, 4997 - start) }, (_, index) => ({ id: `n-${start + index}`, event: 'item', data: `{"seq":${start + index}}`, timestamp: Date.now() }));
@@ -297,7 +297,7 @@ test.describe('UI primitives', () => {
     const note = page.locator('.stream-dropped-note');
     await note.scrollIntoViewIfNeeded();
     await expect(note).toHaveText(summary);
-    await reviewShot(page.locator('.sse-panel'), { path: join(tmpdir(), 'kurlo-ui-stream-dropped.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.sse-panel'), { path: join(tmpdir(), 'pirlo-ui-stream-dropped.png'), animations: 'disabled' });
 
     await header.getByRole('button', { name: 'Clear events' }).click();
     await expect(header.locator('.stream-count')).toHaveText('0 events');
@@ -307,22 +307,22 @@ test.describe('UI primitives', () => {
 
   test('wraps a long event body and hands the wheel to the event list at its end', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'SSE');
-    await page.getByLabel('Request URL').fill('https://sse.kurlo.test/events');
+    await page.getByLabel('Request URL').fill('https://sse.pirlo.test/events');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await expect(page.locator('.sse-event-row').first()).toBeVisible();
     await page.evaluate(() => {
-      const sessionId = (window as any).__kurloE2E.sseConnects.at(-1).sessionId;
+      const sessionId = (window as any).__pirloE2E.sseConnects.at(-1).sessionId;
       const events = Array.from({ length: 40 }, (_, index) => ({
         id: `long-${index}`,
         event: 'item',
         data: JSON.stringify({ item: { id: index, description: `payload-${index} `.repeat(60).trim(), tags: Array.from({ length: 30 }, (_, tag) => `tag-${tag}`) } }),
         timestamp: Date.now() + index,
       }));
-      (window as any).__kurloE2E.emit('sse:events', { sessionId, events });
+      (window as any).__pirloE2E.emit('sse:events', { sessionId, events });
     });
     const row = page.locator('.sse-event-row', { hasText: 'payload-39' }).first();
     await row.locator('.sse-event-main').click();
@@ -331,7 +331,7 @@ test.describe('UI primitives', () => {
     const sizes = await body.evaluate(element => ({ scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight }));
     expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.clientWidth);
     expect(sizes.scrollHeight).toBeGreaterThan(sizes.clientHeight);
-    await reviewShot(page.locator('.sse-panel'), { path: join(tmpdir(), 'kurlo-ui-stream-wrapped-event.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.sse-panel'), { path: join(tmpdir(), 'pirlo-ui-stream-wrapped-event.png'), animations: 'disabled' });
 
     const list = page.locator('.sse-event-list');
     const box = await body.boundingBox();
@@ -347,11 +347,11 @@ test.describe('UI primitives', () => {
 
   test('keeps the first SSE event below search at the smallest window and maximum zoom', async ({ page }) => {
     await page.setViewportSize({ width: 1120, height: 680 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'SSE');
-    await page.getByLabel('Request URL').fill('https://sse.kurlo.test/events');
+    await page.getByLabel('Request URL').fill('https://sse.pirlo.test/events');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     const header = page.getByTestId('stream-header');
     await header.getByRole('button', { name: 'Search response' }).click();
@@ -362,9 +362,9 @@ test.describe('UI primitives', () => {
 
   test('gives every realtime stream the same header with Messages and Headers', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
-    for (const [label, url] of [['WebSocket Request', 'wss://ws.kurlo.test/socket'], ['Socket.IO Request', 'http://sio.kurlo.test'], ['SSE', 'https://sse.kurlo.test/events']] as const) {
+    for (const [label, url] of [['WebSocket Request', 'wss://ws.pirlo.test/socket'], ['Socket.IO Request', 'http://sio.pirlo.test'], ['SSE', 'https://sse.pirlo.test/events']] as const) {
       await page.getByLabel('New unsaved request').click();
       await chooseRequestType(page, label);
       await page.getByLabel('Request URL').fill(url);
@@ -385,7 +385,7 @@ test.describe('UI primitives', () => {
       expect(await page.locator('.sse-empty-state').evaluate(node => getComputedStyle(node).fontFamily)).not.toMatch(/mono/i);
       await page.getByRole('button', { name: 'Clear filter' }).click();
       await expect(page.locator('.sse-event-row').first()).toBeVisible();
-      await reviewShot(page.locator('.sse-panel'), { path: join(tmpdir(), `kurlo-ui-stream-${label.split(' ')[0].toLowerCase()}.png`), animations: 'disabled' });
+      await reviewShot(page.locator('.sse-panel'), { path: join(tmpdir(), `pirlo-ui-stream-${label.split(' ')[0].toLowerCase()}.png`), animations: 'disabled' });
       await page.getByRole('button', { name: 'Disconnect', exact: true }).click();
     }
   });

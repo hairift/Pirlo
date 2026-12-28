@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func writeCLILoadFixture(t *testing.T, baseURL string) (string, string) {
@@ -60,7 +60,7 @@ func TestLoadCLIArgumentsAndHelp(t *testing.T) {
 		}
 	}
 	for _, args := range [][]string{{"--help"}, {"list", "--help"}, {"export", "--help"}, {"run", "--help"}} {
-		if code, _, help := callLoadCLI(args...); code != 0 || !strings.Contains(help, "kurlo load") {
+		if code, _, help := callLoadCLI(args...); code != 0 || !strings.Contains(help, "pirlo load") {
 			t.Errorf("%v: code %d, help %q", args, code, help)
 		}
 	}
@@ -182,9 +182,9 @@ func runFakeCLIK6() int {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	mode := os.Getenv("KURLO_FAKE_K6_MODE")
+	mode := os.Getenv("PIRLO_FAKE_K6_MODE")
 	script, _ := os.ReadFile(os.Args[len(os.Args)-1])
-	if path := os.Getenv("KURLO_FAKE_K6_CAPTURE"); path != "" {
+	if path := os.Getenv("PIRLO_FAKE_K6_CAPTURE"); path != "" {
 		data, _ := json.Marshal(map[string]any{"args": os.Args[1:], "secret": os.Getenv("baseUrl"), "script": string(script), "dir": mustCLIK6WorkingDir()})
 		_ = os.WriteFile(path, data, 0600)
 	}
@@ -241,17 +241,17 @@ func TestLoadCLIRunExitCodesArtifactsSecretsAndStop(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(filepath.Dir(k6))
-	t.Setenv("KURLO_TEST_K6_HELPER", "1")
+	t.Setenv("PIRLO_TEST_K6_HELPER", "1")
 	t.Setenv("baseUrl", "https://ci-secret.test")
 	for mode, want := range map[string]int{"passed": 0, "failed": 99, "error": 1, "no-summary": 1, "broken-summary": 1, "no-report": 1, "stop": 130} {
 		t.Run(mode, func(t *testing.T) {
 			if mode == "stop" && runtime.GOOS == "windows" {
 				t.Skip("Windows kills the process without a signal handler")
 			}
-			t.Setenv("KURLO_FAKE_K6_MODE", mode)
+			t.Setenv("PIRLO_FAKE_K6_MODE", mode)
 			dir := t.TempDir()
 			capture := filepath.Join(dir, "capture.json")
-			t.Setenv("KURLO_FAKE_K6_CAPTURE", capture)
+			t.Setenv("PIRLO_FAKE_K6_CAPTURE", capture)
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()
 			var stdout bytes.Buffer
@@ -322,7 +322,7 @@ func TestLoadCLIWithRealK6(t *testing.T) {
 			dir := t.TempDir()
 			summary := filepath.Join(dir, "summary.json")
 			args := []string{"run", "API smoke", "--workspace", root, "--k6", k6, "--json", summary}
-			if status == 200 && os.Getenv("KURLO_K6_REPORT_TEST") == "1" {
+			if status == 200 && os.Getenv("PIRLO_K6_REPORT_TEST") == "1" {
 				data, err := os.ReadFile(path)
 				if err != nil {
 					t.Fatal(err)
@@ -347,7 +347,7 @@ func TestLoadCLIWithRealK6(t *testing.T) {
 			if _, err := os.Stat(summary); err != nil {
 				t.Fatal(err)
 			}
-			if status == 200 && os.Getenv("KURLO_K6_REPORT_TEST") == "1" {
+			if status == 200 && os.Getenv("PIRLO_K6_REPORT_TEST") == "1" {
 				data, err := os.ReadFile(filepath.Join(dir, "report.html"))
 				if err != nil || !bytes.Contains(bytes.ToLower(data), []byte("<html")) {
 					t.Fatalf("k6 HTML report missing: %v", err)
@@ -398,8 +398,8 @@ func TestLoadCLIExportAndArtifactWriteFailures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("KURLO_TEST_K6_HELPER", "1")
-	t.Setenv("KURLO_FAKE_K6_MODE", "passed")
+	t.Setenv("PIRLO_TEST_K6_HELPER", "1")
+	t.Setenv("PIRLO_FAKE_K6_MODE", "passed")
 	if code, stdout, stderr := callLoadCLI("run", "API smoke", "--workspace", root, "--k6", k6, "--json", missing); code != 1 || !strings.Contains(stdout, "ERROR") || stderr == "" {
 		t.Fatalf("failed artifact write: %d %s %s", code, stdout, stderr)
 	}

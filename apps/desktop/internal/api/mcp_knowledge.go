@@ -13,7 +13,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const knowledgeTextLimit = 1 << 20
@@ -89,7 +89,7 @@ func knowledgeStat(root *os.Root, name string) (fs.FileInfo, error) {
 
 func readKnowledgeFile(directory, name string, limit int64) ([]byte, error) {
 	if directory == "" {
-		return nil, fmt.Errorf("start kurlo mcp with --project-root")
+		return nil, fmt.Errorf("start pirlo mcp with --project-root")
 	}
 	name, err := knowledgePath(name)
 	if err != nil {
@@ -132,7 +132,7 @@ type knowledgeWalkArgs struct {
 
 func (s *mcpServer) walkKnowledge(ctx context.Context, args knowledgeWalkArgs, visit func(*os.Root, string, fs.DirEntry) error) (bool, error) {
 	if s.opts.projectRoot == "" {
-		return false, fmt.Errorf("start kurlo mcp with --project-root")
+		return false, fmt.Errorf("start pirlo mcp with --project-root")
 	}
 	start, err := knowledgePath(args.Path)
 	if err != nil {

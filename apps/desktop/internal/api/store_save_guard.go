@@ -87,7 +87,7 @@ func guardWorkspacesKept(root string, store map[string]any) error {
 	}
 	for _, dir := range onDisk {
 		if workspaceDirHoldsItems(dir) {
-			return fmt.Errorf("this save would remove every workspace in %s, so Kurlo did not write anything. Reload the workspace and try again", root)
+			return fmt.Errorf("this save would remove every workspace in %s, so Pirlo did not write anything. Reload the workspace and try again", root)
 		}
 	}
 	return nil
@@ -132,5 +132,5 @@ func missingParentError(root, path string) error {
 	if err != nil {
 		rel = path
 	}
-	return fmt.Errorf("%s is missing but its child files remain, so Kurlo did not save. Restore the file or remove that folder", filepath.ToSlash(rel))
+	return fmt.Errorf("%s is missing but its child files remain, so Pirlo did not save. Restore the file or remove that folder", filepath.ToSlash(rel))
 }

@@ -22,7 +22,7 @@ export type MockSecretState = {
 
 declare global {
   interface Window {
-    __kurloSecrets: MockSecretState;
+    __pirloSecrets: MockSecretState;
   }
 }
 
@@ -58,7 +58,7 @@ export async function expectNoOverflow(containers: Locator) {
 export async function installSecretProviderBridge(page: Page, initial: { providers?: MockSecretProvider[]; secrets?: Record<string, Record<string, string>> } = {}) {
   await page.addInitScript(({ providers, secrets }) => {
     const state: MockSecretState = { providers, secrets, calls: [] };
-    window.__kurloSecrets = state;
+    window.__pirloSecrets = state;
     const key = (provider: string, path: string) => `${provider}:${path}`;
     const find = (id: string) => state.providers.find(provider => provider.id === id);
     const method = (config?: Record<string, unknown>) => (config?.auth as { method?: string } | undefined)?.method;
@@ -72,7 +72,7 @@ export async function installSecretProviderBridge(page: Page, initial: { provide
       if (failure === 'auth') return { kind: 'not_authenticated', message: 'the Passwork access token has expired' };
     };
     const usedBy = (id: string) => {
-      const store = window.__kurloE2E?.store as { environments?: Array<{ id: string; name: string; values?: Array<{ key: string; secretRef?: { provider: string; path: string; field?: string } }> }> } | undefined;
+      const store = window.__pirloE2E?.store as { environments?: Array<{ id: string; name: string; values?: Array<{ key: string; secretRef?: { provider: string; path: string; field?: string } }> }> } | undefined;
       return (store?.environments ?? []).flatMap(environment => (environment.values ?? [])
         .filter(row => row.secretRef?.provider === id)
         .map(row => ({ environmentId: environment.id, environmentName: environment.name, key: row.key, path: row.secretRef!.path, field: row.secretRef!.field })));
@@ -137,8 +137,8 @@ export async function installSecretProviderBridge(page: Page, initial: { provide
             const error = passworkError(provider);
             return error ? { providerId: id, ok: false, ...error, durationMs: 3 } : { providerId: id, ok: true, detail: 'Connected to Passwork', durationMs: 12 };
           }
-          if (provider.type === 'keepassxc' && !(provider.savedCredentials ?? []).includes('associationKey')) return { providerId: id, ok: false, kind: 'not_authenticated', message: `${id}: Kurlo is not connected to KeePassXC: click Connect to KeePassXC`, durationMs: 3 };
-          const detail = provider.type === 'keepassxc' ? 'Connected to KeePassXC 2.7.10 as kurlo laptop' : provider.type === 'vault' ? 'token valid' : provider.type.startsWith('aws') ? `Credentials from profile ${String(provider.config?.profile ?? 'default')}` : provider.type === '1password' ? 'Signed in with the op CLI' : 'Credentials found';
+          if (provider.type === 'keepassxc' && !(provider.savedCredentials ?? []).includes('associationKey')) return { providerId: id, ok: false, kind: 'not_authenticated', message: `${id}: Pirlo is not connected to KeePassXC: click Connect to KeePassXC`, durationMs: 3 };
+          const detail = provider.type === 'keepassxc' ? 'Connected to KeePassXC 2.7.10 as pirlo laptop' : provider.type === 'vault' ? 'token valid' : provider.type.startsWith('aws') ? `Credentials from profile ${String(provider.config?.profile ?? 'default')}` : provider.type === '1password' ? 'Signed in with the op CLI' : 'Credentials found';
           return { providerId: id, ok: true, detail, ...(provider.type === 'vault' ? { policies: ['default', 'payments-read'], expiresInSeconds: 7200 } : {}), durationMs: 12 };
         },
         TestSecretRef: async (_workspaceId: string, ref: { provider: string; path: string; field?: string }) => {
@@ -188,7 +188,7 @@ export async function installSecretProviderBridge(page: Page, initial: { provide
           const provider = find(id);
           if (!provider || provider.type !== 'keepassxc') return { providerId: id, ok: false, kind: 'invalid_ref', message: `${id} does not connect this way`, durationMs: 2 };
           provider.savedCredentials = ['associationId', 'associationKey'];
-          return { providerId: id, ok: true, detail: 'Connected to KeePassXC as kurlo laptop', durationMs: 900 };
+          return { providerId: id, ok: true, detail: 'Connected to KeePassXC as pirlo laptop', durationMs: 900 };
         },
         ForgetSecretProviderCredentials: async (_workspaceId: string, id: string) => {
           state.calls.push(`forget:${id}`);

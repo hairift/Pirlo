@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	logFileName      = "kurlo.log"
+	logFileName      = "pirlo.log"
 	logMaxBytes      = 1 << 20
 	logRotatedSuffix = ".1"
 )
@@ -141,9 +141,9 @@ func InstallLogFile() (string, error) {
 
 	log.SetFlags(log.LstdFlags | log.Lmsgprefix)
 	log.SetOutput(io.MultiWriter(os.Stderr, writer))
-	log.Printf("kurlo: %s starting", VersionLine())
+	log.Printf("pirlo: %s starting", VersionLine())
 	if crashErr != nil {
-		log.Printf("kurlo: crashes will not reach the log: %v", crashErr)
+		log.Printf("pirlo: crashes will not reach the log: %v", crashErr)
 	}
 	return path, nil
 }

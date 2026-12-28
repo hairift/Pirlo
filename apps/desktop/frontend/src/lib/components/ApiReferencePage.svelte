@@ -94,8 +94,8 @@
     if (contentEl) contentEl.scrollTop = 0;
   });
 
-  const navWidthKey = 'kurlo.apiReference.navWidth.v1';
-  const asideWidthKey = 'kurlo.apiReference.asideWidth.v1';
+  const navWidthKey = 'pirlo.apiReference.navWidth.v1';
+  const asideWidthKey = 'pirlo.apiReference.asideWidth.v1';
   let navWidth = $state(readWidth(navWidthKey, 13, 36, 18));
   let asideWidth = $state(readWidth(asideWidthKey, 14, 40, 19));
   let navResizing = $state(false);
@@ -536,7 +536,7 @@
                   <button class="btn btn-ghost apiref-request" type="button" onclick={() => linked.openapi?.spec === spec?.id ? vm.openOpenApiSettings(linked.id) : vm.openCollectionSettings(linked.id)}><MenuIcon name="collection" />{linked.name}</button>
                 {/each}
               {:else if model.operations.length && !callable}
-                <p class="apiref-muted">Kurlo has no requests for this protocol, so the spec is here to read.</p>
+                <p class="apiref-muted">Pirlo has no requests for this protocol, so the spec is here to read.</p>
               {:else if model.operations.length}
                 <p class="apiref-muted">No collection uses this spec yet.</p>
                 <button class="btn btn-secondary" type="button" onclick={() => spec && vm.createCollectionFromApiSpec(spec.id)} disabled={vm.workspaceBlocked}>Create collection from spec</button>

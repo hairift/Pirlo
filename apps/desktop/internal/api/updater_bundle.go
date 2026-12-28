@@ -15,13 +15,13 @@ import (
 
 const (
 	bundleManifestKey   = "darwin-universal-app"
-	bundleArchiveName   = "kurlo-darwin-universal.app.zip"
+	bundleArchiveName   = "pirlo-darwin-universal.app.zip"
 	bundleRepairTimeout = 5 * time.Minute
 	lsregisterPath      = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 )
 
 var (
-	errUpdateBundleInvalid  = errors.New("update bundle is not a Kurlo application")
+	errUpdateBundleInvalid  = errors.New("update bundle is not a Pirlo application")
 	errUpdateBundleMismatch = errors.New("update bundle carries a different version")
 )
 
@@ -62,7 +62,7 @@ func updatePlatformKeys(goos, bundlePath, appImagePath, platform string) []strin
 }
 
 func applyBundleUpdate(archivePath, bundlePath, expectedVersion string) error {
-	stage, err := os.MkdirTemp(bundlePath, ".kurlo-update-")
+	stage, err := os.MkdirTemp(bundlePath, ".pirlo-update-")
 	if err != nil {
 		return err
 	}
@@ -196,7 +196,7 @@ func repairStaleBundle(ctx context.Context) error {
 	if err := applyBundleUpdate(archive, bundle, current); err != nil {
 		return err
 	}
-	log.Printf("kurlo: refreshed the app bundle from %s to %s", installed, current)
+	log.Printf("pirlo: refreshed the app bundle from %s to %s", installed, current)
 	return nil
 }
 
@@ -208,7 +208,7 @@ func repairStaleBundleInBackground(ctx context.Context) {
 		repairCtx, cancel := context.WithTimeout(updateBaseContext(ctx), bundleRepairTimeout)
 		defer cancel()
 		if err := repairStaleBundle(repairCtx); err != nil {
-			log.Printf("kurlo: could not refresh the app bundle: %v", err)
+			log.Printf("pirlo: could not refresh the app bundle: %v", err)
 		}
 	}()
 }

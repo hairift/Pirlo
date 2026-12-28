@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -62,14 +62,14 @@ func (s *mcpServer) toolDiagnoseLastFailure(_ context.Context, arguments json.Ra
 		return nil, err
 	}
 	if len(history.entries) == 0 {
-		return nil, fmt.Errorf("Kurlo's history is empty: nothing has been sent from the app on this machine yet")
+		return nil, fmt.Errorf("Pirlo's history is empty: nothing has been sent from the app on this machine yet")
 	}
 	entry, resp, found, err := mcpFindFailure(history, args.Entry)
 	if err != nil {
 		return nil, err
 	}
 	if !found {
-		return nil, fmt.Errorf("none of the last %d requests sent from Kurlo failed: every one got a 1xx-3xx status and passed its tests", min(len(history.entries), mcpDiagnoseScanEntries))
+		return nil, fmt.Errorf("none of the last %d requests sent from Pirlo failed: every one got a 1xx-3xx status and passed its tests", min(len(history.entries), mcpDiagnoseScanEntries))
 	}
 
 	ws, err := s.loadWorkspace()
@@ -336,7 +336,7 @@ func mcpDiagnosisHints(d mcpDiagnosis, req cliSavedRequest, resp *model.HttpResp
 	case status == 401:
 		switch {
 		case len(inAuth) > 0:
-			add("The server wants credentials and the auth uses %s, which nothing sets in %s. Run the login request first so its script sets it, or set it in Kurlo.", mcpJoinVariables(inAuth), env)
+			add("The server wants credentials and the auth uses %s, which nothing sets in %s. Run the login request first so its script sets it, or set it in Pirlo.", mcpJoinVariables(inAuth), env)
 		case !mcpSendsCredentials(req):
 			add("The server wants credentials and the request sends none: set auth on the request or its collection.")
 		default:
@@ -497,7 +497,7 @@ func mcpDiagnoseTool() map[string]any {
 	return map[string]any{
 		"name":  "diagnose_last_failure",
 		"title": "Diagnose a failed request",
-		"description": "Explain why a request sent from the Kurlo app failed. Without entry it takes the most recent request that got no response, a 4xx or 5xx status, or failing tests. " +
+		"description": "Explain why a request sent from the Pirlo app failed. Without entry it takes the most recent request that got no response, a 4xx or 5xx status, or failing tests. " +
 			"Returns the status, error, failed tests, the {{variables}} nothing sets, how the response differs from the saved example, and hints for the likely cause. Secrets are masked.",
 		"inputSchema": map[string]any{
 			"type": "object",

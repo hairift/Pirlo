@@ -106,7 +106,7 @@ type PreferencesHost = {
   setUiScale: (scale: number) => void;
 };
 
-const SETTINGS_STORAGE_KEY = 'kurlo.request.settings.v1';
+const SETTINGS_STORAGE_KEY = 'pirlo.request.settings.v1';
 
 export function storableRequestSettings<T extends Partial<RequestSettings>>(settings: T): Omit<T, 'clientKeyPassword' | 'schemaRegistryPassword'> {
   const copy = { ...settings };
@@ -122,9 +122,9 @@ export function defaultRequestSettings(): RequestSettings {
     return { ...DEFAULT_REQUEST_SETTINGS };
   }
 }
-const SHORTCUT_STORAGE_KEY = 'kurlo.shortcuts.v1';
-const AUTOSAVE_STORAGE_KEY = 'kurlo.autosave.v1';
-const PROXY_STORAGE_KEY = 'kurlo.proxy.v1';
+const SHORTCUT_STORAGE_KEY = 'pirlo.shortcuts.v1';
+const AUTOSAVE_STORAGE_KEY = 'pirlo.autosave.v1';
+const PROXY_STORAGE_KEY = 'pirlo.proxy.v1';
 
 export function shortcutPlatform(runtime = ''): string {
   const fromRuntime = runtime.split('/')[0];

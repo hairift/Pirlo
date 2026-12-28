@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	grpcTest "google.golang.org/grpc/interop/grpc_testing"

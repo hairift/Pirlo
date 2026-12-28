@@ -9,7 +9,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-const beforeQuitEvent = "kurlo:before-quit"
+const beforeQuitEvent = "pirlo:before-quit"
 
 const defaultQuitAckTimeout = 5 * time.Second
 
@@ -63,7 +63,7 @@ func (g *quitGate) quitIfUnacknowledged(ctx context.Context, attempt uint64, tim
 	g.allow = true
 	g.pending = false
 	g.mu.Unlock()
-	log.Printf("kurlo: the window did not answer the quit request within %s; quitting without it", timeout)
+	log.Printf("pirlo: the window did not answer the quit request within %s; quitting without it", timeout)
 	g.quit(ctx)
 }
 

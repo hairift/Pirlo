@@ -13,15 +13,15 @@ import (
 	"syscall"
 	"text/tabwriter"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/loadtest"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/loadtest"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 const loadCLIUsage = `Usage:
-  kurlo load list [--workspace .] [--collection NAME]
-  kurlo load export <test> [--workspace .] [--collection NAME] [-o file.k6.js | --dir out/] [--inline-secrets]
-  kurlo load run <test> [--workspace .] [--collection NAME] [--env NAME] [--env-file FILE] [--k6 PATH]
+  pirlo load list [--workspace .] [--collection NAME]
+  pirlo load export <test> [--workspace .] [--collection NAME] [-o file.k6.js | --dir out/] [--inline-secrets]
+  pirlo load run <test> [--workspace .] [--collection NAME] [--env NAME] [--env-file FILE] [--k6 PATH]
                        [--json summary.json] [--report report.html] [--allow-secret-commands]
 
 <test> is a load-test name, ID or YAML path inside the workspace.
@@ -64,9 +64,9 @@ func parseLoadCLIArgs(args []string, stderr io.Writer) (loadCLIOptions, error) {
 	if opts.command != "list" && opts.command != "export" && opts.command != "run" {
 		return opts, fmt.Errorf("unknown load subcommand %q (use list, export or run)", opts.command)
 	}
-	fs := flag.NewFlagSet("kurlo load "+opts.command, flag.ContinueOnError)
+	fs := flag.NewFlagSet("pirlo load "+opts.command, flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	fs.StringVar(&opts.workspace, "workspace", ".", "directory containing kurlo.yml")
+	fs.StringVar(&opts.workspace, "workspace", ".", "directory containing pirlo.yml")
 	fs.StringVar(&opts.collection, "collection", "", "collection name or ID")
 	if opts.command != "list" {
 		fs.StringVar(&opts.environment, "env", "", "environment name (defaults to the test's saved environment)")
@@ -153,11 +153,11 @@ func runLoadCLI(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		return 0
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "kurlo load:", err)
+		fmt.Fprintln(stderr, "pirlo load:", err)
 		return 2
 	}
 	fail := func(err error) int {
-		fmt.Fprintln(stderr, "kurlo load:", err)
+		fmt.Fprintln(stderr, "pirlo load:", err)
 		return 1
 	}
 	root, err := filepath.Abs(opts.workspace)
@@ -270,7 +270,7 @@ func selectCLILoadTest(root, selector string, entries []cliLoadTest) (cliLoadTes
 	if len(matches) > 1 {
 		return cliLoadTest{}, fmt.Errorf("load test %q is ambiguous; use --collection, a unique ID or a YAML path", selector)
 	}
-	return cliLoadTest{}, fmt.Errorf("load test %q not found; use kurlo load list --workspace %q", selector, root)
+	return cliLoadTest{}, fmt.Errorf("load test %q not found; use pirlo load list --workspace %q", selector, root)
 }
 
 func buildCLILoadPlan(root string, opts loadCLIOptions, entry cliLoadTest, requests []cliSavedRequest, environments []cliEnvironment) (loadtest.Plan, error) {

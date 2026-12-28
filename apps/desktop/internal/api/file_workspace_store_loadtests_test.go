@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const checkoutLoadTest = `{
@@ -74,7 +74,7 @@ func TestLoadTestsRoundTripThroughWorkspace(t *testing.T) {
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 
@@ -105,7 +105,7 @@ func TestLoadTestsRoundTripThroughWorkspace(t *testing.T) {
 		t.Errorf("load tests must not be written inline in the collection file:\n%s", collectionYAML)
 	}
 
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -132,10 +132,10 @@ func TestLoadTestsKeepTheirOrder(t *testing.T) {
     {"id":"lt-z","name":"Zebra","filesystemName":"Zebra","scenarios":[],"settings":{}},
     {"id":"lt-a","name":"Alpha","filesystemName":"Alpha","scenarios":[],"settings":{}}
   ]`
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, tests)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, tests)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	payload, err := loadKurloStorePayload(localPath, workspaceRoot)
+	payload, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -151,16 +151,16 @@ func TestDeletedLoadTestFileIsRemoved(t *testing.T) {
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "[]")); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "[]")); err != nil {
 		t.Fatalf("save without load tests: %v", err)
 	}
 	if _, err := os.Stat(loadTestDirFor(workspaceRoot)); !os.IsNotExist(err) {
 		t.Fatalf("deleting the last load test should remove its file and folder, stat err = %v", err)
 	}
-	payload, err := loadKurloStorePayload(localPath, workspaceRoot)
+	payload, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -179,7 +179,7 @@ func TestLoadTestNamesDifferingOnlyInCaseGetSeparateFiles(t *testing.T) {
     {"id":"lt-1","name":"Smoke","filesystemName":"Smoke","scenarios":[],"settings":{}},
     {"id":"lt-2","name":"smoke","filesystemName":"smoke","scenarios":[],"settings":{}}
   ]`
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, tests)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, tests)); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 	entries, err := os.ReadDir(loadTestDirFor(workspaceRoot))
@@ -213,13 +213,13 @@ func TestBrokenLoadTestFileIsReportedNotFatal(t *testing.T) {
 			dir := t.TempDir()
 			localPath := filepath.Join(dir, "requests.json")
 			workspaceRoot := filepath.Join(dir, "workspaces-root")
-			if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
+			if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
 				t.Fatalf("save: %v", err)
 			}
 			if err := os.WriteFile(filepath.Join(loadTestDirFor(workspaceRoot), "Broken.yml"), []byte(content), 0644); err != nil {
 				t.Fatal(err)
 			}
-			payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+			payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 			if err != nil {
 				t.Fatalf("a broken load test must not stop the workspace from loading: %v", err)
 			}
@@ -240,7 +240,7 @@ func TestLoadTestFolderWithoutCollectionFileIsReported(t *testing.T) {
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces-root")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 	collectionDir := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core")
@@ -253,14 +253,14 @@ func TestLoadTestFolderWithoutCollectionFileIsReported(t *testing.T) {
 	if err := os.Remove(filepath.Join(collectionDir, "collection.yml")); err != nil {
 		t.Fatal(err)
 	}
-	_, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	_, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "collection.yml is missing") {
 		t.Fatalf("load tests left without their collection file must be reported, got %+v", diagnostics)
 	}
-	if err := saveKurloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err == nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, loadTestStorePayload(t, "["+checkoutLoadTest+"]")); err == nil {
 		t.Fatal("a save must not recreate the missing collection file over its load tests")
 	}
 	if _, err := os.Stat(filepath.Join(collectionDir, "collection.yml")); !os.IsNotExist(err) {

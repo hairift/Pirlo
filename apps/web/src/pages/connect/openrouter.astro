@@ -2,7 +2,7 @@
 import SiteLayout from '../../components/SiteLayout.astro';
 ---
 
-<SiteLayout title="Connecting Kurlo to OpenRouter" description="Finishing the OpenRouter sign-in for the Kurlo desktop app." noindex overlay={false}>
+<SiteLayout title="Connecting Pirlo to OpenRouter" description="Finishing the OpenRouter sign-in for the Pirlo desktop app." noindex overlay={false}>
   <section class="k-connect" aria-live="polite">
     <div class="k-connect-card">
       <div class="k-connect-logos" aria-hidden="true">
@@ -10,9 +10,9 @@ import SiteLayout from '../../components/SiteLayout.astro';
         <span class="k-connect-dots"><i></i><i></i><i></i></span>
         <span class="k-connect-logo k-connect-logo-or">OR</span>
       </div>
-      <h1 data-connect-title>Connecting Kurlo to OpenRouter</h1>
-      <p data-connect-detail>Handing the sign-in back to the Kurlo app on this computer…</p>
-      <a class="k-btn k-btn-solid k-connect-btn" data-connect-link hidden>Return to Kurlo</a>
+      <h1 data-connect-title>Connecting Pirlo to OpenRouter</h1>
+      <p data-connect-detail>Handing the sign-in back to the Pirlo app on this computer…</p>
+      <a class="k-btn k-btn-solid k-connect-btn" data-connect-link hidden>Return to Pirlo</a>
       <p class="k-connect-note">Your key is created by OpenRouter and stays on this computer. This page never sees it.</p>
     </div>
   </section>
@@ -30,7 +30,7 @@ import SiteLayout from '../../components/SiteLayout.astro';
     var port = match ? Number(match[1]) : 0;
     if (!code || !match || port < 1024 || port > 65535) {
       title.textContent = 'This sign-in link is incomplete';
-      detail.textContent = 'Go back to Kurlo and click Connect OpenRouter again.';
+      detail.textContent = 'Go back to Pirlo and click Connect OpenRouter again.';
       return;
     }
     var target = 'http://127.0.0.1:' + port + '/callback?' + new URLSearchParams({ code: code, state: state }).toString();
@@ -38,7 +38,7 @@ import SiteLayout from '../../components/SiteLayout.astro';
     link.href = target;
     link.hidden = false;
     window.setTimeout(function () {
-      detail.textContent = 'If Kurlo did not open, click Return to Kurlo. The sign-in works for ten minutes.';
+      detail.textContent = 'If Pirlo did not open, click Return to Pirlo. The sign-in works for ten minutes.';
     }, 2500);
     window.location.replace(target);
   })();

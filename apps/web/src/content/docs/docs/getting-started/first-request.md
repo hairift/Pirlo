@@ -10,13 +10,13 @@ This walkthrough takes about five minutes. By the end you'll have:
 3. An environment with a base URL variable.
 4. A test script asserting the response.
 
-On a new profile, the **Welcome to Kurlo** screen opens with the sidebar hidden. Paste a URL or a cURL command into its field and press `Enter`: Kurlo sends it and opens the editor with the response. Submit the field empty to open a blank request instead. Below the field, **Import a collection** accepts Postman, Insomnia, Bruno, OpenAPI, AsyncAPI, WSDL, HAR and `.http` files, and you can also drop a file into the window. **Try an example** opens a `GET https://httpbin.org/get` draft without sending it, and **Let an agent help** opens the agent settings. **Open a folder** opens an existing workspace folder. Press `Esc` or choose **Skip for now** to dismiss the screen, and reopen it later with `Cmd/Ctrl K` → **Welcome screen**.
+On a new profile, the **Welcome to Pirlo** screen opens with the sidebar hidden. Paste a URL or a cURL command into its field and press `Enter`: Pirlo sends it and opens the editor with the response. Submit the field empty to open a blank request instead. Below the field, **Import a collection** accepts Postman, Insomnia, Bruno, OpenAPI, AsyncAPI, WSDL, HAR and `.http` files, and you can also drop a file into the window. **Try an example** opens a `GET https://httpbin.org/get` draft without sending it, and **Let an agent help** opens the agent settings. **Open a folder** opens an existing workspace folder. Press `Esc` or choose **Skip for now** to dismiss the screen, and reopen it later with `Cmd/Ctrl K` → **Welcome screen**.
 
 ![Welcome screen with a URL and cURL field, import, example and agent options](../../../../assets/screenshots/welcome.png)
 
 ## 1. Open your workspace
 
-On first launch, Kurlo creates **My Workspace** with a collection called **Requests**. Use it for this walkthrough. You can rename the workspace or create another one from the workspace switcher in the top-left.
+On first launch, Pirlo creates **My Workspace** with a collection called **Requests**. Use it for this walkthrough. You can rename the workspace or create another one from the workspace switcher in the top-left.
 
 ## 2. Send an ad-hoc request
 
@@ -34,7 +34,7 @@ The response panel shows the JSON body with syntax highlighting, response header
 
 The URL bar is always one line high. A URL longer than the bar scrolls sideways as you type or move the cursor with the arrow keys, `Home`, and `End`.
 
-> <span id="bulk-edit"></span>Tip: you can paste a `curl ...` command into the URL field — Kurlo parses the method, headers, params, and body automatically. To edit many params or headers at once as `key:value` text, use [Bulk edit](/docs/guides/workspaces/search/#bulk-edit-key-value-tables).
+> <span id="bulk-edit"></span>Tip: you can paste a `curl ...` command into the URL field — Pirlo parses the method, headers, params, and body automatically. To edit many params or headers at once as `key:value` text, use [Bulk edit](/docs/guides/workspaces/search/#bulk-edit-key-value-tables).
 
 ## 3. Save it to a collection
 

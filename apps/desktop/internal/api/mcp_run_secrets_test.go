@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
 )
 
 func TestMCPRunCollectionKeepsSecretListBounded(t *testing.T) {

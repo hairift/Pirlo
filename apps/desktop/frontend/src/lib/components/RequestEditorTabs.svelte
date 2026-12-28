@@ -87,7 +87,7 @@
     exampleCount,
     eventCount: activeCount(vm.sioEvents),
     topicCount: vm.mqtt.topics.filter(topic => topic.enabled && topic.name.trim()).length,
-    toolCount: vm.aiToolRequestIds.length + (vm.aiKurloTools ? 1 : 0),
+    toolCount: vm.aiToolRequestIds.length + (vm.aiPirloTools ? 1 : 0),
     grpcMethodSelected: Boolean(vm.grpcMethod),
     willEnabled: vm.mqtt.will.enabled,
     propertyCount: amqpPropertyCount(vm.amqp),

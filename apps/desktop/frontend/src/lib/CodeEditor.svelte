@@ -146,7 +146,7 @@
     }
   });
 
-  function kurloTheme() {
+  function pirloTheme() {
     return EditorView.theme({
     '&': {
       backgroundColor: 'transparent',
@@ -255,7 +255,7 @@
       fontSize: 'var(--text-caption)',
       opacity: '1',
     },
-    '.cm-kurlo-issue-badge': {
+    '.cm-pirlo-issue-badge': {
       position: 'absolute',
       right: 'var(--space-3)',
       bottom: 'var(--space-2)',
@@ -265,7 +265,7 @@
       maxWidth: 'calc(100% - var(--space-6))',
       pointerEvents: 'none',
     },
-    '.cm-kurlo-issue': {
+    '.cm-pirlo-issue': {
       display: 'flex',
       alignItems: 'baseline',
       gap: 'var(--space-2)',
@@ -287,8 +287,8 @@
       WebkitUserSelect: 'none',
       userSelect: 'none',
     },
-    '.cm-kurlo-issue[hidden]': { display: 'none' },
-    '.cm-kurlo-issue-announcer': {
+    '.cm-pirlo-issue[hidden]': { display: 'none' },
+    '.cm-pirlo-issue-announcer': {
       position: 'absolute',
       width: '1px',
       height: '1px',
@@ -296,12 +296,12 @@
       clipPath: 'inset(50%)',
       whiteSpace: 'nowrap',
     },
-    '.cm-kurlo-issue:hover': { background: 'color-mix(in srgb, var(--danger) 14%, var(--surface))' },
-    '.cm-kurlo-issue:focus-visible': { outline: 'var(--focus-outline)', outlineOffset: '-2px' },
-    '.cm-kurlo-issue.warning': { borderColor: 'color-mix(in srgb, var(--warning) 45%, var(--border))', background: 'color-mix(in srgb, var(--warning) 10%, var(--surface))', color: 'var(--text)' },
-    '.cm-kurlo-issue-line-label': { flexShrink: '0', fontWeight: 'var(--weight-medium)' },
-    '.cm-kurlo-issue-message': { minWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-    '.cm-lineNumbers .cm-gutterElement.cm-kurlo-issue-line': {
+    '.cm-pirlo-issue:hover': { background: 'color-mix(in srgb, var(--danger) 14%, var(--surface))' },
+    '.cm-pirlo-issue:focus-visible': { outline: 'var(--focus-outline)', outlineOffset: '-2px' },
+    '.cm-pirlo-issue.warning': { borderColor: 'color-mix(in srgb, var(--warning) 45%, var(--border))', background: 'color-mix(in srgb, var(--warning) 10%, var(--surface))', color: 'var(--text)' },
+    '.cm-pirlo-issue-line-label': { flexShrink: '0', fontWeight: 'var(--weight-medium)' },
+    '.cm-pirlo-issue-message': { minWidth: '0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+    '.cm-lineNumbers .cm-gutterElement.cm-pirlo-issue-line': {
       color: 'var(--danger)',
       fontWeight: 'var(--weight-semibold)',
       boxShadow: 'inset 2px 0 0 var(--danger)',
@@ -316,7 +316,7 @@
     });
   }
 
-  const kurloHighlight = syntaxHighlighting(HighlightStyle.define([
+  const pirloHighlight = syntaxHighlighting(HighlightStyle.define([
     { tag: tags.keyword,                  color: 'var(--syn-bool)', fontWeight: 'bold' },
     { tag: tags.controlKeyword,           color: 'var(--syn-bool)', fontWeight: 'bold' },
     { tag: tags.string,                   color: 'var(--syn-str)' },
@@ -495,7 +495,7 @@
 
   function commentedLineDecorations(view: EditorView) {
     const builder = new RangeSetBuilder<Decoration>();
-    const lineDecoration = Decoration.line({ class: 'cm-kurlo-commented-line' });
+    const lineDecoration = Decoration.line({ class: 'cm-pirlo-commented-line' });
     const { doc } = view.state;
     const { from, to } = view.viewport;
     const lastLine = doc.lineAt(to).number;
@@ -683,7 +683,7 @@
     return null;
   }
 
-  async function kurloDiagnostics(view: EditorView): Promise<Diagnostic[]> {
+  async function pirloDiagnostics(view: EditorView): Promise<Diagnostic[]> {
     const docLen = view.state.doc.length;
     const text = view.state.doc.toString();
     let issue = computeIssue(text);
@@ -714,7 +714,7 @@
     }];
   }
 
-  const kurloLinter = linter(kurloDiagnostics, {
+  const pirloLinter = linter(pirloDiagnostics, {
     delay: 300,
     tooltipFilter: () => null as unknown as Diagnostic[],
   });
@@ -735,7 +735,7 @@
   });
 
   class IssueLineMarker extends GutterMarker {
-    elementClass = 'cm-kurlo-issue-line';
+    elementClass = 'cm-pirlo-issue-line';
   }
   const issueLineMarker = new IssueLineMarker();
 
@@ -769,18 +769,18 @@
     constructor(badgeView: EditorView) {
       this.badgeView = badgeView;
       this.dom = document.createElement('div');
-      this.dom.className = 'cm-kurlo-issue-badge';
+      this.dom.className = 'cm-pirlo-issue-badge';
       this.announcer = document.createElement('span');
-      this.announcer.className = 'cm-kurlo-issue-announcer';
+      this.announcer.className = 'cm-pirlo-issue-announcer';
       this.announcer.setAttribute('aria-live', 'polite');
       this.button = document.createElement('button');
       this.button.type = 'button';
-      this.button.className = 'cm-kurlo-issue';
+      this.button.className = 'cm-pirlo-issue';
       this.button.hidden = true;
       this.line = document.createElement('span');
-      this.line.className = 'cm-kurlo-issue-line-label';
+      this.line.className = 'cm-pirlo-issue-line-label';
       this.message = document.createElement('span');
-      this.message.className = 'cm-kurlo-issue-message';
+      this.message.className = 'cm-pirlo-issue-message';
       this.button.append(this.line, this.message);
       this.button.addEventListener('mousedown', event => event.preventDefault());
       this.button.addEventListener('click', () => jumpToIssue(this.badgeView));
@@ -861,7 +861,7 @@
     }
   });
 
-  const kurloLintTooltip = hoverTooltip((hoverView, pos, side) => {
+  const pirloLintTooltip = hoverTooltip((hoverView, pos, side) => {
     const found: Diagnostic[] = [];
     let start = -1;
     let end = -1;
@@ -1023,8 +1023,8 @@
       commentDecorationPlugin,
       missingVariablePlugin,
       ghostExtension,
-      kurloLinter,
-      kurloLintTooltip,
+      pirloLinter,
+      pirloLintTooltip,
       !readonly && (!completionSource || includeVariableCompletions) ? variableHoverTooltip : [],
       keepCursorOutOfFolds,
       keepFocusOnFoldClick,
@@ -1043,8 +1043,8 @@
       ]),
       placeholderCompartment.of(singleLinePlaceholder ? cmPlaceholder(singleLinePlaceholder) : []),
       languageCompartment.of(immediateLangExtension(lang)),
-      kurloTheme(),
-      kurloHighlight,
+      pirloTheme(),
+      pirloHighlight,
       EditorState.readOnly.of(readonly),
       ...(maxLength > 0 ? [maxLengthFilter(maxLength)] : []),
       EditorView.updateListener.of(update => {
@@ -1256,8 +1256,8 @@
   :global(.cm-wrap .cm-editor.cm-focused) {
     outline: none;
   }
-  :global(.cm-wrap .cm-kurlo-commented-line),
-  :global(.cm-wrap .cm-kurlo-commented-line span) {
+  :global(.cm-wrap .cm-pirlo-commented-line),
+  :global(.cm-wrap .cm-pirlo-commented-line span) {
     color: var(--text-3) !important;
   }
   :global(.cm-wrap .cm-variable-missing) {

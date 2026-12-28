@@ -1,6 +1,6 @@
 ---
 title: "Variables and data files"
-description: "Pass environments, variable files and data files to kurlo run, and see which value wins."
+description: "Pass environments, variable files and data files to pirlo run, and see which value wins."
 ---
 
 Pass the values a run needs from outside the workspace, such as the target server and the tokens, and run requests once per row of a data file.
@@ -28,7 +28,7 @@ Secrets are the reason `--var` and `--env-file` exist: keep them out of the comm
 A password, token or key typed straight into **Auth** stays on the device where you entered it, so a run cannot read it. The request then fails before it is sent, and the error names the field. Use a `{{variable}}` in **Auth** and pass its value to the run.
 
 ```bash
-kurlo run . --env CI --var authToken="$API_TOKEN" --env-file .ci.env
+pirlo run . --env CI --var authToken="$API_TOKEN" --env-file .ci.env
 ```
 
 ## Data-driven runs
@@ -36,7 +36,7 @@ kurlo run . --env CI --var authToken="$API_TOKEN" --env-file .ci.env
 Point `--data` at a CSV or JSON file to run the selected requests once per row. Each row's columns become variables for that iteration, and the row is also readable in scripts as `pm.iterationData.get("column")` — the same as Postman/Newman.
 
 ```bash
-kurlo run . --env CI --data users.csv
+pirlo run . --env CI --data users.csv
 ```
 
 ```

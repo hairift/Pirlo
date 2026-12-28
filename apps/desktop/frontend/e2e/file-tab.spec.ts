@@ -4,14 +4,14 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { SavedRequest } from '../src/lib/types/models';
 import type { RequestFileYAMLResult } from '../src/lib/wire';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { chooseRequestSection, chooseRequestType, clickTabClose, collectionRow, fillCodeEditor } from './support/actions';
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 import { captureDocsScreenshot } from './support/screenshots';
 
 const requests: SavedRequest[] = [
-  { id: 'file-one', name: 'One', collectionId: 'file-collection', collection: 'Core API', requestType: 'http', method: 'GET', url: 'https://one.kurlo.test' } as SavedRequest,
-  { id: 'file-two', name: 'Two', collectionId: 'file-collection', collection: 'Core API', requestType: 'http', method: 'GET', url: 'https://two.kurlo.test' } as SavedRequest,
+  { id: 'file-one', name: 'One', collectionId: 'file-collection', collection: 'Core API', requestType: 'http', method: 'GET', url: 'https://one.pirlo.test' } as SavedRequest,
+  { id: 'file-two', name: 'Two', collectionId: 'file-collection', collection: 'Core API', requestType: 'http', method: 'GET', url: 'https://two.pirlo.test' } as SavedRequest,
 ];
 
 type RequestFileResult = Partial<RequestFileYAMLResult>;
@@ -49,7 +49,7 @@ function starterStore(activeId = 'file-one', withRequests = true) {
 
 async function installRequestFileBridge(page: Page, conflicts: string[] = [], lineEnding = '\n') {
   await page.addInitScript(({ conflictIds, fileLineEnding }) => {
-    const state = window.__kurloE2E as RequestFileE2EState;
+    const state = window.__pirloE2E as RequestFileE2EState;
     const app = (window as unknown as E2EWindow).go.api.App as unknown as RequestFileApi;
     const loadWorkspace = app.LoadWorkspace;
     const disk = new Map<string, { path: string; content: string; revision: string }>();
@@ -131,7 +131,7 @@ async function installRequestFileBridge(page: Page, conflicts: string[] = [], li
       if (content.includes('url: [')) return failure(id, 'Invalid YAML', { path: file.path, line: 6 });
       if (state.requestFileConflicts?.includes(id)) {
         state.requestFileConflicts = state.requestFileConflicts.filter(item => item !== id);
-        file.content = content.replace(/url:.*$/m, 'url: https://external.kurlo.test');
+        file.content = content.replace(/url:.*$/m, 'url: https://external.pirlo.test');
         file.revision = 'r2';
         return failure(id, 'File changed outside the editor', { path: file.path, content: file.content, revision: file.revision, conflict: true });
       }
@@ -154,7 +154,7 @@ async function installRequestFileBridge(page: Page, conflicts: string[] = [], li
 }
 
 async function openSeededFileTab(page: Page, conflicts: string[] = [], lineEnding = '\n') {
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     ...starterStore(),
   });
   await installRequestFileBridge(page, conflicts, lineEnding);
@@ -166,7 +166,7 @@ async function openSeededFileTab(page: Page, conflicts: string[] = [], lineEndin
 
 test('captures the File tab with a saved request YAML for the docs', async ({ page }) => {
   if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-  await installKurloBridge(page, '', 'darwin/e2e', false, starterStore());
+  await installPirloBridge(page, '', 'darwin/e2e', false, starterStore());
   await installRequestFileBridge(page);
   await page.addInitScript(() => {
     const app = (window as unknown as E2EWindow).go.api.App as unknown as RequestFileApi;
@@ -187,7 +187,7 @@ test('captures the File tab with a saved request YAML for the docs', async ({ pa
       '        - key: limit',
       '          value: "20"',
       '    requestType: http',
-      '    url: https://one.kurlo.test/users',
+      '    url: https://one.pirlo.test/users',
       '',
     ].join('\n');
     app.GetRequestFileYAML = async (_root, id) => ({ ok: true, id, path: 'workspaces/E2E-Workspace/collections/Core-API/requests/One.yml', content, revision: 'docs-r1' });
@@ -195,7 +195,7 @@ test('captures the File tab with a saved request YAML for the docs', async ({ pa
   await page.goto('/');
   await expect(page.locator('.request-composer')).toBeVisible();
   await chooseRequestSection(page, 'File');
-  await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toContainText('https://one.kurlo.test/users');
+  await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toContainText('https://one.pirlo.test/users');
   await expect(page.locator('.file-tab-saved')).toHaveText('Saved');
   const divider = page.getByRole('button', { name: 'Resize panels' });
   const box = await divider.boundingBox();
@@ -205,7 +205,7 @@ test('captures the File tab with a saved request YAML for the docs', async ({ pa
     await page.mouse.move(box.x + box.width / 2, box.y + 200, { steps: 5 });
     await page.mouse.up();
   }
-  await expect(page.getByTestId('request-file-editor').locator('.cm-line', { hasText: 'url: https://one.kurlo.test/users' })).toBeInViewport();
+  await expect(page.getByTestId('request-file-editor').locator('.cm-line', { hasText: 'url: https://one.pirlo.test/users' })).toBeInViewport();
   await captureDocsScreenshot(page, 'request-file-tab');
 });
 
@@ -225,7 +225,7 @@ test('places File before Settings in wide and compact tabs and wraps long tokens
   expect(compactOrder.indexOf('File')).toBe(compactOrder.indexOf('Settings') - 1);
   await shell.getByRole('option', { name: /File/ }).click();
 
-  const longToken = `https://wrapped.kurlo.test/${'x'.repeat(2400)}`;
+  const longToken = `https://wrapped.pirlo.test/${'x'.repeat(2400)}`;
   const content = `version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: ${longToken}\n`;
   await fillCodeEditor(page, 'request-file-editor', content);
   const scroller = page.getByTestId('request-file-editor').locator('.cm-scroller');
@@ -236,8 +236,8 @@ test('places File before Settings in wide and compact tabs and wraps long tokens
   }).toBeGreaterThan(24);
   await expect.poll(() => scroller.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(2);
   await page.locator('.file-tab').getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => (window.__kurloE2E as RequestFileE2EState).requestFileLastSaved?.content ?? '')).toBe(content.replace(/^ {2}/gm, '    ').replace(/\n/g, '\r\n'));
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-wrap-order-${test.info().project.name}.png`), animations: 'disabled' });
+  await expect.poll(() => page.evaluate(() => (window.__pirloE2E as RequestFileE2EState).requestFileLastSaved?.content ?? '')).toBe(content.replace(/^ {2}/gm, '    ').replace(/\n/g, '\r\n'));
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-wrap-order-${test.info().project.name}.png`), animations: 'disabled' });
 });
 
 test('clears reverted URL edits and keeps a formatted file clean before and after saving', async ({ page }) => {
@@ -262,7 +262,7 @@ test('clears reverted URL edits and keeps a formatted file clean before and afte
   await expect(save).toBeDisabled();
   await expect(revert).toBeDisabled();
   expect((await lines.allTextContents()).join('\n')).toBe(original);
-  expect(await page.evaluate(() => window.__kurloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(false);
+  expect(await page.evaluate(() => window.__pirloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(false);
   await chooseRequestSection(page, 'Params');
   await expect(file).toHaveCount(0);
   await chooseRequestSection(page, 'File');
@@ -270,8 +270,8 @@ test('clears reverted URL edits and keeps a formatted file clean before and afte
 
   const edited = '# keep my edit\n' + original.replace(/^ {4}/gm, '  ');
   await fillCodeEditor(page, 'request-file-editor', edited);
-  await url.fill('https://one.kurlo.test/x');
-  await url.fill('https://one.kurlo.test');
+  await url.fill('https://one.pirlo.test/x');
+  await url.fill('https://one.pirlo.test');
   await expect(revert).toBeEnabled();
   expect((await lines.allTextContents()).join('\n')).toBe(edited);
   await save.click();
@@ -284,20 +284,20 @@ test('clears reverted URL edits and keeps a formatted file clean before and afte
 });
 
 test('saves a newly created request file from the File tab and updates the request', async ({ page }, testInfo) => {
-  await installKurloBridge(page, '', 'darwin/e2e', false, starterStore('', false));
+  await installPirloBridge(page, '', 'darwin/e2e', false, starterStore('', false));
   await installRequestFileBridge(page);
   await page.goto('/');
   await collectionRow(page, 'Core API').getByLabel('Collection menu').click();
   await collectionRow(page, 'Core API').locator('.collection-menu').getByRole('button', { name: 'Add request' }).click();
   await chooseRequestType(page, 'HTTP Request');
   await page.getByLabel('Request name').fill('Created in editor');
-  await page.getByLabel('Request URL').fill('https://created.kurlo.test');
+  await page.getByLabel('Request URL').fill('https://created.pirlo.test');
   await chooseRequestSection(page, 'File');
   await page.getByRole('button', { name: 'Save request', exact: true }).click();
   const editor = page.getByTestId('request-file-editor').locator('.cm-content');
-  await expect(editor).toContainText('https://created.kurlo.test');
+  await expect(editor).toContainText('https://created.pirlo.test');
   const yaml = await editor.innerText();
-  await fillCodeEditor(page, 'request-file-editor', yaml.replace('https://created.kurlo.test', 'https://updated.kurlo.test'));
+  await fillCodeEditor(page, 'request-file-editor', yaml.replace('https://created.pirlo.test', 'https://updated.pirlo.test'));
   await page.keyboard.press('ControlOrMeta+f');
   const searchInput = page.getByRole('textbox', { name: 'Find', exact: true });
   await expect(searchInput).toBeFocused();
@@ -306,16 +306,16 @@ test('saves a newly created request file from the File tab and updates the reque
   await expect(page.getByRole('search', { name: 'Find in editor' })).toHaveCount(0);
   await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toBeFocused();
   await page.locator('.file-tab').getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(request => request.name === 'Created in editor')?.url)).toBe('https://updated.kurlo.test');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(true);
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-created-${testInfo.project.name}.png`), animations: 'disabled' });
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(request => request.name === 'Created in editor')?.url)).toBe('https://updated.pirlo.test');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(true);
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-created-${testInfo.project.name}.png`), animations: 'disabled' });
 });
 
 test('saves the file with Cmd+S and synchronizes its request fields', { tag: '@smoke' }, async ({ page }) => {
   await openSeededFileTab(page);
-  await fillCodeEditor(page, 'request-file-editor', 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://edited.kurlo.test\n');
+  await fillCodeEditor(page, 'request-file-editor', 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://edited.pirlo.test\n');
   await page.keyboard.press('Meta+S');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(request => request.id === 'file-one')?.url)).toBe('https://edited.kurlo.test');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(request => request.id === 'file-one')?.url)).toBe('https://edited.pirlo.test');
 });
 
 test('keeps the request bar and YAML in sync while editing URL, method, protocol, and gRPC fields', async ({ page }, testInfo) => {
@@ -326,21 +326,21 @@ test('keeps the request bar and YAML in sync while editing URL, method, protocol
   const methodLine = () => editor.locator('.cm-line').filter({ hasText: /^\s*method:/ });
   const url = page.getByLabel('Request URL');
   const method = page.getByRole('button', { name: 'Method and protocol' });
-  const startingYaml = 'version: 1\n# keep this comment\nrequest:\n  id: file-one\n  name: "One"\n  requestType: "http"\n  method: "GET"\n  url: "https://one.kurlo.test" # keep URL note\n';
+  const startingYaml = 'version: 1\n# keep this comment\nrequest:\n  id: file-one\n  name: "One"\n  requestType: "http"\n  method: "GET"\n  url: "https://one.pirlo.test" # keep URL note\n';
   await fillCodeEditor(page, 'request-file-editor', startingYaml);
-  await expect(url).toHaveValue('https://one.kurlo.test');
-  await url.fill('https://toolbar.kurlo.test/path');
-  await expect(urlLine()).toContainText('url: "https://toolbar.kurlo.test/path" # keep URL note');
+  await expect(url).toHaveValue('https://one.pirlo.test');
+  await url.fill('https://toolbar.pirlo.test/path');
+  await expect(urlLine()).toContainText('url: "https://toolbar.pirlo.test/path" # keep URL note');
   await method.click();
   await page.getByRole('option', { name: 'PATCH', exact: true }).click();
   await expect(methodLine()).toContainText('method: "PATCH"');
 
-  const editedFromFile = startingYaml.replace('https://one.kurlo.test', 'https://yaml.kurlo.test/next').replace('"GET"', '"PATCH"');
+  const editedFromFile = startingYaml.replace('https://one.pirlo.test', 'https://yaml.pirlo.test/next').replace('"GET"', '"PATCH"');
   await fillCodeEditor(page, 'request-file-editor', editedFromFile);
-  await expect(url).toHaveValue('https://yaml.kurlo.test/next');
+  await expect(url).toHaveValue('https://yaml.pirlo.test/next');
   await method.click();
   await page.getByRole('option', { name: 'DELETE', exact: true }).click();
-  await expect(urlLine()).toContainText('url: "https://yaml.kurlo.test/next" # keep URL note');
+  await expect(urlLine()).toContainText('url: "https://yaml.pirlo.test/next" # keep URL note');
   await expect(editor.locator('.cm-line').filter({ hasText: 'keep this comment' })).toContainText('# keep this comment');
   await expect(methodLine()).toContainText('method: "DELETE"');
 
@@ -351,7 +351,7 @@ test('keeps the request bar and YAML in sync while editing URL, method, protocol
   await fillCodeEditor(page, 'request-file-editor', editedFromFile.replace('"PATCH"', '"POST"').replace('requestType: "http"', 'requestType: "grpc"'));
   const target = page.getByLabel('gRPC target');
   const grpcMethod = page.getByLabel('gRPC method');
-  await expect(target).toHaveValue('https://yaml.kurlo.test/next');
+  await expect(target).toHaveValue('https://yaml.pirlo.test/next');
   await target.fill('localhost:50051');
   await grpcMethod.fill('/inventory.v1.Inventory/GetItem');
   await expect(editor.locator('.cm-line').filter({ hasText: 'requestType:' })).toContainText('requestType: "grpc"');
@@ -360,11 +360,11 @@ test('keeps the request bar and YAML in sync while editing URL, method, protocol
   await expect(editor.locator('.cm-line').filter({ hasText: 'grpcMethod:' })).toContainText('grpcMethod: "/inventory.v1.Inventory/GetItem"');
   await file.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const request = window.__kurloE2E.store.requests.find(item => item.id === 'file-one');
+    const request = window.__pirloE2E.store.requests.find(item => item.id === 'file-one');
     return [request?.name, request?.requestType, request?.method, request?.url].join('|');
   })).toBe('One|grpc|POST|localhost:50051');
-  await expect.poll(() => page.evaluate(() => (window.__kurloE2E as RequestFileE2EState).requestFileLastSaved?.content ?? '')).toContain('grpcMethod: "/inventory.v1.Inventory/GetItem"');
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-request-bar-sync-${testInfo.project.name}.png`), animations: 'disabled' });
+  await expect.poll(() => page.evaluate(() => (window.__pirloE2E as RequestFileE2EState).requestFileLastSaved?.content ?? '')).toContain('grpcMethod: "/inventory.v1.Inventory/GetItem"');
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-request-bar-sync-${testInfo.project.name}.png`), animations: 'disabled' });
 
   await target.fill('localhost:50052');
   await expect(urlLine()).toContainText('localhost:50052');
@@ -382,9 +382,9 @@ test('switches File to AI from YAML and reverts to HTTP', async ({ page }) => {
   const editor = page.getByTestId('request-file-editor');
   const file = page.locator('.file-tab');
   const protocol = page.getByRole('button', { name: 'Method and protocol' });
-  const yaml = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  requestType: "ai"\n  url: "https://one.kurlo.test"\n';
+  const yaml = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  requestType: "ai"\n  url: "https://one.pirlo.test"\n';
   await fillCodeEditor(page, 'request-file-editor', yaml);
-  await expect(page.getByLabel('Provider base URL')).toHaveValue('https://one.kurlo.test');
+  await expect(page.getByLabel('Provider base URL')).toHaveValue('https://one.pirlo.test');
 
   await page.getByRole('button', { name: 'Provider and model' }).click();
   const picker = page.getByRole('dialog', { name: 'Provider and model' });
@@ -402,7 +402,7 @@ test('switches File to AI from YAML and reverts to HTTP', async ({ page }) => {
 
   await file.getByRole('button', { name: 'Revert', exact: true }).click();
   await expect(page.getByLabel('Method and protocol')).toContainText('GET');
-  await expect(page.getByLabel('Request URL')).toHaveValue('https://one.kurlo.test');
+  await expect(page.getByLabel('Request URL')).toHaveValue('https://one.pirlo.test');
   await expect(editor.locator('.cm-line').filter({ hasText: /^\s*requestType:/ })).toContainText('requestType: http');
   await expect(editor.locator('.cm-line').filter({ hasText: /^\s*aiProvider:/ })).toHaveCount(0);
 });
@@ -420,7 +420,7 @@ test('updates the toolbar from a large YAML draft and keeps subsequent edits in 
   await url.pressSequentially('/items');
   await page.locator('.file-tab').getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.file-tab-saved')).toBeVisible();
-  const saved = await page.evaluate(() => (window.__kurloE2E as RequestFileE2EState).requestFileLastSaved?.content ?? '');
+  const saved = await page.evaluate(() => (window.__pirloE2E as RequestFileE2EState).requestFileLastSaved?.content ?? '');
   expect(saved).toContain('url: "{{baseUrl}}/large/items"');
   expect(saved).toContain('name: "Edited large request"');
   expect(saved.endsWith(body)).toBe(true);
@@ -430,21 +430,21 @@ test('rejects an ambiguous URL edit and restores the toolbar value with an expla
   await openSeededFileTab(page);
   const editor = page.getByTestId('request-file-editor');
   const url = page.getByLabel('Request URL');
-  const ambiguous = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  requestType: "http"\n  method: "GET"\n  url: "https://first.kurlo.test"\n  url: "https://second.kurlo.test"\n';
+  const ambiguous = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  requestType: "http"\n  method: "GET"\n  url: "https://first.pirlo.test"\n  url: "https://second.pirlo.test"\n';
   await fillCodeEditor(page, 'request-file-editor', ambiguous);
-  await expect(url).toHaveValue('https://one.kurlo.test');
-  await url.fill('https://must-not-appear.kurlo.test');
+  await expect(url).toHaveValue('https://one.pirlo.test');
+  await url.fill('https://must-not-appear.pirlo.test');
   await expect(page.locator('.file-tab').getByRole('alert')).toContainText('url field is duplicated');
-  await expect(url).toHaveValue('https://one.kurlo.test');
+  await expect(url).toHaveValue('https://one.pirlo.test');
   await expect(editor.locator('.cm-line').filter({ hasText: 'url:' })).toHaveCount(2);
-  await expect(editor).not.toContainText('must-not-appear.kurlo.test');
+  await expect(editor).not.toContainText('must-not-appear.pirlo.test');
 });
 
 test('explains managed fields and keeps the saved request ID during a paste', async ({ page }) => {
   await openSeededFileTab(page);
   const file = page.getByTestId('request-file-editor');
-  const id = file.locator('.cm-kurlo-managed-field').filter({ hasText: 'id: file-one' }).first();
-  await expect(id).toHaveAttribute('title', /Managed by Kurlo/);
+  const id = file.locator('.cm-pirlo-managed-field').filter({ hasText: 'id: file-one' }).first();
+  await expect(id).toHaveAttribute('title', /Managed by Pirlo/);
   const original = await file.locator('.cm-content').innerText();
   const viewport = await file.locator('.cm-scroller').boundingBox();
   await fillCodeEditor(page, 'request-file-editor', original.replace('id: file-one', 'id: another'));
@@ -452,24 +452,24 @@ test('explains managed fields and keeps the saved request ID during a paste', as
   expect(await file.locator('.cm-scroller').boundingBox()).toEqual(viewport);
   await expect(file.locator('.cm-content')).toContainText('id: file-one');
   await expect(page.locator('.file-tab').getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
-  await fillCodeEditor(page, 'request-file-editor', original.replace('https://one.kurlo.test', 'https://edited.kurlo.test'));
+  await fillCodeEditor(page, 'request-file-editor', original.replace('https://one.pirlo.test', 'https://edited.pirlo.test'));
   await expect(page.locator('.file-tab-managed-hint')).toHaveCount(0);
-  await expect(file.locator('.cm-content')).toContainText('https://edited.kurlo.test');
+  await expect(file.locator('.cm-content')).toContainText('https://edited.pirlo.test');
 });
 
 test('shows the disk version on conflict and reloads its latest content', async ({ page }) => {
   await openSeededFileTab(page, ['file-one']);
-  await fillCodeEditor(page, 'request-file-editor', 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://local.kurlo.test\n');
+  await fillCodeEditor(page, 'request-file-editor', 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://local.pirlo.test\n');
   await page.locator('.file-tab').getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.file-tab-conflict')).toContainText('This file changed on disk');
   await page.getByText('View version on disk').click();
   const diskVersion = page.locator('.file-tab-disk-version pre');
-  await expect(diskVersion).toContainText('https://external.kurlo.test');
+  await expect(diskVersion).toContainText('https://external.pirlo.test');
   await diskVersion.selectText();
-  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString() ?? '')).toContain('https://external.kurlo.test');
-  await page.evaluate(() => (window.__kurloE2E as RequestFileE2EState).requestFileExternallyEdit?.('file-one', 'https://latest.kurlo.test'));
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString() ?? '')).toContain('https://external.pirlo.test');
+  await page.evaluate(() => (window.__pirloE2E as RequestFileE2EState).requestFileExternallyEdit?.('file-one', 'https://latest.pirlo.test'));
   await page.getByRole('button', { name: 'Reload from disk' }).click();
-  await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toContainText('https://latest.kurlo.test');
+  await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toContainText('https://latest.pirlo.test');
   await expect(page.locator('.file-tab-dirty')).toHaveCount(0);
 });
 
@@ -485,18 +485,18 @@ test('keeps File controls inside a narrow side-by-side request panel', async ({ 
   const actionBounds = await page.locator('.file-tab-actions').boundingBox();
   if (!toolbarBounds || !actionBounds) throw new Error('File tab controls are not visible');
   expect(actionBounds.x + actionBounds.width).toBeLessThanOrEqual(toolbarBounds.x + toolbarBounds.width);
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-narrow-split-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-narrow-split-${testInfo.project.name}.png`), animations: 'disabled' });
 });
 
 test('retains invalid YAML across requests and reviews it before leaving or closing the file', async ({ page }) => {
   await openSeededFileTab(page);
   await fillCodeEditor(page, 'request-file-editor', 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: [broken\n');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.includes('request-file-check'))).toBe(true);
-  await expect(page.locator('.file-tab .cm-kurlo-issue-announcer')).toContainText('Invalid URL value');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.includes('request-file-check'))).toBe(true);
+  await expect(page.locator('.file-tab .cm-pirlo-issue-announcer')).toContainText('Invalid URL value');
   await expect(page.locator('.cm-lintRange-error').first()).toBeVisible();
   await expect(page.locator('.file-tab').getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await page.locator('.file-tab').getByRole('button', { name: 'Revert', exact: true }).click();
-  await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toContainText('https://one.kurlo.test');
+  await expect(page.getByTestId('request-file-editor').locator('.cm-content')).toContainText('https://one.pirlo.test');
   await expect(page.locator('.cm-lintRange-error')).toHaveCount(0);
   await fillCodeEditor(page, 'request-file-editor', 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: [broken\n');
   await expect(page.locator('.cm-lintRange-error').first()).toBeVisible();
@@ -537,8 +537,8 @@ test('checks edited fields before Save and formats the draft as one undoable edi
   const file = page.locator('.file-tab');
   const editor = page.getByTestId('request-file-editor').locator('.cm-content');
   const save = file.getByRole('button', { name: 'Save', exact: true });
-  const initial = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.kurlo.test\n';
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'request-file-check').length)).toBe(0);
+  const initial = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.pirlo.test\n';
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'request-file-check').length)).toBe(0);
   const invalid = initial.trimEnd() + '\n  isPinned: nope\n';
   await fillCodeEditor(page, 'request-file-editor', invalid);
   const marked = file.locator('.cm-lintRange-error').first();
@@ -547,7 +547,7 @@ test('checks edited fields before Save and formats the draft as one undoable edi
   await marked.hover();
   await expect(page.locator('.cm-tooltip-lint .cm-diagnosticText')).toContainText('true or false');
   await expect(file.getByRole('alert')).toHaveCount(0);
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `request-file-live-validation-${test.info().project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `request-file-live-validation-${test.info().project.name}.png`), animations: 'disabled' });
   const valid = invalid.replace('isPinned: nope', 'isPinned: false');
   await fillCodeEditor(page, 'request-file-editor', valid);
   await expect(marked).toHaveCount(0);
@@ -568,7 +568,7 @@ test('checks edited fields before Save and formats the draft as one undoable edi
   await page.keyboard.press('Meta+b');
   await expect.poll(() => editor.innerText()).toContain('\n    isPinned: false');
   await expect(file.getByRole('button', { name: 'Beautified', exact: true })).toBeVisible();
-  expect(await page.evaluate(() => window.__kurloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(false);
+  expect(await page.evaluate(() => window.__pirloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(false);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await save.click();
   await expect(save).toBeDisabled();
@@ -587,22 +587,22 @@ test('keeps a failed save visible and the draft in place for a retry', async ({ 
     };
   });
   const content = editor.locator('.cm-content');
-  const changed = (await content.innerText()).replace('https://one.kurlo.test', 'https://edited.kurlo.test');
+  const changed = (await content.innerText()).replace('https://one.pirlo.test', 'https://edited.pirlo.test');
   await fillCodeEditor(page, 'request-file-editor', changed);
   const viewport = await editor.locator('.cm-scroller').boundingBox();
   const save = file.getByRole('button', { name: 'Save', exact: true });
   await save.click();
   await expect(file.getByRole('alert')).toContainText('Could not write');
   expect(await editor.locator('.cm-scroller').boundingBox()).toEqual(viewport);
-  await expect(content).toContainText('https://edited.kurlo.test');
+  await expect(content).toContainText('https://edited.pirlo.test');
   await save.click();
   await expect(file.getByRole('alert')).toHaveCount(0);
   await expect(save).toBeDisabled();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests[0].url)).toBe('https://edited.kurlo.test');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests[0].url)).toBe('https://edited.pirlo.test');
 });
 
 test('remembers each request section locally across relaunch, including the legacy tab and File', async ({ page }) => {
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     ...starterStore(),
     requests: requests.map((request, index) => ({ ...request, requestTab: index === 0 ? 'headers' : 'body' })),
   }, { preserveStorage: true });
@@ -618,7 +618,7 @@ test('remembers each request section locally across relaunch, including the lega
   await expect(tabs.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-selected', 'true');
   await page.reload();
   await expect(tabs.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-selected', 'true');
-  const writes = () => page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'SaveRequestStore' || call.startsWith('request-file-save:')));
+  const writes = () => page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'SaveRequestStore' || call.startsWith('request-file-save:')));
   const before = await writes();
   await chooseRequestSection(page, 'File');
   await expect(page.getByTestId('request-file-editor')).toBeVisible();
@@ -635,7 +635,7 @@ test('completes YAML fields for the selected auth type without saving the draft'
   await openSeededFileTab(page);
   const editor = page.getByTestId('request-file-editor').locator('.cm-content');
   const options = page.locator('.cm-tooltip-autocomplete .cm-completionLabel');
-  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.kurlo.test\n  ';
+  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.pirlo.test\n  ';
   await fillCodeEditor(page, 'request-file-editor', base);
   await page.keyboard.type('au');
   await page.getByRole('option', { name: 'auth', exact: true }).click({ timeout: 10_000 });
@@ -645,7 +645,7 @@ test('completes YAML fields for the selected auth type without saving the draft'
   await page.keyboard.press('Enter');
   await page.keyboard.press('Control+Space');
   await expect(options).toHaveText(['basicUser', 'basicPass']);
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-auth-completion-${test.info().project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `file-tab-auth-completion-${test.info().project.name}.png`), animations: 'disabled' });
   await page.getByRole('option', { name: 'basicUser', exact: true }).click({ timeout: 10_000 });
   await page.keyboard.type('user@example.test');
   await page.keyboard.press('Enter');
@@ -653,13 +653,13 @@ test('completes YAML fields for the selected auth type without saving the draft'
   await expect(options).toHaveText(['basicPass']);
   await page.keyboard.press('Escape');
   await expect(editor).toContainText('basicUser: user@example.test');
-  expect(await page.evaluate(() => window.__kurloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(false);
+  expect(await page.evaluate(() => window.__pirloE2E.calls.some(call => call.startsWith('request-file-save:')))).toBe(false);
 });
 
 test('inserts typed YAML values in settings and header rows', async ({ page }) => {
   await openSeededFileTab(page);
   const editor = page.getByTestId('request-file-editor').locator('.cm-content');
-  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.kurlo.test\n';
+  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.pirlo.test\n';
   await fillCodeEditor(page, 'request-file-editor', base + '  settings:\n    httpVersion: ');
   await page.keyboard.press('Control+Space');
   await page.getByRole('option', { name: '2', exact: true }).click({ timeout: 10_000 });
@@ -701,7 +701,7 @@ test('inserts typed YAML values in settings and header rows', async ({ page }) =
 test('completes an inline YAML mapping and preserves existing values when replacing a key', async ({ page }) => {
   await openSeededFileTab(page);
   const editor = page.getByTestId('request-file-editor').locator('.cm-content');
-  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.kurlo.test\n';
+  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.pirlo.test\n';
   await fillCodeEditor(page, 'request-file-editor', base + '  auth: {type: basic, }');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Control+Space');
@@ -720,7 +720,7 @@ test('moves the File YAML caret with the deleted character', async ({ page }) =>
   await openSeededFileTab(page);
   const editor = page.getByTestId('request-file-editor');
   const content = editor.locator('.cm-content');
-  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.kurlo.test\n  headers:\n    - key: X-Note\n      value: ';
+  const base = 'version: 1\nrequest:\n  id: file-one\n  name: "One"\n  method: GET\n  url: https://one.pirlo.test\n  headers:\n    - key: X-Note\n      value: ';
   await fillCodeEditor(page, 'request-file-editor', base);
   await page.keyboard.type('pm');
   await page.keyboard.press('Space');

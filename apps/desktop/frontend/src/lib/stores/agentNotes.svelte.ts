@@ -75,7 +75,7 @@ class AgentNotesEditorStore {
         this.savedAt = Date.now();
         return true;
       }
-      this.error = result.error ?? 'Kurlo could not save kurlo-agent.md.';
+      this.error = result.error ?? 'Pirlo could not save pirlo-agent.md.';
       if (result.conflict) {
         this.conflict = true;
         this.conflictText = result.current ?? '';

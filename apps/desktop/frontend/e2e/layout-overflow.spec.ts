@@ -1,5 +1,5 @@
 import { chooseRequestSection, chooseRequestType, fillCodeEditor } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { expectUnobstructed, zoomToMaximum } from './support/layout';
 import { reviewShot } from './support/reviewShot';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -7,22 +7,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const MIN_WINDOW = { width: 1120, height: 680 };
-const shot = (name: string) => ({ path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `kurlo-overflow-${name}.png`), animations: 'disabled' as const });
+const shot = (name: string) => ({ path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `pirlo-overflow-${name}.png`), animations: 'disabled' as const });
 
-async function open(page: Page, store: Parameters<typeof installKurloBridge>[4] = undefined) {
+async function open(page: Page, store: Parameters<typeof installPirloBridge>[4] = undefined) {
   await page.setViewportSize(MIN_WINDOW);
-  await installKurloBridge(page, '', 'browser/e2e', false, store);
+  await installPirloBridge(page, '', 'browser/e2e', false, store);
   await page.goto('/');
 }
 
 const sideways = (target: Locator) => target.evaluate(node => node.scrollWidth - node.clientWidth);
 
-test('keeps the Kurlo tools row as tall as its text in a short AI Tools tab', async ({ page }) => {
+test('keeps the Pirlo tools row as tall as its text in a short AI Tools tab', async ({ page }) => {
   await open(page);
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'AI Request');
   await chooseRequestSection(page, 'Tools');
-  const row = page.locator('.ai-tool-kurlo');
+  const row = page.locator('.ai-tool-pirlo');
   await expect(row).toBeVisible();
   expect(await row.evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(0);
   await reviewShot(page, shot('ai-tools'));
@@ -34,7 +34,7 @@ test('keeps the Kurlo tools row as tall as its text in a short AI Tools tab', as
 test('reaches Save to file of a binary response in the smallest window', async ({ page }) => {
   await open(page);
   await page.getByLabel('New unsaved request').click();
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/binary-response');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/binary-response');
   await page.locator('.send-split .btn-send').click();
   const body = page.locator('.response-binary-body');
   await expect(body).toBeVisible();

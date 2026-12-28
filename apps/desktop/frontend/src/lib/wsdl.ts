@@ -514,7 +514,7 @@ export async function loadWsdlImports(text: string, base: string, load: WsdlLoad
           seen.add(finalUrl);
         }
       } catch (err) {
-        throw new Error(`Kurlo could not load ${location}, which the WSDL imports: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+        throw new Error(`Pirlo could not load ${location}, which the WSDL imports: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
       }
       try {
         parseXml(imported);
@@ -629,7 +629,7 @@ export function parseWsdlDocument(text: string, sources?: WsdlSources): WsdlDocu
   }
   if (!operations.length) {
     throw new Error(unresolved
-      ? 'No SOAP operations found. The service is declared in files this WSDL imports, which Kurlo could not read: import it from its URL, or keep the imported files next to it.'
+      ? 'No SOAP operations found. The service is declared in files this WSDL imports, which Pirlo could not read: import it from its URL, or keep the imported files next to it.'
       : 'No SOAP operations found in the WSDL');
   }
   return {

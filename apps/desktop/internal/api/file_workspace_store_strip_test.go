@@ -75,7 +75,7 @@ func TestStripRequestForFilesystemPrunesTypeSpecificFields(t *testing.T) {
 			wantOverrides:     []string{"timeoutMs"},
 			absentOverrides:   []string{"wsReconnectAttempts", "sioPath", "grpcUseTls", "grpcServerName"},
 			wantFields:        []string{"mcpMethod", "mcpName", "mcpArguments", "mcpProtocolVersion"},
-			absentFields:      []string{"method", "sioEvents", "sioArgs", "graphqlSchema", "grpcMethod", "grpcMetadata", "aiProvider", "aiModel", "aiPrompt", "aiStream", "aiToolRequestIds", "aiKurloTools", "aiConnectionId"},
+			absentFields:      []string{"method", "sioEvents", "sioArgs", "graphqlSchema", "grpcMethod", "grpcMetadata", "aiProvider", "aiModel", "aiPrompt", "aiStream", "aiToolRequestIds", "aiPirloTools", "aiConnectionId"},
 			wantMissingMethod: true,
 		},
 		{
@@ -85,7 +85,7 @@ func TestStripRequestForFilesystemPrunesTypeSpecificFields(t *testing.T) {
 			absentSettings:    []string{"wsReconnectAttempts", "sioPath", "grpcUseTls", "grpcServerName"},
 			wantOverrides:     []string{"timeoutMs"},
 			absentOverrides:   []string{"wsReconnectAttempts", "sioPath", "grpcUseTls", "grpcServerName"},
-			wantFields:        []string{"aiProvider", "aiModel", "aiPrompt", "aiStream", "aiToolRequestIds", "aiKurloTools", "aiConnectionId"},
+			wantFields:        []string{"aiProvider", "aiModel", "aiPrompt", "aiStream", "aiToolRequestIds", "aiPirloTools", "aiConnectionId"},
 			absentFields:      []string{"method", "sioEvents", "sioArgs", "graphqlSchema", "grpcMethod", "grpcMetadata", "mcpMethod", "mcpName", "mcpArguments"},
 			wantMissingMethod: true,
 		},
@@ -125,7 +125,7 @@ func TestSanitizeRequestsForFilesystemTreatsOAuthRefreshTokenAsSecret(t *testing
 				"oauth2GrantType":    "authorization_code",
 				"oauth2AuthURL":      "https://auth.example.test/authorize",
 				"oauth2TokenURL":     "https://auth.example.test/token",
-				"oauth2ClientID":     "stormhop",
+				"oauth2ClientID":     "hairift",
 				"oauth2Secret":       "client-secret",
 				"oauth2Scope":        "openid profile",
 				"oauth2Token":        "access-token",
@@ -143,16 +143,16 @@ func TestSanitizeRequestsForFilesystemTreatsOAuthRefreshTokenAsSecret(t *testing
 	}
 
 	refreshKey := "request.req-oauth.auth.oauth2RefreshToken"
-	if got, want := auth["oauth2RefreshToken"], kurloSecretPlaceholder(refreshKey); got != want {
+	if got, want := auth["oauth2RefreshToken"], pirloSecretPlaceholder(refreshKey); got != want {
 		t.Fatalf("oauth2RefreshToken = %q, want %q", got, want)
 	}
 	if got, want := secrets[refreshKey], "refresh-token"; got != want {
 		t.Fatalf("stored refresh token = %q, want %q", got, want)
 	}
-	if got, want := auth["oauth2Secret"], kurloSecretPlaceholder("request.req-oauth.auth.oauth2Secret"); got != want {
+	if got, want := auth["oauth2Secret"], pirloSecretPlaceholder("request.req-oauth.auth.oauth2Secret"); got != want {
 		t.Fatalf("oauth2Secret = %q, want %q", got, want)
 	}
-	if got, want := auth["oauth2Token"], kurloSecretPlaceholder("request.req-oauth.auth.oauth2Token"); got != want {
+	if got, want := auth["oauth2Token"], pirloSecretPlaceholder("request.req-oauth.auth.oauth2Token"); got != want {
 		t.Fatalf("oauth2Token = %q, want %q", got, want)
 	}
 
@@ -221,7 +221,7 @@ func stripTestRequest(requestType, method, requestTab, bodyType string) map[stri
 		"aiPrompt":             "Hello {{name}}",
 		"aiStream":             false,
 		"aiToolRequestIds":     []any{"req-tools"},
-		"aiKurloTools":         true,
+		"aiPirloTools":         true,
 		"aiConnectionId":       "conn-1",
 	}
 }
@@ -307,7 +307,7 @@ func TestSanitizeRequestsForFilesystemKeepsSecretRowsOutOfTheYAML(t *testing.T) 
 			t.Fatalf("%s rows missing: %#v", tt.field, sanitized[tt.index][tt.field])
 		}
 		row := rows[tt.row].(map[string]any)
-		if got, want := row["value"], kurloSecretPlaceholder(tt.key); got != want {
+		if got, want := row["value"], pirloSecretPlaceholder(tt.key); got != want {
 			t.Fatalf("%s value = %q, want %q", tt.field, got, want)
 		}
 		if got := secrets[tt.key]; got != tt.value {
@@ -339,7 +339,7 @@ func TestSanitizeRequestsForFilesystemKeepsOAuth1SecretsOutOfTheYAML(t *testing.
 	auth := sanitized[0]["auth"].(map[string]any)
 	for _, field := range []string{"oauth1ConsumerSecret", "oauth1Token", "oauth1TokenSecret", "oauth1PrivateKey"} {
 		key := "request.req-oauth1.auth." + field
-		if got, want := auth[field], kurloSecretPlaceholder(key); got != want {
+		if got, want := auth[field], pirloSecretPlaceholder(key); got != want {
 			t.Fatalf("%s = %q, want %q", field, got, want)
 		}
 		if secrets[key] == "" {

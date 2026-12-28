@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestNetworkErrorsDoNotExposeEnvironmentSecrets(t *testing.T) {
@@ -107,7 +107,7 @@ func TestSaveRefusesUnreadableLocalStoreBeforeChangingYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	local, root := filepath.Join(dir, "local.json"), filepath.Join(dir, "root")
-	if err := saveKurloStorePayload(local, root, exampleStorePayload(t, createdExample)); err != nil {
+	if err := savePirloStorePayload(local, root, exampleStorePayload(t, createdExample)); err != nil {
 		t.Fatal(err)
 	}
 	requestPath := filepath.Join(root, "workspaces", "Main", "collections", "Core", "requests", "Create-order.yml")
@@ -121,7 +121,7 @@ func TestSaveRefusesUnreadableLocalStoreBeforeChangingYAML(t *testing.T) {
 	if err := os.Mkdir(local, 0700); err != nil {
 		t.Fatal(err)
 	}
-	err = saveKurloStorePayload(local, root, strings.ReplaceAll(exampleStorePayload(t, createdExample), "/orders", "/changed"))
+	err = savePirloStorePayload(local, root, strings.ReplaceAll(exampleStorePayload(t, createdExample), "/orders", "/changed"))
 	if err == nil {
 		t.Fatal("unreadable local metadata must fail")
 	}
@@ -136,14 +136,14 @@ func TestExamplePrunePreservesUnrelatedFiles(t *testing.T) {
 	dir := t.TempDir()
 	local, root := filepath.Join(dir, "local.json"), filepath.Join(dir, "root")
 	payload := exampleStorePayload(t, createdExample)
-	if err := saveKurloStorePayload(local, root, payload); err != nil {
+	if err := savePirloStorePayload(local, root, payload); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(exampleDirFor(root), "notes.txt")
 	if err := os.WriteFile(path, []byte("keep me"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(local, root, strings.ReplaceAll(payload, "/orders", "/edited")); err != nil {
+	if err := savePirloStorePayload(local, root, strings.ReplaceAll(payload, "/orders", "/edited")); err != nil {
 		t.Fatal(err)
 	}
 	if data, err := os.ReadFile(path); err != nil || string(data) != "keep me" {

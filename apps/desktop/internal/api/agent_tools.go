@@ -12,10 +12,10 @@ import (
 	"sync"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
-const agentToolServer = "Kurlo"
+const agentToolServer = "Pirlo"
 
 var agentReadTools = map[string]bool{
 	"list_requests":          true,
@@ -192,7 +192,7 @@ func agentDecide(s *mcpServer, tool string, arguments json.RawMessage) agentDeci
 		}
 		methods, err := agentRunMethods(s, tool, arguments)
 		if err != nil {
-			return agentDecision{kind: kind, ask: true, reason: "Kurlo could not read the workspace to check which methods this call sends."}
+			return agentDecision{kind: kind, ask: true, reason: "Pirlo could not read the workspace to check which methods this call sends."}
 		}
 		if tool == "run_request" && len(methods) == 1 {
 			switch methods[0] {

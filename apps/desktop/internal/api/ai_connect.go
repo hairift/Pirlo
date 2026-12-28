@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/callbackpage"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/callbackpage"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -32,7 +32,7 @@ var (
 	routerAIKeysURL         = routerAIAPIBase + "/auth/keys"
 	openRouterAuthURL       = "https://openrouter.ai/auth"
 	openRouterKeysURL       = "https://openrouter.ai/api/v1/auth/keys"
-	openRouterBridgeURL     = "https://kurlo.dev/connect/openrouter/"
+	openRouterBridgeURL     = ""
 	openRouterBridgeTimeout = 3 * time.Second
 	aiConnectTimeout        = 5 * time.Minute
 	aiSignInOpenBrowser     = func(a *App, target string) error { return a.openAuthorizeURL(target) }
@@ -70,7 +70,7 @@ func aiSignInListeners() ([]net.Listener, int, error) {
 	for attempt := 0; attempt < 8; attempt++ {
 		primary, err := net.Listen("tcp4", "127.0.0.1:0")
 		if err != nil {
-			return nil, 0, fmt.Errorf("Kurlo could not open a local port for the sign-in: %v", err)
+			return nil, 0, fmt.Errorf("Pirlo could not open a local port for the sign-in: %v", err)
 		}
 		port := primary.Addr().(*net.TCPAddr).Port
 		secondary, err := net.Listen("tcp6", fmt.Sprintf("[::1]:%d", port))
@@ -85,7 +85,7 @@ func aiSignInListeners() ([]net.Listener, int, error) {
 		}
 		_ = primary.Close()
 	}
-	return nil, 0, fmt.Errorf("Kurlo could not open a local port for the sign-in: %v", lastErr)
+	return nil, 0, fmt.Errorf("Pirlo could not open a local port for the sign-in: %v", lastErr)
 }
 
 func openRouterBridgeAvailable(ctx context.Context) bool {
@@ -100,12 +100,12 @@ func openRouterBridgeAvailable(ctx context.Context) bool {
 	}
 	resp, err := aiConnectionHTTPClient.Do(req)
 	if err != nil {
-		log.Printf("kurlo: OpenRouter sign-in bridge is not reachable (%v); using a localhost callback", err)
+		log.Printf("pirlo: OpenRouter sign-in bridge is not reachable (%v); using a localhost callback", err)
 		return false
 	}
 	_ = resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		log.Printf("kurlo: OpenRouter sign-in bridge answered %d; using a localhost callback", resp.StatusCode)
+		log.Printf("pirlo: OpenRouter sign-in bridge answered %d; using a localhost callback", resp.StatusCode)
 		return false
 	}
 	return true
@@ -126,9 +126,9 @@ func (in aiSignIn) authorizeURL(challenge string) string {
 	query.Set("code_challenge", challenge)
 	query.Set("code_challenge_method", "S256")
 	query.Set("state", in.state)
-	query.Set("key_label", "Kurlo")
+	query.Set("key_label", "Pirlo")
 	if in.kind == model.AiConnectionRouterAI {
-		query.Set("app_name", "Kurlo")
+		query.Set("app_name", "Pirlo")
 	}
 	return in.authURL + "?" + query.Encode()
 }
@@ -174,7 +174,7 @@ func (c *aiConnector) finish(a *App, seq uint64, status, message, key string) mo
 	c.state = state
 	c.stopLocked()
 	c.mu.Unlock()
-	log.Printf("kurlo: %s sign-in %s", aiConnectionDefaultLabel(state.Kind), state.Status)
+	log.Printf("pirlo: %s sign-in %s", aiConnectionDefaultLabel(state.Kind), state.Status)
 	if a != nil && a.ctx != nil {
 		runtime.EventsEmit(a.ctx, aiConnectEvent, state)
 	}
@@ -246,7 +246,7 @@ func (c *aiConnector) callbackHandler(a *App, seq uint64, ctx context.Context, i
 		wrongIssuer := in.kind == model.AiConnectionRouterAI && query.Has("iss") && query.Get("iss") != routerAIIssuer
 		if wrongIssuer || subtle.ConstantTimeCompare([]byte(query.Get("state")), []byte(in.state)) != 1 {
 			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte(aiCallbackPage(false, "This sign-in link is not for this Kurlo window", "Go back to Kurlo and click Connect "+label+" again.")))
+			_, _ = w.Write([]byte(aiCallbackPage(false, "This sign-in link is not for this Pirlo window", "Go back to Pirlo and click Connect "+label+" again.")))
 			return
 		}
 		handled := false
@@ -273,11 +273,11 @@ func (c *aiConnector) callbackHandler(a *App, seq uint64, ctx context.Context, i
 				_, _ = w.Write([]byte(aiCallbackPage(false, "Sign-in did not finish", final.Error)))
 				return
 			}
-			_, _ = w.Write([]byte(aiCallbackPage(true, "Kurlo is connected to "+label, "You can close this tab and go back to Kurlo.")))
+			_, _ = w.Write([]byte(aiCallbackPage(true, "Pirlo is connected to "+label, "You can close this tab and go back to Pirlo.")))
 		})
 		if !handled {
 			w.WriteHeader(http.StatusGone)
-			_, _ = w.Write([]byte(aiCallbackPage(false, "This sign-in link was already used", "Go back to Kurlo and connect again if you need to.")))
+			_, _ = w.Write([]byte(aiCallbackPage(false, "This sign-in link was already used", "Go back to Pirlo and connect again if you need to.")))
 		}
 	})
 	return mux
@@ -322,7 +322,7 @@ func (c *aiConnector) start(a *App, kind string) model.AiConnectState {
 		go func(server *http.Server, listener net.Listener) { _ = server.Serve(listener) }(server, listener)
 	}
 	c.mu.Unlock()
-	log.Printf("kurlo: %s sign-in started", aiConnectionDefaultLabel(kind))
+	log.Printf("pirlo: %s sign-in started", aiConnectionDefaultLabel(kind))
 
 	go func() {
 		<-ctx.Done()
@@ -332,7 +332,7 @@ func (c *aiConnector) start(a *App, kind string) model.AiConnectState {
 	}()
 
 	if err := aiSignInOpenBrowser(a, authURL); err != nil {
-		c.finish(a, seq, model.AiConnectFailed, "Kurlo could not open the browser: "+err.Error(), "")
+		c.finish(a, seq, model.AiConnectFailed, "Pirlo could not open the browser: "+err.Error(), "")
 	}
 	return c.snapshot()
 }
@@ -364,7 +364,7 @@ func (a *App) ReopenAiConnect() model.AiConnectState {
 	state := aiConnect.snapshot()
 	if state.Status == model.AiConnectWaiting && state.AuthURL != "" {
 		if err := aiSignInOpenBrowser(a, state.AuthURL); err != nil {
-			state.Error = "Kurlo could not open the browser: " + err.Error()
+			state.Error = "Pirlo could not open the browser: " + err.Error()
 		}
 	}
 	return state

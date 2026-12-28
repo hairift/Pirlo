@@ -1,9 +1,9 @@
 ---
 title: "CLI flags and protocol"
-description: "Every kurlo mcp flag, the docs it serves to agents, and the protocol it speaks."
+description: "Every pirlo mcp flag, the docs it serves to agents, and the protocol it speaks."
 ---
 
-The command-line flags of `kurlo mcp`, and what it implements of the Model Context Protocol.
+The command-line flags of `pirlo mcp`, and what it implements of the Model Context Protocol.
 
 ## Flags
 
@@ -12,14 +12,14 @@ The command-line flags of `kurlo mcp`, and what it implements of the Model Conte
 | `--env NAME` | Environment used when a call does not name one. |
 | `--timeout MS` | Per-request timeout, overriding request settings. |
 | `--insecure`, `-k` | Turn off TLS certificate verification for every request. |
-| `--allow-send-request` | Let scripts call `pm.sendRequest`. Off by default, as in `kurlo run`. |
+| `--allow-send-request` | Let scripts call `pm.sendRequest`. Off by default, as in `pirlo run`. |
 | `--project-root <path>` | Connect a read-only source folder for project tools and file imports. |
 | `--capture-har <path>` | Share captured URLs, headers, bodies, and stream messages from a local HAR file. |
 | `--read-only` | Offer only the tools that read and run. |
 
 ## Docs for agents
 
-The Kurlo documentation is available in plain Markdown for language models: [llms.txt](https://kurlo.dev/llms.txt) indexes every page with links to its standalone `.md` file (replace any doc URL's trailing `/` with `.md`, for example `https://kurlo.dev/docs/guides/mcp-server/tools.md`), and [llms-full.txt](https://kurlo.dev/llms-full.txt) combines all pages in one file.
+The Pirlo documentation is available in plain Markdown for language models: [llms.txt](https://github.com/hairift/Pirlo/llms.txt) indexes every page with links to its standalone `.md` file (replace any doc URL's trailing `/` with `.md`, for example `https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.mdguides/mcp-server/tools.md`), and [llms-full.txt](https://github.com/hairift/Pirlo/llms-full.txt) combines all pages in one file.
 
 ## Protocol
 
@@ -28,7 +28,7 @@ The server speaks MCP over stdio with newline-delimited JSON-RPC. It supports th
 To try the server by hand, pipe JSON-RPC into it:
 
 ```bash
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_requests","arguments":{}}}' | kurlo mcp
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_requests","arguments":{}}}' | pirlo mcp
 ```
 
 ## See also

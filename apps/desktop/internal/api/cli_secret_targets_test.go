@@ -12,8 +12,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 func TestUsedCLISecretVariables(t *testing.T) {
@@ -46,7 +46,7 @@ func TestUsedCLISecretVariables(t *testing.T) {
 
 func TestSecretPreflightSendsNothingForEmptyValues(t *testing.T) {
 	server, hits := countingServer(t)
-	t.Setenv("KURLO_TEST_API_TOKEN", "")
+	t.Setenv("PIRLO_TEST_API_TOKEN", "")
 	root := writeLinkedCLIWorkspace(t, server.URL)
 	var stderr bytes.Buffer
 	opts, err := parseCLIArgs([]string{root, "--env", "Local"}, io.Discard, &stderr)
@@ -99,11 +99,11 @@ func TestOpenAPICheckOverridesLinkedHeader(t *testing.T) {
 	if err := os.MkdirAll(ed, 0700); err != nil {
 		t.Fatal(err)
 	}
-	e := map[string]any{"version": 1, "environment": map[string]any{"id": "e", "workspaceId": "w1", "name": "Local", "values": []any{map[string]any{"key": "specToken", "enabled": true, "secret": true, "secretRef": map[string]any{"provider": "ambient", "path": "KURLO_TEST_SPEC_TOKEN"}}}}}
+	e := map[string]any{"version": 1, "environment": map[string]any{"id": "e", "workspaceId": "w1", "name": "Local", "values": []any{map[string]any{"key": "specToken", "enabled": true, "secret": true, "secretRef": map[string]any{"provider": "ambient", "path": "PIRLO_TEST_SPEC_TOKEN"}}}}}
 	if err := writeYAMLFile(filepath.Join(ed, "Local.yml"), e); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("KURLO_TEST_SPEC_TOKEN", "linked-value")
+	t.Setenv("PIRLO_TEST_SPEC_TOKEN", "linked-value")
 	check := func(extra ...string) (int, string) {
 		var stdout, stderr bytes.Buffer
 		code := RunOpenAPICLI(append([]string{"check", "Pets", "--workspace", root, "--env", "Local"}, extra...), &stdout, &stderr)
@@ -112,7 +112,7 @@ func TestOpenAPICheckOverridesLinkedHeader(t *testing.T) {
 	if code, errText := check(); code != 0 || header.Load() != "Bearer linked-value" {
 		t.Fatalf("positive control: code %d header %v err %s", code, header.Load(), errText)
 	}
-	if err := os.Unsetenv("KURLO_TEST_SPEC_TOKEN"); err != nil {
+	if err := os.Unsetenv("PIRLO_TEST_SPEC_TOKEN"); err != nil {
 		t.Fatal(err)
 	}
 	header.Store("")
@@ -146,13 +146,13 @@ func TestCLISecretSelectionIsScopedToEachWorkspace(t *testing.T) {
 	}
 	store.environments = []map[string]any{
 		{"id": "demo-env", "name": "Local", "workspaceId": demoID, "values": []any{map[string]any{"key": "token", "value": "local", "enabled": true}}},
-		{"id": "other-env", "name": "Local", "workspaceId": otherID, "values": []any{map[string]any{"key": "token", "enabled": true, "secretRef": map[string]any{"provider": "ambient", "path": "KURLO_TEST_UNUSED_TOKEN"}}}},
+		{"id": "other-env", "name": "Local", "workspaceId": otherID, "values": []any{map[string]any{"key": "token", "enabled": true, "secretRef": map[string]any{"provider": "ambient", "path": "PIRLO_TEST_UNUSED_TOKEN"}}}},
 	}
 	if err := store.save(); err != nil {
 		t.Fatal(err)
 	}
 	writeCLIEnvProvider(t, workspaceDirsByID(filepath.Join(root, fileStoreWorkspacesDir))[otherID])
-	t.Setenv("KURLO_TEST_UNUSED_TOKEN", "")
+	t.Setenv("PIRLO_TEST_UNUSED_TOKEN", "")
 	var stderr bytes.Buffer
 	opts, err := parseCLIArgs([]string{root, "--env", "Local"}, io.Discard, &stderr)
 	if err != nil {
@@ -171,7 +171,7 @@ func TestRunCLIDisabledImportStopsBeforePublicRequest(t *testing.T) {
 		t.Fatal(err)
 	}
 	store.environments[0]["secretSources"] = []any{
-		map[string]any{"provider": "ambient", "path": "KURLO_TEST_DB", "prefix": "db_"},
+		map[string]any{"provider": "ambient", "path": "PIRLO_TEST_DB", "prefix": "db_"},
 	}
 	for _, request := range store.requests {
 		request["url"] = server.URL

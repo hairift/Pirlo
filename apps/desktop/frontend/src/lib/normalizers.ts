@@ -156,7 +156,7 @@ const REQUEST_FIELDS: FieldTypes = {
         'grpcProtoFileName', 'mcpMethod', 'mcpName', 'mcpArguments', 'mcpProtocolVersion', 'mcpTransport', 'mcpCommand',
         'aiProvider', 'aiModel', 'aiSystem', 'aiPrompt', 'aiTemperature', 'aiTopP', 'aiMaxTokens', 'aiMaxSteps', 'aiIdleTimeoutSec', 'aiThinking', 'aiConnectionId', 'openapi',
     ],
-    booleans: ['nameAuto', 'isDraft', 'sioAck', 'grpcUseReflection', 'aiStream', 'aiKurloTools'],
+    booleans: ['nameAuto', 'isDraft', 'sioAck', 'grpcUseReflection', 'aiStream', 'aiPirloTools'],
     arrays: ['folderPath', 'params', 'pathParams', 'vars', 'postResponseVars', 'headers', 'formRows', 'sioEvents', 'sioArgs', 'bodyVariants', 'savedMessages', 'assertions', 'grpcMetadata', 'grpcProtoImportPaths', 'aiToolRequestIds', 'examples', 'mcpEnv'],
     objects: ['auth', 'settings', 'settingsOverrides', 'kafka', 'mqtt', 'nats', 'amqp'],
 };
@@ -423,7 +423,7 @@ export function normalizeSavedRequest(
         aiThinking: input.aiThinking || '',
         aiStream: input.aiStream ?? true,
         aiToolRequestIds: normalizedStringList(input.aiToolRequestIds),
-        aiKurloTools: input.aiKurloTools === true,
+        aiPirloTools: input.aiPirloTools === true,
         aiConnectionId: input.aiConnectionId || '',
         ...(normalizedExamples ? { examples: normalizedExamples } : {}),
         ...(!normalizedExamples && typeof input.exampleCount === 'number' && input.exampleCount > 0 ? { exampleCount: input.exampleCount } : {}),

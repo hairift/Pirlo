@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/dop251/goja"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden k6 scripts")
@@ -113,7 +113,7 @@ func authPlan() Plan {
 			"oauth": {ID: "oauth", Name: "Sync", Type: "http", Method: "POST", URL: "https://partner.test/sync",
 				BodyType: "urlencoded", Form: []FormField{{Key: "since", Value: "{{$timestamp}}"}},
 				Auth: model.AuthConfig{Type: "oauth2", OAuth2GrantType: "client_credentials", OAuth2TokenURL: "https://id.partner.test/token",
-					OAuth2ClientID: "kurlo", OAuth2Secret: "{{clientSecret}}", OAuth2Scope: "sync"}, VerifyTLS: true},
+					OAuth2ClientID: "pirlo", OAuth2Secret: "{{clientSecret}}", OAuth2Scope: "sync"}, VerifyTLS: true},
 			"basic":  {ID: "basic", Name: "Report", Type: "http", Method: "GET", URL: "https://partner.test/report", Auth: model.AuthConfig{Type: "basic", Username: "ops", Password: "{{opsPassword}}"}, VerifyTLS: true},
 			"apikey": {ID: "apikey", Name: "Status", Type: "http", Method: "GET", URL: "https://partner.test/status?v=2", Auth: model.AuthConfig{Type: "apikey", KeyName: "api_key", KeyValue: "{{apiKey}}", KeyIn: "query"}, VerifyTLS: false},
 			"digest": {ID: "digest", Name: "Legacy", Type: "http", Method: "GET", URL: "https://partner.test/legacy", Auth: model.AuthConfig{Type: "digest", Username: "legacy", Password: "{{legacyPassword}}"}, VerifyTLS: true},
@@ -416,7 +416,7 @@ func TestGenerateWarnsThatJWTBearerIsNotExported(t *testing.T) {
 			Auth: model.AuthConfig{Type: "jwt", JWTSecret: "k"}}},
 	}
 	result := GenerateK6(plan, Options{})
-	if !strings.Contains(warningMessages(result), "JWT Bearer auth of Signed is signed per request in Kurlo and is not exported") {
+	if !strings.Contains(warningMessages(result), "JWT Bearer auth of Signed is signed per request in Pirlo and is not exported") {
 		t.Fatalf("expected a JWT Bearer warning in:\n%s", warningMessages(result))
 	}
 	if strings.Contains(result.Script, "Authorization") {

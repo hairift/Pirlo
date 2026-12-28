@@ -94,7 +94,7 @@ export const requestHeadersFeature = {
         );
       }
     } else {
-      add('User-Agent', 'Kurlo', 'Kurlo default');
+      add('User-Agent', 'Pirlo', 'Pirlo default');
     }
     if (!request.settings.disableCookieJar && !browserPreview.stripCookieJar && requestUrl) {
       add('Cookie', cookieHeaderForUrl(this.cookies, requestUrl, undefined, {

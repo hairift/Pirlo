@@ -1,16 +1,16 @@
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 
 import { expect, test } from '@playwright/test';
 
 test('encodes and decodes selected text from the context menu', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   const url = page.getByLabel('Request URL');
-  await url.fill('https://api.kurlo.test/users?name=Ada Lovelace');
+  await url.fill('https://api.pirlo.test/users?name=Ada Lovelace');
   const select = (from: string) => url.evaluate((input: HTMLInputElement, from) => {
     input.focus();
     input.setSelectionRange(input.value.indexOf(from), input.value.length);
@@ -20,21 +20,21 @@ test('encodes and decodes selected text from the context menu', async ({ page })
   await url.click({ button: 'right' });
   await expect(page.getByRole('menuitem', { name: 'Decode URI component' })).toBeDisabled();
   await page.getByRole('menuitem', { name: 'Encode URI component' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/users?name=Ada%20Lovelace');
+  await expect(url).toHaveValue('https://api.pirlo.test/users?name=Ada%20Lovelace');
   expect(await url.evaluate((input: HTMLInputElement) => input.value.slice(input.selectionStart!, input.selectionEnd!))).toBe('Ada%20Lovelace');
 
   await url.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Encode Base64' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/users?name=QWRhJTIwTG92ZWxhY2U=');
+  await expect(url).toHaveValue('https://api.pirlo.test/users?name=QWRhJTIwTG92ZWxhY2U=');
   await url.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Decode Base64' }).click();
   await url.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Decode URI component' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/users?name=Ada Lovelace');
+  await expect(url).toHaveValue('https://api.pirlo.test/users?name=Ada Lovelace');
 });
 
 test('opens a context menu on request tabs', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   const newTab = page.getByLabel('New unsaved request');
   for (let i = 0; i < 4; i += 1) await newTab.click();
@@ -49,10 +49,10 @@ test('opens a context menu on request tabs', async ({ page }) => {
   await expect(tabs).toHaveCount(2);
 
   await tabs.nth(1).click();
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/copy-me');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/copy-me');
   await tabs.nth(1).click({ button: 'right' });
   await menu.getByRole('menuitem', { name: 'Copy URL' }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.clipboard)).toBe('https://api.kurlo.test/copy-me');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.clipboard)).toBe('https://api.pirlo.test/copy-me');
 
   await tabs.nth(1).click({ button: 'right' });
   await menu.getByRole('menuitem', { name: 'Duplicate', exact: true }).click();
@@ -74,7 +74,7 @@ test('opens a context menu on request tabs', async ({ page }) => {
 
 test('duplicates a request with a new name and method using Duplicate as… without changing instant Duplicate', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     collections: [{ id: 'col-crud', workspaceId: 'workspace-e2e', name: 'Users' }],
     requests: [
       {
@@ -83,7 +83,7 @@ test('duplicates a request with a new name and method using Duplicate as… with
         name: 'Get user',
         requestType: 'http',
         method: 'GET',
-        url: 'https://api.kurlo.test/users/{{id}}',
+        url: 'https://api.pirlo.test/users/{{id}}',
         headers: [{ id: 1, enabled: true, key: 'X-Api', value: '1', description: '' }],
       },
       {
@@ -92,7 +92,7 @@ test('duplicates a request with a new name and method using Duplicate as… with
         name: 'Users query',
         requestType: 'graphql',
         method: 'POST',
-        url: 'https://api.kurlo.test/graphql',
+        url: 'https://api.pirlo.test/graphql',
       },
     ],
     openIds: ['req-get'],
@@ -115,10 +115,10 @@ test('duplicates a request with a new name and method using Duplicate as… with
   const nameInput = dialog.locator('#app-dialog-input');
   await expect(nameInput).toHaveValue('Get user Copy');
   await expect(dialog.getByRole('radio', { name: 'GET' })).toHaveAttribute('aria-checked', 'true');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-duplicate-as-light-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-duplicate-as-light-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-duplicate-as-dark-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-duplicate-as-dark-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.emulateMedia({ colorScheme: 'light' });
 
   await page.keyboard.type('Create user');
@@ -127,7 +127,7 @@ test('duplicates a request with a new name and method using Duplicate as… with
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.saved-request-tab.active .tab-title')).toHaveText('Create user');
   await expect(page.locator('.method-trigger')).toContainText('POST');
-  await expect(page.getByLabel('Request URL')).toHaveValue('https://api.kurlo.test/users/{{id}}');
+  await expect(page.getByLabel('Request URL')).toHaveValue('https://api.pirlo.test/users/{{id}}');
 
   await page.locator('.saved-request-tab.active').click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Duplicate as…', exact: true }).click();

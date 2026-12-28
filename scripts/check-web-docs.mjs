@@ -135,7 +135,7 @@ function checkFrontDoorDocLinks() {
     ...desktopSrc,
   ].filter(existsSync);
 
-  const linkRe = /(?:https:\/\/kurlo\.dev(\/docs\/[^)\s"'#?]+)|(?:href\(|link:\s*|href=)["'](\/?docs\/[^)"'#?]+))(?:(?:#([^)\s"'`]+)))?/g;
+  const linkRe = /(?:https:\/\/pirlo\.dev(\/docs\/[^)\s"'#?]+)|(?:href\(|link:\s*|href=)["'](\/?docs\/[^)"'#?]+))(?:(?:#([^)\s"'`]+)))?/g;
   for (const file of targets) {
     const text = read(file);
     for (const match of text.matchAll(linkRe)) {
@@ -191,7 +191,7 @@ function checkMarkdownTables(contentFiles) {
 }
 
 function checkBasePrefixedLinks() {
-  const base = process.env.KURLO_SITE_BASE ?? '/';
+  const base = process.env.PIRLO_SITE_BASE ?? '/';
   const normalized = base.endsWith('/') ? base.slice(0, -1) : base;
   if (!normalized) return;
 
@@ -210,7 +210,7 @@ function checkBasePrefixedLinks() {
 }
 
 function checkDocumentationNavigation(contentFiles) {
-  const base = (process.env.KURLO_SITE_BASE ?? '/').replace(/\/$/, '');
+  const base = (process.env.PIRLO_SITE_BASE ?? '/').replace(/\/$/, '');
   const sectionByPath = new Map();
   const entriesBySection = new Map();
   for (const section of DOCS_SECTIONS) {
@@ -349,7 +349,7 @@ function checkCrossLinks(contentFiles) {
 }
 
 function checkLegacyFragments() {
-  const base = (process.env.KURLO_SITE_BASE ?? '/').replace(/\/$/, '');
+  const base = (process.env.PIRLO_SITE_BASE ?? '/').replace(/\/$/, '');
   const legacy = JSON.parse(read(join(webRoot, 'docs.legacy-fragments.json')));
   const cachedPages = new Map();
   const page = path => {
@@ -379,7 +379,7 @@ function checkUnreleasedMarks(contentFiles) {
   for (const file of contentFiles) {
     if (relative(contentRoot, file).startsWith('changelog')) continue;
     if (/\*\*Unreleased\.\*\*|\(unreleased\)/i.test(read(file))) {
-      fail(`${relative(root, file)} has an unreleased mark; kurlo.dev is published from the release tag, so describe the feature as is`);
+      fail(`${relative(root, file)} has an unreleased mark; hairift.github.io is published from the release tag, so describe the feature as is`);
     }
   }
 }
@@ -428,7 +428,7 @@ function goFlagNames(source) {
   const flags = new Set();
   for (const match of source.matchAll(/fs\.(?:String|Bool|Int|Var|Func)\w*\([^)]*?"([a-zA-Z0-9][a-zA-Z0-9-]*)"/g)) {
     const name = match[1];
-    if (!['kurlo', 'usage'].includes(name)) flags.add(name);
+    if (!['pirlo', 'usage'].includes(name)) flags.add(name);
   }
   return [...flags];
 }
@@ -436,25 +436,25 @@ function goFlagNames(source) {
 function checkCodeBackedDocs() {
   const stripGo = read(join(root, 'apps/desktop/internal/api/file_workspace_store_strip.go'));
   const secretsGo = read(join(root, 'apps/desktop/internal/api/file_workspace_store.go'));
-  const schema = read(join(root, 'schemas/kurlo-workspace-yaml-v1.schema.json'));
-  const publishedSchema = join(distRoot, 'schemas/kurlo-workspace-yaml-v1.schema.json');
-  const yaml = join(contentRoot, 'docs/reference/kurlo-yaml-format');
+  const schema = read(join(root, 'schemas/pirlo-workspace-yaml-v1.schema.json'));
+  const publishedSchema = join(distRoot, 'schemas/pirlo-workspace-yaml-v1.schema.json');
+  const yaml = join(contentRoot, 'docs/reference/pirlo-yaml-format');
   const yamlDoc = walk(yaml, path => path.endsWith('.md')).map(read).join('\n');
   const secretsDoc = read(join(yaml, 'secrets.md'));
   const coverage = read(join(webRoot, 'DOCS_COVERAGE.md'));
 
   if (!existsSync(publishedSchema) || read(publishedSchema) !== schema) {
-    fail('The built workspace YAML schema differs from schemas/kurlo-workspace-yaml-v1.schema.json.');
+    fail('The built workspace YAML schema differs from schemas/pirlo-workspace-yaml-v1.schema.json.');
   }
 
   for (const prop of collectSchemaProperties(JSON.parse(schema))) {
-    if (!yamlDoc.includes(prop)) fail(`Workspace YAML schema property ${prop} is missing from kurlo-yaml-format docs`);
+    if (!yamlDoc.includes(prop)) fail(`Workspace YAML schema property ${prop} is missing from pirlo-yaml-format docs`);
   }
 
   for (const varName of ['requestAuthSecretFields', 'requestSettingSecretFields', 'requestSecretRowFields']) {
     for (const field of goStringSlice(secretsGo, varName)) {
       if (!secretsDoc.includes(`\`${field}\``)) {
-        fail(`Secret field ${field} (${varName}) is missing from kurlo-yaml-format/secrets.md`);
+        fail(`Secret field ${field} (${varName}) is missing from pirlo-yaml-format/secrets.md`);
       }
     }
   }
@@ -480,24 +480,24 @@ function checkCodeBackedDocs() {
     if (!yamlDoc.includes(snippet)) fail(`YAML request settings example is out of sync: expected "${snippet}"`);
   }
 
-  const cliMainGo = read(join(root, 'apps/desktop/cmd/kurlo/main.go'));
+  const cliMainGo = read(join(root, 'apps/desktop/cmd/pirlo/main.go'));
   const cliOverviewDoc = read(join(contentRoot, 'docs/guides/cli-runner.mdx'));
   for (const match of cliMainGo.matchAll(/^\s*case\s+"([a-z]+)"/gm)) {
     const command = match[1];
     if (command === 'help') continue;
-    if (!cliOverviewDoc.includes(`kurlo ${command}`)) {
-      fail(`CLI command "kurlo ${command}" is missing from docs/guides/cli-runner.mdx`);
+    if (!cliOverviewDoc.includes(`pirlo ${command}`)) {
+      fail(`CLI command "pirlo ${command}" is missing from docs/guides/cli-runner.mdx`);
     }
   }
 
   const cliFlagChecks = [
-    ['kurlo run', 'apps/desktop/internal/api/cli.go', 'docs/guides/cli-runner/options.md'],
-    ['kurlo load', 'apps/desktop/internal/api/cli_load.go', 'docs/guides/cli-runner/load.md'],
-    ['kurlo docs', 'apps/desktop/internal/api/cli_docs.go', 'docs/guides/cli-runner/docs.md'],
-    ['kurlo openapi', 'apps/desktop/internal/api/openapi_drift.go', 'docs/guides/cli-runner/openapi.md'],
-    ['kurlo proxy', 'apps/desktop/internal/api/proxy_capture.go', 'docs/guides/cli-runner/proxy.md'],
-    ['kurlo mcp', 'apps/desktop/internal/api/mcp_server.go', 'docs/guides/mcp-server/reference.md'],
-    ['kurlo mcp install', 'apps/desktop/internal/api/mcp_install.go', 'docs/guides/mcp-server/connect.md'],
+    ['pirlo run', 'apps/desktop/internal/api/cli.go', 'docs/guides/cli-runner/options.md'],
+    ['pirlo load', 'apps/desktop/internal/api/cli_load.go', 'docs/guides/cli-runner/load.md'],
+    ['pirlo docs', 'apps/desktop/internal/api/cli_docs.go', 'docs/guides/cli-runner/docs.md'],
+    ['pirlo openapi', 'apps/desktop/internal/api/openapi_drift.go', 'docs/guides/cli-runner/openapi.md'],
+    ['pirlo proxy', 'apps/desktop/internal/api/proxy_capture.go', 'docs/guides/cli-runner/proxy.md'],
+    ['pirlo mcp', 'apps/desktop/internal/api/mcp_server.go', 'docs/guides/mcp-server/reference.md'],
+    ['pirlo mcp install', 'apps/desktop/internal/api/mcp_install.go', 'docs/guides/mcp-server/connect.md'],
   ];
   for (const [label, goRel, docRel] of cliFlagChecks) {
     const goText = read(join(root, goRel));
@@ -519,17 +519,17 @@ function checkCodeBackedDocs() {
   }
 
   const assertionsGo = read(join(root, 'apps/desktop/internal/api/assertions.go'));
-  const requestFieldsDoc = read(join(contentRoot, 'docs/reference/kurlo-yaml-format/request-fields.md'));
+  const requestFieldsDoc = read(join(contentRoot, 'docs/reference/pirlo-yaml-format/request-fields.md'));
   for (const match of assertionsGo.matchAll(/case\s+"([a-zA-Z0-9_-]+)"/g)) {
     if (!requestFieldsDoc.includes(`\`${match[1]}\``)) {
-      fail(`Assertion operator ${match[1]} is missing from docs/reference/kurlo-yaml-format/request-fields.md`);
+      fail(`Assertion operator ${match[1]} is missing from docs/reference/pirlo-yaml-format/request-fields.md`);
     }
   }
 
   const envVarsDoc = read(join(contentRoot, 'docs/reference/environment-variables.md'));
   for (const envGoRel of ['apps/desktop/internal/api/app_policy.go', 'apps/desktop/internal/api/secure_store.go']) {
     const text = read(join(root, envGoRel));
-    for (const match of text.matchAll(/"(KURLO_[A-Z0-9_]+)"/g)) {
+    for (const match of text.matchAll(/"(PIRLO_[A-Z0-9_]+)"/g)) {
       if (!envVarsDoc.includes(`\`${match[1]}\``)) {
         fail(`Environment variable ${match[1]} is missing from docs/reference/environment-variables.md`);
       }
@@ -563,7 +563,7 @@ function checkCodeBackedDocs() {
   for (const name of readdirSync(apiDir).filter(file => file.startsWith('mcp_') && file.endsWith('.go') && !file.endsWith('_test.go'))) {
     const text = read(join(apiDir, name));
     for (const match of text.matchAll(/"name":\s*"([a-z][a-z0-9_]+)"/g)) {
-      if (!['kurlo', 'string'].includes(match[1])) mcpTools.add(match[1]);
+      if (!['pirlo', 'string'].includes(match[1])) mcpTools.add(match[1]);
     }
     for (const match of text.matchAll(/^\t"([a-z][a-z0-9_]+)":\s*(?:knowledgeReadTool|\{)/gm)) {
       mcpTools.add(match[1]);
@@ -576,7 +576,7 @@ function checkCodeBackedDocs() {
   }
 
   try {
-    const latestTag = process.env.KURLO_DOCS_TAG || execFileSync('git', ['describe', '--tags', '--abbrev=0', '--match', 'v*', '--exclude', 'v*-*'], { cwd: root, encoding: 'utf8' }).trim();
+    const latestTag = process.env.PIRLO_DOCS_TAG || execFileSync('git', ['describe', '--tags', '--abbrev=0', '--match', 'v*', '--exclude', 'v*-*'], { cwd: root, encoding: 'utf8' }).trim();
     if (latestTag && !coverage.includes(`desktop tag **${latestTag}**`)) {
       fail(`DOCS_COVERAGE.md audit tag is stale: expected ${latestTag}`);
     }
@@ -710,12 +710,12 @@ function checkMarkdownEndpoints() {
     fail('Built llms-full.txt is missing or empty');
   }
   const llmsText = read(llmsFile);
-  const mdLinks = [...llmsText.matchAll(/\]\(https:\/\/kurlo\.dev(\/[^)\s]+\.md)\)/g)].map(match => match[1]);
+  const mdLinks = [...llmsText.matchAll(/\]\(https:\/\/pirlo\.dev(\/[^)\s]+\.md)\)/g)].map(match => match[1]);
   if (!mdLinks.length) {
     fail('llms.txt does not link to standalone .md endpoints');
     return;
   }
-  const base = (process.env.KURLO_SITE_BASE ?? '/').replace(/\/$/, '');
+  const base = (process.env.PIRLO_SITE_BASE ?? '/').replace(/\/$/, '');
   for (const mdPath of new Set(mdLinks)) {
     const relPath = base && mdPath.startsWith(`${base}/`) ? mdPath.slice(base.length) : mdPath;
     const built = join(distRoot, relPath.replace(/^\/+/, ''));

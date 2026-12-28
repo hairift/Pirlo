@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type mcpProtocolArgs struct {
@@ -174,7 +174,7 @@ func (s *mcpServer) runSavedProtocol(ctx context.Context, ws mcpWorkspace, run *
 		s.applyCollectionUpdates(run, req, resp.CollectionVariableUpdates, resp.CollectionVariablesRemoved)
 	case "mcp":
 		if strings.EqualFold(strings.TrimSpace(req.McpTransport), model.McpTransportStdio) {
-			return nil, fmt.Errorf("%s starts a local MCP server with a command, so it runs only in the Kurlo app", mcpRequestPath(req))
+			return nil, fmt.Errorf("%s starts a local MCP server with a command, so it runs only in the Pirlo app", mcpRequestPath(req))
 		}
 		if args.McpMethod != "" && args.McpMethod != "tools/list" && args.McpMethod != "tools/call" {
 			return nil, fmt.Errorf("mcpMethod must be tools/list or tools/call")
@@ -269,7 +269,7 @@ func optionalAISetting(text string) *float64 {
 
 func (s *mcpServer) runSavedAI(ctx context.Context, ws mcpWorkspace, run *mcpRunContext, req cliSavedRequest) (model.AiResponse, error) {
 	provider := defaultString(req.AiProvider, model.AiProviderOpenAI)
-	if provider == model.AiProviderKurlo {
+	if provider == model.AiProviderPirlo {
 		req.URL = ""
 		req.Auth = cliAuth{Type: "none"}
 	}
@@ -287,10 +287,10 @@ func (s *mcpServer) runSavedAI(ctx context.Context, ws mcpWorkspace, run *mcpRun
 		Messages: []model.AiMessage{{Role: "user", Blocks: []model.AiBlock{{Type: model.AiBlockText, Text: resolve(req.AiPrompt)}}}},
 		Settings: model.AiSettings{Temperature: optionalAISetting(req.AiTemperature), TopP: optionalAISetting(req.AiTopP), MaxTokens: maxTokens, Stream: boolOr(req.AiStream, true), Thinking: req.AiThinking, IdleTimeoutSec: idleTimeout},
 	}
-	if provider == model.AiProviderKurlo {
+	if provider == model.AiProviderPirlo {
 		var key string
 		input.ConnectionID = strings.TrimSpace(req.AiConnectionID)
-		input, key, err = resolveKurloAiRequest(input)
+		input, key, err = resolvePirloAiRequest(input)
 		if err != nil {
 			return model.AiResponse{}, err
 		}
@@ -315,9 +315,9 @@ func (s *mcpServer) runSavedAI(ctx context.Context, ws mcpWorkspace, run *mcpRun
 		},
 		mcp: func(prepared model.HttpRequest) model.McpResponse { return s.sendProtocolMCP(ctx, run, prepared) },
 	}
-	if req.AiKurloTools {
+	if req.AiPirloTools {
 		opts := s.opts
-		tools := newAiRequestKurloTools(opts, defaultString(req.ID, "ai-request"))
+		tools := newAiRequestPirloTools(opts, defaultString(req.ID, "ai-request"))
 		tools.server.executionApp = s.executionApp
 		tools.server.jars = s.jars
 		runner.local = tools

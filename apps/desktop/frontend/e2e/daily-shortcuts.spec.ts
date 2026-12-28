@@ -1,15 +1,15 @@
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { fillPrompt } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 import { expect, test } from '@playwright/test';
 
-const shot = (name: string) => ({ path: join(tmpdir(), `kurlo-${name}.png`), animations: 'disabled' as const });
+const shot = (name: string) => ({ path: join(tmpdir(), `pirlo-${name}.png`), animations: 'disabled' as const });
 
 test('selects folders and failed requests in the collection runner', async ({ page }) => {
-  const request = (id: string, folderPath: string[]) => ({ id, collectionId: 'col-pick', collection: 'Shop', folderPath, name: id, requestType: 'http', method: 'GET', url: `https://api.kurlo.test/${id}`, auth: { type: 'none' }, testScriptJs: 'pm.test("ok", () => {})' });
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  const request = (id: string, folderPath: string[]) => ({ id, collectionId: 'col-pick', collection: 'Shop', folderPath, name: id, requestType: 'http', method: 'GET', url: `https://api.pirlo.test/${id}`, auth: { type: 'none' }, testScriptJs: 'pm.test("ok", () => {})' });
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'col-pick', workspaceId: 'workspace-e2e', name: 'Shop' }],
     requests: [request('ping', []), request('list', ['Orders']), request('refund', ['Orders', 'Admin']), request('cancel', ['Orders', 'Admin']), request('users', ['Users'])],
   });
@@ -44,7 +44,7 @@ test('selects folders and failed requests in the collection runner', async ({ pa
 });
 
 test('asks before changing requests in an environment that wants it', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
   await page.getByLabel('New environment', { exact: true }).click();
@@ -55,29 +55,29 @@ test('asks before changing requests in an environment that wants it', async ({ p
   await expect(workspace.locator('.env-confirms')).toHaveText('Asks before sending');
   await reviewShot(page, shot('env-confirm-send'));
   await page.getByLabel('New unsaved request').click();
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders');
   await page.getByLabel('Method and protocol').click();
   await page.getByRole('option', { name: 'DELETE', exact: true }).click();
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: /^Send in / });
-  await expect(dialog).toContainText('This DELETE request goes to api.kurlo.test and can change data.');
+  await expect(dialog).toContainText('This DELETE request goes to api.pirlo.test and can change data.');
   await reviewShot(page, shot('confirm-send'));
   await dialog.getByRole('button', { name: 'Cancel' }).click();
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(0);
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await dialog.getByRole('checkbox').check();
   await dialog.getByRole('button', { name: 'Send' }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(1);
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(2);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(2);
 });
 
 test('turns selected text into a variable and marks unset variables in the body', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   const url = page.getByLabel('Request URL');
-  await url.fill('https://api.kurlo.test/users?name=Ada%20Lovelace');
+  await url.fill('https://api.pirlo.test/users?name=Ada%20Lovelace');
   const select = () => url.evaluate((input: HTMLInputElement) => { input.focus(); input.setSelectionRange(input.value.indexOf('Ada'), input.value.length); });
   await select();
   await url.click({ button: 'right' });
@@ -91,7 +91,7 @@ test('turns selected text into a variable and marks unset variables in the body'
   await dialog.getByLabel('Name').fill('userName');
   await dialog.getByRole('radio', { name: 'Globals' }).check();
   await dialog.getByRole('button', { name: 'Set variable' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/users?name={{userName}}');
+  await expect(url).toHaveValue('https://api.pirlo.test/users?name={{userName}}');
   await expect(page.locator('.url-input-wrap .var-token-err, .variable-input-wrap .var-token-err')).toHaveCount(0);
 
   await page.getByRole('tab', { name: /^Body/ }).click();
@@ -110,7 +110,7 @@ test('turns selected text into a variable and marks unset variables in the body'
 });
 
 test('saves a selected value to the environment, asks before replacing one and leaves the text on cancel', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
   await page.getByLabel('New environment', { exact: true }).click();
@@ -134,33 +134,33 @@ test('saves a selected value to the environment, asks before replacing one and l
     await page.locator('.saved-request-tab').filter({ hasText: 'New Request 2' }).click();
   };
   const saved = () => page.evaluate(() => {
-    const store = window.__kurloE2E.savedStores.at(-1) as unknown as { environments: { name: string; values: { key: string; value: string }[] }[] };
+    const store = window.__pirloE2E.savedStores.at(-1) as unknown as { environments: { name: string; values: { key: string; value: string }[] }[] };
     return store.environments.find(environment => environment.name === 'Staging')?.values.filter(row => row.key).map(row => `${row.key}=${row.value}`);
   });
 
-  await setAs('https://api.kurlo.test/orders/42', '42', 'orderId');
-  await expect(url).toHaveValue('https://api.kurlo.test/orders/{{orderId}}');
+  await setAs('https://api.pirlo.test/orders/42', '42', 'orderId');
+  await expect(url).toHaveValue('https://api.pirlo.test/orders/{{orderId}}');
   await expect(page.getByText('Save Staging to keep it')).toBeVisible();
   await save();
   await expect.poll(saved).toEqual(['orderId=42']);
 
-  await setAs('https://api.kurlo.test/orders/77', '77', 'orderId');
+  await setAs('https://api.pirlo.test/orders/77', '77', 'orderId');
   const replace = page.getByRole('dialog', { name: 'Replace the variable' });
   await replace.getByRole('button', { name: 'Cancel' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/orders/77');
+  await expect(url).toHaveValue('https://api.pirlo.test/orders/77');
   await expect.poll(saved).toEqual(['orderId=42']);
 
-  await setAs('https://api.kurlo.test/orders/77', '77', 'orderId', 'Globals');
+  await setAs('https://api.pirlo.test/orders/77', '77', 'orderId', 'Globals');
   const taken = page.getByRole('dialog', { name: 'Name already in use' });
   await expect(taken).toContainText('Staging');
   await taken.getByRole('button', { name: 'OK' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/orders/77');
+  await expect(url).toHaveValue('https://api.pirlo.test/orders/77');
 
-  await setAs('https://api.kurlo.test/orders/77', '77', 'orderId');
+  await setAs('https://api.pirlo.test/orders/77', '77', 'orderId');
   await replace.getByRole('button', { name: 'Replace' }).click();
-  await expect(url).toHaveValue('https://api.kurlo.test/orders/{{orderId}}');
+  await expect(url).toHaveValue('https://api.pirlo.test/orders/{{orderId}}');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.url)).toBe('https://api.kurlo.test/orders/77');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.url)).toBe('https://api.pirlo.test/orders/77');
   await save();
   await expect.poll(saved).toEqual(['orderId=77']);
 });

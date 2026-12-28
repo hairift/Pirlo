@@ -18,16 +18,16 @@ const site = Astro.site ? new URL(base, Astro.site).toString() : base;
 const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
 const pageUrl = new URL(`vs/${competitor.slug}/`, site).href;
 
-const terms = /(pm\.test|pm\.expect|pm\.sendRequest|pm\.\*|bru\.\*|kurlo mcp|tests\[\]|postman\.setEnvironmentVariable|\{\{variables\}\})/g;
+const terms = /(pm\.test|pm\.expect|pm\.sendRequest|pm\.\*|bru\.\*|pirlo mcp|tests\[\]|postman\.setEnvironmentVariable|\{\{variables\}\})/g;
 
-const kurloApp = apps[0];
+const pirloApp = apps[0];
 const rival = apps.find(app => app.name === competitor.name);
 const sizes = rival
   ? platforms.map(platform => ({
       platform,
       times: timesSmaller(platform.id, rival),
-      rows: [kurloApp, rival].map(app => ({ app, download: app.downloads[platform.id] })),
-      top: Math.max(mb(kurloApp.downloads[platform.id].bytes), mb(rival.downloads[platform.id].bytes)),
+      rows: [pirloApp, rival].map(app => ({ app, download: app.downloads[platform.id] })),
+      top: Math.max(mb(pirloApp.downloads[platform.id].bytes), mb(rival.downloads[platform.id].bytes)),
     }))
   : [];
 
@@ -42,8 +42,8 @@ const ldJson = structuredData({
   <section class="k-hero k-hero-short" data-hero aria-labelledby="hero-title">
     <Scene variant="dusk" bird />
     <div class="k-hero-copy">
-      <p class="k-label k-label-hero">Kurlo vs {competitor.name}</p>
-      <h1 id="hero-title" class="k-h1-long"><span>Kurlo</span><span>vs {competitor.name}.</span></h1>
+      <p class="k-label k-label-hero">Pirlo vs {competitor.name}</p>
+      <h1 id="hero-title" class="k-h1-long"><span>Pirlo</span><span>vs {competitor.name}.</span></h1>
       <p class="k-lead"><Rich text={competitor.lead} terms={terms} /></p>
       <div class="k-cta">
         <DownloadButton />
@@ -59,7 +59,7 @@ const ldJson = structuredData({
       <thead>
         <tr>
           <td></td>
-          <th scope="col" class="k-col-kurlo">Kurlo</th>
+          <th scope="col" class="k-col-pirlo">Pirlo</th>
           <th scope="col">{competitor.name}</th>
         </tr>
       </thead>
@@ -67,8 +67,8 @@ const ldJson = structuredData({
         {competitor.rows.map(row => (
           <tr>
             <th scope="row">{row.label}</th>
-            {[row.kurlo, row.other].map((cell, i) => (
-              <td class={i === 0 ? 'k-col-kurlo' : undefined}>
+            {[row.pirlo, row.other].map((cell, i) => (
+              <td class={i === 0 ? 'k-col-pirlo' : undefined}>
                 <span class={`k-cell k-cell-${cell.mark}`}>
                   <span><Rich text={cell.text} terms={terms} /></span>
                   {cell.note && <small>{cell.note}</small>}
@@ -79,7 +79,7 @@ const ldJson = structuredData({
         ))}
       </tbody>
     </table>
-    <p class="k-fine">Checked against {competitor.sources.map((source, i) => (<>{i > 0 && ', '}<a href={source.url}>{source.label}</a></>))} and the vendor’s documentation on {CHECKED_ON}. Prices are per user per month on annual billing. If something here is out of date, <a href="https://github.com/stormhop/kurlo/issues">open an issue</a>.</p>
+    <p class="k-fine">Checked against {competitor.sources.map((source, i) => (<>{i > 0 && ', '}<a href={source.url}>{source.label}</a></>))} and the vendor’s documentation on {CHECKED_ON}. Prices are per user per month on annual billing. If something here is out of date, <a href="https://github.com/hairift/Pirlo/issues">open an issue</a>.</p>
   </section>
 
   {rival && (
@@ -96,7 +96,7 @@ const ldJson = structuredData({
           <div class="k-big"><b>{size.times}×</b><span>smaller download than {competitor.name} on {size.platform.label}</span></div>
           <div class="k-bars">
             {size.rows.map(row => (
-              <div class={`k-bar ${row.app === kurloApp ? 'k-bar-kurlo' : ''}`}>
+              <div class={`k-bar ${row.app === pirloApp ? 'k-bar-pirlo' : ''}`}>
                 <span>{row.app.name}<i>{row.download.file}</i></span>
                 <div><i style={`--w:${((mb(row.download.bytes) / size.top) * 100).toFixed(2)}%`}></i></div>
                 <b>{formatMb(row.download.bytes)}</b>
@@ -105,7 +105,7 @@ const ldJson = structuredData({
           </div>
         </div>
       ))}
-      <p class="k-fine">Official downloads on {RECEIPTS_CHECKED_ON}: <a href={kurloApp.source}>Kurlo {kurloApp.version}</a> and <a href={rival.source}>{rival.name} {rival.version}</a>. 1 MB is 1,048,576 bytes.</p>
+      <p class="k-fine">Official downloads on {RECEIPTS_CHECKED_ON}: <a href={pirloApp.source}>Pirlo {pirloApp.version}</a> and <a href={rival.source}>{rival.name} {rival.version}</a>. 1 MB is 1,048,576 bytes.</p>
     </section>
   )}
 

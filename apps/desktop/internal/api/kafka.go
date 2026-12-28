@@ -14,9 +14,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/kafkaschema"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/kafkaschema"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
@@ -118,7 +118,7 @@ func kafkaClient(req model.HttpRequest, options ...kgo.Opt) (*kgo.Client, error)
 		}
 		brokers[i] = b
 	}
-	options = append(options, kgo.ClientID("kurlo"), kgo.SeedBrokers(brokers...), kgo.FetchMaxBytes(4<<20), kgo.FetchMaxWait(250*time.Millisecond))
+	options = append(options, kgo.ClientID("pirlo"), kgo.SeedBrokers(brokers...), kgo.FetchMaxBytes(4<<20), kgo.FetchMaxWait(250*time.Millisecond))
 	if req.Kafka.TLS {
 		cfg := netcfg.ApplyRoots(&tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: !req.EnableSSLVerification})
 		certs, err := requestClientCertificates(req)

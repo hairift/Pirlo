@@ -42,7 +42,7 @@
   </div>
 
   <div class="settings-list ai-settings-list">
-    {#if vm.aiProvider === 'kurlo'}
+    {#if vm.aiProvider === 'pirlo'}
       <SettingRow title="Connection" description="The connection from Settings → AI this request uses. The request file keeps only its id, never the key." element="div">
         <Select value={vm.aiConnectionId} options={connectionOptions} className="setting-select" ariaLabel="Connection" onChange={value => (vm.aiConnectionId = value)} />
       </SettingRow>
@@ -56,7 +56,7 @@
     </SettingRow>
 
     <SettingRow title="Max tokens">
-      {#snippet description()}The longest answer the model may write. {vm.aiProvider === 'anthropic' ? 'Anthropic requires a limit; Kurlo sends 8192 when this is empty.' : 'Reasoning models count their thinking against it too.'}{/snippet}
+      {#snippet description()}The longest answer the model may write. {vm.aiProvider === 'anthropic' ? 'Anthropic requires a limit; Pirlo sends 8192 when this is empty.' : 'Reasoning models count their thinking against it too.'}{/snippet}
       <span class="ai-setting-control">
         <input id="ai-max-tokens" class="field ai-number" class:ai-invalid={errors.aiMaxTokens} inputmode="numeric" placeholder={vm.aiProvider === 'anthropic' ? '8192' : 'default'} aria-invalid={Boolean(errors.aiMaxTokens)} aria-describedby={errors.aiMaxTokens ? 'ai-max-tokens-error' : undefined} bind:value={vm.aiMaxTokens} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck={false} />
         {#if errors.aiMaxTokens}<span id="ai-max-tokens-error" class="ai-field-error" role="alert">{errors.aiMaxTokens}</span>{/if}

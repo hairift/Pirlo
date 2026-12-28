@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+<title>Pirlo, kucing belang kayu manis</title>
+<path fill="#42231c" d="M9 61 6 18Q6 3 20 9L49 24Q64 20 79 24L108 9Q122 3 122 18L119 61Q141 119 64 120Q-13 119 9 61Z"/>
+<path fill="#ed9252" d="M16 62 13 19Q13 14 18 16L48 32Q64 27 80 32L110 16Q115 14 115 19L112 62Q132 113 64 113Q-4 113 16 62Z"/>
+<path fill="#9e4933" d="M21 27 38 37 22 48ZM107 27 90 37 106 48ZM45 32L53 31Q56 58 45 32M58 30H70Q64 68 58 30M75 31 83 32Q72 58 75 31M14 68 27 73 13 76M114 68 101 73 115 76"/>
+<path fill="#ffe4ba" d="M16 86Q21 74 38 79Q52 83 59 64Q64 55 69 64Q76 83 90 79Q107 74 112 86Q106 113 64 113Q22 113 16 86Z"/>
+<g fill="none" stroke="#402219" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="m42 55-11 9 11 8M86 55l11 9-11 8"/><path stroke-width="4" d="M64 84v5q-7 10-14 2m14-2q7 10 14 2M6 83l18 3M8 97l17-4M122 83l-18 3m16 11-17-4"/></g>
+<path fill="#402219" d="M57 80Q55 76 64 76T71 80L64 87Z"/>
+</svg>

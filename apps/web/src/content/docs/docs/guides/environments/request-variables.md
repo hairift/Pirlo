@@ -19,6 +19,6 @@ The **Vars** tab of a request holds variables that belong to that request only: 
 | `res.getHeader('x-request-id')` | A header; `res.headers` has all of them with lowercase names. |
 | `res.responseTime` | The time in milliseconds. |
 
-The result is stored like `pm.variables.set(...)`: a global that later requests and runs can use with `{{token}}`. Strings are stored as they are and other values as JSON. An expression that fails or returns `undefined` leaves the variable unchanged and writes a line to the console. Post Response variables run for HTTP and GraphQL requests, in the app, the [Collection Runner](/docs/guides/collection-runner/), [`kurlo run`](/docs/guides/cli-runner/) and [`kurlo mcp`](/docs/guides/mcp-server/). Other request types show only the Pre Request table.
+The result is stored like `pm.variables.set(...)`: a global that later requests and runs can use with `{{token}}`. Strings are stored as they are and other values as JSON. An expression that fails or returns `undefined` leaves the variable unchanged and writes a line to the console. Post Response variables run for HTTP and GraphQL requests, in the app, the [Collection Runner](/docs/guides/collection-runner/), [`pirlo run`](/docs/guides/cli-runner/) and [`pirlo mcp`](/docs/guides/mcp-server/). Other request types show only the Pre Request table.
 
 Both tables are saved in the request's YAML file as `vars` and `postResponseVars`.

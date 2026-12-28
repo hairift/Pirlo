@@ -70,7 +70,7 @@ const welcome = svg(328, 628, `
   <circle cx="305" cy="350" r="175" fill="none" stroke="#6672df" stroke-opacity=".18"/>
   <circle cx="305" cy="350" r="125" fill="none" stroke="#6672df" stroke-opacity=".18"/>
   ${logo(36, 54, 90)}
-  ${text(36, 194, 46, '#ffffff', 'Kurlo', 'font-weight="bold"')}
+  ${text(36, 194, 46, '#ffffff', 'Pirlo', 'font-weight="bold"')}
   ${text(36, 240, 21, '#c3c8f6', 'Your APIs.')}
   ${text(36, 272, 21, '#c3c8f6', 'Your workspace.')}
   <rect x="36" y="506" width="38" height="4" rx="2" fill="#8993ff"/>
@@ -79,7 +79,7 @@ const welcome = svg(328, 628, `
 `);
 await bmp(welcome, join(windows, 'welcome.bmp'));
 await sharp(welcome).png().toFile(join(windows, 'welcome.png'));
-await bmp(svg(300, 114, `<rect width="300" height="114" fill="#ffffff"/>${text(38, 70, 32, '#292d45', 'Kurlo', 'font-weight="bold"')}${logo(206, 21, 72)}`), join(windows, 'header.bmp'));
+await bmp(svg(300, 114, `<rect width="300" height="114" fill="#ffffff"/>${text(38, 70, 32, '#292d45', 'Pirlo', 'font-weight="bold"')}${logo(206, 21, 72)}`), join(windows, 'header.bmp'));
 
 const dmgBackground = svg(720, 500, `
   <defs>
@@ -89,10 +89,10 @@ const dmgBackground = svg(720, 500, `
   <rect width="720" height="500" fill="url(#bg)"/>
   <rect width="720" height="500" fill="url(#glow)"/>
   ${logo(314, 44, 30)}
-  ${text(352, 67, 21, '#1f2333', 'Kurlo', 'font-weight="600" letter-spacing="-0.3"')}
+  ${text(352, 67, 21, '#1f2333', 'Pirlo', 'font-weight="600" letter-spacing="-0.3"')}
   <path d="M282 244C322 214 398 214 438 244" fill="none" stroke="#5865f2" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
   <path d="M435.5 233.6L441 246.5L427.1 244.8" fill="none" stroke="#5865f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  ${text(360, 398, 14, '#6a7088', 'Drag Kurlo to Applications to install', 'text-anchor="middle"')}
+  ${text(360, 398, 14, '#6a7088', 'Drag Pirlo to Applications to install', 'text-anchor="middle"')}
 `);
 await sharp(dmgBackground).png().toFile(join(darwin, 'dmg-background.png'));
 await sharp(dmgBackground, { density: 144 }).withMetadata({ density: 144 }).png().toFile(join(darwin, 'dmg-background@2x.png'));

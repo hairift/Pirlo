@@ -3,7 +3,7 @@ title: "Variable scopes"
 description: "Which scope a variable's value comes from, how to check and edit it in place, and how nested variables resolve."
 ---
 
-Every `{{variable}}` in Kurlo resolves through a fixed scope order, so you can share defaults across a workspace and override them per environment, request, or data row.
+Every `{{variable}}` in Pirlo resolves through a fixed scope order, so you can share defaults across a workspace and override them per environment, request, or data row.
 
 ## Scopes
 
@@ -13,7 +13,7 @@ A name is looked up in five scopes; when the same name exists in several, the la
 2. **Collection variables** — defaults saved with the collection.
 3. **Active environment variables** — the selected environment for the workspace.
 4. **Request variables** — the request's [**Vars**](/docs/guides/environments/request-variables/) tab.
-5. **Data row** — the current row of a data file in the [Collection Runner](/docs/guides/collection-runner/) or [`kurlo run --data`](/docs/guides/cli-runner/data/#data-driven-runs).
+5. **Data row** — the current row of a data file in the [Collection Runner](/docs/guides/collection-runner/) or [`pirlo run --data`](/docs/guides/cli-runner/data/#data-driven-runs).
 
 In the CLI, [`--var`](/docs/guides/cli-runner/data/#variables) wins over request variables, and only the data row wins over `--var`.
 
@@ -39,7 +39,7 @@ A name may contain any character except `{` and `}` — letters from any alphabe
 
 ### Turn a value into a variable
 
-Select a value in the URL, params, headers, auth or body, right-click it and choose **Set as variable…**. Enter a name and pick where to save it: the active environment, the collection or Globals. Kurlo puts the value there and replaces the selection with `{{name}}`. The variable works at once. Without autosave, save the environment or Globals to keep it. If the name already has another value there, Kurlo asks before replacing it.
+Select a value in the URL, params, headers, auth or body, right-click it and choose **Set as variable…**. Enter a name and pick where to save it: the active environment, the collection or Globals. Pirlo puts the value there and replaces the selection with `{{name}}`. The variable works at once. Without autosave, save the environment or Globals to keep it. If the name already has another value there, Pirlo asks before replacing it.
 
 ### Variables without a value
 
@@ -51,7 +51,7 @@ A pre-request script runs before the templates are filled in for good. When it s
 
 ### Variables built from other variables
 
-A value may itself contain `{{...}}`, and Kurlo keeps resolving until nothing changes:
+A value may itself contain `{{...}}`, and Pirlo keeps resolving until nothing changes:
 
 ```
 scheme  = https

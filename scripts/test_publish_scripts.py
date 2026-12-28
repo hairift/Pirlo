@@ -42,7 +42,7 @@ class PublishReleaseTests(PublishTestCase):
     def setUp(self):
         super().setUp()
         (self.root / "release").mkdir()
-        (self.root / "release/kurlo").write_text("binary")
+        (self.root / "release/pirlo").write_text("binary")
         (self.root / "notes.md").write_text("notes")
         self.tool("gh", '''
 if [[ "$2" == view ]]; then
@@ -79,7 +79,7 @@ echo "$*" >> "$LOG"
 
     def test_new_stable_release_becomes_latest(self):
         self.assertEqual(self.publish("missing").returncode, 0)
-        self.assertEqual(self.calls(), ["release create v1.2.3 release/kurlo --repo o/r --verify-tag --title v1.2.3 --notes-file notes.md --prerelease=false --latest=true"])
+        self.assertEqual(self.calls(), ["release create v1.2.3 release/pirlo --repo o/r --verify-tag --title v1.2.3 --notes-file notes.md --prerelease=false --latest=true"])
 
     def test_release_candidate_is_not_latest(self):
         self.assertEqual(self.publish("missing", "v1.2.3-rc.1").returncode, 0)
@@ -88,7 +88,7 @@ echo "$*" >> "$LOG"
     def test_draft_is_completed_and_published(self):
         self.assertEqual(self.publish("draft").returncode, 0)
         upload, edit = self.calls()
-        self.assertTrue(upload.startswith("release upload v1.2.3 release/kurlo"))
+        self.assertTrue(upload.startswith("release upload v1.2.3 release/pirlo"))
         self.assertIn("--draft=false", edit)
 
 
@@ -96,9 +96,9 @@ class PublishNpmTests(PublishTestCase):
     def setUp(self):
         super().setUp()
         for name in ("cli", "linux-x64", "darwin-arm64"):
-            package = self.root / "release/npm/@kurlo" / name
+            package = self.root / "release/npm/@pirlo" / name
             package.mkdir(parents=True)
-            (package / "package.json").write_text(json.dumps({"name": f"@kurlo/{name}"}))
+            (package / "package.json").write_text(json.dumps({"name": f"@pirlo/{name}"}))
         self.tool("npm", '''
 if [[ "$1" == view ]]; then
   [[ " ${ON_NPM:-} " == *" ${2%@*} "* ]]
@@ -121,7 +121,7 @@ fi
         self.assertTrue(all(call.startswith("./release/npm/") for call in self.calls()))
 
     def test_published_packages_are_skipped(self):
-        self.assertEqual(self.publish(ON_NPM="@kurlo/darwin-arm64 @kurlo/linux-x64").returncode, 0)
+        self.assertEqual(self.publish(ON_NPM="@pirlo/darwin-arm64 @pirlo/linux-x64").returncode, 0)
         self.assertEqual([Path(call).name for call in self.calls()], ["cli"])
 
     def test_temporary_errors_are_retried(self):

@@ -1,16 +1,16 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "dev.kurlo/kurlo",
-  "title": "Kurlo",
-  "description": "Run, write and test the API requests saved in a Kurlo workspace, the open source API client.",
-  "websiteUrl": "https://kurlo.dev/docs/guides/mcp-server/",
+  "name": "dev.pirlo/pirlo",
+  "title": "Pirlo",
+  "description": "Run, write and test the API requests saved in a Pirlo workspace, the open source API client.",
+  "websiteUrl": "https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.mdguides/mcp-server/",
   "repository": {
-    "url": "https://github.com/stormhop/kurlo",
+    "url": "https://github.com/hairift/Pirlo",
     "source": "github"
   },
   "icons": [
     {
-      "src": "https://kurlo.dev/apple-touch-icon.png",
+      "src": "https://github.com/hairift/Pirlo/apple-touch-icon.png",
       "mimeType": "image/png",
       "sizes": ["180x180"]
     }
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "@kurlo/cli",
+      "identifier": "@pirlo/cli",
       "version": "0.0.0",
       "runtimeHint": "npx",
       "transport": {
@@ -34,7 +34,7 @@
         {
           "type": "positional",
           "valueHint": "workspace",
-          "description": "Path to a Kurlo YAML workspace. Leave it empty to serve the workspace the Kurlo app has open.",
+          "description": "Path to a Pirlo YAML workspace. Leave it empty to serve the workspace the Pirlo app has open.",
           "isRequired": false
         }
       ]

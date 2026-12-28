@@ -10,7 +10,7 @@ import (
 )
 
 func TestRotatingLogWriterAppendsAcrossReopens(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "kurlo.log")
+	path := filepath.Join(t.TempDir(), "pirlo.log")
 
 	first, err := newRotatingLogWriter(path, logMaxBytes)
 	if err != nil {
@@ -39,7 +39,7 @@ func TestRotatingLogWriterAppendsAcrossReopens(t *testing.T) {
 }
 
 func TestRotatingLogWriterKeepsOneGenerationAndStaysUnderTheCap(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "kurlo.log")
+	path := filepath.Join(t.TempDir(), "pirlo.log")
 	writer, err := newRotatingLogWriter(path, 64)
 	if err != nil {
 		t.Fatalf("open log: %v", err)
@@ -82,7 +82,7 @@ func TestRotatingLogWriterKeepsOneGenerationAndStaysUnderTheCap(t *testing.T) {
 }
 
 func TestRotatingLogWriterNeverSplitsAnEntry(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "kurlo.log")
+	path := filepath.Join(t.TempDir(), "pirlo.log")
 	writer, err := newRotatingLogWriter(path, 32)
 	if err != nil {
 		t.Fatalf("open log: %v", err)
@@ -105,7 +105,7 @@ func TestRotatingLogWriterNeverSplitsAnEntry(t *testing.T) {
 	}
 }
 
-func TestLogFilePathLivesUnderKurloAppData(t *testing.T) {
+func TestLogFilePathLivesUnderPirloAppData(t *testing.T) {
 	path := LogFilePath()
 
 	if filepath.Base(path) != logFileName {
@@ -126,7 +126,7 @@ func readFileString(t *testing.T, path string) string {
 }
 
 func TestCrashingProcess(t *testing.T) {
-	path := os.Getenv("KURLO_TEST_CRASH_LOG")
+	path := os.Getenv("PIRLO_TEST_CRASH_LOG")
 	if path == "" {
 		t.Skip("runs as a child of TestCrashReachesTheLog")
 	}
@@ -152,9 +152,9 @@ func TestCrashingProcess(t *testing.T) {
 
 func TestCrashReachesTheLog(t *testing.T) {
 	t.Parallel()
-	path := filepath.Join(t.TempDir(), "kurlo.log")
+	path := filepath.Join(t.TempDir(), "pirlo.log")
 	child := exec.Command(os.Args[0], "-test.run=^TestCrashingProcess$")
-	child.Env = append(os.Environ(), "KURLO_TEST_CRASH_LOG="+path)
+	child.Env = append(os.Environ(), "PIRLO_TEST_CRASH_LOG="+path)
 	if output, err := child.CombinedOutput(); err == nil {
 		t.Fatalf("the child did not crash:\n%s", output)
 	}

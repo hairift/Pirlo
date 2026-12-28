@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { captureDocsScreenshot } from './support/screenshots';
 import { collectionRow } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 
 test('builds documentation from both collection menus and reports export errors', async ({ page }) => {
   const collection = {
@@ -11,7 +11,7 @@ test('builds documentation from both collection menus and reports export errors'
     environmentIds: ['staging'],
     folderPaths: Array.from({ length: 9 }, (_, index) => ['Archive', `Batch ${index + 1}`]),
   };
-  await installKurloBridge(page, '', undefined, false, {
+  await installPirloBridge(page, '', undefined, false, {
     collections: [collection, { ...collection, id: 'private', name: 'Private API' }],
     environments: [
       { id: 'staging', name: 'Staging', workspaceId: 'workspace-e2e', values: [{ key: 'baseUrl', value: 'private-host' }] },
@@ -30,8 +30,8 @@ test('builds documentation from both collection menus and reports export errors'
     }]]));
     app.DocsRelativeLinkScopes = async notes => Object.keys(notes).filter(id => notes[id].includes('[Guide](/guide/books)'));
     app.ExportCollectionDocs = async payload => {
-      window.__kurloE2E.savedFiles.push({ name: 'docs', path: '', content: payload });
-      if (window.__kurloE2E.savedFiles.length === 2) throw new Error('Browser unavailable');
+      window.__pirloE2E.savedFiles.push({ name: 'docs', path: '', content: payload });
+      if (window.__pirloE2E.savedFiles.length === 2) throw new Error('Browser unavailable');
     };
   });
   await page.goto('/');
@@ -47,7 +47,7 @@ test('builds documentation from both collection menus and reports export errors'
   const documentationURL = dialog.getByLabel('Base URL for relative links');
   await expect(documentationURL).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
-  expect(await page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(0);
+  expect(await page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(0);
   await row.hover();
   await menu.click();
   await page.getByRole('button', { name: 'Build documentation' }).click();
@@ -139,8 +139,8 @@ test('builds documentation from both collection menus and reports export errors'
   await dialog.getByRole('checkbox', { name: /List books/ }).check();
   await documentationURL.fill('https://docs.example.test');
   await dialog.getByRole('button', { name: 'Generate', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(1);
-  const payload = await page.evaluate(() => JSON.parse(window.__kurloE2E.savedFiles[0].content));
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(1);
+  const payload = await page.evaluate(() => JSON.parse(window.__pirloE2E.savedFiles[0].content));
   expect(payload.environments).toHaveLength(1);
   expect(payload.environments[0]).toMatchObject({ id: 'staging', values: [{ key: 'baseUrl', value: 'private-host' }] });
   expect(payload.collection.id).toBe(collection.id);

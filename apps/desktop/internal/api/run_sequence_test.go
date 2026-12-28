@@ -41,7 +41,7 @@ func writeFlowWorkspace(t *testing.T, baseURL string, requests []flowRequest) st
 	for i, req := range requests {
 		ids[i] = req.id
 	}
-	write("kurlo.yml", "version: 1\nformat: kurlo.workspace.yaml.v1\nworkspaceOrder:\n  - ws\n")
+	write("pirlo.yml", "version: 1\nformat: pirlo.workspace.yaml.v1\nworkspaceOrder:\n  - ws\n")
 	write("workspaces/Demo/workspace.yml", "version: 1\nworkspace:\n  id: ws\n  name: Demo\n  filesystemName: Demo\n  collectionOrder:\n    - col\n")
 	write("workspaces/Demo/collections/Flow/collection.yml", strings.Join([]string{
 		"version: 1",

@@ -1,6 +1,6 @@
 import { addRequestFromFolder, chooseRequestSection, chooseRequestType, chooseResponseAction, clickTabClose, collectionRow, fillCodeEditor, fillPrompt, folderRow, openCollectionImport } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -14,17 +14,17 @@ import { mkdir } from 'node:fs/promises';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('full click-through flow: environment, collection, requests, send, history, runner, report', { tag: '@smoke' }, async ({ page }) => {
     if (docsScreenshotDir) {
       await mkdir(docsScreenshotDir, { recursive: true });
       await page.setViewportSize(DOCS_VIEWPORT);
     }
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Kurlo' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Pirlo' })).toBeVisible();
     await page.getByRole('button', { name: 'Toggle sidebar' }).click();
     await expect(page.locator('.shell')).toHaveClass(/sidebar-hidden/);
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
@@ -40,7 +40,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     const envRows = page.getByTestId('environment-variable-row');
     await envRows.nth(0).getByLabel('Environment variable key').fill('baseUrl');
-    await envRows.nth(0).getByLabel('Environment variable value').fill('https://api.kurlo.test');
+    await envRows.nth(0).getByLabel('Environment variable value').fill('https://api.pirlo.test');
     await expect(envRows).toHaveCount(2);
     await envRows.nth(1).getByLabel('Environment variable key').fill('token');
     await envRows.nth(1).getByRole('button', { name: 'Default' }).click();
@@ -105,8 +105,8 @@ test.describe("Kurlo desktop browser E2E", () => {
       try {
         await page.getByLabel('Auth Type').click();
         await page.getByRole('option', { name: 'OAuth 2.0' }).click();
-        await page.locator('#oauth2-url').fill('https://auth.kurlo.test/oauth/token');
-        await page.locator('#oauth2-id').fill('kurlo-docs-client');
+        await page.locator('#oauth2-url').fill('https://auth.pirlo.test/oauth/token');
+        await page.locator('#oauth2-id').fill('pirlo-docs-client');
         await page.locator('#oauth2-secret').fill('<redacted>');
         await page.locator('#oauth2-scope').fill('openid profile');
         await captureDocsScreenshot(page, 'auth-oauth2-token-fetch');
@@ -118,7 +118,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await chooseRequestSection(page, 'Headers');
     await page.getByTestId('request-header-row').first().locator('input[placeholder="Key"]').fill('X-Trace');
-    await page.getByTestId('request-header-row').first().locator('input[placeholder="Value"]').fill('kurlo-e2e');
+    await page.getByTestId('request-header-row').first().locator('input[placeholder="Value"]').fill('pirlo-e2e');
     await captureDocsScreenshot(page, 'headers-tab');
 
     await chooseRequestSection(page, 'Body');
@@ -156,12 +156,12 @@ test.describe("Kurlo desktop browser E2E", () => {
     await captureDocsScreenshot(page, 'request-settings');
     const browserEmulationSetting = page.locator('label.settings-row').filter({ hasText: 'Browser request emulation' });
     await browserEmulationSetting.locator('.switch-control').click();
-    await page.getByPlaceholder('http://localhost:5173').fill('https://app.kurlo.test');
+    await page.getByPlaceholder('http://localhost:5173').fill('https://app.pirlo.test');
     const corsSetting = page.locator('label.settings-row').filter({ hasText: 'Enforce CORS' });
     await corsSetting.locator('.switch-control').click();
     const cspSetting = page.locator('label.settings-row').filter({ hasText: 'Enforce CSP connect-src' });
     await cspSetting.locator('.switch-control').click();
-    await page.locator('label.settings-row-tall textarea').fill("default-src 'self'; connect-src https://api.kurlo.test");
+    await page.locator('label.settings-row-tall textarea').fill("default-src 'self'; connect-src https://api.pirlo.test");
     await captureDocsScreenshot(page, 'browser-security', page.locator('.settings-list'));
     await page.locator('.settings-actions').getByRole('button', { name: 'Reset' }).click();
     for (let i = 0; i < dividerSteps; i += 1) await panelDivider.press('ArrowUp');
@@ -214,7 +214,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       );
     })).toBe(true);
     await chooseResponseAction(page, 'Save to file');
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(1);
 
     await page.getByRole('button', { name: 'History' }).click();
     await expect(page.locator('.history-entry').first()).toContainText('POST');
@@ -253,7 +253,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       try {
         await page.getByRole('button', { name: 'Cookies', exact: true }).click();
         const cookieModal = page.locator('.cookie-workspace');
-        await cookieModal.getByRole('button', { name: 'Add cookie for api.kurlo.test' }).click();
+        await cookieModal.getByRole('button', { name: 'Add cookie for api.pirlo.test' }).click();
         await cookieModal.getByRole('button', { name: 'Raw' }).click();
         await cookieModal.getByLabel('Raw cookie').fill('session=abc123; Path=/; Secure; HttpOnly; SameSite=Lax');
         await cookieModal.getByRole('button', { name: 'Save' }).click();
@@ -277,7 +277,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByText('200 OK')).toBeVisible();
     await expectResponseTabsToFit(page);
     await page.locator('.response-mini-tabs').getByRole('tab', { name: 'Body' }).click();
-    await expect(page.locator('.response-body-viewer')).toContainText('Kurlo Tester');
+    await expect(page.locator('.response-body-viewer')).toContainText('Pirlo Tester');
     await captureDocsScreenshot(page, 'request-graphql');
     await tourPause(page, 'GraphQL request sent');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -304,10 +304,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.locator('.runner-results-summary')).toContainText('Passed');
     await expect(page.locator('.runner-results-summary')).toContainText('Requests 2/2');
     await page.getByRole('button', { name: 'Download report' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(2);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(2);
     await tourPause(page, 'Runner finished and report downloaded');
     await captureDocsScreenshot(page, 'collection-runner-results');
-    const storedRuns = await page.evaluate(() => (window.__kurloE2E.store as { collectionRuns?: Record<string, { results: unknown[] }> }).collectionRuns ?? {});
+    const storedRuns = await page.evaluate(() => (window.__pirloE2E.store as { collectionRuns?: Record<string, { results: unknown[] }> }).collectionRuns ?? {});
     expect(Object.values(storedRuns).map(run => run.results.length)).toEqual([2]);
 
     await page.getByRole('button', { name: 'Collections' }).click();
@@ -330,7 +330,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByLabel('Request URL').fill('{{baseUrl}}/events');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await expect(page.locator('.sse-panel')).toContainText('Connected');
-    await expect(page.locator('.sse-event-list')).toContainText('Kurlo stream is live');
+    await expect(page.locator('.sse-event-list')).toContainText('Pirlo stream is live');
     await captureDocsScreenshot(page, 'request-sse');
     await page.getByRole('button', { name: 'Disconnect', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeVisible();
@@ -341,7 +341,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.locator('.collection-settings-shell').getByRole('tab', { name: /^Headers/ }).click();
     const collectionHeaderRows = page.locator('.collection-kv-table .kv-row');
     await collectionHeaderRows.nth(0).locator('input[placeholder="Key"]').fill('X-Client');
-    await collectionHeaderRows.nth(0).locator('input[placeholder="Value"]').fill('kurlo-docs');
+    await collectionHeaderRows.nth(0).locator('input[placeholder="Value"]').fill('pirlo-docs');
     await collectionHeaderRows.nth(1).locator('input[placeholder="Key"]').fill('Accept');
     await collectionHeaderRows.nth(1).locator('input[placeholder="Value"]').fill('application/json');
     await page.locator('.collection-workspace-head p').first().click();
@@ -350,7 +350,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await addRequestFromFolder(page, 'Auth', 'gRPC Request');
     await page.getByLabel('Request name').fill('Inventory gRPC');
     await page.getByLabel('Request name').press('Enter');
-    await page.getByLabel('gRPC target').fill('grpc.kurlo.test:443');
+    await page.getByLabel('gRPC target').fill('grpc.pirlo.test:443');
     await page.getByLabel('gRPC method').click();
     await expect(page.getByRole('option', { name: /Inventory \/ GetItem/ })).toBeVisible();
     await page.getByRole('option', { name: /Inventory \/ GetItem/ }).click();
@@ -368,11 +368,11 @@ test.describe("Kurlo desktop browser E2E", () => {
     await addRequestFromFolder(page, 'Auth', 'WebSocket Request');
     await page.getByLabel('Request name').fill('Chat WebSocket');
     await page.getByLabel('Request name').press('Enter');
-    await page.getByLabel('Request URL').fill('wss://ws.kurlo.test/socket');
+    await page.getByLabel('Request URL').fill('wss://ws.pirlo.test/socket');
     await fillCodeEditor(page, 'websocket-message-editor', JSON.stringify({ hello: 'socket' }, null, 2));
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await expect(page.locator('.ws-panel')).toContainText('Connected');
-    await expect(page.locator('.ws-message-list')).toContainText('Connected to wss://ws.kurlo.test/socket');
+    await expect(page.locator('.ws-message-list')).toContainText('Connected to wss://ws.pirlo.test/socket');
     await page.locator('.ws-message-actions .ws-message-send').click();
     await expect(page.locator('.ws-message-list')).toContainText('hello');
     await expect(page.locator('.ws-message-list')).toContainText('echo');
@@ -384,7 +384,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await addRequestFromFolder(page, 'Auth', 'Socket.IO Request');
     await page.getByLabel('Request name').fill('Socket.IO chat');
     await page.getByLabel('Request name').press('Enter');
-    await page.getByLabel('Request URL').fill('https://io.kurlo.test');
+    await page.getByLabel('Request URL').fill('https://io.pirlo.test');
     await page.locator('.sio-event-name-input').fill('chat:message');
     await page.getByRole('checkbox', { name: 'Ack' }).check();
     await fillCodeEditor(page, 'socketio-message-editor', JSON.stringify({ text: 'hello sio' }, null, 2));
@@ -419,7 +419,7 @@ test.describe("Kurlo desktop browser E2E", () => {
         };
         await workspaceNotes.fill(
           [
-            'Staging base URL: https://api.kurlo.test',
+            'Staging base URL: https://api.pirlo.test',
             'Auth: run Login user first — it writes {{token}} into the environment.',
             'Run the Smoke API collection before tagging a release.',
           ].join('\n'),
@@ -471,7 +471,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('dialog', { name: 'Export all data' }).getByRole('button', { name: 'Cancel' }).click();
     await page.getByLabel('Close settings').click();
 
-    const state = await page.evaluate(() => window.__kurloE2E);
+    const state = await page.evaluate(() => window.__pirloE2E);
     expect(state.sentRequests).toHaveLength(4);
     const sentTo = (target: string) => state.sentRequests.some(req => {
       try {
@@ -481,17 +481,17 @@ test.describe("Kurlo desktop browser E2E", () => {
         return false;
       }
     });
-    expect(sentTo('https://api.kurlo.test/login')).toBe(true);
-    expect(sentTo('https://api.kurlo.test/graphql')).toBe(true);
+    expect(sentTo('https://api.pirlo.test/login')).toBe(true);
+    expect(sentTo('https://api.pirlo.test/graphql')).toBe(true);
     expect(state.sentRequests.some(req => String(req.body).includes(requestPassword))).toBe(true);
     expect(state.sseConnects).toHaveLength(1);
-    expect(state.grpcDiscoveries.some(req => String(req.target).includes('grpc.kurlo.test:443'))).toBe(true);
+    expect(state.grpcDiscoveries.some(req => String(req.target).includes('grpc.pirlo.test:443'))).toBe(true);
     expect(state.sentGrpcRequests.some(req => String(req.fullMethod).includes('shop.Inventory/GetItem'))).toBe(true);
     expect(state.webSocketConnects).toHaveLength(1);
     expect(state.webSocketMessages.some(entry => String(entry.message?.data).includes('hello'))).toBe(true);
     expect(state.socketIOConnects).toHaveLength(1);
     expect(state.socketIOEmits.some(entry => entry.message?.eventName === 'chat:message')).toBe(true);
     expect(state.savedStores.length).toBeGreaterThan(4);
-    expect(state.savedFiles.some(file => file.content.includes('Kurlo collection runner report'))).toBe(true);
+    expect(state.savedFiles.some(file => file.content.includes('Pirlo collection runner report'))).toBe(true);
   });
 });

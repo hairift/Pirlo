@@ -24,11 +24,11 @@
     children: Snippet;
   } = $props();
 
-  const key = $derived(`kurlo.disclosure.${storageKey}`);
+  const key = $derived(`pirlo.disclosure.${storageKey}`);
 
   function stored(name: string): boolean | null {
     try {
-      const value = localStorage.getItem(`kurlo.disclosure.${name}`);
+      const value = localStorage.getItem(`pirlo.disclosure.${name}`);
       return value === null ? null : value === '1';
     } catch {
       return null;

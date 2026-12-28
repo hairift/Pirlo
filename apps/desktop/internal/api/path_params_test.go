@@ -6,9 +6,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 )
 
 func pathRow(key, value string, enabled bool) model.KeyValue {

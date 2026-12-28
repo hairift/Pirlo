@@ -74,8 +74,8 @@ func TestWorkspaceIntegrityBlocksInvalidDiskWithoutWriting(t *testing.T) {
 			dir := t.TempDir()
 			root := filepath.Join(dir, "workspace")
 			local := filepath.Join(dir, "requests.json")
-			payload := kurloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")
-			if err := saveKurloStorePayload(local, root, payload); err != nil {
+			payload := pirloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")
+			if err := savePirloStorePayload(local, root, payload); err != nil {
 				t.Fatal(err)
 			}
 			if tc.duplicate {
@@ -94,7 +94,7 @@ func TestWorkspaceIntegrityBlocksInvalidDiskWithoutWriting(t *testing.T) {
 				replaceWorkspaceTextForTest(t, root, tc.path, tc.before, tc.after)
 			}
 			before := workspaceTreeForTest(t, dir)
-			loaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			loaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -119,7 +119,7 @@ func TestWorkspaceIntegrityBlocksInvalidDiskWithoutWriting(t *testing.T) {
 				}
 			}
 			for _, candidate := range []string{payload, loaded} {
-				if err := saveKurloStorePayloadPreserving(local, root, candidate, diagnosticPreserveDirs(root, diagnostics)); err == nil {
+				if err := savePirloStorePayloadPreserving(local, root, candidate, diagnosticPreserveDirs(root, diagnostics)); err == nil {
 					t.Fatal("invalid disk was writable")
 				}
 			}
@@ -137,8 +137,8 @@ func TestWorkspaceIntegrityAllowsConsistentExternalChanges(t *testing.T) {
 			dir := t.TempDir()
 			root := filepath.Join(dir, "workspace")
 			local := filepath.Join(dir, "requests.json")
-			payload := kurloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")
-			if err := saveKurloStorePayload(local, root, payload); err != nil {
+			payload := pirloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")
+			if err := savePirloStorePayload(local, root, payload); err != nil {
 				t.Fatal(err)
 			}
 			if change == "name" {
@@ -152,26 +152,26 @@ func TestWorkspaceIntegrityAllowsConsistentExternalChanges(t *testing.T) {
 					}
 				}
 			}
-			loaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			loaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil || len(diagnostics) != 0 {
 				t.Fatalf("valid change rejected: %v %#v", err, diagnostics)
 			}
-			if err := saveKurloStorePayload(local, root, loaded); err != nil {
+			if err := savePirloStorePayload(local, root, loaded); err != nil {
 				t.Fatal(err)
 			}
 			before := workspaceTreeForTest(t, root)
 			if _, moved := before["workspaces/Renamed/workspace.yml"]; change == "name" && !moved {
 				t.Fatalf("a renamed workspace must move to its new folder: %v", keysOf(before))
 			}
-			loaded, _, err = loadKurloStorePayloadWithDiagnostics(local, root)
+			loaded, _, err = loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil {
 				t.Fatal(err)
 			}
 			for i := 0; i < 3; i++ {
-				if err := saveKurloStorePayload(local, root, loaded); err != nil {
+				if err := savePirloStorePayload(local, root, loaded); err != nil {
 					t.Fatal(err)
 				}
-				loaded, diagnostics, err = loadKurloStorePayloadWithDiagnostics(local, root)
+				loaded, diagnostics, err = loadPirloStorePayloadWithDiagnostics(local, root)
 				if err != nil || len(diagnostics) != 0 {
 					t.Fatalf("reload failed: %v %#v", err, diagnostics)
 				}
@@ -187,8 +187,8 @@ func TestWorkspaceIntegrityRejectsInvalidPayloadBeforeCreatingFiles(t *testing.T
 	dir := t.TempDir()
 	local := filepath.Join(dir, "requests.json")
 	root := filepath.Join(dir, "workspace")
-	payload := strings.Replace(kurloSaveFlowPayload("/test", "", nil, ""), `"workspaceId":"workspace-main"`, `"workspaceId":"missing"`, 1)
-	if err := saveKurloStorePayload(local, root, payload); err == nil {
+	payload := strings.Replace(pirloSaveFlowPayload("/test", "", nil, ""), `"workspaceId":"workspace-main"`, `"workspaceId":"missing"`, 1)
+	if err := savePirloStorePayload(local, root, payload); err == nil {
 		t.Fatal("orphan payload accepted")
 	}
 	if len(workspaceTreeForTest(t, dir)) != 0 {
@@ -251,11 +251,11 @@ func TestWorkspaceIntegrityFollowsFoldersWhenReferencesDisagree(t *testing.T) {
 			dir := t.TempDir()
 			root := filepath.Join(dir, "workspace")
 			local := filepath.Join(dir, "requests.json")
-			if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")); err != nil {
+			if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")); err != nil {
 				t.Fatal(err)
 			}
 			replaceWorkspaceTextForTest(t, root, tc.path, tc.before, tc.after)
-			loaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			loaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil || len(diagnostics) != 0 {
 				t.Fatalf("reference mismatch must not block: %v %#v", err, diagnostics)
 			}
@@ -279,7 +279,7 @@ func TestWorkspaceIntegrityFollowsFoldersWhenReferencesDisagree(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := saveKurloStorePayload(local, root, string(edited)); err != nil {
+			if err := savePirloStorePayload(local, root, string(edited)); err != nil {
 				t.Fatal(err)
 			}
 			settled := workspaceTreeForTest(t, root)
@@ -288,11 +288,11 @@ func TestWorkspaceIntegrityFollowsFoldersWhenReferencesDisagree(t *testing.T) {
 					t.Fatalf("stale reference kept in %s", path)
 				}
 			}
-			reloaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			reloaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil || len(diagnostics) != 0 {
 				t.Fatalf("reload failed: %v %#v", err, diagnostics)
 			}
-			if err := saveKurloStorePayload(local, root, reloaded); err != nil {
+			if err := savePirloStorePayload(local, root, reloaded); err != nil {
 				t.Fatal(err)
 			}
 			if !reflect.DeepEqual(settled, workspaceTreeForTest(t, root)) {
@@ -309,7 +309,7 @@ func TestWorkspaceIntegrityReportsCopiedFolderOnce(t *testing.T) {
 			dir := t.TempDir()
 			root := filepath.Join(dir, "workspace")
 			local := filepath.Join(dir, "requests.json")
-			if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/original", "", []string{"req-main"}, "")); err != nil {
+			if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/original", "", []string{"req-main"}, "")); err != nil {
 				t.Fatal(err)
 			}
 			source := filepath.Join(root, filepath.FromSlash(folder))
@@ -323,7 +323,7 @@ func TestWorkspaceIntegrityReportsCopiedFolderOnce(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			loaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			loaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -348,20 +348,20 @@ func TestWorkspaceIntegrityReportsCopiedFolderOnce(t *testing.T) {
 
 func TestWorkspaceIntegrityDetectsMissingParentFiles(t *testing.T) {
 	t.Parallel()
-	for _, path := range []string{"kurlo.yml", "workspaces/Main/workspace.yml", "workspaces/Main/collections/Core/collection.yml"} {
+	for _, path := range []string{"pirlo.yml", "workspaces/Main/workspace.yml", "workspaces/Main/collections/Core/collection.yml"} {
 		t.Run(path, func(t *testing.T) {
 			dir := t.TempDir()
 			root := filepath.Join(dir, "workspace")
 			local := filepath.Join(dir, "requests.json")
-			original := kurloSaveFlowPayload("/original", "", nil, "")
-			if err := saveKurloStorePayload(local, root, original); err != nil {
+			original := pirloSaveFlowPayload("/original", "", nil, "")
+			if err := savePirloStorePayload(local, root, original); err != nil {
 				t.Fatal(err)
 			}
 			if err := os.Remove(filepath.Join(root, filepath.FromSlash(path))); err != nil {
 				t.Fatal(err)
 			}
 			before := workspaceTreeForTest(t, dir)
-			_, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			_, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -374,7 +374,7 @@ func TestWorkspaceIntegrityDetectsMissingParentFiles(t *testing.T) {
 			if !detected {
 				t.Fatalf("missing parent not detected: %#v", diagnostics)
 			}
-			if err := saveKurloStorePayload(local, root, original); err == nil {
+			if err := savePirloStorePayload(local, root, original); err == nil {
 				t.Fatal("save recreated missing parent")
 			}
 			if !reflect.DeepEqual(before, workspaceTreeForTest(t, dir)) {
@@ -392,7 +392,7 @@ func TestWorkspaceIntegrityDetectsExampleReferencesAndDuplicates(t *testing.T) {
 			root := filepath.Join(dir, "workspace")
 			local := filepath.Join(dir, "requests.json")
 			original := exampleStorePayload(t, createdExample)
-			if err := saveKurloStorePayload(local, root, original); err != nil {
+			if err := savePirloStorePayload(local, root, original); err != nil {
 				t.Fatal(err)
 			}
 			path := filepath.Join(exampleDirFor(root), "created.yml")
@@ -416,14 +416,14 @@ func TestWorkspaceIntegrityDetectsExampleReferencesAndDuplicates(t *testing.T) {
 				}
 			}
 			before := workspaceTreeForTest(t, dir)
-			loaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+			loaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 			if err != nil {
 				t.Fatal(err)
 			}
 			if workspaceIntegrityError(diagnostics) == nil {
 				t.Fatalf("invalid example not detected: %#v", diagnostics)
 			}
-			if err := saveKurloStorePayload(local, root, loaded); err == nil {
+			if err := savePirloStorePayload(local, root, loaded); err == nil {
 				t.Fatal("invalid example saved")
 			}
 			if !reflect.DeepEqual(before, workspaceTreeForTest(t, dir)) {
@@ -438,7 +438,7 @@ func TestWorkspaceIDChangedAndRestoredLeavesNoDiff(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/original", "token-a", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	original := workspaceTreeForTest(t, root)
@@ -447,7 +447,7 @@ func TestWorkspaceIDChangedAndRestoredLeavesNoDiff(t *testing.T) {
 	commented := workspaceTreeForTest(t, root)
 
 	replaceWorkspaceTextForTest(t, root, "workspaces/Main/workspace.yml", "id: workspace-main", "id: workspace-main2222")
-	if _, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root); err != nil || len(diagnostics) != 0 {
+	if _, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root); err != nil || len(diagnostics) != 0 {
 		t.Fatalf("changed ID must load: %v %#v", err, diagnostics)
 	}
 	changed := workspaceTreeForTest(t, root)
@@ -456,15 +456,15 @@ func TestWorkspaceIDChangedAndRestoredLeavesNoDiff(t *testing.T) {
 			t.Fatalf("load must update the reference in %s:\n%s", path, changed[path])
 		}
 	}
-	if !strings.Contains(changed["kurlo.yml"], "- workspace-main2222") {
-		t.Fatalf("workspace order must follow the new ID:\n%s", changed["kurlo.yml"])
+	if !strings.Contains(changed["pirlo.yml"], "- workspace-main2222") {
+		t.Fatalf("workspace order must follow the new ID:\n%s", changed["pirlo.yml"])
 	}
 	if !strings.Contains(changed[collection], "# owned by the payments team") {
 		t.Fatalf("repair must keep comments:\n%s", changed[collection])
 	}
 
 	replaceWorkspaceTextForTest(t, root, "workspaces/Main/workspace.yml", "id: workspace-main2222", "id: workspace-main")
-	if _, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root); err != nil || len(diagnostics) != 0 {
+	if _, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root); err != nil || len(diagnostics) != 0 {
 		t.Fatalf("restored ID must load: %v %#v", err, diagnostics)
 	}
 	if !reflect.DeepEqual(commented, workspaceTreeForTest(t, root)) {
@@ -481,12 +481,12 @@ func TestReferenceRepairWaitsForBrokenFiles(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/original", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/original", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	replaceWorkspaceTextForTest(t, root, "workspaces/Main/workspace.yml", "id: workspace-main", "id: workspace-main2222\n    oops")
 	before := workspaceTreeForTest(t, root)
-	if _, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root); err != nil || len(diagnostics) != 1 {
+	if _, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root); err != nil || len(diagnostics) != 1 {
 		t.Fatalf("expected the syntax error: %v %#v", err, diagnostics)
 	}
 	if !reflect.DeepEqual(before, workspaceTreeForTest(t, root)) {
@@ -509,7 +509,7 @@ func TestInterruptedSaveNeverLeavesABlockedWorkspace(t *testing.T) {
 			}
 			return nil
 		}
-		err := saveKurloStorePayload(local, root, payload)
+		err := savePirloStorePayload(local, root, payload)
 		beforeYAMLWrite = nil
 		if err == nil {
 			if cut < 3 {
@@ -517,7 +517,7 @@ func TestInterruptedSaveNeverLeavesABlockedWorkspace(t *testing.T) {
 			}
 			return
 		}
-		_, diagnostics, loadErr := loadKurloStorePayloadWithDiagnostics(local, root)
+		_, diagnostics, loadErr := loadPirloStorePayloadWithDiagnostics(local, root)
 		if loadErr != nil && hasYAMLWorkspaceStore(root) {
 			t.Fatalf("save cut after %d files: load failed: %v", cut, loadErr)
 		}
@@ -532,7 +532,7 @@ func TestWorkspaceIDChangeKeepsWorkspaceOrder(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	store, err := decodeJSONMap(kurloSaveFlowPayload("/original", "", []string{"req-main"}, ""))
+	store, err := decodeJSONMap(pirloSaveFlowPayload("/original", "", []string{"req-main"}, ""))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -541,24 +541,24 @@ func TestWorkspaceIDChangeKeepsWorkspaceOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(local, root, string(initial)); err != nil {
+	if err := savePirloStorePayload(local, root, string(initial)); err != nil {
 		t.Fatal(err)
 	}
 	original := workspaceTreeForTest(t, root)
-	if !strings.Contains(original["kurlo.yml"], "- workspace-main\n    - workspace-second") {
-		t.Fatalf("fixture order:\n%s", original["kurlo.yml"])
+	if !strings.Contains(original["pirlo.yml"], "- workspace-main\n    - workspace-second") {
+		t.Fatalf("fixture order:\n%s", original["pirlo.yml"])
 	}
 	for _, id := range []string{"workspace-main2222", "workspace-main"} {
 		current := map[string]string{"workspace-main2222": "workspace-main", "workspace-main": "workspace-main2222"}[id]
 		replaceWorkspaceTextForTest(t, root, "workspaces/Main/workspace.yml", "id: "+current+"\n", "id: "+id+"\n")
-		payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+		payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 		if err != nil || len(diagnostics) != 0 {
 			t.Fatalf("load: %v %#v", err, diagnostics)
 		}
-		if err := saveKurloStorePayload(local, root, payload); err != nil {
+		if err := savePirloStorePayload(local, root, payload); err != nil {
 			t.Fatal(err)
 		}
-		if order := workspaceTreeForTest(t, root)["kurlo.yml"]; !strings.Contains(order, "- "+id+"\n    - workspace-second") {
+		if order := workspaceTreeForTest(t, root)["pirlo.yml"]; !strings.Contains(order, "- "+id+"\n    - workspace-second") {
 			t.Fatalf("the renamed workspace must keep its place:\n%s", order)
 		}
 	}

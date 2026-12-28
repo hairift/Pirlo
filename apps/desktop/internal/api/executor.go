@@ -22,11 +22,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
-	"github.com/stormhop/kurlo/apps/desktop/internal/util"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/util"
 )
 
 const maxFileBodySize = 256 * 1024 * 1024
@@ -629,7 +629,7 @@ func doRequestWithBodySink(ctx context.Context, req model.HttpRequest, jar http.
 	if browserSecurityActive(req) {
 		httpReq.Header.Set("User-Agent", browserLikeUserAgent)
 	} else {
-		httpReq.Header.Set("User-Agent", "Kurlo/"+appVersion)
+		httpReq.Header.Set("User-Agent", "Pirlo/"+appVersion)
 	}
 	hostOverride, droppedHeaders := applyUserHeaders(httpReq.Header, req.Headers)
 	if hostOverride != "" {
@@ -1434,7 +1434,7 @@ func reconcileMultipartContentType(headers http.Header, generated string) string
 	if params["boundary"] == "" {
 		return ""
 	}
-	return "Content-Type boundary replaced: the form body is built by Kurlo, so it is sent with the boundary Kurlo generated for it."
+	return "Content-Type boundary replaced: the form body is built by Pirlo, so it is sent with the boundary Pirlo generated for it."
 }
 
 func isReservedFramingHeader(name string) bool {
@@ -1452,7 +1452,7 @@ func droppedHeaderNotice(names []string) string {
 		return ""
 	}
 	return fmt.Sprintf(
-		"Not sent: %s. These headers control how the request is framed on the connection, so Kurlo sets them itself.",
+		"Not sent: %s. These headers control how the request is framed on the connection, so Pirlo sets them itself.",
 		strings.Join(names, ", "),
 	)
 }

@@ -18,14 +18,14 @@ import (
 	"time"
 
 	amqp "github.com/rabbitmq/amqp091-go"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func amqpTestBroker(t *testing.T) (string, *amqp.Channel) {
 	t.Helper()
-	broker := os.Getenv("KURLO_TEST_AMQP_URL")
+	broker := os.Getenv("PIRLO_TEST_AMQP_URL")
 	if broker == "" {
-		t.Skip("set KURLO_TEST_AMQP_URL to run against RabbitMQ")
+		t.Skip("set PIRLO_TEST_AMQP_URL to run against RabbitMQ")
 	}
 	conn, err := amqp.Dial(broker)
 	if err != nil {
@@ -41,7 +41,7 @@ func amqpTestBroker(t *testing.T) (string, *amqp.Channel) {
 
 func amqpTestQueue(t *testing.T, ch *amqp.Channel, kind string, messages int) string {
 	t.Helper()
-	name := "kurlo-test-" + randomUUID()
+	name := "pirlo-test-" + randomUUID()
 	if _, err := ch.QueueDeclare(name, true, false, false, false, amqp.Table{"x-queue-type": kind}); err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func amqpTestQueue(t *testing.T, ch *amqp.Channel, kind string, messages int) st
 
 func amqpTestExchange(t *testing.T, ch *amqp.Channel, kind string) string {
 	t.Helper()
-	name := "kurlo-test-" + randomUUID()
+	name := "pirlo-test-" + randomUUID()
 	if err := ch.ExchangeDeclare(name, kind, false, true, false, false, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func amqpTestExchange(t *testing.T, ch *amqp.Channel, kind string) string {
 
 func amqpTestService(t *testing.T, ch *amqp.Channel, reply func(amqp.Delivery) *amqp.Publishing) string {
 	t.Helper()
-	name := "kurlo-test-" + randomUUID()
+	name := "pirlo-test-" + randomUUID()
 	if _, err := ch.QueueDeclare(name, false, true, true, false, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +144,7 @@ func TestAmqpPublishesWithPropertiesAndHeaders(t *testing.T) {
 	if err := ch.QueueBind(queue, "orders.*", exchange, false, nil); err != nil {
 		t.Fatal(err)
 	}
-	req := amqpCall(broker, `{"id":17}`, model.AmqpRequest{Exchange: exchange, RoutingKey: "wrong", MessageID: "m-1", CorrelationID: "c-1", MessageType: "OrderCreated", Expiration: "60000", Priority: "4", AppID: "kurlo"})
+	req := amqpCall(broker, `{"id":17}`, model.AmqpRequest{Exchange: exchange, RoutingKey: "wrong", MessageID: "m-1", CorrelationID: "c-1", MessageType: "OrderCreated", Expiration: "60000", Priority: "4", AppID: "pirlo"})
 	req.Headers = []model.KeyValue{{Key: "x-trace", Value: "abc", Enabled: true}, {Key: "off", Value: "1"}}
 	req.PreRequestScript = `pm.request.routingKey = "orders.created";`
 	req.TestScript = `pm.test("accepted", () => { pm.expect(pm.response.code).to.eql(200); pm.expect(pm.response.json().routingKey).to.eql("orders.created"); });`
@@ -157,7 +157,7 @@ func TestAmqpPublishesWithPropertiesAndHeaders(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatal(ok, err)
 	}
-	if string(got.Body) != `{"id":17}` || got.ContentType != "application/json" || got.DeliveryMode != amqp.Persistent || got.MessageId != "m-1" || got.CorrelationId != "c-1" || got.Type != "OrderCreated" || got.Expiration != "60000" || got.Priority != 4 || got.AppId != "kurlo" || got.Headers["x-trace"] != "abc" || len(got.Headers) != 1 {
+	if string(got.Body) != `{"id":17}` || got.ContentType != "application/json" || got.DeliveryMode != amqp.Persistent || got.MessageId != "m-1" || got.CorrelationId != "c-1" || got.Type != "OrderCreated" || got.Expiration != "60000" || got.Priority != 4 || got.AppId != "pirlo" || got.Headers["x-trace"] != "abc" || len(got.Headers) != 1 {
 		t.Fatalf("message: %+v", got)
 	}
 }
@@ -168,8 +168,8 @@ func TestAmqpExplainsWhyAMessageWasNotDelivered(t *testing.T) {
 	for _, mode := range []string{"publish", "request"} {
 		for want, request := range map[string]model.AmqpRequest{
 			`no queue is bound to exchange "` + exchange: {Exchange: exchange, RoutingKey: "nobody"},
-			`no queue is named "kurlo-missing"`:          {RoutingKey: "kurlo-missing"},
-			"the broker has no exchange 'kurlo-missing'": {Exchange: "kurlo-missing", RoutingKey: "a"},
+			`no queue is named "pirlo-missing"`:          {RoutingKey: "pirlo-missing"},
+			"the broker has no exchange 'pirlo-missing'": {Exchange: "pirlo-missing", RoutingKey: "a"},
 		} {
 			request.Mode = mode
 			started := time.Now()
@@ -229,7 +229,7 @@ func TestAmqpListensToAnExchangeWithoutTakingMessages(t *testing.T) {
 			}
 		}
 	}()
-	req := amqpCall(broker, "", model.AmqpRequest{Mode: "consume", Exchange: exchange, BindingKeys: []string{"orders.*", ""}, StopValue: "3", QueuePrefix: "kurlo-test-", OnMessage: `pm.test(pm.message.routingKey, () => { pm.expect(pm.message.value.id).to.be.a("number"); pm.expect(pm.message.properties.type).to.eql("Paid"); });`})
+	req := amqpCall(broker, "", model.AmqpRequest{Mode: "consume", Exchange: exchange, BindingKeys: []string{"orders.*", ""}, StopValue: "3", QueuePrefix: "pirlo-test-", OnMessage: `pm.test(pm.message.routingKey, () => { pm.expect(pm.message.value.id).to.be.a("number"); pm.expect(pm.message.properties.type).to.eql("Paid"); });`})
 	req.TestScript = `pm.test("reason", () => { pm.expect(pm.response.reason).to.eql("records"); pm.expect(pm.response.messages.length).to.eql(3); });`
 	resp := NewApp().SendRequest(req)
 	close(stop)
@@ -249,8 +249,8 @@ func TestAmqpListensToAnExchangeWithoutTakingMessages(t *testing.T) {
 			t.Fatalf("%s: %+v", reason, resp)
 		}
 	}
-	missing := NewApp().SendRequest(amqpCall(broker, "", model.AmqpRequest{Mode: "consume", Exchange: "kurlo-missing"}))
-	if !strings.Contains(missing.Error, "no exchange 'kurlo-missing'") {
+	missing := NewApp().SendRequest(amqpCall(broker, "", model.AmqpRequest{Mode: "consume", Exchange: "pirlo-missing"}))
+	if !strings.Contains(missing.Error, "no exchange 'pirlo-missing'") {
 		t.Fatalf("missing exchange: %q", missing.Error)
 	}
 }
@@ -344,7 +344,7 @@ func TestAmqpExplainsUnreadableQueues(t *testing.T) {
 	broker, ch := amqpTestBroker(t)
 	stream := amqpTestQueue(t, ch, "stream", 1)
 	deleted := amqpTestQueue(t, ch, "classic", 0)
-	for queue, want := range map[string]string{stream: "RabbitMQ streams are not supported", "kurlo-missing": "no queue 'kurlo-missing'"} {
+	for queue, want := range map[string]string{stream: "RabbitMQ streams are not supported", "pirlo-missing": "no queue 'pirlo-missing'"} {
 		if resp := NewApp().SendRequest(amqpCall(broker, "", model.AmqpRequest{Mode: "consume", Source: "queue", Queue: queue})); !strings.Contains(resp.Error, want) {
 			t.Errorf("%q, want %q", resp.Error, want)
 		}
@@ -360,15 +360,15 @@ func TestAmqpExplainsUnreadableQueues(t *testing.T) {
 
 func TestAmqpSignInAndPermissions(t *testing.T) {
 	broker, ch := amqpTestBroker(t)
-	management := os.Getenv("KURLO_TEST_AMQP_API")
+	management := os.Getenv("PIRLO_TEST_AMQP_API")
 	if management == "" {
-		t.Skip("set KURLO_TEST_AMQP_API to create a limited user")
+		t.Skip("set PIRLO_TEST_AMQP_API to create a limited user")
 	}
 	target, err := url.Parse(broker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	user := "kurlo-" + randomUUID()
+	user := "pirlo-" + randomUUID()
 	call := func(method, path, body string) {
 		t.Helper()
 		request, err := http.NewRequest(method, management+path, strings.NewReader(body))

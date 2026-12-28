@@ -216,7 +216,7 @@ func findOpenAPICollection(collections []cliCollection, name string) (cliCollect
 	for _, collection := range collections {
 		if collection.Name == name || collection.ID == name {
 			if !collection.OpenAPI.connected() {
-				return cliCollection{}, fmt.Errorf("collection %q has no OpenAPI source; connect one in Kurlo first", collection.Name)
+				return cliCollection{}, fmt.Errorf("collection %q has no OpenAPI source; connect one in Pirlo first", collection.Name)
 			}
 			return collection, nil
 		}
@@ -313,7 +313,7 @@ func checkOpenAPIDrift(ctx context.Context, opts openAPICheckOptions) (openAPIDr
 		return openAPIDriftReport{}, errors.New(base.Error)
 	}
 	if !base.Exists {
-		return openAPIDriftReport{}, fmt.Errorf("collection %q has not been synced yet: open it in Kurlo, check the spec and apply the changes, then commit %s", collection.Name, base.Path)
+		return openAPIDriftReport{}, fmt.Errorf("collection %q has not been synced yet: open it in Pirlo, check the spec and apply the changes, then commit %s", collection.Name, base.Path)
 	}
 	baseDoc, err := parseOpenAPIDocumentText(base.Content)
 	if err != nil {
@@ -380,7 +380,7 @@ func printOpenAPIDrift(w io.Writer, report openAPIDriftReport) {
 		fmt.Fprintf(w, "\nRequests not linked to an operation (%d): %s\n", len(report.Unlinked), strings.Join(report.Unlinked, ", "))
 	}
 	if !report.InSync {
-		fmt.Fprintln(w, "\nOpen the collection in Kurlo, review the changes on its OpenAPI tab and commit the result.")
+		fmt.Fprintln(w, "\nOpen the collection in Pirlo, review the changes on its OpenAPI tab and commit the result.")
 	}
 }
 
@@ -409,7 +409,7 @@ func (s *mcpServer) toolCheckOpenAPISync(ctx context.Context, arguments json.Raw
 		ws = ws.forRequest(cliSavedRequest{CollectionID: collection.ID})
 		for _, env := range ws.environments {
 			if env.Protected && (env.ID == envName || strings.EqualFold(strings.TrimSpace(env.Name), envName)) {
-				return nil, fmt.Errorf("environment %q is protected; ask the user to check the spec in Kurlo", envName)
+				return nil, fmt.Errorf("environment %q is protected; ask the user to check the spec in Pirlo", envName)
 			}
 		}
 		resolved, _, err := resolveCLIValues(cliOptions{env: envName, vars: map[string]string{}, linked: skippedLinkedSecrets()}, nil, ws.environments, nil)
@@ -423,18 +423,18 @@ func (s *mcpServer) toolCheckOpenAPISync(ctx context.Context, arguments json.Raw
 
 func RunOpenAPICLI(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage: kurlo openapi check [collection] [flags]")
+		fmt.Fprintln(stdout, "Usage: pirlo openapi check [collection] [flags]")
 		fmt.Fprintln(stdout, "\nCompare a synced collection's last applied spec with the current spec at its source.")
 		fmt.Fprintln(stdout, "Exit codes: 0 in sync, 1 the spec changed, 2 the check could not run.")
 		return 0
 	}
 	if args[0] != "check" {
-		fmt.Fprintf(stderr, "kurlo openapi: unknown command %q (try kurlo openapi check)\n", args[0])
+		fmt.Fprintf(stderr, "pirlo openapi: unknown command %q (try pirlo openapi check)\n", args[0])
 		return 2
 	}
-	fs := flag.NewFlagSet("kurlo openapi check", flag.ContinueOnError)
+	fs := flag.NewFlagSet("pirlo openapi check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	workspace := fs.String("workspace", ".", "path to the Kurlo YAML workspace directory")
+	workspace := fs.String("workspace", ".", "path to the Pirlo YAML workspace directory")
 	collection := fs.String("collection", "", "collection to check (by name); also accepted as the first argument")
 	specPath := fs.String("spec", "", "compare with this spec file instead of the collection's source")
 	envName := fs.String("env", "", "environment whose variables resolve {{variables}} in the source URL and headers")
@@ -444,7 +444,7 @@ func RunOpenAPICLI(args []string, stdout, stderr io.Writer) int {
 	var varFlags multiFlag
 	fs.Var(&varFlags, "var", "set a variable as KEY=VALUE (repeatable)")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: kurlo openapi check [collection] [flags]")
+		fmt.Fprintln(stderr, "Usage: pirlo openapi check [collection] [flags]")
 		fs.PrintDefaults()
 	}
 	rest := args[1:]
@@ -466,19 +466,19 @@ func RunOpenAPICLI(args []string, stdout, stderr io.Writer) int {
 		*collection = positional[0]
 	}
 	if *reporter != "cli" && *reporter != "json" {
-		fmt.Fprintf(stderr, "kurlo openapi check: unknown reporter %q (use cli or json)\n", *reporter)
+		fmt.Fprintf(stderr, "pirlo openapi check: unknown reporter %q (use cli or json)\n", *reporter)
 		return 2
 	}
 	root, err := filepath.Abs(*workspace)
 	if err != nil {
-		fmt.Fprintln(stderr, "kurlo openapi check:", err)
+		fmt.Fprintln(stderr, "pirlo openapi check:", err)
 		return 2
 	}
 	values := map[string]string{}
 	for _, item := range varFlags {
 		key, value, ok := strings.Cut(item, "=")
 		if !ok || strings.TrimSpace(key) == "" {
-			fmt.Fprintf(stderr, "kurlo openapi check: --var expects KEY=VALUE, got %q\n", item)
+			fmt.Fprintf(stderr, "pirlo openapi check: --var expects KEY=VALUE, got %q\n", item)
 			return 2
 		}
 		values[strings.TrimSpace(key)] = value
@@ -486,12 +486,12 @@ func RunOpenAPICLI(args []string, stdout, stderr io.Writer) int {
 	if *envName != "" || *envFile != "" {
 		_, collections, _, environments, err := loadCLIWorkspace(root)
 		if err != nil {
-			fmt.Fprintln(stderr, "kurlo openapi check:", err)
+			fmt.Fprintln(stderr, "pirlo openapi check:", err)
 			return 2
 		}
 		selected, err := findOpenAPICollection(collections, *collection)
 		if err != nil {
-			fmt.Fprintln(stderr, "kurlo openapi check:", err)
+			fmt.Fprintln(stderr, "pirlo openapi check:", err)
 			return 2
 		}
 		target := cliSavedRequest{CollectionVariables: enabledRowValues(selected.Defaults.Variables)}
@@ -500,7 +500,7 @@ func RunOpenAPICLI(args []string, stdout, stderr io.Writer) int {
 		}
 		resolved, _, err := resolveCLIValuesForWorkspace(cliOptions{env: *envName, envFile: *envFile, vars: values, linked: newCLILinkedSecrets(root, 0, false).onlyFor(&target)}, environments, selected.WorkspaceID)
 		if err != nil {
-			fmt.Fprintln(stderr, "kurlo openapi check:", err)
+			fmt.Fprintln(stderr, "pirlo openapi check:", err)
 			return 2
 		}
 		values = resolved
@@ -509,7 +509,7 @@ func RunOpenAPICLI(args []string, stdout, stderr io.Writer) int {
 		workspace: root, collection: *collection, specPath: *specPath, values: values, insecure: *insecure,
 	})
 	if err != nil {
-		fmt.Fprintln(stderr, "kurlo openapi check:", err)
+		fmt.Fprintln(stderr, "pirlo openapi check:", err)
 		return 2
 	}
 	if *reporter == "json" {

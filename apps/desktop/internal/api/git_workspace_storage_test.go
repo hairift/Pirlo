@@ -9,19 +9,19 @@ import (
 	"testing"
 )
 
-func TestSaveKurloStorePayloadDoesNotRecreateMissingCustomRoot(t *testing.T) {
+func TestSavePirloStorePayloadDoesNotRecreateMissingCustomRoot(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "deleted-workspace")
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/initial", "token", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/initial", "token", []string{"req-main"}, "")); err != nil {
 		t.Fatalf("save initial workspace: %v", err)
 	}
 	if err := os.RemoveAll(workspaceRoot); err != nil {
 		t.Fatalf("remove workspace root: %v", err)
 	}
 
-	err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/missing", "token", []string{"req-main"}, ""))
+	err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/missing", "token", []string{"req-main"}, ""))
 	if err == nil {
 		t.Fatalf("expected save to fail for missing custom workspace root")
 	}
@@ -38,7 +38,7 @@ func TestUseLocalWorkspaceStoreSuppressesGitRepoInDefaultStorage(t *testing.T) {
 	configDir := t.TempDir()
 	useTempConfigDir(t, configDir)
 	root := defaultFileWorkspaceStorePath()
-	writeKurloWorkspaceFiles(t, root)
+	writePirloWorkspaceFiles(t, root)
 	runGitForTest(t, root, "init")
 
 	app := NewApp()
@@ -70,7 +70,7 @@ func TestUseLocalWorkspaceStoreSuppressesGitRepoInDefaultStorage(t *testing.T) {
 func TestDefaultWorkspaceRootFollowsMovedAppData(t *testing.T) {
 	firstConfigDir := t.TempDir()
 	useTempConfigDir(t, firstConfigDir)
-	writeKurloWorkspaceFiles(t, defaultFileWorkspaceStorePath())
+	writePirloWorkspaceFiles(t, defaultFileWorkspaceStorePath())
 	app := NewApp()
 	if result := app.UseLocalWorkspaceStore(); !result.Ok {
 		t.Fatalf("use local failed: %s", result.Error)
@@ -123,7 +123,7 @@ func TestFreshInstallDoesNotReportDefaultWorkspaceMissing(t *testing.T) {
 func TestCustomWorkspaceRootIsStoredAsAbsolutePath(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	custom := filepath.Join(t.TempDir(), "team-workspace")
-	writeKurloWorkspaceFiles(t, custom)
+	writePirloWorkspaceFiles(t, custom)
 	app := NewApp()
 	if result := app.OpenWorkspaceRoot(custom); !result.Ok {
 		t.Fatalf("open custom root failed: %s", result.Error)
@@ -143,11 +143,11 @@ func TestCreateLocalWorkspaceRootCreatesFolderWorkspace(t *testing.T) {
 
 	parent := t.TempDir()
 	app := NewApp()
-	result := app.CreateLocalWorkspaceRoot(parent, "Kurlo API", "empty")
+	result := app.CreateLocalWorkspaceRoot(parent, "Pirlo API", "empty")
 	if !result.Ok {
 		t.Fatalf("create local workspace failed: %s", result.Error)
 	}
-	expectedRoot := filepath.Join(parent, "Kurlo-API")
+	expectedRoot := filepath.Join(parent, "Pirlo-API")
 	if result.Root != expectedRoot {
 		t.Fatalf("expected root %q, got %q", expectedRoot, result.Root)
 	}
@@ -155,7 +155,7 @@ func TestCreateLocalWorkspaceRootCreatesFolderWorkspace(t *testing.T) {
 		t.Fatalf("folder workspace should stay in local mode before init, got %#v", result.Git)
 	}
 	if !hasYAMLWorkspaceStore(expectedRoot) {
-		t.Fatalf("expected Kurlo YAML workspace files in %s", expectedRoot)
+		t.Fatalf("expected Pirlo YAML workspace files in %s", expectedRoot)
 	}
 	store, _, err := loadLocalRequestStore(requestStorePath())
 	if err != nil {
@@ -179,7 +179,7 @@ func TestCreateLocalWorkspaceRootCreatesFolderWorkspace(t *testing.T) {
 	}
 }
 
-func TestDefaultWorkspaceLocationUsesDocumentsKurlo(t *testing.T) {
+func TestDefaultWorkspaceLocationUsesDocumentsPirlo(t *testing.T) {
 	configDir := t.TempDir()
 	homeDir := t.TempDir()
 	useTempConfigDir(t, configDir)
@@ -190,7 +190,7 @@ func TestDefaultWorkspaceLocationUsesDocumentsKurlo(t *testing.T) {
 	if result.Error != "" {
 		t.Fatalf("default workspace location failed: %s", result.Error)
 	}
-	expected := filepath.Join(homeDir, "Documents", "Kurlo")
+	expected := filepath.Join(homeDir, "Documents", "Pirlo")
 	if result.Path != expected {
 		t.Fatalf("expected default location %q, got %q", expected, result.Path)
 	}
@@ -205,22 +205,22 @@ func TestCreateLocalWorkspaceRootUsesConfiguredDefaultLocation(t *testing.T) {
 	useTempConfigDir(t, configDir)
 	useTempHomeDir(t, homeDir)
 
-	defaultParent := filepath.Join(t.TempDir(), "Kurlo Workspaces")
+	defaultParent := filepath.Join(t.TempDir(), "Pirlo Workspaces")
 	app := NewApp()
 	location := app.SetDefaultWorkspaceLocation(defaultParent)
 	if location.Error != "" {
 		t.Fatalf("set default workspace location failed: %s", location.Error)
 	}
-	result := app.CreateLocalWorkspaceRoot("", "Kurlo API", "empty")
+	result := app.CreateLocalWorkspaceRoot("", "Pirlo API", "empty")
 	if !result.Ok {
 		t.Fatalf("create local workspace failed: %s", result.Error)
 	}
-	expectedRoot := filepath.Join(defaultParent, "Kurlo-API")
+	expectedRoot := filepath.Join(defaultParent, "Pirlo-API")
 	if result.Root != expectedRoot {
 		t.Fatalf("expected root %q, got %q", expectedRoot, result.Root)
 	}
 	if !hasYAMLWorkspaceStore(expectedRoot) {
-		t.Fatalf("expected Kurlo YAML workspace files in %s", expectedRoot)
+		t.Fatalf("expected Pirlo YAML workspace files in %s", expectedRoot)
 	}
 }
 
@@ -230,11 +230,11 @@ func TestOpenWorkspaceRootEnsuresGitignore(t *testing.T) {
 	useTempConfigDir(t, configDir)
 
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	runGitForTest(t, dir, "init")
 	configureGitUserForTest(t, dir)
-	runGitForTest(t, dir, "add", "kurlo.yml", "workspaces")
-	runGitForTest(t, dir, "commit", "-m", "Initial Kurlo workspace")
+	runGitForTest(t, dir, "add", "pirlo.yml", "workspaces")
+	runGitForTest(t, dir, "commit", "-m", "Initial Pirlo workspace")
 
 	app := NewApp()
 	result := app.openWorkspaceRoot(dir)
@@ -245,7 +245,7 @@ func TestOpenWorkspaceRootEnsuresGitignore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected .gitignore to be created on open: %v", err)
 	}
-	for _, entry := range kurloGitignoreEntries {
+	for _, entry := range pirloGitignoreEntries {
 		if !strings.Contains(string(gitignore), entry) {
 			t.Fatalf("expected .gitignore to include %q, got:\n%s", entry, gitignore)
 		}
@@ -257,14 +257,14 @@ func TestWorkspaceGitignoreIgnoresGeneratedRunnerReports(t *testing.T) {
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	runGitForTest(t, dir, "init")
 	configureGitUserForTest(t, dir)
 	if err := ensureWorkspaceGitignore(dir); err != nil {
 		t.Fatalf("ensure gitignore: %v", err)
 	}
-	runGitForTest(t, dir, "add", "kurlo.yml", ".gitignore", "workspaces")
-	runGitForTest(t, dir, "commit", "-m", "Initial Kurlo workspace")
+	runGitForTest(t, dir, "add", "pirlo.yml", ".gitignore", "workspaces")
+	runGitForTest(t, dir, "commit", "-m", "Initial Pirlo workspace")
 
 	reportPath := filepath.Join(dir, "collection-1-2026-05-17T19-25-24.html")
 	if err := os.WriteFile(reportPath, []byte("<!doctype html>\n"), 0644); err != nil {
@@ -287,12 +287,12 @@ func TestOpenWorkspaceRootFetchesRemoteStatus(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
@@ -305,11 +305,11 @@ func TestOpenWorkspaceRootFetchesRemoteStatus(t *testing.T) {
 	peer := filepath.Join(t.TempDir(), "peer")
 	cloneGitForTest(t, remote, peer)
 	configureGitUserForTest(t, peer)
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremoteUpdate: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremoteUpdate: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo update")
+	runGitForTest(t, peer, "add", "pirlo.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo update")
 	runGitForTest(t, peer, "push")
 
 	beforeOpen := gitStatusForWorkspace(dir)
@@ -332,11 +332,11 @@ func TestCustomLocalWorkspaceRootReceivesSubsequentSaves(t *testing.T) {
 
 	parent := t.TempDir()
 	app := NewApp()
-	result := app.CreateLocalWorkspaceRoot(parent, "Kurlo API", "empty")
+	result := app.CreateLocalWorkspaceRoot(parent, "Pirlo API", "empty")
 	if !result.Ok {
 		t.Fatalf("create local workspace failed: %s", result.Error)
 	}
-	if ok := app.SaveRequestStore(kurloSaveFlowPayload("/custom-folder", "token-a", []string{"req-main"}, "")); !ok {
+	if ok := app.SaveRequestStore(pirloSaveFlowPayload("/custom-folder", "token-a", []string{"req-main"}, "")); !ok {
 		t.Fatalf("save request store failed")
 	}
 
@@ -363,12 +363,12 @@ func TestMissingWorkspaceSecretsFindsPlaceholdersWithoutLocalValues(t *testing.T
 	payload := `request:
   id: req-main
   auth:
-    bearerToken: "{{kurloSecret:request.req-main.auth.bearerToken}}"
+    bearerToken: "{{pirloSecret:request.req-main.auth.bearerToken}}"
   headers:
     - id: 7
       key: Authorization
       secret: true
-      value: "{{kurloSecret:request.req-main.headers.row.7.value}}"
+      value: "{{pirloSecret:request.req-main.headers.row.7.value}}"
 `
 	if err := os.WriteFile(filepath.Join(requestDir, "req-main.yml"), []byte(payload), 0644); err != nil {
 		t.Fatalf("write request file: %v", err)
@@ -393,7 +393,7 @@ func TestDeriveCloneDirectoryName(t *testing.T) {
 
 	cases := map[string]string{
 		"https://github.com/acme/api-workspace.git": "api-workspace",
-		"git@github.com:acme/kurlo-demo.git":        "kurlo-demo",
+		"git@github.com:acme/pirlo-demo.git":        "pirlo-demo",
 	}
 	for input, expected := range cases {
 		if got := deriveCloneDirectoryName(input); got != expected {
@@ -402,10 +402,10 @@ func TestDeriveCloneDirectoryName(t *testing.T) {
 	}
 }
 
-func TestEmptyKurloWorkspacePayloadUsesRepoName(t *testing.T) {
+func TestEmptyPirloWorkspacePayloadUsesRepoName(t *testing.T) {
 	t.Parallel()
 
-	payload, err := emptyKurloWorkspacePayload("avia-api")
+	payload, err := emptyPirloWorkspacePayload("avia-api")
 	if err != nil {
 		t.Fatalf("empty payload: %v", err)
 	}

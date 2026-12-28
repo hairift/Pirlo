@@ -132,8 +132,8 @@ func TestGitAuthGlobalArgsShape(t *testing.T) {
 
 func TestShellQuoteDoesNotAllowShellExpansion(t *testing.T) {
 	t.Parallel()
-	got := shellQuote(`/tmp/key-$(touch /tmp/kurlo-pwn)-'quoted'`)
-	want := `'/tmp/key-$(touch /tmp/kurlo-pwn)-'\''quoted'\'''`
+	got := shellQuote(`/tmp/key-$(touch /tmp/pirlo-pwn)-'quoted'`)
+	want := `'/tmp/key-$(touch /tmp/pirlo-pwn)-'\''quoted'\'''`
 	if got != want {
 		t.Fatalf("shellQuote mismatch:\n got %q\nwant %q", got, want)
 	}
@@ -145,7 +145,7 @@ func TestShellQuoteDoesNotAllowShellExpansion(t *testing.T) {
 func TestGitSSHCommandEnvQuotesKeyPath(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	keyPath := filepath.Join(dir, `id_$(touch kurlo-pwn)`)
+	keyPath := filepath.Join(dir, `id_$(touch pirlo-pwn)`)
 	if err := os.WriteFile(keyPath, []byte("x"), 0o600); err != nil {
 		t.Fatalf("seed key: %v", err)
 	}
@@ -164,7 +164,7 @@ func TestGitSSHCommandEnvQuotesKeyPath(t *testing.T) {
 
 func TestGitSSHCommandEnvRejectsMissingKeyFile(t *testing.T) {
 	t.Parallel()
-	if env := gitSSHCommandEnv("/does/not/exist/kurlo-key"); env != nil {
+	if env := gitSSHCommandEnv("/does/not/exist/pirlo-key"); env != nil {
 		t.Fatalf("expected nil env for missing key file, got %v", env)
 	}
 }

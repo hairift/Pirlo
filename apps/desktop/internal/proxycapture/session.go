@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const MaxSessionFile = 256 << 20
@@ -57,7 +57,7 @@ type harEntry struct {
 	Started  string             `json:"startedDateTime"`
 	Time     float64            `json:"time"`
 	Error    string             `json:"_error"`
-	Kurlo    *harExtension      `json:"_kurlo"`
+	Pirlo    *harExtension      `json:"_pirlo"`
 	Messages []harSocketMessage `json:"_webSocketMessages"`
 	Timings  map[string]float64 `json:"timings"`
 	Request  struct {
@@ -126,7 +126,7 @@ func (r *Recorder) load(data []byte, source string, decode func(http.Header, str
 	exchanges := make([]*Exchange, 0, len(eligible))
 	for i := len(eligible) - 1; i >= 0; i-- {
 		entry := eligible[i]
-		exchanges = append(exchanges, sessionExchange(entry.item, entry.url, entry.method, files, decode, file.Log.Creator.Name == "Kurlo"))
+		exchanges = append(exchanges, sessionExchange(entry.item, entry.url, entry.method, files, decode, file.Log.Creator.Name == "Pirlo"))
 	}
 	if len(exchanges) == 0 {
 		if files != nil {
@@ -174,7 +174,7 @@ func sessionTarget(item *harEntry) (*url.URL, string, bool) {
 	return u, method, true
 }
 
-func sessionExchange(item *harEntry, u *url.URL, method string, files *bodyFiles, decode func(http.Header, string, int) (string, bool), fromKurlo bool) *Exchange {
+func sessionExchange(item *harEntry, u *url.URL, method string, files *bodyFiles, decode func(http.Header, string, int) (string, bool), fromPirlo bool) *Exchange {
 	x := &Exchange{Entry: Entry{Method: method, Host: u.Host, URL: displayURL(u), Path: u.EscapedPath(), Status: item.Response.Status, Started: sessionStarted(item.Started)}}
 	if x.Entry.Path == "" {
 		x.Entry.Path = "/"
@@ -214,7 +214,7 @@ func sessionExchange(item *harEntry, u *url.URL, method string, files *bodyFiles
 	eventBody := resBody
 	wireEncoded := content.WireEncoded != nil && *content.WireEncoded
 	if decode != nil && resBody != "" && http.Header(resHeaders).Get("Content-Encoding") != "" {
-		legacyRaw := content.WireEncoded == nil && content.Encoding == "base64" && (fromKurlo || content.Size == nil || contentSize != int64(len(resBody)))
+		legacyRaw := content.WireEncoded == nil && content.Encoding == "base64" && (fromPirlo || content.Size == nil || contentSize != int64(len(resBody)))
 		if wireEncoded || legacyRaw {
 			if decoded, ok := decode(resHeaders, resBody, previewLimit); ok {
 				eventBody = decoded
@@ -239,7 +239,7 @@ func sessionExchange(item *harEntry, u *url.URL, method string, files *bodyFiles
 		x.Entry.Received = firstSize(contentSize, received)
 	}
 	x.Entry.Error = item.Error
-	if k := item.Kurlo; k != nil {
+	if k := item.Pirlo; k != nil {
 		x.Entry.Stream = k.Stream
 		x.Entry.Process = k.Process
 		x.Entry.Rule = k.Rule

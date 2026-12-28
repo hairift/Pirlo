@@ -1,5 +1,5 @@
 import { collectionRow } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { DOCS_VIEWPORT } from './support/config';
 import { captureDocsScreenshot } from './support/screenshots';
 import { expect, test } from '@playwright/test';
@@ -15,7 +15,7 @@ test.describe('Documentation screens', () => {
   });
 
   test('shows where the time of a request went in the timeline', async ({ page }) => {
-    await installKurloBridge(page, '', undefined, undefined, {
+    await installPirloBridge(page, '', undefined, undefined, {
       collections: [shop],
       requests: [request('req-order', 'Get order', 'GET', 'https://api.shop.test/v1/orders/1042')],
     });
@@ -33,7 +33,7 @@ test.describe('Documentation screens', () => {
   });
 
   test('finds and replaces a host across a collection', async ({ page }) => {
-    await installKurloBridge(page, '', undefined, undefined, {
+    await installPirloBridge(page, '', undefined, undefined, {
       collections: [shop],
       requests: [
         request('req-list', 'List orders', 'GET', 'https://staging.shop.test/v1/orders', ['Orders']),
@@ -52,7 +52,7 @@ test.describe('Documentation screens', () => {
   });
 
   test('lists the environments pinned to a collection first in the switcher', async ({ page }) => {
-    await installKurloBridge(page, '', undefined, undefined, {
+    await installPirloBridge(page, '', undefined, undefined, {
       collections: [{ ...shop, environmentIds: ['env-shop-local', 'env-shop-staging'], defaultEnvironmentId: 'env-shop-local' }],
       requests: [request('req-list', 'List orders', 'GET', '{{baseUrl}}/v1/orders')],
       environments: [
@@ -73,13 +73,13 @@ test.describe('Documentation screens', () => {
   });
 
   test('shows the requests a collection run will send before it starts', async ({ page }) => {
-    await installKurloBridge(page, '', undefined, undefined, {
+    await installPirloBridge(page, '', undefined, undefined, {
       collections: [shop],
       requests: [
-        request('req-login', 'Log in', 'POST', 'https://api.kurlo.test/login', ['Auth']),
-        request('req-list', 'List orders', 'GET', 'https://api.kurlo.test/v1/orders', ['Orders']),
-        request('req-get', 'Get order', 'GET', 'https://api.kurlo.test/v1/orders/1042', ['Orders']),
-        request('req-refund', 'Refund order', 'POST', 'https://api.kurlo.test/v1/orders/1042/refund', ['Orders']),
+        request('req-login', 'Log in', 'POST', 'https://api.pirlo.test/login', ['Auth']),
+        request('req-list', 'List orders', 'GET', 'https://api.pirlo.test/v1/orders', ['Orders']),
+        request('req-get', 'Get order', 'GET', 'https://api.pirlo.test/v1/orders/1042', ['Orders']),
+        request('req-refund', 'Refund order', 'POST', 'https://api.pirlo.test/v1/orders/1042/refund', ['Orders']),
       ],
     });
     await page.goto('/');

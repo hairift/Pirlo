@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 
 import { GITHUB_LATEST_RELEASE, GITHUB_RELEASES, GITHUB_SOURCE, SITE_NAME } from './site.constants.mjs';
 
-const NPM_PACKAGE = 'https://www.npmjs.com/package/@kurlo/cli';
-const MCP_REGISTRY_ENTRY = 'https://registry.modelcontextprotocol.io/v0/servers/dev.kurlo%2Fkurlo/versions/latest';
+const NPM_PACKAGE = 'https://www.npmjs.com/package/@pirlo/cli';
+const MCP_REGISTRY_ENTRY = 'https://registry.modelcontextprotocol.io/v0/servers/dev.pirlo%2Fpirlo/versions/latest';
 
 function latestVersion() {
   const changelog = readFileSync(resolve(process.cwd(), 'src/content/docs/changelog.md'), 'utf8');

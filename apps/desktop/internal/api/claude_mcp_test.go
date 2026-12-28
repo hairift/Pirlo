@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
-func TestClaudeMCPUsesKurloApproval(t *testing.T) {
+func TestClaudeMCPUsesPirloApproval(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := agentTestWorkspace(t, "http://127.0.0.1:1")
 	bridge := newAgentToolBridge(mcpServerOptions{workspace: root, env: "Local"}, "chat-1", nil)

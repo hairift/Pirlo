@@ -14,7 +14,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const saveJournalName = ".kurlo-save-journal.tmp"
+const saveJournalName = ".pirlo-save-journal.tmp"
 
 var yamlStoreWriteMu sync.Mutex
 

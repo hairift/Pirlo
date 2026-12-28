@@ -1,15 +1,15 @@
 ---
 title: Performance dock
-description: Inspect CPU usage, resident memory and the processes used by Kurlo.
+description: Inspect CPU usage, resident memory and the processes used by Pirlo.
 ---
 
-Click the gauge icon next to GitHub in the status bar, or press **Cmd/Ctrl Alt P**, to open the Performance dock. Use the same button or shortcut to close it. Kurlo remembers whether the dock was open and your selected view. Drag the upper edge to adjust its height. The dock can use up to half the window height and keeps room for the workspace above it. Its height is remembered when you reopen it. You can also focus the divider and use the Up/Down arrows, Home or End.
+Click the gauge icon next to GitHub in the status bar, or press **Cmd/Ctrl Alt P**, to open the Performance dock. Use the same button or shortcut to close it. Pirlo remembers whether the dock was open and your selected view. Drag the upper edge to adjust its height. The dock can use up to half the window height and keeps room for the workspace above it. Its height is remembered when you reopen it. You can also focus the divider and use the Up/Down arrows, Home or End.
 
 The dock shows CPU usage, resident memory, uptime and process ID, with CPU and memory charts covering the last two minutes. Sampling runs once a second while the dock is open and pauses when the window is minimized. Closing the dock stops sampling. Reopening starts a new chart history.
 
 ## Choose a view
 
-- **All processes** sums CPU and memory across Kurlo's processes. Uptime and PID refer to the main application.
+- **All processes** sums CPU and memory across Pirlo's processes. Uptime and PID refer to the main application.
 - **Main** shows the Go application process.
 - **Webview** combines the webview processes used by the interface.
 - **Child** combines child processes, including MCP servers, agent command-line tools and k6 load tests.

@@ -23,7 +23,7 @@ A request whose method is set to **SSE** gets two more:
 - **Reconnect automatically** — on by default, matching a browser `EventSource`: the stream resumes from the last event id it saw. Turn it off to watch a failing stream stop instead of retrying, which is what you usually want while debugging the server end.
 - **Reconnect interval (ms)** — how long to wait before reconnecting. `0` follows the interval the server sends in its `retry:` field.
 
-The HTTP settings apply to the request that opens the stream: TLS, client certificate, HTTP version, proxy, cookie jar and the redirect options. **Request timeout** limits how long Kurlo waits for the server to answer; once the response starts, the stream runs until it ends or you disconnect. The script timeout and `pm.sendRequest` are not shown, since SSE requests do not run scripts.
+The HTTP settings apply to the request that opens the stream: TLS, client certificate, HTTP version, proxy, cookie jar and the redirect options. **Request timeout** limits how long Pirlo waits for the server to answer; once the response starts, the stream runs until it ends or you disconnect. The script timeout and `pm.sendRequest` are not shown, since SSE requests do not run scripts.
 
 ## GraphQL subscriptions
 

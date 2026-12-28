@@ -108,7 +108,7 @@ async function saveVariables(host: ImportExportHost, bundle: PostmanVariableBund
 function readIssue(source: string): PostmanIssue {
   return {
     kind: 'skipped', name: 'Unreadable source', where: source, path: source, source, unknownTotal: true,
-    title: 'Kurlo couldn’t read this import', body: 'No supported Postman data could be read from this source.',
+    title: 'Pirlo couldn’t read this import', body: 'No supported Postman data could be read from this source.',
     fix: 'Check the file structure and export the data again from Postman.', reason: 'Unreadable Postman source',
   };
 }
@@ -118,7 +118,7 @@ function failedIssue(name: string, requests: number, variableSet: boolean): Post
     kind: 'failed', name: `${name} was not saved`, path: name,
     where: variableSet ? 'Variables' : `Collection · ${requests} request${requests === 1 ? '' : 's'}`,
     title: 'Import stopped during save',
-    body: 'Kurlo could not save the workspace. Changes may still be open in memory. Earlier confirmed saves are listed under Imported.',
+    body: 'Pirlo could not save the workspace. Changes may still be open in memory. Earlier confirmed saves are listed under Imported.',
     fix: 'Check write access and disk space, then save pending changes. Importing the whole source again can create duplicates.',
     reason: variableSet ? 'Variable save failed' : 'Collection save failed',
   };

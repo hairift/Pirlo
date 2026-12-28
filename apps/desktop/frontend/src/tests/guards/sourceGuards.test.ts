@@ -32,7 +32,7 @@ function find(files: string[], pattern: RegExp, allowed: string[] = []): string[
 
 const WHITE_ALLOWED = [
   'styles/tokens.css',
-  'lib/components/KurloBird.svelte',
+  'lib/components/PirloBird.svelte',
   'lib/components/AboutNight.svelte',
   'lib/components/ResponsePreviewPanel.svelte',
 ];

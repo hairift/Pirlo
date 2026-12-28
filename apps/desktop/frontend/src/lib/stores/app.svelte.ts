@@ -125,7 +125,7 @@ import { workspaceDiagnosticsFeature } from './features/workspaceDiagnostics';
 import { starredRequestIdsFromStore } from '../starredRequests';
 
 const SIDEBAR_DEFAULT_WIDTH = 280;
-const TOP_VIEW_STORAGE_KEY = 'kurlo.topView.v1';
+const TOP_VIEW_STORAGE_KEY = 'pirlo.topView.v1';
 const TOP_VIEW_VALUES: TopView[] = ['overview', 'request', 'environment', 'git', 'runner', 'collection', 'agent', 'cookies'];
 const SIDEBAR_VIEW_VALUES: SidebarView[] = ['collections', 'environments', 'history', 'agent'];
 const INITIAL_BODY_DEFAULTS = requestBodyDefaultsFor('http');
@@ -948,7 +948,7 @@ class AppVM {
   declare exportEnvironmentToPostman: typeof importExportFeature.exportEnvironmentToPostman;
 
   declare showDataTransferStatus: typeof dataBackupFeature.showDataTransferStatus;
-  declare kurloBackupPayload: typeof dataBackupFeature.kurloBackupPayload;
+  declare pirloBackupPayload: typeof dataBackupFeature.pirloBackupPayload;
   declare parseAllDataBackup: typeof dataBackupFeature.parseAllDataBackup;
   declare applyImportedPreferences: typeof dataBackupFeature.applyImportedPreferences;
   declare exportAllData: typeof dataBackupFeature.exportAllData;
@@ -1492,7 +1492,7 @@ class AppVM {
   aiThinking = $state('');
   aiStream = $state(true);
   aiToolRequestIds = $state<string[]>([]);
-  aiKurloTools = $state(false);
+  aiPirloTools = $state(false);
   aiConnectionId = $state('');
   grpcMetadata = $state<KVRow[]>([mkRow()]);
   grpcUseReflection = $state(true);
@@ -2281,7 +2281,7 @@ class AppVM {
     const repoRoot = (this.gitStatus.root || this.gitStatus.workspaceRoot || '').trim();
     const confirmed = await this.openConfirmDialog(
       'Close repository',
-      `Stop tracking this repository in Kurlo?${repoRoot ? `\n\n${repoRoot}` : ''}\n\nFiles stay on disk and you can open this repository again later.`,
+      `Stop tracking this repository in Pirlo?${repoRoot ? `\n\n${repoRoot}` : ''}\n\nFiles stay on disk and you can open this repository again later.`,
       'Close'
     );
     if (!confirmed) return;
@@ -2306,7 +2306,7 @@ class AppVM {
     this.gitError = '';
     try {
       const result = await useLocalWorkspaceStore();
-      await this.applyWorkspaceOpenResult(result, 'Using Kurlo app storage');
+      await this.applyWorkspaceOpenResult(result, 'Using Pirlo app storage');
     } finally {
       this.gitLoading = false;
       if (this.gitAction === 'use-app-storage') this.gitAction = '';
@@ -2316,10 +2316,10 @@ class AppVM {
   async createLocalFolderWorkspace() {
     this.closeFloatingMenus();
     await this.persistActiveRequestNow(true);
-    const baseName = safeFileName(this.activeWorkspace?.name || 'kurlo-workspace') || 'kurlo-workspace';
-    const directoryName = await this.openPromptDialog('New folder workspace', baseName, 'Kurlo will create a workspace folder inside the parent directory you choose next.');
+    const baseName = safeFileName(this.activeWorkspace?.name || 'pirlo-workspace') || 'pirlo-workspace';
+    const directoryName = await this.openPromptDialog('New folder workspace', baseName, 'Pirlo will create a workspace folder inside the parent directory you choose next.');
     if (!directoryName) return;
-    const initMode = await this.openSelectDialog('Folder workspace setup', 'Choose what Kurlo should write into the new folder:', [
+    const initMode = await this.openSelectDialog('Folder workspace setup', 'Choose what Pirlo should write into the new folder:', [
       { value: 'empty', label: 'Create empty workspace', description: `Create a clean workspace named “${directoryName}”.` },
       { value: 'copy', label: 'Copy current workspaces', description: 'Copy all workspaces in the current folder, including their collections, requests, and environments.' },
     ], 'Create', 'Cancel');

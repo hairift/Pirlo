@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const docsCLIUsage = "Usage: kurlo docs build [collection name or ID] [--workspace DIR] [--out FILE_OR_DIR] [--docs-base-url URL] [--open]"
+const docsCLIUsage = "Usage: pirlo docs build [collection name or ID] [--workspace DIR] [--out FILE_OR_DIR] [--docs-base-url URL] [--open]"
 
 func docsCollection(collections []cliCollection, selector string) (cliCollection, error) {
 	if len(collections) == 0 {
@@ -50,10 +50,10 @@ func RunDocsCLI(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, docsCLIUsage)
 		return 2
 	}
-	fs := flag.NewFlagSet("kurlo docs build", flag.ContinueOnError)
+	fs := flag.NewFlagSet("pirlo docs build", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	root := fs.String("workspace", ".", "Kurlo YAML workspace directory")
-	out := fs.String("out", "kurlo-docs", "HTML file or output directory for index.html")
+	root := fs.String("workspace", ".", "Pirlo YAML workspace directory")
+	out := fs.String("out", "pirlo-docs", "HTML file or output directory for index.html")
 	linkBase := fs.String("docs-base-url", "", "website URL for relative links in documentation")
 	open := fs.Bool("open", false, "open the generated site in your browser")
 	selector := fs.String("collection", "", "collection name or ID")
@@ -74,7 +74,7 @@ func RunDocsCLI(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if len(positional) > 1 || (len(positional) == 1 && *selector != "") {
-		fmt.Fprintln(stderr, "kurlo docs build: specify one collection")
+		fmt.Fprintln(stderr, "pirlo docs build: specify one collection")
 		return 2
 	}
 	if len(positional) == 1 {
@@ -88,7 +88,7 @@ func RunDocsCLI(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "kurlo docs build:", err)
+		fmt.Fprintln(stderr, "pirlo docs build:", err)
 		return 2
 	}
 	return 0

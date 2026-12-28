@@ -3,7 +3,7 @@ import { emptyStepView, type AiStepView } from './stores/features/ai';
 import { environmentColorVar } from './environmentColors';
 import type { Environment } from './types/models';
 
-export const AGENT_WORKSPACE_CHANGE = 'changed by the Kurlo agent';
+export const AGENT_WORKSPACE_CHANGE = 'changed by the Pirlo agent';
 
 export function agentContextOptions(items: Pick<Environment, 'id' | 'name' | 'protected' | 'color'>[]) {
   const counts = new Map<string, number>();
@@ -258,7 +258,7 @@ export function agentToolLabel(name: string | undefined): string {
     case 'git_push': return 'Pushed the branch';
     case 'pull_request_url': return 'Built a pull request link';
     case 'propose_plan': return 'Proposed a plan';
-    case 'update_agent_notes': return 'Updated kurlo-agent.md';
+    case 'update_agent_notes': return 'Updated pirlo-agent.md';
     default: return name?.includes('__') ? `Called ${name.replace('__', ' · ')}` : name ?? 'Tool';
   }
 }
@@ -307,7 +307,7 @@ export function agentChangeSummary(change: AgentFileChange): string {
 
 export function agentApprovalTitle(approval: AgentApproval): string {
   if (approval.plan) return 'Follow this plan?';
-  if (approval.tool === 'update_agent_notes') return 'Update kurlo-agent.md?';
+  if (approval.tool === 'update_agent_notes') return 'Update pirlo-agent.md?';
   if (approval.external) return `Call ${approval.tool.split('.').slice(1).join('.')} on ${approval.tool.split('.')[0]}?`;
   if (approval.tool === 'git_push') return 'Push this branch?';
   if (approval.tool === 'git_create_branch') return 'Create this branch?';

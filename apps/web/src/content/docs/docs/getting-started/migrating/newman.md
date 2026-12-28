@@ -1,9 +1,9 @@
 ---
 title: "From Newman"
-description: "Replace newman run with kurlo run: which flag to use, what behaves differently and how to update a CI job."
+description: "Replace newman run with pirlo run: which flag to use, what behaves differently and how to update a CI job."
 ---
 
-If your CI runs Postman collections with Newman, you can run the same requests and tests with the [Kurlo CLI](/docs/guides/cli-runner/) from files in your repository.
+If your CI runs Postman collections with Newman, you can run the same requests and tests with the [Pirlo CLI](/docs/guides/cli-runner/) from files in your repository.
 
 ## Switch a CI job
 
@@ -11,17 +11,17 @@ If your CI runs Postman collections with Newman, you can run the same requests a
 2. Run it on your computer and compare the result with Newman:
 
    ```bash
-   npx -y @kurlo/cli run ./workspace --env CI
+   npx -y @pirlo/cli run ./workspace --env CI
    ```
 
 3. Commit the workspace folder.
-4. Replace the Newman step with the [GitHub action](/docs/guides/cli-runner/ci/), or with `kurlo run` in another CI system.
+4. Replace the Newman step with the [GitHub action](/docs/guides/cli-runner/ci/), or with `pirlo run` in another CI system.
 
 ## Flags
 
-| Newman | `kurlo run` |
+| Newman | `pirlo run` |
 |---|---|
-| `newman run collection.json` | `kurlo run ./workspace --collection "Name"` |
+| `newman run collection.json` | `pirlo run ./workspace --collection "Name"` |
 | `-e`, `--environment <file>` | `--env <name>`, or `--env-file <file>` for a Postman environment file |
 | `--env-var key=value` | `--var key=value` |
 | `-g`, `--globals <file>` | `--globals <file>` |
@@ -45,10 +45,10 @@ If your CI runs Postman collections with Newman, you can run the same requests a
 - **Script timeout** is 2 seconds. Raise it with `--script-timeout`.
 - **`--timeout`** limits one request, not the whole run.
 
-## What Kurlo does not have
+## What Pirlo does not have
 
 - Custom reporters such as `htmlextra`. The [GitHub action](/docs/guides/cli-runner/ci/) writes a job summary, and the [JSON report](/docs/guides/cli-runner/reports/) has every result.
-- Collections by URL or Postman API key. `kurlo run` reads files from your repository.
+- Collections by URL or Postman API key. `pirlo run` reads files from your repository.
 - A Node.js library. Run the CLI and read its JSON report.
 
 ## See also

@@ -10,7 +10,7 @@ if (!/^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(tag ?? '')) {
 }
 const version = tag.slice(1);
 const candidate = version.includes('-');
-const repo = process.env.UPDATE_REPOSITORY || 'stormhop/kurlo';
+const repo = process.env.UPDATE_REPOSITORY || 'hairift/Pirlo';
 const npmRegistry = process.env.NPM_REGISTRY_URL || 'https://registry.npmjs.org';
 const mcpRegistry = process.env.MCP_REGISTRY_URL || 'https://registry.modelcontextprotocol.io';
 const attempts = Number(process.env.CHECK_ATTEMPTS || 20);
@@ -18,18 +18,18 @@ const delay = Number(process.env.CHECK_DELAY_MS || 30_000);
 const jobs = JSON.parse(process.env.JOB_RESULTS || '{}');
 
 const platforms = {
-  'darwin-universal': 'kurlo-darwin-universal',
-  'darwin-universal-app': 'kurlo-darwin-universal.app.zip',
-  'windows-amd64': `kurlo-${version}-windows-amd64-portable.exe`,
-  'windows-arm64': `kurlo-${version}-windows-arm64-portable.exe`,
-  'linux-amd64': 'kurlo-linux-amd64',
-  'linux-amd64-appimage': `kurlo-${version}-linux-amd64.AppImage`,
+  'darwin-universal': 'pirlo-darwin-universal',
+  'darwin-universal-app': 'pirlo-darwin-universal.app.zip',
+  'windows-amd64': `pirlo-${version}-windows-amd64-portable.exe`,
+  'windows-arm64': `pirlo-${version}-windows-arm64-portable.exe`,
+  'linux-amd64': 'pirlo-linux-amd64',
+  'linux-amd64-appimage': `pirlo-${version}-linux-amd64.AppImage`,
 };
 const files = [
   ...Object.values(platforms).flatMap(name => [name, `${name}.minisig`]),
-  `kurlo-${version}-darwin-universal.dmg`,
-  ...['amd64', 'arm64'].flatMap(arch => [`kurlo-${version}-windows-${arch}-installer.exe`, `kurlo-${version}-windows-${arch}.msix`]),
-  ...['chromium', 'firefox'].map(browser => `kurlo-cookie-sync-${version}-${browser}.zip`),
+  `pirlo-${version}-darwin-universal.dmg`,
+  ...['amd64', 'arm64'].flatMap(arch => [`pirlo-${version}-windows-${arch}-installer.exe`, `pirlo-${version}-windows-${arch}.msix`]),
+  ...['chromium', 'firefox'].map(browser => `pirlo-cookie-sync-${version}-${browser}.zip`),
   'latest.json',
   'SHA256SUMS.txt',
   'SHA256SUMS.txt.minisig',
@@ -75,18 +75,18 @@ function checkGitHub() {
 
 async function checkNpm() {
   await Promise.all(packages.map(async name => {
-    const url = `${npmRegistry}/@kurlo%2f${name}`;
+    const url = `${npmRegistry}/@pirlo%2f${name}`;
     const { 'dist-tags': tags, versions } = await json(url);
-    expect(versions?.[version], `@kurlo/${name}@${version} is not on npm`);
-    expect(tags.latest === version, `@kurlo/${name} latest is ${tags.latest}`);
+    expect(versions?.[version], `@pirlo/${name}@${version} is not on npm`);
+    expect(tags.latest === version, `@pirlo/${name} latest is ${tags.latest}`);
   }));
   return `${packages.length} packages`;
 }
 
 async function checkMcp() {
-  const { server } = await json(`${mcpRegistry}/v0/servers/dev.kurlo%2Fkurlo/versions/${version}`);
+  const { server } = await json(`${mcpRegistry}/v0/servers/dev.pirlo%2Fpirlo/versions/${version}`);
   expect(server?.version === version, `the registry has ${server?.version}`);
-  return 'dev.kurlo/kurlo';
+  return 'dev.pirlo/pirlo';
 }
 
 async function run(name, check) {
@@ -114,7 +114,7 @@ if (!candidate && finished('mcp-registry')) checks.push(run('MCP Registry', chec
 const results = await Promise.all(checks);
 
 const cell = text => text.replaceAll('|', '\\|');
-const lines = [`## Kurlo ${tag}`, ''];
+const lines = [`## Pirlo ${tag}`, ''];
 if (Object.keys(jobs).length) {
   lines.push('| Job | Result |', '|---|---|', ...Object.entries(jobs).map(([name, job]) => `| ${name} | ${job.result} |`), '');
 }

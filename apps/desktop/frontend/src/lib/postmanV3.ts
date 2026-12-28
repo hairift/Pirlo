@@ -259,7 +259,7 @@ function protocolProfileBehavior(settings: unknown) {
   return Object.keys(behavior).length ? behavior : undefined;
 }
 
-function httpKurloSettings(settings: unknown) {
+function httpPirloSettings(settings: unknown) {
   if (!isRecord(settings)) return {};
   const result: Record<string, unknown> = {};
   const version = asText(settings.protocolVersion).toLowerCase();
@@ -367,7 +367,7 @@ function httpItem(context: Context, path: string, doc: Doc) {
   const responses = exampleDocs(context, path, doc)
     .filter(example => kindOf(example.doc) === 'http-example' || !kindOf(example.doc))
     .map(example => v2HttpResponse(example.doc, example.path));
-  const kurloSettings = httpKurloSettings(doc.settings);
+  const pirloSettings = httpPirloSettings(doc.settings);
   return compact({
     name: requestName(doc, path),
     description: asText(doc.description) || undefined,
@@ -382,7 +382,7 @@ function httpItem(context: Context, path: string, doc: Doc) {
       description: asText(doc.description) || undefined,
     }),
     response: responses.length ? responses : undefined,
-    'x-kurlo': Object.keys(kurloSettings).length ? { settings: kurloSettings } : undefined,
+    'x-pirlo': Object.keys(pirloSettings).length ? { settings: pirloSettings } : undefined,
   });
 }
 
@@ -425,7 +425,7 @@ function grpcItem(path: string, doc: Doc) {
       auth: v2Auth(doc.auth),
       description: asText(doc.description) || undefined,
     }),
-    'x-kurlo': {
+    'x-pirlo': {
       requestType: 'grpc',
       grpcMethod: asText(doc.methodPath).replace(/^\/+/, ''),
       grpcMetadata: v2Pairs(doc.metadata),
@@ -461,7 +461,7 @@ function websocketItem(path: string, doc: Doc) {
       body: first ? { mode: 'raw', raw: first.content, options: { raw: { language: first.bodyType } } } : undefined,
       description: asText(doc.description) || undefined,
     }),
-    'x-kurlo': {
+    'x-pirlo': {
       requestType: 'ws',
       ...(messages.length ? { savedMessages: messages } : {}),
       settings: compact({
@@ -508,7 +508,7 @@ function socketIOItem(path: string, doc: Doc) {
       auth: v2Auth(doc.auth),
       description: asText(doc.description) || undefined,
     }),
-    'x-kurlo': compact({
+    'x-pirlo': compact({
       requestType: 'socketio',
       sioEvents: asArray(doc.events).filter(isRecord).filter(event => asText(event.name)).map(event => ({
         key: asText(event.name),
@@ -557,7 +557,7 @@ function mcpItem(path: string, doc: Doc) {
       auth: v2Auth(doc.auth),
       description: asText(doc.description) || undefined,
     }),
-    'x-kurlo': { requestType: 'mcp', ...mcpCall(asText(doc.message)) },
+    'x-pirlo': { requestType: 'mcp', ...mcpCall(asText(doc.message)) },
   });
 }
 

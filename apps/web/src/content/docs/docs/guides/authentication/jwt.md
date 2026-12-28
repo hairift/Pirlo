@@ -3,7 +3,7 @@ title: "JWT Bearer"
 description: "Sign a new token at send time with a secret or private key."
 ---
 
-Choose **JWT Bearer** when an API expects a JSON Web Token that you sign yourself, for example a service-to-service call or a gateway that checks a shared secret. Kurlo signs a fresh token on every send, so you never paste a token that has expired.
+Choose **JWT Bearer** when an API expects a JSON Web Token that you sign yourself, for example a service-to-service call or a gateway that checks a shared secret. Pirlo signs a fresh token on every send, so you never paste a token that has expired.
 
 ## Sign a token
 
@@ -14,7 +14,7 @@ Choose **JWT Bearer** when an API expects a JSON Web Token that you sign yoursel
 
    Both fields accept a `{{variable}}`, so the key can stay in a secret environment variable.
 3. Write the **Payload**: the claims as a JSON object, such as `{ "sub": "{{userId}}", "role": "admin" }`. `{{variables}}` and [dynamic variables](/docs/guides/environments/dynamic-variables/) are resolved on send.
-4. Set **Expires in, seconds**, such as `300`. Kurlo adds `iat` (now) and `exp` (now plus the lifetime) unless the payload already sets them. Leave it empty to send the payload as written.
+4. Set **Expires in, seconds**, such as `300`. Pirlo adds `iat` (now) and `exp` (now plus the lifetime) unless the payload already sets them. Leave it empty to send the payload as written.
 5. Send the request.
 
 ![JWT Bearer auth with an HS256 secret, header prefix and a five-minute lifetime](../../../../../assets/screenshots/auth-jwt.png)
@@ -30,7 +30,7 @@ Choose **JWT Bearer** when an API expects a JSON Web Token that you sign yoursel
 - **Errors.** A payload that is not valid JSON, or a key that does not match the algorithm, stops the send with the reason in the response panel.
 - **Header fields.** `alg` always follows the chosen algorithm, whatever the extra header fields say.
 - **gRPC** requests send the token as `authorization` metadata.
-- **CLI and MCP.** The same signing runs in `kurlo run` and `kurlo mcp`.
+- **CLI and MCP.** The same signing runs in `pirlo run` and `pirlo mcp`.
 - **Code snippets.** Generated code and **Copy as cURL** cannot sign, so they write a `{{jwtToken}}` placeholder; replace it with a token from **Preview token**.
 - **Postman.** JWT Bearer auth imports and exports with every setting except **Expires in**, which Postman does not have.
 - **Load tests.** A k6 load test sends these requests without auth and says so in the export warnings.

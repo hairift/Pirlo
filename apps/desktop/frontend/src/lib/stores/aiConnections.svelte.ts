@@ -4,7 +4,7 @@ class AiConnectionsStore {
   list = $state<AiConnection[]>([]);
   loaded = $state(false);
   intent = $state<'' | 'key' | 'local' | AiSignInKind>('');
-  reveal = $state<'' | 'codex' | 'claude' | 'kurlo' | 'models'>('');
+  reveal = $state<'' | 'codex' | 'claude' | 'pirlo' | 'models'>('');
   models = $state<Record<string, AiConnectionModel[]>>({});
   modelsLoading = $state<Record<string, boolean>>({});
   modelsError = $state<Record<string, string>>({});
@@ -25,7 +25,7 @@ class AiConnectionsStore {
     try {
       const result = await testAiConnection({ id, kind: '', label: '', baseUrl: '', key: '', model: '' });
       if (result.ok) this.models = { ...this.models, [id]: result.models ?? [] };
-      else this.modelsError = { ...this.modelsError, [id]: result.error ?? 'Kurlo could not load the models.' };
+      else this.modelsError = { ...this.modelsError, [id]: result.error ?? 'Pirlo could not load the models.' };
     } catch (error) {
       this.modelsError = { ...this.modelsError, [id]: error instanceof Error ? error.message : String(error) };
     } finally {

@@ -1,6 +1,6 @@
 import { SvelteSet } from 'svelte/reactivity';
 
-const STORAGE_KEY = 'kurlo.apiSpecs.sidebar.v1';
+const STORAGE_KEY = 'pirlo.apiSpecs.sidebar.v1';
 
 function readCollapsed(): string[] {
   try {

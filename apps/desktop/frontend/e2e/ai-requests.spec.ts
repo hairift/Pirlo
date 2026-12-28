@@ -2,7 +2,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { chooseRequestType, clickTabClose, fillCodeEditor } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -14,9 +14,9 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('cuts a long AI connection name inside the request bar button', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const label = 'Company OpenAI-compatible gateway for the analytics and reporting platform in Europe';
       const app = (window as E2EWindow).go.api.App as Record<string, unknown>;
@@ -27,7 +27,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
     await page.getByLabel('Provider and model').click();
-    await page.getByRole('radio', { name: 'Kurlo connection' }).click();
+    await page.getByRole('radio', { name: 'Pirlo connection' }).click();
     await page.keyboard.press('Escape');
     const button = page.getByRole('button', { name: 'Default AI connection' });
     await expect(button).toContainText('Company OpenAI-compatible gateway');
@@ -39,12 +39,12 @@ test.describe("Kurlo desktop browser E2E", () => {
       return { labelInside: text.right <= box.right + 0.5, labelCut: label.scrollWidth > label.clientWidth, hintInside: hint.right <= box.right + 0.5 && hint.left >= text.right - 0.5, sameLine: Math.abs(hint.top - text.top) < 4 };
     });
     expect(layout).toEqual({ labelInside: true, labelCut: true, hintInside: true, sameLine: true });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-connection-long-${test.info().project.name}.png`), clip: { x: 330, y: 80, width: 670, height: 60 } });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-connection-long-${test.info().project.name}.png`), clip: { x: 330, y: 80, width: 670, height: 60 } });
   });
 
   test('sends an AI request, streams the answer and shows the tool call', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
@@ -89,7 +89,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.locator('.ai-stop')).toContainText('end_turn');
     await captureDocsScreenshot(page, 'request-ai');
 
-    const sent = await page.evaluate(() => window.__kurloE2E.sentAiRequests);
+    const sent = await page.evaluate(() => window.__pirloE2E.sentAiRequests);
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ provider: 'openai', model: 'llama3.2' });
     expect(sent[0].messages).toEqual([{ role: 'user', blocks: [{ type: 'text', text: 'Do I need an umbrella in Lisbon tomorrow?' }] }]);
@@ -119,13 +119,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.keyboard.press('Shift+Enter');
     await page.keyboard.type('Saturday?');
     await expect(reply).toHaveValue('And on\nSaturday?');
-    expect(await page.evaluate(() => window.__kurloE2E.sentAiRequests.length)).toBe(1);
+    expect(await page.evaluate(() => window.__pirloE2E.sentAiRequests.length)).toBe(1);
     await expect(reply).toHaveAttribute('spellcheck', 'false');
     await expect(reply).toHaveAttribute('autocomplete', 'off');
     await page.keyboard.press('Enter');
     await expect(page.locator('.ai-user')).toHaveCount(2);
     await expect(reply).toHaveValue('');
-    const followUp = await page.evaluate(() => window.__kurloE2E.sentAiRequests[1]);
+    const followUp = await page.evaluate(() => window.__pirloE2E.sentAiRequests[1]);
     expect((followUp.messages as Array<{ role: string }>).map(m => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'user']);
     expect((followUp.messages as Array<{ blocks: Array<{ text: string }> }>).at(-1)?.blocks[0].text).toBe('And on\nSaturday?');
     await captureDocsScreenshot(page, 'request-ai-chat');
@@ -150,8 +150,8 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(panel).toContainText('Send the prompt to see the reply');
   });
 
-  test('sends an AI request through the Kurlo connection from settings', async ({ page }) => {
-    await installKurloBridge(page);
+  test('sends an AI request through the Pirlo connection from settings', async ({ page }) => {
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const connections = [
         { id: 'c1', kind: 'anthropic', label: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', hasKey: true, keyHint: 'sk-ant-…XYZ', default: true, provider: 'anthropic' },
@@ -169,7 +169,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
     await page.getByLabel('Provider and model').click();
-    await page.getByRole('radio', { name: 'Kurlo connection' }).click();
+    await page.getByRole('radio', { name: 'Pirlo connection' }).click();
     await expect(page.getByLabel('Provider base URL')).toHaveCount(0);
     const menu = page.getByRole('dialog', { name: 'Provider and model' });
     await expect(menu).toContainText('Anthropic');
@@ -183,9 +183,9 @@ test.describe("Kurlo desktop browser E2E", () => {
     await fillCodeEditor(page, 'ai-prompt-editor', 'Hello');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.locator('.ai-text').last()).toBeVisible();
-    const sent = await page.evaluate(() => window.__kurloE2E.sentAiRequests);
+    const sent = await page.evaluate(() => window.__pirloE2E.sentAiRequests);
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ provider: 'kurlo', model: '' });
+    expect(sent[0]).toMatchObject({ provider: 'pirlo', model: '' });
     expect((sent[0].http as Record<string, unknown>).url).toBe('');
     expect((sent[0].http as Record<string, unknown>).auth).toMatchObject({ type: 'none' });
 
@@ -199,8 +199,8 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: 'Provider and model' })).toContainText('deepseek-chat');
   });
 
-  test('gives an AI request Kurlo tools and a chosen connection', async ({ page }, testInfo) => {
-    await installKurloBridge(page);
+  test('gives an AI request Pirlo tools and a chosen connection', async ({ page }, testInfo) => {
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const connections = [
         { id: 'c1', kind: 'anthropic', label: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', hasKey: true, keyHint: 'sk-ant-…XYZ', default: true, provider: 'anthropic' },
@@ -213,7 +213,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
     await page.getByLabel('Provider and model').click();
-    await page.getByRole('radio', { name: 'Kurlo connection' }).click();
+    await page.getByRole('radio', { name: 'Pirlo connection' }).click();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Default AI connection' })).toContainText('Anthropic');
 
@@ -224,22 +224,22 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: 'Provider and model' })).toContainText('deepseek-chat');
 
     await page.getByRole('tab', { name: /^Tools/ }).click();
-    const kurloTools = page.getByRole('checkbox', { name: /Kurlo tools/ });
-    await expect(kurloTools).not.toBeChecked();
-    await kurloTools.check();
+    const pirloTools = page.getByRole('checkbox', { name: /Pirlo tools/ });
+    await expect(pirloTools).not.toBeChecked();
+    await pirloTools.check();
     await expect(page.getByRole('tab', { name: /^Tools/ })).toContainText('1');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-kurlo-tools-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-pirlo-tools-${testInfo.project.name}.png`), animations: 'disabled' });
 
     await page.getByRole('tab', { name: /^Prompt/ }).click();
     await fillCodeEditor(page, 'ai-prompt-editor', 'Which requests are saved?');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.locator('.ai-text').last()).toBeVisible();
-    const sent = await page.evaluate(() => window.__kurloE2E.sentAiRequests);
-    expect(sent.at(-1)).toMatchObject({ provider: 'kurlo', connectionId: 'c2', kurloTools: true });
+    const sent = await page.evaluate(() => window.__pirloE2E.sentAiRequests);
+    expect(sent.at(-1)).toMatchObject({ provider: 'pirlo', connectionId: 'c2', pirloTools: true });
   });
 
-  test('ignores the old auth of a request switched to the Kurlo connection', async ({ page }) => {
-    await installKurloBridge(page);
+  test('ignores the old auth of a request switched to the Pirlo connection', async ({ page }) => {
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go.api.App as Record<string, unknown>;
       app.AiConnections = async () => ({ connections: [{ id: 'c1', kind: 'openrouter', label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'deepseek-flash', hasKey: true, keyHint: 'sk-or-v1-…bb9', default: true, provider: 'openai' }] });
@@ -252,7 +252,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('tab', { name: /^Auth/ }).click();
     await page.locator('#bearer-token').fill('{{missingSecretKey}}');
     await page.getByLabel('Provider and model').click();
-    await page.getByRole('radio', { name: 'Kurlo connection' }).click();
+    await page.getByRole('radio', { name: 'Pirlo connection' }).click();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('note')).toContainText('The auth below is not sent');
 
@@ -260,22 +260,22 @@ test.describe("Kurlo desktop browser E2E", () => {
     await fillCodeEditor(page, 'ai-prompt-editor', 'привет bro');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.locator('.ai-text').last()).toBeVisible();
-    const sent = await page.evaluate(() => window.__kurloE2E.sentAiRequests);
+    const sent = await page.evaluate(() => window.__pirloE2E.sentAiRequests);
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ provider: 'kurlo', model: '' });
+    expect(sent[0]).toMatchObject({ provider: 'pirlo', model: '' });
     expect((sent[0].http as Record<string, unknown>).auth).toMatchObject({ type: 'none' });
     expect(JSON.stringify(sent[0].http)).not.toContain('missingSecretKey');
   });
 
-  test('keeps a missing Kurlo vault reference out of the AI auth field', async ({ page }, testInfo) => {
-    const secretReference = '{{kurloSecret:request.ai-missing-secret.auth.bearerToken}}';
-    await installKurloBridge(page, '', 'darwin/e2e', false, {
+  test('keeps a missing Pirlo vault reference out of the AI auth field', async ({ page }, testInfo) => {
+    const secretReference = '{{pirloSecret:request.ai-missing-secret.auth.bearerToken}}';
+    await installPirloBridge(page, '', 'darwin/e2e', false, {
       activeId: 'ai-missing-secret',
       openIds: ['ai-missing-secret'],
       collections: [{ id: 'collection-e2e', workspaceId: 'workspace-e2e', name: 'Core API' }],
       requests: [{
         id: 'ai-missing-secret', name: 'AI request', collectionId: 'collection-e2e',
-        requestType: 'ai', requestTab: 'auth', method: 'POST', aiProvider: 'kurlo',
+        requestType: 'ai', requestTab: 'auth', method: 'POST', aiProvider: 'pirlo',
         auth: { type: 'bearer', bearerToken: secretReference },
       }],
     });
@@ -288,10 +288,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: 'Decode', exact: true })).toBeDisabled();
     await expect(page.locator('body')).not.toContainText(secretReference);
     await expect.poll(() => page.evaluate(() =>
-      window.__kurloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
+      window.__pirloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
     )).toBe(secretReference);
     await page.screenshot({
-      path: join(tmpdir(), `kurlo-ai-missing-secret-${testInfo.project.name}.png`),
+      path: join(tmpdir(), `pirlo-ai-missing-secret-${testInfo.project.name}.png`),
       animations: 'disabled',
     });
 
@@ -304,10 +304,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     await fillCodeEditor(page, 'ai-prompt-editor', 'Keep the unavailable reference while editing another field');
     await page.keyboard.press('Meta+s');
     await expect.poll(() => page.evaluate(() =>
-      window.__kurloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.aiPrompt,
+      window.__pirloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.aiPrompt,
     )).toBe('Keep the unavailable reference while editing another field');
     await expect.poll(() => page.evaluate(() =>
-      window.__kurloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
+      window.__pirloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
     )).toBe(secretReference);
 
     await page.getByRole('tab', { name: /^Auth/ }).click();
@@ -318,7 +318,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: 'Clear missing secret reference' })).toHaveCount(0);
     await page.keyboard.press('Meta+s');
     await expect.poll(() => page.evaluate(() =>
-      window.__kurloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
+      window.__pirloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
     )).toBe('');
 
     await page.reload();
@@ -330,15 +330,15 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(token).toHaveValue('{{userToken}}');
     await page.keyboard.press('Meta+s');
     await expect.poll(() => page.evaluate(() =>
-      window.__kurloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
+      window.__pirloE2E.store.requests.find(request => request.id === 'ai-missing-secret')?.auth.bearerToken,
     )).toBe('{{userToken}}');
     await expect(page.locator('body')).not.toContainText('ai-missing-secret');
   });
 
   test('keeps the AI prompt and settings inside a narrow request panel', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 470 });
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'right'));
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'right'));
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
@@ -405,13 +405,13 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('opens Settings → AI on the connections and models of an AI request', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.setViewportSize({ width: 1280, height: 560 });
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
     await page.getByRole('button', { name: 'Provider and model' }).click();
-    await page.getByRole('radio', { name: 'Kurlo connection' }).click();
+    await page.getByRole('radio', { name: 'Pirlo connection' }).click();
     await page.getByRole('button', { name: 'Open Settings → AI' }).click();
     const models = page.getByRole('region', { name: /^Models/ });
     await expect(models).toBeInViewport();
@@ -423,8 +423,8 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('grows the AI prompt field with its text up to the free height', async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 900 });
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'right'));
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'right'));
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
@@ -447,7 +447,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('stops the AI prompt and system prompt at their length limits', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
@@ -470,8 +470,8 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('shows a provider error inside the chat, with its status, link and a hint', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 760 });
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'right'));
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'right'));
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
@@ -495,8 +495,8 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('keeps the status code and New chat on the AI status line when the model name is long', async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 820 });
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'right'));
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'right'));
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
@@ -525,7 +525,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('keeps the token visibility button clear of the token text', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await page.getByRole('tab', { name: /Auth/ }).click();
@@ -542,42 +542,42 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('explains why the model list could not be loaded', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
     await page.getByRole('button', { name: 'Provider and model' }).click();
     await page.getByRole('radio', { name: 'Ollama' }).click();
     await page.keyboard.press('Escape');
-    await page.getByLabel('Provider base URL').fill('https://no-models.kurlo.test/v1?key=secret');
+    await page.getByLabel('Provider base URL').fill('https://no-models.pirlo.test/v1?key=secret');
     await page.getByRole('button', { name: 'Provider and model' }).click();
     const problem = page.locator('.ai-model-problem');
     await expect(problem).toBeVisible();
     await expect(problem.locator('.ai-model-problem-title')).toHaveText('This server has no model list');
     await expect(problem.locator('.ai-model-problem-status')).toHaveText('404 Not Found');
-    await expect(problem.locator('.ai-model-problem-detail')).toHaveText('404 Not FoundGET https://no-models.kurlo.test/v1/models');
+    await expect(problem.locator('.ai-model-problem-detail')).toHaveText('404 Not FoundGET https://no-models.pirlo.test/v1/models');
     await expect(problem).not.toContainText('secret');
     await expect(problem.locator('.ai-model-problem-hint')).toContainText('type the model name');
-    const before = await page.evaluate(() => window.__kurloE2E.sentRequests.length);
+    const before = await page.evaluate(() => window.__pirloE2E.sentRequests.length);
     await problem.getByRole('button', { name: 'Try again' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(before + 1);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(before + 1);
     await page.getByLabel('Model', { exact: true }).fill('my-model');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Provider and model' })).toContainText('my-model');
   });
 
   test('opens a new MCP server from the AI tools tab as a draft that is dropped when closed unsaved', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'AI Request');
     await page.getByRole('tab', { name: /Tools/ }).click();
-    const before = await page.evaluate(() => window.__kurloE2E.store.requests.length);
+    const before = await page.evaluate(() => window.__pirloE2E.store.requests.length);
     await page.getByRole('button', { name: 'New MCP request' }).click();
     await expect(page.getByLabel('Method and protocol')).toContainText('MCP');
     await clickTabClose(page.locator('.saved-request-tab.active').getByRole('button', { name: 'Close tab' }));
     await expect(page.getByLabel('Method and protocol')).toContainText('AI');
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.filter((request: { requestType?: string; isDraft?: boolean }) => request.requestType === 'mcp' && !request.isDraft).length)).toBe(0);
-    expect(await page.evaluate(() => window.__kurloE2E.store.requests.length)).toBeLessThanOrEqual(before);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.filter((request: { requestType?: string; isDraft?: boolean }) => request.requestType === 'mcp' && !request.isDraft).length)).toBe(0);
+    expect(await page.evaluate(() => window.__pirloE2E.store.requests.length)).toBeLessThanOrEqual(before);
   });
 });

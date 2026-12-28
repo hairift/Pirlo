@@ -8,7 +8,7 @@ Use a bearer token when the API gives you an access token to send in the `Author
 1. In **Authorization**, choose **Bearer token**.
 2. Paste the token, or better, type `{{` and pick the variable that holds it, such as `{{authToken}}`.
 
-Kurlo sends `Authorization: Bearer <token>`.
+Pirlo sends `Authorization: Bearer <token>`.
 
 ![Bearer authentication configured with a masked environment token](../../../../../assets/screenshots/auth-bearer.png)
 

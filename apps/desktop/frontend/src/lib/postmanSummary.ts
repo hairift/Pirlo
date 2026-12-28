@@ -18,7 +18,7 @@ function sourceNames(sources: PostmanSource[]) {
 }
 
 function shareSummary(format: string, totals: string[], issues: PostmanIssue[]) {
-  const lines = ['Kurlo · Postman import report', format, '', totals.join(', ') || 'No items saved'];
+  const lines = ['Pirlo · Postman import report', format, '', totals.join(', ') || 'No items saved'];
   for (const [kind, title] of Object.entries(groups)) {
     const entries = issues.filter(issue => issue.kind === kind);
     if (!entries.length) continue;

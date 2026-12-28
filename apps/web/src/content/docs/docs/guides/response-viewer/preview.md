@@ -1,13 +1,13 @@
 ---
 title: "Binary responses and previews"
-description: "How Kurlo recognizes images, PDFs and other binary responses, previews them, and saves them to a file."
+description: "How Pirlo recognizes images, PDFs and other binary responses, previews them, and saves them to a file."
 ---
 
-Images, PDFs, archives and other binary responses are not shown as text. Kurlo tells you what the bytes are and lets you preview or save them.
+Images, PDFs, archives and other binary responses are not shown as text. Pirlo tells you what the bytes are and lets you preview or save them.
 
 ## Binary responses
 
-A body that is not text — an image, a PDF, an archive, a font — is not rendered as text. Kurlo inspects the actual bytes rather than trusting `Content-Type`, so a payload mislabelled as `text/html` is still recognised, and shows what it found (the sniffed type and the size) with buttons to open the [preview](/docs/guides/response-viewer/preview/#preview) or save the body to a file.
+A body that is not text — an image, a PDF, an archive, a font — is not rendered as text. Pirlo inspects the actual bytes rather than trusting `Content-Type`, so a payload mislabelled as `text/html` is still recognised, and shows what it found (the sniffed type and the size) with buttons to open the [preview](/docs/guides/response-viewer/preview/#preview) or save the body to a file.
 
 **View hex** shows the bytes themselves: the offset, the values and the readable characters, 4,096 bytes at a time. Use it to check a file signature or a binary protocol. **Copy** copies the page you see.
 

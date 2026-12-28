@@ -155,7 +155,7 @@ describe('Insomnia v5 import', () => {
     expect(detectImportSource('shop.yaml', 'type: object\nname: x\n')).toBeNull();
   });
 
-  it('converts template references and the tags Kurlo has an equivalent for', () => {
+  it('converts template references and the tags Pirlo has an equivalent for', () => {
     expect(convertInsomniaTemplates("{{ _.host.base }}/{{_['a b']}}/{{ plain }}")).toBe('{{host.base}}/{{a b}}/{{ plain }}');
     expect(convertInsomniaTemplates("{% now 'unix', '' %} {% now 'iso-8601' %}")).toBe('{{$timestamp}} {{$isoTimestamp}}');
     expect(convertInsomniaTemplates("{% response 'body', 'req_1' %}")).toBe("{% response 'body', 'req_1' %}");

@@ -53,7 +53,7 @@
       <button type="button" class="btn btn-ghost btn-icon" onclick={onClose} aria-label="Close dialog"><AddCloseIcon /></button>
     </div>
     <div class="k6-missing-body">
-      <p class="loadtest-hint">Kurlo builds the load test and Grafana k6 runs it. k6 is free and open source; install it once, then run the test again.</p>
+      <p class="loadtest-hint">Pirlo builds the load test and Grafana k6 runs it. k6 is free and open source; install it once, then run the test again.</p>
       {#if info?.path && info.error}
         <Notice>{info.path}: {info.error}</Notice>
       {/if}

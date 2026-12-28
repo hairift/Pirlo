@@ -29,7 +29,7 @@
   const connectionId = $derived(fileDraft?.barValue('aiConnectionId', vm.aiConnectionId) ?? vm.aiConnectionId);
   const preset = $derived(fileDraft ? aiPresetFor(url, provider) : vm.aiCurrentPreset());
   const canLoadModels = $derived(!fileDraft || (fileDraft.ready && !fileDraft.dirty && vm.requestType === 'ai'));
-  const usesConnection = $derived(preset.id === 'kurlo');
+  const usesConnection = $derived(preset.id === 'pirlo');
   const connection = $derived((connectionId ? aiConnectionsStore.list.find(item => item.id === connectionId) : null) ?? aiConnectionsStore.defaultConnection);
   const shownModel = $derived(usesConnection ? (connection?.model ?? '') : modelName.trim());
 
@@ -51,7 +51,7 @@
   function autoLoadModels(allow = true) {
     if (!canLoadModels) return;
     const key = `${vm.aiProvider}|${vm.url.trim()}`;
-    if (vm.aiProvider === 'kurlo' || !vm.url.trim() || vm.aiModelOptions().length || vm.aiModelsLoading || autoLoaded.has(key)) return;
+    if (vm.aiProvider === 'pirlo' || !vm.url.trim() || vm.aiModelOptions().length || vm.aiModelsLoading || autoLoaded.has(key)) return;
     autoLoaded.add(key);
     if (allow) void vm.loadAiModels();
   }

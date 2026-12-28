@@ -45,14 +45,14 @@ func setUpDeferredExamplesWorkspace(t *testing.T) (*App, string) {
 func TestDeferredExamplesMatchTheFullLoad(t *testing.T) {
 	_, root := setUpDeferredExamplesWorkspace(t)
 
-	eager, eagerDiagnostics, err := loadKurloStoreWithDiagnostics(requestStorePath(), root)
+	eager, eagerDiagnostics, err := loadPirloStoreWithDiagnostics(requestStorePath(), root)
 	if err != nil || len(eagerDiagnostics) != 0 {
 		t.Fatalf("eager load: %v %v", err, eagerDiagnostics)
 	}
 	wantExamples := moveRequestExamplesOut(eager)
 
 	deferred := &deferredRequestExamples{}
-	lazy, lazyDiagnostics, err := loadKurloStoreDeferring(requestStorePath(), root, deferred)
+	lazy, lazyDiagnostics, err := loadPirloStoreDeferring(requestStorePath(), root, deferred)
 	if err != nil || len(lazyDiagnostics) != 0 {
 		t.Fatalf("deferred load: %v %v", err, lazyDiagnostics)
 	}
@@ -120,7 +120,7 @@ func TestBrokenExampleFoundLaterBlocksSavesUntilAFullReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	reported := make(chan struct{}, 1)
-	payload, diagnostics, err := loadKurloStorePayloadRemembering(requestStorePath(), root, func() { reported <- struct{}{} })
+	payload, diagnostics, err := loadPirloStorePayloadRemembering(requestStorePath(), root, func() { reported <- struct{}{} })
 	if err != nil || len(diagnostics) != 0 {
 		t.Fatalf("startup should not read example files: %v %v", err, diagnostics)
 	}
@@ -139,7 +139,7 @@ func TestBrokenExampleFoundLaterBlocksSavesUntilAFullReload(t *testing.T) {
 		t.Fatalf("the broken example file is gone: %v", err)
 	}
 
-	_, diagnostics, err = loadKurloStorePayloadRemembering(requestStorePath(), root, nil)
+	_, diagnostics, err = loadPirloStorePayloadRemembering(requestStorePath(), root, nil)
 	if err != nil || len(diagnostics) == 0 {
 		t.Fatalf("the reload should read examples and report the broken file: %v %v", err, diagnostics)
 	}
@@ -150,7 +150,7 @@ func TestBrokenExampleFoundLaterBlocksSavesUntilAFullReload(t *testing.T) {
 	if err := os.WriteFile(broken, original, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, diagnostics, err = loadKurloStorePayloadRemembering(requestStorePath(), root, nil); err != nil || len(diagnostics) != 0 {
+	if _, diagnostics, err = loadPirloStorePayloadRemembering(requestStorePath(), root, nil); err != nil || len(diagnostics) != 0 {
 		t.Fatalf("reload after the fix: %v %v", err, diagnostics)
 	}
 	if loadedRequestExamples.needsEagerLoad(root) {

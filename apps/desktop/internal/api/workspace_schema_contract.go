@@ -11,11 +11,11 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-//go:embed kurlo-workspace-yaml-v1.schema.json
+//go:embed pirlo-workspace-yaml-v1.schema.json
 var workspaceFileContract []byte
 
 var compiledWorkspaceFileContract = sync.OnceValues(func() (map[string]*jsonschema.Schema, error) {
-	const location = "https://kurlo.dev/schemas/kurlo-workspace-yaml-v1.schema.json"
+	const location = "https://raw.githubusercontent.com/hairift/Pirlo/main/schemas/pirlo-workspace-yaml-v1.schema.json"
 	document, err := jsonschema.UnmarshalJSON(bytes.NewReader(workspaceFileContract))
 	if err != nil {
 		return nil, err

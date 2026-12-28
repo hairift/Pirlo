@@ -1,5 +1,5 @@
 {
-  "name": "@kurlo/desktop-frontend",
+  "name": "@pirlo/desktop-frontend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,13 +14,13 @@
     "e2e:smoke": "playwright test --project=chromium --grep @smoke --workers=2",
     "e2e:webkit": "playwright test --project=webkit",
     "e2e:headed": "playwright test --headed --project=chromium",
-    "e2e:headed:slow": "KURLO_E2E_SLOWMO_MS=450 KURLO_E2E_STEP_PAUSE_MS=900 playwright test --headed --project=chromium",
-    "e2e:debug": "KURLO_E2E_SERVER=dev KURLO_E2E_TRACE=1 playwright test --debug --project=chromium",
+    "e2e:headed:slow": "PIRLO_E2E_SLOWMO_MS=450 PIRLO_E2E_STEP_PAUSE_MS=900 playwright test --headed --project=chromium",
+    "e2e:debug": "PIRLO_E2E_SERVER=dev PIRLO_E2E_TRACE=1 playwright test --debug --project=chromium",
     "test:guards": "vitest run --project guards",
     "test:changed": "vitest run --project unit --changed",
     "e2e:all": "playwright test",
-    "e2e:ui": "KURLO_E2E_SERVER=dev KURLO_E2E_TRACE=1 playwright test --project=chromium --ui",
-    "e2e:failed": "KURLO_E2E_TRACE=1 playwright test --last-failed",
+    "e2e:ui": "PIRLO_E2E_SERVER=dev PIRLO_E2E_TRACE=1 playwright test --project=chromium --ui",
+    "e2e:failed": "PIRLO_E2E_TRACE=1 playwright test --last-failed",
     "e2e:check": "tsc --project tsconfig.e2e.json"
   },
   "dependencies": {

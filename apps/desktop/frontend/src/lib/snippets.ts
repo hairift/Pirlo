@@ -63,16 +63,16 @@ export function snippetAuthNotes(req: SnippetRequest): string[] {
     return ['OAuth 1.0: the signature covers the timestamp and a fresh nonce, so it is computed per request. Use an OAuth 1.0 signing library here.'];
   }
   if (req.auth.type === 'jwt') {
-    return [`JWT Bearer: Kurlo signs a fresh token on every send. Replace ${JWT_TOKEN_PLACEHOLDER} with a signed token; Preview token in the Auth tab shows one.`];
+    return [`JWT Bearer: Pirlo signs a fresh token on every send. Replace ${JWT_TOKEN_PLACEHOLDER} with a signed token; Preview token in the Auth tab shows one.`];
   }
   if (req.auth.type === 'aws') {
     return ['AWS Signature v4: the signature is computed per request from your access key. Use an AWS SDK or a signing helper here.'];
   }
   if (req.auth.type === 'oauth2' && req.auth.token) {
-    return ['The bearer token below is the one Kurlo currently holds; it expires.'];
+    return ['The bearer token below is the one Pirlo currently holds; it expires.'];
   }
   if (req.auth.type === 'oauth2') {
-    return ['OAuth 2.0: fetch a token in Kurlo (or from your token endpoint) before running this.'];
+    return ['OAuth 2.0: fetch a token in Pirlo (or from your token endpoint) before running this.'];
   }
   return [];
 }

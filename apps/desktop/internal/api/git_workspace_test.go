@@ -14,7 +14,7 @@ func TestGitStatusDetectsRepositoryAndChangedFiles(t *testing.T) {
 	requireGitForTest(t)
 	dir := t.TempDir()
 	runGitForTest(t, dir, "init")
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\n"), 0644); err != nil {
 		t.Fatalf("write workspace file: %v", err)
 	}
 
@@ -32,7 +32,7 @@ func TestGitStatusDetectsRepositoryAndChangedFiles(t *testing.T) {
 	if status.Clean {
 		t.Fatalf("expected dirty status for untracked file")
 	}
-	if len(status.Files) != 1 || status.Files[0].Path != "kurlo.yml" || status.Files[0].Status != "untracked" {
+	if len(status.Files) != 1 || status.Files[0].Path != "pirlo.yml" || status.Files[0].Status != "untracked" {
 		t.Fatalf("unexpected files: %#v", status.Files)
 	}
 }
@@ -43,11 +43,11 @@ func TestGitDiffShowsUntrackedWorkspaceFile(t *testing.T) {
 	requireGitForTest(t)
 	dir := t.TempDir()
 	runGitForTest(t, dir, "init")
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\n"), 0644); err != nil {
 		t.Fatalf("write workspace file: %v", err)
 	}
 
-	diff := gitDiffForWorkspace(dir, "kurlo.yml")
+	diff := gitDiffForWorkspace(dir, "pirlo.yml")
 	if diff.Error != "" {
 		t.Fatalf("unexpected diff error: %s", diff.Error)
 	}
@@ -61,23 +61,23 @@ func TestGitDiffSeparatesStagedAndUnstagedChanges(t *testing.T) {
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nstate: staged\n"), 0644); err != nil {
-		t.Fatalf("write staged kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nstate: staged\n"), 0644); err != nil {
+		t.Fatalf("write staged pirlo index: %v", err)
 	}
-	runGitForTest(t, dir, "add", "kurlo.yml")
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nstate: unstaged\n"), 0644); err != nil {
-		t.Fatalf("write unstaged kurlo index: %v", err)
+	runGitForTest(t, dir, "add", "pirlo.yml")
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nstate: unstaged\n"), 0644); err != nil {
+		t.Fatalf("write unstaged pirlo index: %v", err)
 	}
 
-	diff := gitDiffForWorkspace(dir, "kurlo.yml")
+	diff := gitDiffForWorkspace(dir, "pirlo.yml")
 	if diff.Error != "" {
 		t.Fatalf("unexpected diff error: %s", diff.Error)
 	}
@@ -170,15 +170,15 @@ func TestNormalizeGitDiffPathsKeepsSidePrefixes(t *testing.T) {
 	}
 }
 
-func TestGitStatusMarksWhichChangesKurloCanHandle(t *testing.T) {
+func TestGitStatusMarksWhichChangesPirloCanHandle(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	repo := t.TempDir()
 	root := filepath.Join(repo, "api")
-	writeKurloWorkspaceFiles(t, root)
+	writePirloWorkspaceFiles(t, root)
 	runGitForTest(t, repo, "init")
-	for _, path := range []string{"README.md", "api/workspaces/Main/notes.txt", "api/kurlo-agent.md", "kurlo-agent.md", "api/workspaces/Main/kurlo-agent.md", "api/workspaces/Main/README.md"} {
+	for _, path := range []string{"README.md", "api/workspaces/Main/notes.txt", "api/pirlo-agent.md", "pirlo-agent.md", "api/workspaces/Main/pirlo-agent.md", "api/workspaces/Main/README.md"} {
 		if err := os.WriteFile(filepath.Join(repo, filepath.FromSlash(path)), []byte("x\n"), 0644); err != nil {
 			t.Fatal(err)
 		}
@@ -187,10 +187,10 @@ func TestGitStatusMarksWhichChangesKurloCanHandle(t *testing.T) {
 	for _, file := range gitStatusForWorkspace(root).Files {
 		managed[file.Path] = file.Managed
 	}
-	if !managed["api/kurlo.yml"] || !managed["api/workspaces/Main/workspace.yml"] || !managed["api/kurlo-agent.md"] || !managed["api/workspaces/Main/README.md"] {
-		t.Fatalf("Kurlo files must be managed: %#v", managed)
+	if !managed["api/pirlo.yml"] || !managed["api/workspaces/Main/workspace.yml"] || !managed["api/pirlo-agent.md"] || !managed["api/workspaces/Main/README.md"] {
+		t.Fatalf("Pirlo files must be managed: %#v", managed)
 	}
-	for _, path := range []string{"README.md", "api/workspaces/Main/notes.txt", "kurlo-agent.md", "api/workspaces/Main/kurlo-agent.md"} {
+	for _, path := range []string{"README.md", "api/workspaces/Main/notes.txt", "pirlo-agent.md", "api/workspaces/Main/pirlo-agent.md"} {
 		if value, listed := managed[path]; !listed || value {
 			t.Fatalf("%s must be listed as not managed: %#v", path, managed)
 		}

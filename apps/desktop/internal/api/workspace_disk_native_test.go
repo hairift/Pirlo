@@ -13,13 +13,13 @@ func TestWorkspaceWatchRelevantPaths(t *testing.T) {
 	for rel, want := range map[string]bool{
 		"":                                  true,
 		".":                                 true,
-		"kurlo.yml":                         true,
+		"pirlo.yml":                         true,
 		"workspaces":                        true,
 		"workspaces/api/collection.yml":     true,
 		"Workspaces/API/Get user.yml":       true,
-		"workspaces/api/.kurlo-write.tmp":   false,
+		"workspaces/api/.pirlo-write.tmp":   false,
 		".git/index":                        false,
-		".kurlo-save-journal.tmp":           false,
+		".pirlo-save-journal.tmp":           false,
 		"README.md":                         false,
 		"workspaces-old/api/collection.yml": false,
 	} {

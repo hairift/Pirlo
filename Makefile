@@ -2,34 +2,34 @@ SHELL := /bin/sh
 
 ROOT_DIR      := $(shell git -C $(CURDIR) rev-parse --show-toplevel 2>/dev/null || pwd)
 DESKTOP_DIR   := $(ROOT_DIR)/apps/desktop
-APP_NAME      := Kurlo
+APP_NAME      := Pirlo
 WAILS_VERSION := v2.16.0
 WAILS_CMD     := $(shell command -v wails 2>/dev/null || printf '%s' 'go run github.com/wailsapp/wails/v2/cmd/wails@$(WAILS_VERSION)')
 GO_ENV        := $(if $(GITHUB_ACTIONS),,GOCACHE=$(ROOT_DIR)/.cache/go-build)
-DEV_ENV       := $(GO_ENV) KURLO_DISABLE_KEYCHAIN=1
+DEV_ENV       := $(GO_ENV) PIRLO_DISABLE_KEYCHAIN=1
 
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//')
 ifeq ($(VERSION),)
 VERSION := dev
 endif
-UPDATE_REPO ?= stormhop/kurlo
-LDFLAGS := -X 'github.com/stormhop/kurlo/apps/desktop/internal/api.appVersion=$(VERSION)' \
-           -X 'github.com/stormhop/kurlo/apps/desktop/internal/api.githubRepo=$(UPDATE_REPO)'
+UPDATE_REPO ?= hairift/Pirlo
+LDFLAGS := -X 'github.com/hairift/Pirlo/apps/desktop/internal/api.appVersion=$(VERSION)' \
+           -X 'github.com/hairift/Pirlo/apps/desktop/internal/api.githubRepo=$(UPDATE_REPO)'
 
 MAC_APP   := $(DESKTOP_DIR)/build/bin/$(APP_NAME).app
-LINUX_BIN := $(DESKTOP_DIR)/build/bin/kurlo
+LINUX_BIN := $(DESKTOP_DIR)/build/bin/pirlo
 WIN_ARCH  ?= amd64
-WIN_EXE   := $(DESKTOP_DIR)/build/bin/kurlo-$(WIN_ARCH)-installer.exe
-WIN_MSIX  := $(DESKTOP_DIR)/build/bin/kurlo-$(VERSION)-windows-$(WIN_ARCH).msix
+WIN_EXE   := $(DESKTOP_DIR)/build/bin/pirlo-$(WIN_ARCH)-installer.exe
+WIN_MSIX  := $(DESKTOP_DIR)/build/bin/pirlo-$(VERSION)-windows-$(WIN_ARCH).msix
 
 HOST_OS := $(shell uname -s 2>/dev/null || echo Windows_NT)
 LINUX_WAILS_TAGS := -tags webkit2_41
 HOST_WAILS_TAGS := $(if $(filter Linux,$(HOST_OS)),$(LINUX_WAILS_TAGS),)
 POWERSHELL := $(shell command -v pwsh 2>/dev/null || command -v powershell.exe 2>/dev/null || command -v powershell 2>/dev/null || printf '%s' 'pwsh')
 
-MSIX_IDENTITY_NAME ?= dev.kurlo.app
-MSIX_PUBLISHER ?= CN=Kurlo
-MSIX_PUBLISHER_DISPLAY_NAME ?= Kurlo
+MSIX_IDENTITY_NAME ?= dev.pirlo.app
+MSIX_PUBLISHER ?= CN=Pirlo
+MSIX_PUBLISHER_DISPLAY_NAME ?= Pirlo
 MSIX_CERT_PATH ?=
 MSIX_CERT_PASSWORD ?=
 MSIX_TIMESTAMP_URL ?=
@@ -129,7 +129,7 @@ update-keygen:
 	@printf '\n\033[32m✓\033[0m Keypair generated.\n'
 	@printf '\nPublic key — embed this into release builds via ldflags:\n'
 	@tail -1 "$(ROOT_DIR)/update-signing-key.pub"
-	@printf '\n  -X "github.com/stormhop/kurlo/apps/desktop/internal/api.updatePublicKey=$$(tail -1 $(ROOT_DIR)/update-signing-key.pub)"\n'
+	@printf '\n  -X "github.com/hairift/Pirlo/apps/desktop/internal/api.updatePublicKey=$$(tail -1 $(ROOT_DIR)/update-signing-key.pub)"\n'
 
 update-sign:
 	@if ! command -v minisign >/dev/null 2>&1; then \
@@ -141,9 +141,9 @@ update-sign:
 		exit 1; \
 	fi
 	@count=0; \
-	for asset in "$(DESKTOP_DIR)/build/bin/Kurlo.app/Contents/MacOS/kurlo" \
-	             "$(DESKTOP_DIR)/build/bin/kurlo" \
-	             "$(DESKTOP_DIR)/build/bin/kurlo-amd64-installer.exe"; do \
+	for asset in "$(DESKTOP_DIR)/build/bin/Pirlo.app/Contents/MacOS/pirlo" \
+	             "$(DESKTOP_DIR)/build/bin/pirlo" \
+	             "$(DESKTOP_DIR)/build/bin/pirlo-amd64-installer.exe"; do \
 		if [ -f "$$asset" ]; then \
 			printf 'Signing %s\n' "$$asset"; \
 			minisign -S -s "$(ROOT_DIR)/update-signing-key" -m "$$asset"; \
@@ -263,8 +263,8 @@ _exec-release-mac-local:
 	  printf 'Bug fixes and improvements\n' > "$$NOTES_FILE"; \
 	fi; \
 	cleanup() { \
-	  if [ -f "$(DESKTOP_DIR)/wails.json.kurlo.bak" ]; then \
-	    mv "$(DESKTOP_DIR)/wails.json.kurlo.bak" "$(DESKTOP_DIR)/wails.json"; \
+	  if [ -f "$(DESKTOP_DIR)/wails.json.pirlo.bak" ]; then \
+	    mv "$(DESKTOP_DIR)/wails.json.pirlo.bak" "$(DESKTOP_DIR)/wails.json"; \
 	  fi; \
 	}; \
 	trap cleanup EXIT INT TERM; \
@@ -275,7 +275,7 @@ _exec-release-mac-local:
 	  git tag -a "v$(_NEXT)" -F "$$NOTES_FILE"; \
 	fi; \
 	printf '\033[1m[2/7]\033[0m Updating apps/desktop/wails.json productVersion\n'; \
-	cp "$(DESKTOP_DIR)/wails.json" "$(DESKTOP_DIR)/wails.json.kurlo.bak"; \
+	cp "$(DESKTOP_DIR)/wails.json" "$(DESKTOP_DIR)/wails.json.pirlo.bak"; \
 	node -e "const fs=require('fs');const p='$(DESKTOP_DIR)/wails.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));j.info=j.info||{};j.info.productVersion='$(_NEXT)';fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');"; \
 	printf '\033[1m[3/7]\033[0m Building macOS universal binary (appVersion=$(_NEXT))\n'; \
 	$(MAKE) -s build-macos VERSION="$(_NEXT)"; \
@@ -284,13 +284,13 @@ _exec-release-mac-local:
 	printf '\033[1m[5/7]\033[0m Signing\n'; \
 	if [ -f "$(ROOT_DIR)/update-signing-key" ]; then \
 	  minisign -S -s "$(ROOT_DIR)/update-signing-key" \
-	    -t "kurlo v$(_NEXT) kurlo-darwin-universal" \
-	    -m "$$WORK_DIR/kurlo-darwin-universal"; \
-	  test -f "$$WORK_DIR/kurlo-darwin-universal.minisig"; \
+	    -t "pirlo v$(_NEXT) pirlo-darwin-universal" \
+	    -m "$$WORK_DIR/pirlo-darwin-universal"; \
+	  test -f "$$WORK_DIR/pirlo-darwin-universal.minisig"; \
 	  minisign -S -s "$(ROOT_DIR)/update-signing-key" \
-	    -t "kurlo v$(_NEXT) kurlo-darwin-universal.app.zip" \
-	    -m "$$WORK_DIR/kurlo-darwin-universal.app.zip"; \
-	  test -f "$$WORK_DIR/kurlo-darwin-universal.app.zip.minisig"; \
+	    -t "pirlo v$(_NEXT) pirlo-darwin-universal.app.zip" \
+	    -m "$$WORK_DIR/pirlo-darwin-universal.app.zip"; \
+	  test -f "$$WORK_DIR/pirlo-darwin-universal.app.zip.minisig"; \
 	  printf '       \033[32m✓\033[0m minisign signature created\n'; \
 	else \
 	  printf '       \033[90mskipped — no update-signing-key in repo root\033[0m\n'; \
@@ -508,7 +508,7 @@ mcp-schemas:
 	@curl -fsSL -o $(MCP_SCHEMA_DIR)/LICENSE https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/LICENSE
 
 test-extension:
-	cd $(ROOT_DIR) && $(GO_ENV) KURLO_BROWSER_EXTENSION_TEST=1 go test ./apps/desktop/internal/api/ -run TestCookieSyncWithARealBrowserExtension -count=1 -v
+	cd $(ROOT_DIR) && $(GO_ENV) PIRLO_BROWSER_EXTENSION_TEST=1 go test ./apps/desktop/internal/api/ -run TestCookieSyncWithARealBrowserExtension -count=1 -v
 
 build: build-desktop
 
@@ -565,14 +565,14 @@ bindings:
 	@printf '\n\033[32m✓\033[0m Bindings regenerated in apps/desktop/frontend/wailsjs.\n'
 
 screenshots:
-	cd $(DESKTOP_DIR)/frontend && KURLO_DOCS_SCREENSHOT_DIR=$(CURDIR)/apps/web/src/assets/screenshots npx playwright test --project=chromium
+	cd $(DESKTOP_DIR)/frontend && PIRLO_DOCS_SCREENSHOT_DIR=$(CURDIR)/apps/web/src/assets/screenshots npx playwright test --project=chromium
 	@printf '\n\033[32m✓\033[0m Documentation screenshots retaken in apps/web/src/assets/screenshots.\n'
 
 readme-screenshot:
-	cd $(DESKTOP_DIR)/frontend && KURLO_README_SCREENSHOT=$(CURDIR)/.github/assets/screenshot.png npx playwright test e2e/shell.spec.ts --project=chromium -g "README screenshot"
+	cd $(DESKTOP_DIR)/frontend && PIRLO_README_SCREENSHOT=$(CURDIR)/.github/assets/screenshot.png npx playwright test e2e/shell.spec.ts --project=chromium -g "README screenshot"
 	@printf '\n\033[32m✓\033[0m README screenshot retaken in .github/assets/screenshot.png.\n'
 
 readme-agent-gif:
-	cd $(DESKTOP_DIR)/frontend && KURLO_README_AGENT_VIDEO=$(CURDIR)/.cache/readme-agent-video npx playwright test e2e/readme-agent-recording.spec.ts --project=chromium
+	cd $(DESKTOP_DIR)/frontend && PIRLO_README_AGENT_VIDEO=$(CURDIR)/.cache/readme-agent-video npx playwright test e2e/readme-agent-recording.spec.ts --project=chromium
 	ffmpeg -loglevel error -y -ss 1.6 -i "$$(ls -t $(CURDIR)/.cache/readme-agent-video/*.webm | head -1)" -vf "fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff:max_colors=64[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" $(CURDIR)/.github/assets/agent-mode.gif
 	@printf '\n\033[32m✓\033[0m README agent recording retaken in .github/assets/agent-mode.gif.\n'

@@ -138,7 +138,7 @@ export const DOCS_TOPICS = {
     ['open', 'Open or clone a workspace'],
     ['workflow', 'Daily Git flow'],
     ['conflicts', 'Conflicts and diagnostics'],
-    ['external-changes', 'Changes made outside Kurlo'],
+    ['external-changes', 'Changes made outside Pirlo'],
   ],
   '/docs/guides/import-export/': [
     ['postman', 'Postman collections'],
@@ -190,7 +190,7 @@ export const DOCS_TOPICS = {
   ],
   '/docs/guides/cli-runner/': [
     ['install', 'Install the CLI'],
-    ['run', 'Run a collection with kurlo run'],
+    ['run', 'Run a collection with pirlo run'],
     ['oauth', 'OAuth 2.0 in CI'],
     ['data', 'Variables and data files'],
     ['reports', 'Reports and exported variables'],
@@ -262,7 +262,7 @@ export const DOCS_TOPICS = {
     ['compatibility', 'Bundled modules and compatibility'],
     ['logging', 'Logging and engine notes'],
   ],
-  '/docs/reference/kurlo-yaml-format/': [
+  '/docs/reference/pirlo-yaml-format/': [
     ['layout', 'Directory layout and root index'],
     ['workspace', 'Workspace file'],
     ['collection', 'Collection file'],

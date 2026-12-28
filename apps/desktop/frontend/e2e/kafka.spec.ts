@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { chooseRequestType, fillCodeEditor } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { captureDocsScreenshot } from './support/screenshots';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 test('produces and consumes Kafka records and saves the subscription', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
     bridge.ListKafkaTopics = async () => ['orders.created', 'orders.paid', 'shipments.created'];
     bridge.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       const record = { topic: 'orders.created', key: 'order-42', value: '{"id":42,"event":"created"}', partition: 1, offset: '108', timestamp: '2026-01-01T11:23:10Z', headers: [] };
       return { statusCode: 200, status: req.kafka?.mode === 'produce' ? 'Produced' : 'Consumed', body: JSON.stringify(req.kafka?.mode === 'consume' ? [record, { ...record, key: 'order-43', value: '{"id":43,"event":"created"}', offset: '109' }, { ...record, key: 'order-44', value: '{"id":44,"event":"created"}', offset: '110' }] : [record]), headers: [], duration: 12 };
     };
@@ -30,7 +30,7 @@ test('produces and consumes Kafka records and saves the subscription', async ({ 
   await expect(page.getByRole('button', { name: 'Connected', exact: true })).toBeVisible();
   await page.locator('.btn-send').click();
   await expect(page.getByLabel('Kafka response')).toContainText('Produced');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1))).toMatchObject({
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1))).toMatchObject({
     url: 'localhost:9092', body: '{"id":42,"event":"created"}', kafka: { mode: 'produce', topic: 'orders.created', key: 'order-42' },
   });
   await captureDocsScreenshot(page, 'request-kafka-producer');
@@ -49,10 +49,10 @@ test('produces and consumes Kafka records and saves the subscription', async ({ 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.requestType === 'kafka' && !r.isDraft)?.kafka)).toMatchObject({
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.requestType === 'kafka' && !r.isDraft)?.kafka)).toMatchObject({
     mode: 'consume', topics: [{ name: 'orders.created' }], startFrom: 'earliest', stopValue: '3',
   });
-  const saved = await page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.requestType === 'kafka' && !r.isDraft)!);
+  const saved = await page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.requestType === 'kafka' && !r.isDraft)!);
   const tab = page.locator('.saved-request-tab.active');
   await tab.hover();
   await tab.getByLabel('Close tab').click();
@@ -64,7 +64,7 @@ test('produces and consumes Kafka records and saves the subscription', async ({ 
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
     bridge.SendRequest = req => new Promise(resolve => {
-      window.__kurloE2E.emit('kafka:records:' + req.kafkaStreamId, [{ topic: 'orders.created', key: null, value: 'live order', partition: 1, offset: '112', timestamp: '2026-01-01T12:00:00Z', headers: [] }]);
+      window.__pirloE2E.emit('kafka:records:' + req.kafkaStreamId, [{ topic: 'orders.created', key: null, value: 'live order', partition: 1, offset: '112', timestamp: '2026-01-01T12:00:00Z', headers: [] }]);
       bridge.CancelRequest = async () => { resolve({ error: 'context canceled' }); };
     });
   });
@@ -76,7 +76,7 @@ test('produces and consumes Kafka records and saves the subscription', async ({ 
 });
 
 test('keeps thousands of topics and records responsive and selectable', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
@@ -124,7 +124,7 @@ test('keeps thousands of topics and records responsive and selectable', async ({
 });
 
 test('lays out Kafka broker settings like other request settings', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'Kafka');
@@ -140,12 +140,12 @@ test('lays out Kafka broker settings like other request settings', async ({ page
   const timeout = settings.locator('.setting-inline-number input.setting-number');
   await timeout.fill('5000');
   await page.locator('.btn-send').click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.timeoutMs)).toBe(5000);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-kafka-settings.png') });
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.timeoutMs)).toBe(5000);
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-kafka-settings.png') });
 });
 
 test('names the failed Kafka operation like other request errors', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     (window as E2EWindow).go.api.App.SendRequest = async () => ({ statusCode: 0, status: '', body: '[]', headers: [], duration: 200, error: 'the brokers did not answer within 200 ms; raise Request timeout in Settings or check the broker address' });
@@ -165,16 +165,16 @@ test('names the failed Kafka operation like other request errors', async ({ page
 });
 
 test('decodes registry records and keeps the registry settings with the request', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
     bridge.ListSchemaSubjects = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       return Array.from({ length: 12 }, (_, i) => `subject-${i}`);
     };
     bridge.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       const base = { topic: 'orders', partition: 0, timestamp: '2026-01-01T11:23:10Z', headers: [] };
       const records = [
         { ...base, offset: '418', key: 'o-17', value: '{"id":9007199254740993,"total":"12.34"}', validation: 'Valid', valueSchema: { id: 41, subject: 'orders-value', version: 3, type: 'AVRO', message: 'shop.Order' } },
@@ -203,7 +203,7 @@ test('decodes registry records and keeps the registry settings with the request'
   await page.locator('#request-registry-password').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/kafka-registry-settings.png' });
   await page.locator('.btn-send').click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.schemaRegistry)).toEqual({ url: 'https://registry.example.com', auth: 'basic', user: 'key', password: 'secret' });
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.schemaRegistry)).toEqual({ url: 'https://registry.example.com', auth: 'basic', user: 'key', password: 'secret' });
   const detail = page.getByLabel('Selected Kafka record');
   await expect(page.locator('.kafka-record').first()).toContainText('Avro · v3');
   await expect(detail).toContainText('"id": 9007199254740993');
@@ -217,7 +217,7 @@ test('decodes registry records and keeps the registry settings with the request'
 });
 
 test('shares a collection registry with its requests until a request sets its own', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop events' }],
     requests: [{ id: 'orders', collectionId: 'shop', collection: 'Shop events', name: 'Orders', requestType: 'kafka', url: 'localhost:9092', auth: { type: 'none' }, bodyType: 'none', body: '', kafka: { mode: 'consume', topics: [{ name: 'orders' }] } }],
   });
@@ -233,7 +233,7 @@ test('shares a collection registry with its requests until a request sets its ow
   await page.locator('.collection-workspace').getByRole('button', { name: /^Save/ }).first().click();
   await page.locator('.collection-request').filter({ hasText: 'Orders' }).first().click();
   await page.locator('.btn-send').click();
-  const sent = () => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.schemaRegistry);
+  const sent = () => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.schemaRegistry);
   await expect.poll(sent).toEqual({ url: 'https://shared.example.com', auth: 'bearer', user: '', password: 'shared-token' });
   await page.getByRole('tab', { name: 'Settings', exact: true }).click();
   await expect(page.getByText('Applied from collection: https://shared.example.com')).toBeVisible();
@@ -243,7 +243,7 @@ test('shares a collection registry with its requests until a request sets its ow
 });
 
 test('produces a message with a registry schema', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop events', defaults: { settings: { schemaRegistryUrl: 'https://shared.example.com' } } }],
     requests: [
       { id: 'orders', collectionId: 'shop', collection: 'Shop events', name: 'Orders', requestType: 'kafka', url: 'localhost:9092', auth: { type: 'none' }, bodyType: 'text', bodyContent: '', kafka: { mode: 'produce', topic: 'orders' } },
@@ -254,14 +254,14 @@ test('produces a message with a registry schema', async ({ page }) => {
     const bridge = (window as E2EWindow).go.api.App;
     bridge.ListSchemaSubjects = async () => ['invoices-value', 'orders-value'];
     bridge.DescribeKafkaSchema = async (req, key) => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       if (req.kafka?.schemaSubject === 'missing') throw new Error('the Schema Registry has no subject missing');
       return key
         ? { type: 'AVRO', id: 3, version: 1, versions: [1], messages: [], example: '""' }
         : { type: 'PROTOBUF', id: 7, version: 4, versions: [2, 4], messages: ['shop.Ignored', 'shop.Order'], example: '{"id":"0","note":""}' };
     };
     bridge.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       return { statusCode: 200, status: 'Produced', body: JSON.stringify([{ topic: 'orders', partition: 0, offset: '1', timestamp: '2026-01-01T11:23:10Z', key: '"o-1"', value: '{"id":"0"}', validation: 'Valid', valueSchema: { id: 7, version: 4, type: 'PROTOBUF' }, headers: [] }]), headers: [], duration: 10 };
     };
   });
@@ -282,7 +282,7 @@ test('produces a message with a registry schema', async ({ page }) => {
   await page.screenshot({ path: 'test-results/kafka-producer-schema.png' });
   await page.locator('.btn-send').click();
   await expect(page.locator('.kafka-record').first()).toContainText('Protobuf · v4');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1))).toMatchObject({
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1))).toMatchObject({
     schemaRegistry: { url: 'https://shared.example.com' }, kafka: { format: 'protobuf', schemaVersion: '2', schemaMessage: 'shop.Order', keyFormat: 'avro' },
   });
   await picker.getByLabel('Message schema subject').fill('missing');
@@ -293,7 +293,7 @@ test('produces a message with a registry schema', async ({ page }) => {
 });
 
 test('points to Settings when a registry format has no registry', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'Kafka');
@@ -304,7 +304,7 @@ test('points to Settings when a registry format has no registry', async ({ page 
 });
 
 test('reads and sends messages with local Protobuf and Avro files', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop events' }],
     requests: [
       { id: 'send', collectionId: 'shop', collection: 'Shop events', name: 'Send order', requestType: 'kafka', url: 'localhost:9092', auth: { type: 'none' }, bodyType: 'text', bodyContent: '', kafka: { mode: 'produce', topic: 'orders' } },
@@ -321,7 +321,7 @@ test('reads and sends messages with local Protobuf and Avro files', async ({ pag
       return { type: 'PROTOBUF', id: 0, version: 0, versions: [], messages: ['shop.Money', 'shop.Order'], example: message ? '{"id":"0"}' : '' };
     };
     bridge.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       return { statusCode: 200, status: 'Produced', body: '[]', headers: [], duration: 10 };
     };
   });
@@ -339,7 +339,7 @@ test('reads and sends messages with local Protobuf and Avro files', async ({ pag
   await expect(page.getByTestId('kafka-message-editor')).toContainText('"id": "0"');
   await page.screenshot({ path: 'test-results/kafka-producer-file.png' });
   await page.locator('.btn-send').click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.kafka)).toMatchObject({ format: 'protobuf', schemaSource: 'file', schemaPath: 'schemas/order.proto', schemaMessage: 'shop.Order' });
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.kafka)).toMatchObject({ format: 'protobuf', schemaSource: 'file', schemaPath: 'schemas/order.proto', schemaMessage: 'shop.Order' });
   await picker.getByLabel('Message schema file', { exact: true }).fill('schemas/broken.proto');
   await expect(picker.getByRole('status')).toContainText('syntax error');
 
@@ -351,5 +351,5 @@ test('reads and sends messages with local Protobuf and Avro files', async ({ pag
   await page.getByLabel('Key schema for orders', { exact: true }).fill('schemas/key.avsc');
   await page.screenshot({ path: 'test-results/kafka-consumer-file.png' });
   await page.locator('.btn-send').click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.kafka?.topics)).toEqual([{ name: 'orders', schemaPath: 'schemas/order.proto', schemaMessage: 'shop.Order', keySchemaPath: 'schemas/key.avsc', keySchemaMessage: '' }]);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.kafka?.topics)).toEqual([{ name: 'orders', schemaPath: 'schemas/order.proto', schemaMessage: 'shop.Order', keySchemaPath: 'schemas/key.avsc', keySchemaMessage: '' }]);
 });

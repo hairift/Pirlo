@@ -18,8 +18,8 @@ import (
 	"time"
 
 	amqp "github.com/rabbitmq/amqp091-go"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const (
@@ -185,7 +185,7 @@ func connectAmqp(ctx, connect context.Context, req model.HttpRequest, target amq
 	}
 	abort := context.AfterFunc(connect, func() { _ = raw.Close() })
 	properties := amqp.NewConnectionProperties()
-	properties.SetClientConnectionName("kurlo")
+	properties.SetClientConnectionName("pirlo")
 	conn, err := amqp.Open(raw, amqp.Config{Vhost: target.vhost, SASL: []amqp.Authentication{auth}, Locale: "en_US", Properties: properties})
 	if !abort() && err == nil {
 		err = connect.Err()

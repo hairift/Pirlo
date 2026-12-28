@@ -27,8 +27,8 @@ class MacIconTests(unittest.TestCase):
             output.mkdir()
             subprocess.run(prepare, cwd=output, check=True)
 
-            bundle = output / "Kurlo.app"
-            executable = bundle / "Contents/MacOS/kurlo"
+            bundle = output / "Pirlo.app"
+            executable = bundle / "Contents/MacOS/pirlo"
             executable.parent.mkdir(parents=True)
             shutil.copy("/usr/bin/true", executable)
             icon = bundle / "Icon\r"
@@ -42,8 +42,8 @@ class MacIconTests(unittest.TestCase):
                     for _ in range(prepare_runs):
                         subprocess.run(prepare, cwd=output, check=True)
                     plist = plistlib.loads((DARWIN / template).read_bytes(), fmt=plistlib.FMT_XML)
-                    plist["CFBundleExecutable"] = "kurlo"
-                    plist["CFBundleIdentifier"] = "dev.kurlo.icon-test"
+                    plist["CFBundleExecutable"] = "pirlo"
+                    plist["CFBundleIdentifier"] = "dev.pirlo.icon-test"
                     (bundle / "Contents/Info.plist").write_bytes(plistlib.dumps(plist))
                     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", executable], check=True)
                     subprocess.run(restore, cwd=output, check=True)

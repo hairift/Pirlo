@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/util"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/util"
 )
 
 type Pair struct {
@@ -64,7 +64,7 @@ type Options struct {
 
 func (r Request) secretKey(index int) string {
 	key := sha256.Sum256([]byte(r.ID))
-	return fmt.Sprintf("KURLO_REQUEST_%X_%d", key[:8], index+1)
+	return fmt.Sprintf("PIRLO_REQUEST_%X_%d", key[:8], index+1)
 }
 
 func (p Plan) RuntimeVariables() []Variable {

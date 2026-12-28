@@ -15,7 +15,7 @@ Use a client certificate when the server requires mutual TLS: it checks your cer
 
 ![gRPC client certificate settings with a PFX file, an empty separate key, and a passphrase variable](../../../../../assets/screenshots/client-certificate-pfx.png)
 
-After you replace a certificate or key file, send the request again to use it; there is no need to restart Kurlo.
+After you replace a certificate or key file, send the request again to use it; there is no need to restart Pirlo.
 
 ## Share a certificate across a collection
 

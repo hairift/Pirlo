@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func parsePromptVariable(key string) (label, fallback string, hasFallback, ok bool) {

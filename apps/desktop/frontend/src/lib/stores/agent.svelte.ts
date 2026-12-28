@@ -61,7 +61,7 @@ export function agentChatBefore(chat: AgentChat, index: number): AgentChat {
   return { ...chat, messages: chat.messages.slice(0, keep), messageCount: Math.min(chatMessageCount(chat), index) };
 }
 
-const AGENT_DRAFTS_KEY = 'kurlo.agentDrafts.v1';
+const AGENT_DRAFTS_KEY = 'pirlo.agentDrafts.v1';
 
 function savedAgentDrafts(): Record<string, string> {
   try {
@@ -620,7 +620,7 @@ export class AgentStore {
     const name = title.trim().replace(/\s+/g, ' ');
     if (!name) return 'Enter a name for the chat.';
     const result = await renameAgentChat(id, name);
-    if (!result.ok) return result.error ?? 'Kurlo could not rename the chat.';
+    if (!result.ok) return result.error ?? 'Pirlo could not rename the chat.';
     this.chats = this.chats.map(chat => chat.id === id ? { ...chat, title: name } : chat);
     this.updateView(workspaceId, generation, view => {
       if (view.activeChat?.id === id) view.activeChat = { ...view.activeChat, title: name };
@@ -654,7 +654,7 @@ export class AgentStore {
     const workspaceId = this.workspaceId;
     const generation = this.generation;
     const result = await deleteAgentChat(id);
-    if (!result.ok) throw new Error(result.error || 'Kurlo could not delete the chat.');
+    if (!result.ok) throw new Error(result.error || 'Pirlo could not delete the chat.');
     this.setDraftFor(workspaceId, id, '');
     if (generation !== this.generation) return;
     this.chats = this.chats.filter(chat => chat.id !== id);
@@ -691,9 +691,9 @@ export const agentStore = new AgentStore();
 
 export const codexAgentStore = new AgentStore('codex');
 export const claudeAgentStore = new AgentStore('claude-code');
-export type AgentMode = 'kurlo' | 'external' | 'claude';
+export type AgentMode = 'pirlo' | 'external' | 'claude';
 
-const AGENT_DETAILS_KEY = 'kurlo.agentDetails.v1';
+const AGENT_DETAILS_KEY = 'pirlo.agentDetails.v1';
 
 function savedAgentDetails(): boolean {
   try {
@@ -703,7 +703,7 @@ function savedAgentDetails(): boolean {
   }
 }
 
-export const agentNavigation = $state({ mode: 'kurlo' as AgentMode, detailsOpen: savedAgentDetails(), activity: false });
+export const agentNavigation = $state({ mode: 'pirlo' as AgentMode, detailsOpen: savedAgentDetails(), activity: false });
 
 const workspaceModes = new SvelteMap<string, AgentMode>();
 
@@ -727,7 +727,7 @@ export function agentStoreFor(mode: AgentMode): AgentStore {
 }
 
 export function agentModeFor(driver: string | undefined): AgentMode {
-  return driver === 'codex' ? 'external' : driver === 'claude-code' ? 'claude' : 'kurlo';
+  return driver === 'codex' ? 'external' : driver === 'claude-code' ? 'claude' : 'pirlo';
 }
 
 export function switchAgent(mode: AgentMode) {

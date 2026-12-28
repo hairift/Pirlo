@@ -12,15 +12,15 @@ func TestGitPullWorkspaceReportsChangeSummary(t *testing.T) {
 
 	requireGitForTest(t)
 	dir, peer := setupGitPullRemoteForTest(t)
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremoteUpdate: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremoteUpdate: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
 	addedPath := filepath.Join(peer, "remote-note.yml")
 	if err := os.WriteFile(addedPath, []byte("created: true\n"), 0644); err != nil {
 		t.Fatalf("write peer added file: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml", "remote-note.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo update")
+	runGitForTest(t, peer, "add", "pirlo.yml", "remote-note.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo update")
 	runGitForTest(t, peer, "push")
 
 	result := gitPullWorkspaceForRoot(dir, "ff")
@@ -121,11 +121,11 @@ collectionOrder:
 `), 0644); err != nil {
 		t.Fatalf("write dirty local workspace: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremoteUpdate: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremoteUpdate: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo update")
+	runGitForTest(t, peer, "add", "pirlo.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo update")
 	runGitForTest(t, peer, "push")
 
 	result := gitPullWorkspaceForRoot(dir, "ff")
@@ -135,7 +135,7 @@ collectionOrder:
 	if result.Git.Clean {
 		t.Fatalf("expected local dirty edit to remain after pull, got clean status")
 	}
-	if !strings.Contains(readFileForTest(t, filepath.Join(dir, "kurlo.yml")), "remoteUpdate: true") {
+	if !strings.Contains(readFileForTest(t, filepath.Join(dir, "pirlo.yml")), "remoteUpdate: true") {
 		t.Fatalf("expected remote update to be pulled")
 	}
 	if !strings.Contains(readFileForTest(t, localWorkspace), "Local Dirty") {
@@ -176,11 +176,11 @@ requestOrder: []
 `), 0644); err != nil {
 		t.Fatalf("write dirty local collection: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo update")
+	runGitForTest(t, peer, "add", "pirlo.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo update")
 	runGitForTest(t, peer, "push")
 
 	result := gitPullWorkspaceForRoot(dir, "merge")
@@ -193,7 +193,7 @@ requestOrder: []
 	if result.Git.Clean {
 		t.Fatalf("expected dirty collection edit to remain after merge pull")
 	}
-	if !strings.Contains(readFileForTest(t, filepath.Join(dir, "kurlo.yml")), "remote: true") {
+	if !strings.Contains(readFileForTest(t, filepath.Join(dir, "pirlo.yml")), "remote: true") {
 		t.Fatalf("expected remote update to be merged")
 	}
 	if !strings.Contains(readFileForTest(t, collectionPath), "Dirty Collection") {

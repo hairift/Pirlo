@@ -104,7 +104,7 @@
   {:else}
     <div class="openapi-sync-intro">
       <strong>Keep this collection in sync with an OpenAPI spec</strong>
-      <span>Kurlo checks the spec for new, changed and removed endpoints and shows them before anything changes. Your scripts, tests and settings are never touched. No limits on how often you sync.</span>
+      <span>Pirlo checks the spec for new, changed and removed endpoints and shows them before anything changes. Your scripts, tests and settings are never touched. No limits on how often you sync.</span>
     </div>
   {/if}
 
@@ -149,7 +149,7 @@
         suggestions={vm.variableSuggestions}
       />
     </SettingRow>
-    <SettingRow title="Check for updates" description="While Kurlo is open. A minimized window checks when you come back." element="div">
+    <SettingRow title="Check for updates" description="While Pirlo is open. A minimized window checks when you come back." element="div">
       <Select bind:value={interval} options={intervalOptions} className="setting-select" />
     </SettingRow>
     {#if isUrl}
@@ -157,7 +157,7 @@
         <Switch bind:checked={skipTls} />
       </SettingRow>
       <SettingRow title="Request headers" element="div" className="openapi-headers-setting">
-        {#snippet description()}Sent when Kurlo downloads the spec, for example <code>Authorization: Bearer &#123;&#123;specToken&#125;&#125;</code>.{/snippet}
+        {#snippet description()}Sent when Pirlo downloads the spec, for example <code>Authorization: Bearer &#123;&#123;specToken&#125;&#125;</code>.{/snippet}
         <div class="kv-table openapi-headers" style="--kw: 11rem; --vw: 14rem">
           {#each headers as row, i (row.id)}
             <div class="kv-row openapi-header-row">

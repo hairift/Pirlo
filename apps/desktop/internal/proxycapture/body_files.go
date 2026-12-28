@@ -28,7 +28,7 @@ func (f *bodyFiles) append(file **os.File, first, chunk []byte) bool {
 	}
 	if *file == nil {
 		if f.dir == "" {
-			dir, err := os.MkdirTemp("", "kurlo-proxy-*")
+			dir, err := os.MkdirTemp("", "pirlo-proxy-*")
 			if err != nil {
 				return false
 			}

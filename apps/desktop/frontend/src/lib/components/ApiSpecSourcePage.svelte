@@ -179,7 +179,7 @@
           <section class="apiref-section" aria-label="Proto import paths">
             <h2 class="apiref-section-title">Proto import paths</h2>
             <input class="field field-md field-mono" placeholder="Found automatically" aria-label="Proto import paths" value={(source.protoPaths ?? []).join(', ')} disabled={vm.workspaceBlocked} onchange={event => vm.setApiSpecProtoPaths(source.id, apiSpecProtoPaths(event.currentTarget.value))} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
-            <p class="apiref-muted">Kurlo finds imports by itself. Set folders, separated by commas, only when it asks for them.</p>
+            <p class="apiref-muted">Pirlo finds imports by itself. Set folders, separated by commas, only when it asks for them.</p>
           </section>
         {/if}
         <section class="apiref-section" aria-label="Specs">
@@ -237,7 +237,7 @@
         {#if source.git}
           <div class="apiref-card">
             <div class="apiref-card-title"><MenuIcon name="lock" />Fetched, never pushed</div>
-            <p class="apiref-muted">Kurlo keeps a partial copy in its own cache, not in the workspace folder, and reads only the spec files and the files they $ref.</p>
+            <p class="apiref-muted">Pirlo keeps a partial copy in its own cache, not in the workspace folder, and reads only the spec files and the files they $ref.</p>
           </div>
         {/if}
       </aside>

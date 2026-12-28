@@ -20,8 +20,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 const (
@@ -172,12 +172,12 @@ func TestPassworkPersistenceAndCredentialBinding(t *testing.T) {
 	}
 	assertPassworkMasked(t, string(state))
 	local := filepath.Join(t.TempDir(), "requests.json")
-	loaded, err := loadKurloStorePayload(local, f.root)
+	loaded, err := loadPirloStorePayload(local, f.root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	assertPassworkMasked(t, loaded)
-	if err := saveKurloStorePayload(local, f.root, loaded); err != nil {
+	if err := savePirloStorePayload(local, f.root, loaded); err != nil {
 		t.Fatal(err)
 	}
 	linkedSecrets.resetForTests()
@@ -476,12 +476,12 @@ func (pw *passworkServer) serve(w http.ResponseWriter, r *http.Request) {
 }
 
 func TestPassworkIntegration(t *testing.T) {
-	if os.Getenv("KURLO_TEST_PASSWORK_TLS") != "1" {
+	if os.Getenv("PIRLO_TEST_PASSWORK_TLS") != "1" {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestPassworkIntegration$", "-test.v")
 		if testing.Short() {
 			cmd.Args = append(cmd.Args, "-test.short")
 		}
-		cmd.Env = append(os.Environ(), "KURLO_TEST_PASSWORK_TLS=1", "GODEBUG=x509usefallbackroots=1")
+		cmd.Env = append(os.Environ(), "PIRLO_TEST_PASSWORK_TLS=1", "GODEBUG=x509usefallbackroots=1")
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("isolated TLS tests: %v\n%s", err, out)
@@ -563,7 +563,7 @@ func testPassworkLegacyWorkspace(t *testing.T, f *passworkFixture, pw *passworkS
 	requirePassworkAction(t, f.app.DeleteSecretProvider(passworkWorkspace, "payments"))
 	linkCLIWorkspace(t, f.root, f.target)
 	linkedSecrets.resetForTests()
-	t.Setenv("KURLO_TEST_API_TOKEN", "original-env-value")
+	t.Setenv("PIRLO_TEST_API_TOKEN", "original-env-value")
 	if list := f.app.ListSecretProviders(passworkWorkspace); len(list.Providers) != 1 || !list.Providers[0].Valid || list.Providers[0].Type != "env" {
 		t.Fatalf("existing workspace changed: %+v", list)
 	}
@@ -678,7 +678,7 @@ func runPassworkCLI(t *testing.T, root string, want int, args ...string) string 
 		t.Fatal(err)
 	}
 	if code := runCLI(opts); code != want {
-		t.Fatalf("kurlo run returned %d, want %d: %s", code, want, output.String())
+		t.Fatalf("pirlo run returned %d, want %d: %s", code, want, output.String())
 	}
 	assertPassworkMasked(t, output.String())
 	return output.String()
@@ -691,7 +691,7 @@ const b = await pm.vault.get("apiToken")
 pm.test("explicit reads", () => pm.expect(b).to.equal(a))
 pm.test("unrequested row stays hidden", () => {
     const hidden = pm.environment.get("unused" + "Link")
-    pm.expect(hidden).to.include("kurloRef")
+    pm.expect(hidden).to.include("pirloRef")
     const all = typeof pm.environment.toObject === "function" ? pm.environment.toObject() : { ...pm.environment }
     pm.expect(all.unusedLink === undefined || all.unusedLink === hidden).to.equal(true)
 })

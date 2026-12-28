@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -456,7 +456,7 @@ func (a *App) SendAgentMessage(input model.AgentSendInput) model.AgentTurn {
 		}
 		defer a.agentRuntime().end(chat.ID)
 		if chat, err = createAgentChat(chat, files...); err != nil {
-			return agentTurnError(chat, "Kurlo could not save the chat: "+err.Error())
+			return agentTurnError(chat, "Pirlo could not save the chat: "+err.Error())
 		}
 	} else {
 		existing, err := loadAgentChat(chatID)
@@ -489,7 +489,7 @@ func (a *App) SendAgentMessage(input model.AgentSendInput) model.AgentTurn {
 			}
 			chat.Messages = append(chat.Messages, userMessage)
 		}, files...); err != nil {
-			return agentTurnError(existing, "Kurlo could not save the chat: "+err.Error())
+			return agentTurnError(existing, "Pirlo could not save the chat: "+err.Error())
 		}
 	}
 
@@ -589,7 +589,7 @@ func (a *App) SendAgentMessage(input model.AgentSendInput) model.AgentTurn {
 	out := redactAiResponseKey(model.NormalizeAiResponse(runner.run()), key)
 	out.Warnings = append(externalWarnings, out.Warnings...)
 	if loop.compactions > 0 {
-		out.Warnings = append(out.Warnings, fmt.Sprintf("Kurlo shortened %d older tool %s in this turn to fit the model's context.", loop.compactions, agentPlural(loop.compactions, "result", "results")))
+		out.Warnings = append(out.Warnings, fmt.Sprintf("Pirlo shortened %d older tool %s in this turn to fit the model's context.", loop.compactions, agentPlural(loop.compactions, "result", "results")))
 	}
 	if ctx.Err() != nil {
 		out.Error = agentContextError(ctx)
@@ -609,7 +609,7 @@ func (a *App) SendAgentMessage(input model.AgentSendInput) model.AgentTurn {
 	})
 	if saveErr != nil {
 		saved = chat
-		out.Warnings = append(out.Warnings, "Kurlo could not save the chat: "+saveErr.Error())
+		out.Warnings = append(out.Warnings, "Pirlo could not save the chat: "+saveErr.Error())
 	}
 	return normalizeAgentTurn(model.AgentTurn{
 		Chat:     saved,

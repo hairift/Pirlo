@@ -3,13 +3,13 @@ import { reviewShot } from './support/reviewShot';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { agentStore, connection, installAgentBridge } from './support/agent';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { chooseRequestSection, collectionRow, fillCodeEditor } from './support/actions';
 
 for (const kind of ['http', 'graphql', 'ws', 'socketio', 'grpc', 'kafka', 'mqtt', 'mcp', 'ai', 'collection']) {
   test(`audits editor scrolling and height for ${kind}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1200 });
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'audit-col', workspaceId: 'workspace-e2e', name: 'Editors' }],
       activeId: 'audit', openIds: ['audit'],
       requests: [{ id: 'audit', name: 'Editor audit', collectionId: 'audit-col', collection: 'Editors',
@@ -17,7 +17,7 @@ for (const kind of ['http', 'graphql', 'ws', 'socketio', 'grpc', 'kafka', 'mqtt'
         bodyType: 'json', bodyContent: '{}', graphqlSchema: 'type Query { viewer: String }',
         mcpMethod: 'tools/call', mcpArguments: '{}', auth: { type: 'none' } }],
     });
-    await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'below'));
+    await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'below'));
     await page.goto('/');
     if (kind === 'collection') {
       await collectionRow(page, 'Editors').getByLabel('Collection menu').click();
@@ -56,7 +56,7 @@ for (const kind of ['http', 'graphql', 'ws', 'socketio', 'grpc', 'kafka', 'mqtt'
       const panel = node.closest('.tab-content, .collection-workspace')!;
       return { editorBottom: node.getBoundingClientRect().bottom, panelBottom: panel.getBoundingClientRect().bottom };
     });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-editor-audit-${kind}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-editor-audit-${kind}.png`), animations: 'disabled' });
     expect(geometry.panelBottom - geometry.editorBottom).toBeLessThan(50);
   });
 }
@@ -64,16 +64,16 @@ for (const kind of ['http', 'graphql', 'ws', 'socketio', 'grpc', 'kafka', 'mqtt'
 
 for (const kind of ['yaml', 'notes']) {
   test(`keeps long ${kind} files inside the modal scroller`, async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(({ kind }) => {
       const app = (window as E2EWindow).go.api.App as unknown as Record<string, unknown>;
       if (kind === 'yaml') {
         app.LoadWorkspaceDiagnostics = async () => [{ scope: 'workspace', severity: 'error', blocking: true,
-          workspaceId: window.__kurloE2E.store.activeWorkspaceId, path: 'workspace.yml', line: 1, message: 'Invalid YAML' }];
+          workspaceId: window.__pirloE2E.store.activeWorkspaceId, path: 'workspace.yml', line: 1, message: 'Invalid YAML' }];
         app.ReadWorkspaceYAMLFile = async () => ({ ok: true, path: 'workspace.yml', content: 'name: Example' });
       } else {
-        app.AgentWorkspaceNotes = async () => ({ path: '/e2e/kurlo-agent.md', exists: false, content: '', templates: [] });
+        app.AgentWorkspaceNotes = async () => ({ path: '/e2e/pirlo-agent.md', exists: false, content: '', templates: [] });
       }
     }, { kind });
     await page.goto('/');
@@ -82,7 +82,7 @@ for (const kind of ['yaml', 'notes']) {
     } else {
       await page.getByRole('button', { name: 'Agent', exact: true }).click();
       await page.locator('.agent-workspace').getByRole('button', { name: 'Templates', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Create kurlo-agent.md…' }).click();
+      await page.getByRole('menuitem', { name: 'Create pirlo-agent.md…' }).click();
     }
     const editor = page.getByTestId(kind === 'yaml' ? 'yaml-editor' : 'agent-notes-editor');
     await editor.locator('.cm-content').fill(Array.from({ length: 100 }, (_, i) => `item${i}: value`).join('\n'));
@@ -96,7 +96,7 @@ for (const kind of ['yaml', 'notes']) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height - 10);
     await page.mouse.wheel(0, 450);
     await expect.poll(() => scroller.evaluate(node => node.scrollTop)).toBeGreaterThan(100);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-editor-audit-${kind}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-editor-audit-${kind}.png`), animations: 'disabled' });
   });
 }
 
@@ -104,7 +104,7 @@ test('dims commented lines of a long body, including a block opened above the sc
   const lines = ['{', '  // first note'];
   for (let index = 0; index < 3000; index += 1) lines.push(`  "key${index}": ${index},`);
   lines.push('  /* tail block', '   still inside', '   end */', '  "last": true', '}');
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'long-col', workspaceId: 'workspace-e2e', name: 'Long' }],
     activeId: 'long', openIds: ['long'],
     requests: [{ id: 'long', name: 'Long body', collectionId: 'long-col', collection: 'Long', requestType: 'http', method: 'POST',
@@ -113,21 +113,21 @@ test('dims commented lines of a long body, including a block opened above the sc
   await page.goto('/');
   await chooseRequestSection(page, 'Body');
   const editor = page.getByTestId('request-body-editor');
-  const commented = editor.locator('.cm-line.cm-kurlo-commented-line');
+  const commented = editor.locator('.cm-line.cm-pirlo-commented-line');
   await expect(commented.filter({ hasText: 'first note' })).toHaveCount(1);
-  await expect(editor.locator('.cm-line', { hasText: '"key5": 5,' })).not.toHaveClass(/cm-kurlo-commented-line/);
+  await expect(editor.locator('.cm-line', { hasText: '"key5": 5,' })).not.toHaveClass(/cm-pirlo-commented-line/);
 
   await editor.locator('.cm-content').click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+End' : 'Control+End');
   await expect(commented.filter({ hasText: 'still inside' })).toHaveCount(1);
   await expect(commented.filter({ hasText: 'end */' })).toHaveCount(1);
-  await expect(editor.locator('.cm-line', { hasText: '"last": true' })).not.toHaveClass(/cm-kurlo-commented-line/);
-  await expect(editor.locator('.cm-line', { hasText: '"key2999": 2999,' })).not.toHaveClass(/cm-kurlo-commented-line/);
+  await expect(editor.locator('.cm-line', { hasText: '"last": true' })).not.toHaveClass(/cm-pirlo-commented-line/);
+  await expect(editor.locator('.cm-line', { hasText: '"key2999": 2999,' })).not.toHaveClass(/cm-pirlo-commented-line/);
   await expect(commented.filter({ hasText: 'first note' })).toHaveCount(0);
 });
 
 test('uses the same code font for the HTTP request and response bodies', async ({ page }, testInfo) => {
-  await installKurloBridge(page, '{"message":"Hello"}', 'windows/e2e', false, {
+  await installPirloBridge(page, '{"message":"Hello"}', 'windows/e2e', false, {
     collections: [{ id: 'fonts', workspaceId: 'workspace-e2e', name: 'Fonts' }],
     activeId: 'echo', openIds: ['echo'],
     requests: [{ id: 'echo', name: 'Echo', collectionId: 'fonts', collection: 'Fonts', requestType: 'http', method: 'POST',
@@ -143,12 +143,12 @@ test('uses the same code font for the HTTP request and response bodies', async (
     const expected = await requestLine.evaluate((node, prop) => getComputedStyle(node).getPropertyValue(prop), property);
     await expect(responseLine).toHaveCSS(property, expected);
   }
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-http-body-fonts-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-http-body-fonts-${testInfo.project.name}.png`), animations: 'disabled' });
 });
 
 for (const kind of ['http', 'mcp'] as const) {
   test(`shows the first ${kind} editor error with its line and jumps to it`, async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'errors-col', workspaceId: 'workspace-e2e', name: 'Errors' }],
       activeId: 'errors', openIds: ['errors'],
       requests: [{ id: 'errors', name: 'Errors', collectionId: 'errors-col', collection: 'Errors', requestType: kind, method: 'POST', url: 'https://example.test',
@@ -157,15 +157,15 @@ for (const kind of ['http', 'mcp'] as const) {
     });
     await page.goto('/');
     await chooseRequestSection(page, kind === 'mcp' ? 'Arguments' : 'Body');
-    const issue = page.locator('.cm-kurlo-issue');
+    const issue = page.locator('.cm-pirlo-issue');
     if (kind === 'http') {
-      await expect(page.locator('.cm-lineNumbers .cm-kurlo-issue-line')).toHaveText('3');
-      await expect(page.locator('.cm-kurlo-issue-announcer')).toHaveText('Line 3: Expected property name');
+      await expect(page.locator('.cm-lineNumbers .cm-pirlo-issue-line')).toHaveText('3');
+      await expect(page.locator('.cm-pirlo-issue-announcer')).toHaveText('Line 3: Expected property name');
       await expect(issue).toBeHidden();
       await fillCodeEditor(page, 'request-body-editor', `{\n  "name": "x",\n  "age": 3,,\n${Array.from({ length: 80 }, (_, i) => `  "k${i}": ${i},`).join('\n')}\n  "ok": true\n}`);
       await page.getByTestId('request-body-editor').locator('.cm-scroller').evaluate(element => { element.scrollTop = element.scrollHeight; });
       await expect(issue).toHaveText(/^Line 3\s*Expected property name/);
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-editor-issue-offscreen-${test.info().project.name}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-editor-issue-offscreen-${test.info().project.name}.png`), animations: 'disabled' });
       await issue.click();
       await expect(page.locator('.cm-lineNumbers .cm-activeLineGutter')).toHaveText('3');
       await expect(issue).toBeHidden();
@@ -175,25 +175,25 @@ for (const kind of ['http', 'mcp'] as const) {
       })).toEqual({ gradient: true, decoration: 'none' });
       await page.locator('.cm-lintRange-error').first().hover();
       await expect(page.locator('.cm-tooltip-lint .cm-diagnosticSource')).toHaveText('Line 3 · JSON');
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-editor-issue-tooltip-${test.info().project.name}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-editor-issue-tooltip-${test.info().project.name}.png`), animations: 'disabled' });
       await fillCodeEditor(page, 'request-body-editor', '{ "ok": true }');
       await expect(issue).toBeHidden();
-      await expect(page.locator('.cm-kurlo-issue-line')).toHaveCount(0);
+      await expect(page.locator('.cm-pirlo-issue-line')).toHaveCount(0);
     } else {
-      await expect(page.locator('.cm-kurlo-issue-announcer')).toHaveText('Line 1: Arguments must be a JSON object.');
+      await expect(page.locator('.cm-pirlo-issue-announcer')).toHaveText('Line 1: Arguments must be a JSON object.');
       await expect(issue).toBeHidden();
       await expect(page.locator('.mcp-notice')).toHaveCount(0);
     }
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-editor-issue-${kind}-${test.info().project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-editor-issue-${kind}-${test.info().project.name}.png`), animations: 'disabled' });
   });
 }
 
 test('draws the body caret with the deleted character and keeps it in place after folding', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'caret-col', workspaceId: 'workspace-e2e', name: 'Caret' }],
     activeId: 'caret', openIds: ['caret'],
     requests: [{ id: 'caret', name: 'Caret', collectionId: 'caret-col', collection: 'Caret', requestType: 'http', method: 'POST', url: 'https://example.test',
-      bodyType: 'json', bodyContent: '{\n  "name": "kurlo",\n  "age": 1\n}', auth: { type: 'none' } }],
+      bodyType: 'json', bodyContent: '{\n  "name": "pirlo",\n  "age": 1\n}', auth: { type: 'none' } }],
   });
   await page.goto('/');
   await chooseRequestSection(page, 'Body');
@@ -222,7 +222,7 @@ test('draws the body caret with the deleted character and keeps it in place afte
     return { frame };
   });
   await page.keyboard.press('Backspace');
-  expect(await measurement.evaluate(result => result.frame)).toEqual({ text: '  "name": "kurlo",x', aligned: true, nativeCaret: 'rgba(0, 0, 0, 0)' });
+  expect(await measurement.evaluate(result => result.frame)).toEqual({ text: '  "name": "pirlo",x', aligned: true, nativeCaret: 'rgba(0, 0, 0, 0)' });
   await measurement.dispose();
 
   await body.locator('.cm-foldGutter .cm-gutterElement').nth(1).click();

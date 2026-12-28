@@ -164,7 +164,7 @@ class AgentActivityStore {
     const result = await setAgentActivityEnabled(enabled);
     if (!result.ok) {
       this.enabled = previous;
-      this.actionError = result.error ?? 'Kurlo could not save this setting.';
+      this.actionError = result.error ?? 'Pirlo could not save this setting.';
     }
   }
 
@@ -172,7 +172,7 @@ class AgentActivityStore {
     this.actionError = '';
     const result = await clearAgentActivity();
     if (!result.ok) {
-      this.actionError = result.error ?? 'Kurlo could not clear the activity log.';
+      this.actionError = result.error ?? 'Pirlo could not clear the activity log.';
       return;
     }
     this.deselect();

@@ -2,7 +2,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { chooseAppSelect, chooseRequestType, fillCodeEditor } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -16,9 +16,9 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('creates requests of each protocol without a chooser dialog', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
@@ -36,11 +36,11 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('sends a WebSocket message with the send shortcut and stays connected', async ({ page }) => {
-    await installKurloBridge(page, '', 'windows/e2e');
+    await installPirloBridge(page, '', 'windows/e2e');
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'WebSocket Request');
-    await page.getByLabel('Request URL').fill('wss://ws.kurlo.test/socket');
+    await page.getByLabel('Request URL').fill('wss://ws.pirlo.test/socket');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await expect(page.locator('.ws-panel')).toContainText('Connected');
     await fillCodeEditor(page, 'websocket-message-editor', JSON.stringify({ hello: 'shortcut' }));
@@ -50,11 +50,11 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('saves WebSocket messages with the request and sends them again from the menu', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'WebSocket Request');
-    await page.getByLabel('Request URL').fill('wss://ws.kurlo.test/socket');
+    await page.getByLabel('Request URL').fill('wss://ws.pirlo.test/socket');
 
     const savedButton = page.getByRole('button', { name: /^Saved messages/ });
     await fillCodeEditor(page, 'websocket-message-editor', '{"op":"subscribe","channel":"orders"}');
@@ -95,17 +95,17 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click().catch(() => {});
     await expect.poll(async () => page.evaluate(() => {
-      const store = window.__kurloE2E.store as { requests?: Array<{ url?: string; savedMessages?: unknown }> };
-      return store.requests?.find(request => request.url === 'wss://ws.kurlo.test/socket')?.savedMessages ?? null;
+      const store = window.__pirloE2E.store as { requests?: Array<{ url?: string; savedMessages?: unknown }> };
+      return store.requests?.find(request => request.url === 'wss://ws.pirlo.test/socket')?.savedMessages ?? null;
     })).toEqual([{ id: expect.any(String), name: 'Subscribe orders', content: '{"op":"subscribe","channel":"orders"}', bodyType: 'json' }]);
   });
 
   test('saves a Socket.IO event with its arguments and ack and loads it back', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'Socket.IO Request');
-    await page.getByLabel('Request URL').fill('https://io.kurlo.test');
+    await page.getByLabel('Request URL').fill('https://io.pirlo.test');
     await page.locator('.sio-event-name-input').fill('room:join');
     await page.getByRole('checkbox', { name: 'Ack' }).check();
     await fillCodeEditor(page, 'socketio-message-editor', '{"room":"orders"}');
@@ -136,7 +136,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   for (const scale of [1, 1.5]) {
     test(`scrolls through 100 saved messages and stops saving at the limit at ${scale}`, async ({ page }, testInfo) => {
-      await page.addInitScript(value => localStorage.setItem('kurlo.uiScale.v1', String(value)), scale);
+      await page.addInitScript(value => localStorage.setItem('pirlo.uiScale.v1', String(value)), scale);
       await page.setViewportSize({ width: 1100, height: 720 });
       const menu = await openRequestWithSavedMessages(page, 100);
       const list = menu.getByRole('list', { name: 'Saved messages list' });
@@ -166,7 +166,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       await expect.poll(() => visibleAt(last)).toBe(true);
       expect(await trigger.evaluate(node => node.getBoundingClientRect().top)).toBe(triggerTop);
       expect(await visibleAt(menu.getByRole('searchbox', { name: 'Filter saved messages' }))).toBe(true);
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-saved-messages-100-${scale}-${testInfo.project.name}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-saved-messages-100-${scale}-${testInfo.project.name}.png`), animations: 'disabled' });
 
       await menu.getByRole('searchbox', { name: 'Filter saved messages' }).fill('orders-42"');
       await expect(list.getByRole('listitem')).toHaveCount(1);
@@ -191,7 +191,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       content: JSON.stringify({ type: 'order', id: index, items: [{ sku: `SKU-${index}`, qty: 2 }], total: index * 3.75, note: 'x'.repeat(200) }),
       bodyType: 'json',
     }));
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'col-ws', workspaceId: 'workspace-e2e', name: 'Test' }],
       requests: [{ id: 'ws-echo', collectionId: 'col-ws', collection: 'Test', name: 'WS echo', requestType: 'ws', method: 'GET', url: 'ws://localhost:4567/ws', auth: { type: 'none' }, savedMessages }],
       activeId: 'ws-echo',
@@ -214,7 +214,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     });
     expect(layout).toEqual({ sideways: false, rows: true });
     await expect(menu.getByRole('button', { name: /^Load Echo order 1 for the warehouse/ })).toHaveAttribute('aria-label', /northern distribution region/);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-saved-messages-long-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-saved-messages-long-${testInfo.project.name}.png`), animations: 'disabled' });
   });
 
   test('shows the first 100 of a longer saved message list and finds the rest by search', async ({ page }) => {
@@ -227,11 +227,11 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('emits a Socket.IO event without arguments when the message is empty', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'Socket.IO Request');
-    await page.getByLabel('Request URL').fill('https://io.kurlo.test');
+    await page.getByLabel('Request URL').fill('https://io.pirlo.test');
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     await expect(page.locator('.sio-panel')).toContainText('Connected');
 
@@ -240,15 +240,15 @@ test.describe("Kurlo desktop browser E2E", () => {
     await fillCodeEditor(page, 'socketio-message-editor', '"fast"');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
 
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.socketIOEmits.map(entry => (entry.message as { args: string[] }).args))).toEqual([[], ['"fast"']]);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.socketIOEmits.map(entry => (entry.message as { args: string[] }).args))).toEqual([[], ['"fast"']]);
     await expect(page.locator('.sio-panel .ws-message-list')).toContainText('"fast"');
   });
 
   test('shows skipped gRPC requests without an unknown or sent status', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       activeId: 'grpc-skipped', openIds: ['grpc-skipped'],
       collections: [{ id: 'col-grpc-skip', workspaceId: 'workspace-e2e', name: 'gRPC API' }],
-      requests: [{ id: 'grpc-skipped', collectionId: 'col-grpc-skip', name: 'Skipped call', requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'greeter.Greeter/Hello' }],
+      requests: [{ id: 'grpc-skipped', collectionId: 'col-grpc-skip', name: 'Skipped call', requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'greeter.Greeter/Hello' }],
     });
     await page.goto('/');
     await page.evaluate(() => {
@@ -261,14 +261,14 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.locator('.status-badge')).toHaveText('SKIPPED');
     await expect(page.getByTestId('stream-header')).toContainText('Skipped by pre-request script');
     await expect(page.getByText('Request skipped before sending', { exact: true })).toBeVisible();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-grpc-skipped.png'), animations: 'disabled' });
-    await expect.poll(() => page.evaluate(() => (window.__kurloE2E.store.history as Array<{ status: string }>)[0]?.status)).toBe('SKIPPED');
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-grpc-skipped.png'), animations: 'disabled' });
+    await expect.poll(() => page.evaluate(() => (window.__pirloE2E.store.history as Array<{ status: string }>)[0]?.status)).toBe('SKIPPED');
   });
 
   test('pages a long gRPC stream and filters, clears and restores its messages', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       activeId: 'grpc-long', openIds: ['grpc-long'],
-      requests: [{ id: 'grpc-long', collectionId: '', name: 'Long stream', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'greeter.Greeter/Hello' }],
+      requests: [{ id: 'grpc-long', collectionId: '', name: 'Long stream', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'greeter.Greeter/Hello' }],
     });
     await page.setViewportSize({ width: 1400, height: 860 });
     await page.goto('/');
@@ -306,7 +306,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('groups protocols by purpose under one row of HTTP methods', async ({ page }, testInfo) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await page.getByLabel('Method and protocol').click();
@@ -322,13 +322,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     const sse = (await menu.getByRole('option', { name: 'SSE', exact: true }).boundingBox())!;
     expect(Math.abs(get.y - sse.y)).toBeLessThan(2);
     expect(await menu.locator('.menu-item').evaluateAll(items => items.filter(item => item.scrollWidth > item.clientWidth).map(item => item.textContent))).toEqual([]);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-request-picker-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-request-picker-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.getByRole('option', { name: 'AI', exact: true }).click();
     await expect(page.getByLabel('Provider base URL')).toBeVisible();
   });
 
   test('moves through the request picker with the keyboard', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     const trigger = page.getByRole('button', { name: 'Method and protocol' });
@@ -357,7 +357,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('keeps the whole request picker reachable in a small window', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 640, height: 420 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await page.getByLabel('Method and protocol').click();
@@ -371,19 +371,19 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[role="option"]')?.textContent, [lastBox.x + lastBox.width / 2, lastBox.y + lastBox.height - 2])).toBe('AI');
     expect(box.y + box.height).toBeLessThanOrEqual((await page.locator('.status-bar').boundingBox())!.y);
     expect(await menu.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-request-picker-small-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-request-picker-small-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.getByRole('option', { name: 'AI', exact: true }).click();
     await expect(page.getByLabel('Provider base URL')).toBeVisible();
   });
 
   test('discovers an MCP server, calls a tool, and keeps the raw exchange', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'MCP Request');
-    await page.getByLabel('Request URL').fill('https://mcp.kurlo.test/mcp');
+    await page.getByLabel('Request URL').fill('https://mcp.pirlo.test/mcp');
 
     await page.getByLabel('Request URL').press('Tab');
 
@@ -405,13 +405,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('tab', { name: 'Raw exchange' }).click();
     await expect(page.locator('.mcp-code')).toContainText('jsonrpc');
 
-    const sent = await page.evaluate(() => window.__kurloE2E.sentMcpRequests.map(r => r.mcpMethod));
+    const sent = await page.evaluate(() => window.__pirloE2E.sentMcpRequests.map(r => r.mcpMethod));
     expect(sent).toEqual(['server/discover', 'tools/list', 'tools/call']);
   });
 
   test('starts a local MCP server with a command and shows what it wrote to stderr', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
@@ -419,7 +419,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await chooseAppSelect(page, page.locator('.mcp-transport'), 'stdio');
     await expect(page.getByLabel('Request URL')).toHaveCount(0);
     const command = page.getByLabel('MCP server command');
-    await command.fill('npx -y @kurlo/weather-mcp --units metric');
+    await command.fill('npx -y @pirlo/weather-mcp --units metric');
 
     await expect(page.getByRole('tab', { name: /^Environment/ })).toBeVisible();
     await expect(page.getByRole('tab', { name: /^Headers/ })).toHaveCount(0);
@@ -430,7 +430,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await envRow.getByPlaceholder('Key').fill('WEATHER_TOKEN');
     await envRow.getByPlaceholder('Value').fill('local-token');
     await expect(page.getByRole('tab', { name: /^Environment/ })).toContainText('1');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-mcp-stdio-env.png') });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-mcp-stdio-env.png') });
 
     await page.getByRole('tab', { name: /^Arguments/ }).click();
     await page.locator('.mcp-discover').click();
@@ -443,7 +443,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.locator('.mcp-result-panel')).toContainText('It is 18C and windy.');
     await expect(page.locator('.mcp-response-area .status-badge')).toHaveText('stdio');
     await captureDocsScreenshot(page, 'request-mcp-stdio');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-mcp-stdio-result.png') });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-mcp-stdio-result.png') });
 
     await page.getByRole('tab', { name: 'Server log' }).click();
     await expect(page.locator('#mcp-response-stderr')).toContainText('[weather-mcp] handled tools/call');
@@ -454,18 +454,18 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('button', { name: 'Restart server' }).click();
     await expect(page.getByText('The MCP server starts again on the next call')).toBeVisible();
 
-    const sent = await page.evaluate(() => window.__kurloE2E.sentMcpRequests.map(r => ({ method: r.mcpMethod, transport: r.mcpTransport, command: r.mcpCommand, url: r.url, env: r.mcpEnv })));
+    const sent = await page.evaluate(() => window.__pirloE2E.sentMcpRequests.map(r => ({ method: r.mcpMethod, transport: r.mcpTransport, command: r.mcpCommand, url: r.url, env: r.mcpEnv })));
     expect(sent.map(r => r.method)).toEqual(['server/discover', 'tools/list', 'tools/call']);
-    expect(sent.every(r => r.transport === 'stdio' && r.url === '' && r.command === 'npx -y @kurlo/weather-mcp --units metric')).toBe(true);
+    expect(sent.every(r => r.transport === 'stdio' && r.url === '' && r.command === 'npx -y @pirlo/weather-mcp --units metric')).toBe(true);
     expect(sent[2].env).toEqual([{ key: 'WEATHER_TOKEN', value: 'local-token', enabled: true, isFile: false, fileName: '', contentType: '' }]);
-    const restarted = await page.evaluate(() => window.__kurloE2E.restartedMcpServers.map(r => r.mcpCommand));
-    expect(restarted).toEqual(['npx -y @kurlo/weather-mcp --units metric']);
+    const restarted = await page.evaluate(() => window.__pirloE2E.restartedMcpServers.map(r => r.mcpCommand));
+    expect(restarted).toEqual(['npx -y @pirlo/weather-mcp --units metric']);
 
     await command.fill('missing-server --stdio');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.locator('.mcp-result-panel')).toContainText('missing-server was not found');
     await expect(page.locator('.mcp-response-area .status-badge')).toHaveText('Failed');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-mcp-stdio-error.png') });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-mcp-stdio-error.png') });
 
     await chooseAppSelect(page, page.locator('.mcp-transport'), 'HTTP');
     await expect(page.getByLabel('Request URL')).toBeVisible();
@@ -474,7 +474,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('keeps the MCP send button as compact as HTTP and drops the transport focus after a pointer choice', async ({ page, browserName }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
@@ -504,20 +504,20 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('names the MCP revision of a server that needs a session', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'MCP Request');
-    await page.getByLabel('Request URL').fill('https://legacy.kurlo.test/mcp');
+    await page.getByLabel('Request URL').fill('https://legacy.pirlo.test/mcp');
     await page.getByLabel('Request URL').press('Tab');
     await page.locator('.mcp-discover').click();
 
     await expect(page.locator('.mcp-server')).toContainText('E2E Legacy');
     await expect(page.locator('.mcp-server')).toContainText('MCP 2025-06-18');
-    if (process.env.KURLO_E2E_SHOT) await page.locator('.mcp-call').screenshot({ path: process.env.KURLO_E2E_SHOT });
+    if (process.env.PIRLO_E2E_SHOT) await page.locator('.mcp-call').screenshot({ path: process.env.PIRLO_E2E_SHOT });
 
-    await page.getByLabel('Request URL').fill('https://mcp.kurlo.test/mcp');
+    await page.getByLabel('Request URL').fill('https://mcp.pirlo.test/mcp');
     await page.getByLabel('Request URL').press('Tab');
     await page.locator('.mcp-discover').click();
     await expect(page.locator('.mcp-server')).toContainText('E2E Weather');
@@ -527,10 +527,10 @@ test.describe("Kurlo desktop browser E2E", () => {
 
 test.describe('Protocol badge', () => {
   test('stays as narrow as its label after the request is created', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const request = (id: string, requestType: string, url: string, method = 'GET') => ({ id, name: id, collectionId: 'collection-ef', collection: 'EF', folderPath: [], requestType, method, url });
-      const store = window.__kurloE2E.store as Record<string, unknown>;
+      const store = window.__pirloE2E.store as Record<string, unknown>;
       store.collections = [{ id: 'collection-ef', workspaceId: 'workspace-e2e', name: 'EF', filesystemName: 'EF' }];
       store.requests = [
         request('http', 'http', 'https://api.example.test/'),
@@ -565,7 +565,7 @@ test.describe('Protocol badge', () => {
 
 test.describe('GraphQL explorer', () => {
   test('keeps every field row whole when the schema does not fit', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const fields = [
         'continent(code: ID!): Continent',
@@ -578,7 +578,7 @@ test.describe('GraphQL explorer', () => {
         'ordersByCustomerAndWarehouseAndRegionWithPaginationAndFilters(customerId: ID!, warehouseId: ID!, region: String, first: Int = 10, after: String, filter: String): [CountryConnectionPayloadWithPagination!]!',
       ];
       const schema = `type Query {\n  ${fields.join('\n  ')}\n}\ntype Continent { code: ID! }\ntype Country { code: ID! }\ntype Language { code: ID! }`;
-      const store = window.__kurloE2E.store as Record<string, unknown>;
+      const store = window.__pirloE2E.store as Record<string, unknown>;
       store.collections = [{ id: 'collection-ef', workspaceId: 'workspace-e2e', name: 'EF', filesystemName: 'EF' }];
       store.requests = [{
         id: 'req-countries', name: 'New Request', collectionId: 'collection-ef', collection: 'EF', folderPath: [],
@@ -614,7 +614,7 @@ test.describe('GraphQL explorer', () => {
     expect(await list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
     expect(await list.evaluate(element => element.scrollWidth > element.clientWidth), 'the field list does not scroll sideways').toBe(false);
     await list.evaluate(element => { element.scrollTop = element.scrollHeight; });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-graphql-explorer-long-${test.info().project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-graphql-explorer-long-${test.info().project.name}.png`), animations: 'disabled' });
   });
 });
 
@@ -632,7 +632,7 @@ for (const protocol of [
 ]) {
   test(`shows each request section once for ${protocol.requestType} ${protocol.method}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 2800, height: 900 });
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       activeId: 'req-tabs',
       openIds: ['req-tabs'],
       requests: [{ id: 'req-tabs', collectionId: '', name: 'Sections test', ...protocol, url: '', requestTab: 'vars' }],
@@ -655,21 +655,21 @@ for (const protocol of [
     const compactLabels = await sections.getByRole('option').allTextContents();
     expect(compactLabels.length).toBe(labels.length);
     expect(new Set(compactLabels).size).toBe(compactLabels.length);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-sections-${protocol.requestType}-${protocol.method}-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-sections-${protocol.requestType}-${protocol.method}-${testInfo.project.name}.png`), animations: 'disabled' });
     await sections.getByRole('option', { name: 'Vars', exact: true, selected: true }).click();
     await expect(page.getByRole('button', { name: 'Request section', exact: true })).toContainText('Vars');
   });
 }
 
 test('inherits collection auth in a gRPC request', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{
       id: 'col-grpc-auth', workspaceId: 'workspace-e2e', name: 'gRPC API',
       defaults: { headers: [], variables: [], auth: { type: 'bearer', bearerToken: 'collection-token' }, preRequestScriptJs: '', testScriptJs: '', settings: {} },
     }],
     requests: [{
       id: 'grpc-auth', collectionId: 'col-grpc-auth', collection: 'gRPC API', name: 'Inventory', folderPath: [],
-      requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/GetItem', auth: { type: 'inherit' },
+      requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/GetItem', auth: { type: 'inherit' },
     }],
     activeId: 'grpc-auth', openIds: ['grpc-auth'],
   });
@@ -678,13 +678,13 @@ test('inherits collection auth in a gRPC request', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Auth type' })).toHaveText('Inherit auth');
   await page.getByRole('button', { name: 'Invoke', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const sent = window.__kurloE2E.sentGrpcRequests.at(-1) as { auth?: { type?: string; token?: string } } | undefined;
+    const sent = window.__pirloE2E.sentGrpcRequests.at(-1) as { auth?: { type?: string; token?: string } } | undefined;
     return sent && { type: sent.auth?.type, token: sent.auth?.token };
   })).toEqual({ type: 'bearer', token: 'collection-token' });
 });
 
 test('keeps Inherit auth when an HTTP request is switched to gRPC', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'col-switch', workspaceId: 'workspace-e2e', name: 'Switch API' }],
     requests: [{ id: 'req-switch', collectionId: 'col-switch', collection: 'Switch API', name: 'Switch', folderPath: [], requestType: 'http', method: 'GET', url: '', auth: { type: 'inherit' } }],
     activeId: 'req-switch', openIds: ['req-switch'],
@@ -697,11 +697,11 @@ test('keeps Inherit auth when an HTTP request is switched to gRPC', async ({ pag
 });
 
 test('sends the client certificate with a gRPC call', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'col-grpc-mtls', workspaceId: 'workspace-e2e', name: 'gRPC API' }],
     requests: [{
       id: 'grpc-mtls', collectionId: 'col-grpc-mtls', collection: 'gRPC API', name: 'Secure call', folderPath: [],
-      requestType: 'grpc', method: 'POST', url: 'grpcs://grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/GetItem',
+      requestType: 'grpc', method: 'POST', url: 'grpcs://grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/GetItem',
     }],
     activeId: 'grpc-mtls', openIds: ['grpc-mtls'],
   });
@@ -718,20 +718,20 @@ test('sends the client certificate with a gRPC call', async ({ page }) => {
   await certSetting.getByRole('button', { name: 'Choose file…' }).nth(1).click();
   await expect(certSetting.getByRole('textbox', { name: 'Private key path' })).toHaveValue('/certs/client.key');
   await certSetting.getByPlaceholder('Leave blank if the key is unencrypted').fill('{{keyPassword}}');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-grpc-client-cert.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-grpc-client-cert.png'), animations: 'disabled' });
 
   await page.getByRole('button', { name: 'Invoke', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const sent = window.__kurloE2E.sentGrpcRequests.at(-1) as { clientCertPath?: string; clientKeyPath?: string; clientKeyPassword?: string } | undefined;
+    const sent = window.__pirloE2E.sentGrpcRequests.at(-1) as { clientCertPath?: string; clientKeyPath?: string; clientKeyPassword?: string } | undefined;
     return sent && { cert: sent.clientCertPath, key: sent.clientKeyPath, password: sent.clientKeyPassword };
   })).toEqual({ cert: '/certs/client.crt', key: '/certs/client.key', password: '{{keyPassword}}' });
 });
 
 test('persists a PFX container and passphrase for gRPC without a separate key', async ({ page }) => {
   if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'pfx-api', workspaceId: 'workspace-e2e', name: 'PFX API' }],
-    requests: [{ id: 'pfx-call', collectionId: 'pfx-api', name: 'PFX call', requestType: 'grpc', method: 'POST', url: 'grpcs://grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/GetItem' }],
+    requests: [{ id: 'pfx-call', collectionId: 'pfx-api', name: 'PFX call', requestType: 'grpc', method: 'POST', url: 'grpcs://grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/GetItem' }],
     activeId: 'pfx-call', openIds: ['pfx-call'],
   });
   await page.goto('/');
@@ -741,28 +741,28 @@ test('persists a PFX container and passphrase for gRPC without a separate key', 
   await certSetting.getByRole('button', { name: 'Choose file…' }).first().click();
   await certSetting.getByPlaceholder('Leave blank if the key is unencrypted').fill('{{pfxPassword}}');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => (window.__kurloE2E.store.requests as Array<{ settings?: { clientCertPath?: string; clientKeyPassword?: string } }>)[0]?.settings)).toMatchObject({ clientCertPath: '/certs/client.pfx', clientKeyPassword: '{{pfxPassword}}' });
-  const saved = await page.evaluate(() => window.__kurloE2E.store);
-  await page.addInitScript(store => { window.__kurloE2E.store = store; }, saved);
+  await expect.poll(() => page.evaluate(() => (window.__pirloE2E.store.requests as Array<{ settings?: { clientCertPath?: string; clientKeyPassword?: string } }>)[0]?.settings)).toMatchObject({ clientCertPath: '/certs/client.pfx', clientKeyPassword: '{{pfxPassword}}' });
+  const saved = await page.evaluate(() => window.__pirloE2E.store);
+  await page.addInitScript(store => { window.__pirloE2E.store = store; }, saved);
   await page.reload();
   await page.getByRole('tab', { name: /^Settings/ }).click();
   await expect(certSetting.getByRole('textbox', { name: 'Client certificate path' })).toHaveValue('/certs/client.pfx');
   await expect(certSetting.getByPlaceholder('Leave blank if the key is unencrypted')).toHaveValue('{{pfxPassword}}');
   await certSetting.scrollIntoViewIfNeeded();
   if (docsScreenshotDir) await certSetting.screenshot({ path: join(docsScreenshotDir, 'client-certificate-pfx.png'), animations: 'disabled' });
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-pfx-client-cert.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-pfx-client-cert.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Invoke', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const sent = window.__kurloE2E.sentGrpcRequests.at(-1) as { clientCertPath?: string; clientKeyPath?: string; clientKeyPassword?: string } | undefined;
+    const sent = window.__pirloE2E.sentGrpcRequests.at(-1) as { clientCertPath?: string; clientKeyPath?: string; clientKeyPassword?: string } | undefined;
     return sent && { cert: sent.clientCertPath, key: sent.clientKeyPath || '', password: sent.clientKeyPassword };
   })).toEqual({ cert: '/certs/client.pfx', key: '', password: '{{pfxPassword}}' });
 });
 
 test('streams gRPC messages one at a time on a bidirectional call', async ({ page }) => {
-  await installKurloBridge(page, '', undefined, false, {
+  await installPirloBridge(page, '', undefined, false, {
     requests: [{
       id: 'grpc-bidi', collectionId: '', name: 'Watch stock', folderPath: [],
-      requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/WatchStock',
+      requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/WatchStock',
       bodyContent: JSON.stringify({ sku: 'sku-1' }, null, 2),
     }],
     activeId: 'grpc-bidi', openIds: ['grpc-bidi'],
@@ -778,9 +778,9 @@ test('streams gRPC messages one at a time on a bidirectional call', async ({ pag
   await expect(page.getByRole('button', { name: 'Message format' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Invoke', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => (window.__kurloE2E.sentGrpcRequests.at(-1) as { interactive?: boolean } | undefined)?.interactive)).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window.__pirloE2E.sentGrpcRequests.at(-1) as { interactive?: boolean } | undefined)?.interactive)).toBe(true);
   await expect(send).toBeEnabled();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.grpcStreamMessages.length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.grpcStreamMessages.length)).toBe(0);
 
   await send.click();
   await expect(page.locator('.grpc-message-list')).toContainText('"stock":6');
@@ -796,8 +796,8 @@ test('streams gRPC messages one at a time on a bidirectional call', async ({ pag
   const rejected = page.locator('.grpc-message-list .sse-event-error');
   await expect(rejected).toContainText('message has no field "warehouse"');
   await expect(rejected.locator('.sse-badge')).toHaveText('error');
-  expect(await page.evaluate(() => window.__kurloE2E.grpcStreamMessages.map(item => JSON.parse(item.message).sku))).toEqual(['sku-1', 'sku-2']);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-grpc-bidi-stream.png'), animations: 'disabled' });
+  expect(await page.evaluate(() => window.__pirloE2E.grpcStreamMessages.map(item => JSON.parse(item.message).sku))).toEqual(['sku-1', 'sku-2']);
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-grpc-bidi-stream.png'), animations: 'disabled' });
   await captureDocsScreenshot(page, 'request-grpc-stream');
 
   await end.click();
@@ -808,8 +808,8 @@ test('streams gRPC messages one at a time on a bidirectional call', async ({ pag
 });
 
 test('keeps a cleared live gRPC log clear when the stream goes on', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
-    requests: [{ id: 'grpc-bidi', collectionId: '', name: 'Watch stock', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/WatchStock', bodyContent: '{"sku":"first-item"}' }],
+  await installPirloBridge(page, '', 'browser/e2e', false, {
+    requests: [{ id: 'grpc-bidi', collectionId: '', name: 'Watch stock', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/WatchStock', bodyContent: '{"sku":"first-item"}' }],
     activeId: 'grpc-bidi', openIds: ['grpc-bidi'],
   });
   await page.goto('/');
@@ -830,8 +830,8 @@ test('keeps a cleared live gRPC log clear when the stream goes on', async ({ pag
 });
 
 test('keeps older live gRPC messages open when a new one arrives', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
-    requests: [{ id: 'grpc-live', collectionId: '', name: 'Live', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/WatchStock' }],
+  await installPirloBridge(page, '', 'browser/e2e', false, {
+    requests: [{ id: 'grpc-live', collectionId: '', name: 'Live', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/WatchStock' }],
     activeId: 'grpc-live', openIds: ['grpc-live'],
   });
   await page.goto('/');
@@ -841,7 +841,7 @@ test('keeps older live gRPC messages open when a new one arrives', async ({ page
   await expect(page.getByTestId('grpc-stream-send')).toBeEnabled();
   const emit = (start: number, end: number) => page.evaluate(([from, to]) => {
     for (let index = from; index <= to; index++) {
-      window.__kurloE2E.emit('grpc:message', { requestId: 'grpc-live', message: { index, direction: 'incoming', body: JSON.stringify({ n: index }), size: 9, timestamp: 1767225600000 + index }, size: index * 9 });
+      window.__pirloE2E.emit('grpc:message', { requestId: 'grpc-live', message: { index, direction: 'incoming', body: JSON.stringify({ n: index }), size: 9, timestamp: 1767225600000 + index }, size: index * 9 });
     }
   }, [start, end]);
   await emit(1, 250);
@@ -855,8 +855,8 @@ test('keeps older live gRPC messages open when a new one arrives', async ({ page
 });
 
 test('shows a batch of live gRPC messages in order', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
-    requests: [{ id: 'grpc-batch', collectionId: '', name: 'Batch', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/WatchStock' }],
+  await installPirloBridge(page, '', 'browser/e2e', false, {
+    requests: [{ id: 'grpc-batch', collectionId: '', name: 'Batch', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/WatchStock' }],
     activeId: 'grpc-batch', openIds: ['grpc-batch'],
   });
   await page.goto('/');
@@ -866,7 +866,7 @@ test('shows a batch of live gRPC messages in order', async ({ page }) => {
   await expect(page.getByTestId('grpc-stream-send')).toBeEnabled();
   const emit = (from: number, to: number) => page.evaluate(([start, end]) => {
     const messages = Array.from({ length: end - start + 1 }, (_, offset) => ({ index: start + offset, direction: 'incoming', body: JSON.stringify({ n: start + offset }), size: 9, timestamp: 1767225600000 + start + offset }));
-    window.__kurloE2E.emit('grpc:messages', { requestId: 'grpc-batch', messages, size: end * 9, duration: 40, timestamp: 1767225600000 + end });
+    window.__pirloE2E.emit('grpc:messages', { requestId: 'grpc-batch', messages, size: end * 9, duration: 40, timestamp: 1767225600000 + end });
   }, [from, to]);
   await emit(1, 100);
   await emit(95, 150);
@@ -879,8 +879,8 @@ test('shows a batch of live gRPC messages in order', async ({ page }) => {
 });
 
 test('counts every message of a long gRPC stream and says how many it keeps', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
-    requests: [{ id: 'grpc-long-count', collectionId: '', name: 'Long count', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.kurlo.test:443', grpcMethod: 'shop.Inventory/WatchStock' }],
+  await installPirloBridge(page, '', 'browser/e2e', false, {
+    requests: [{ id: 'grpc-long-count', collectionId: '', name: 'Long count', folderPath: [], requestType: 'grpc', method: 'POST', url: 'grpc.pirlo.test:443', grpcMethod: 'shop.Inventory/WatchStock' }],
     activeId: 'grpc-long-count', openIds: ['grpc-long-count'],
   });
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -893,7 +893,7 @@ test('counts every message of a long gRPC stream and says how many it keeps', as
     for (let first = start; first <= end; first += 100) {
       const last = Math.min(end, first + 99);
       const messages = Array.from({ length: last - first + 1 }, (_, offset) => ({ index: first + offset, direction: 'incoming', body: JSON.stringify({ n: first + offset }), size: 9, timestamp: 1767225600000 + first + offset }));
-      window.__kurloE2E.emit('grpc:messages', { requestId: 'grpc-long-count', messages, size: last * 9, duration: 40, timestamp: 1767225600000 + last });
+      window.__pirloE2E.emit('grpc:messages', { requestId: 'grpc-long-count', messages, size: last * 9, duration: 40, timestamp: 1767225600000 + last });
     }
   }, [from, to]);
   await emit(1, 5000);
@@ -904,7 +904,7 @@ test('counts every message of a long gRPC stream and says how many it keeps', as
   await header.locator('.stream-count').hover();
   await expect(page.getByRole('tooltip')).toHaveText(summary);
   await expect(page.locator('.grpc-message-list .stream-dropped-note')).toHaveText(summary);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-grpc-dropped-count.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-grpc-dropped-count.png'), animations: 'disabled' });
 
   await header.getByRole('button', { name: 'Clear messages' }).click();
   await expect(header.locator('.stream-count')).toHaveText('0 messages');
@@ -919,7 +919,7 @@ test('builds and sends a nested GraphQL operation from live introspection', asyn
   const { startCatalogServer } = await import('./support/graphqlCatalog');
   const { server, url } = await startCatalogServer();
   try {
-    await installKurloBridge(page, '', 'windows/e2e', false, {
+    await installPirloBridge(page, '', 'windows/e2e', false, {
       collections: [{ id: 'books', name: 'Library', workspaceId: 'workspace-e2e' }],
       requests: [{ id: 'catalog', name: 'Book catalog', collectionId: 'books', collection: 'Library',
         requestType: 'graphql', method: 'POST', url, requestTab: 'query', bodyType: 'graphql',
@@ -938,7 +938,7 @@ test('builds and sends a nested GraphQL operation from live introspection', asyn
       const transport = window as unknown as { executeCatalogPayload: (body: string) => Promise<string> };
       app.SendRequest = async request => {
         const result = await send(request);
-        const body = await transport.executeCatalogPayload(window.__kurloE2E.sentRequests.at(-1)!.body);
+        const body = await transport.executeCatalogPayload(window.__pirloE2E.sentRequests.at(-1)!.body);
         return { ...result, body, size: body.length, preRequestResult: { logs: [], tests: [] }, testResult: { logs: [], tests: [] } };
       };
     });
@@ -976,7 +976,7 @@ test('builds and sends a nested GraphQL operation from live introspection', asyn
     await page.getByRole('button', { name: 'Query', exact: true }).click();
     await expect(page.locator('.response-body-viewer')).toContainText('Kindred');
     await input.press('Control+s');
-    await expect.poll(() => page.evaluate(() => JSON.parse(window.__kurloE2E.store.requests[0].bodyContent))).toMatchObject({ variables: {}, query: expect.stringContaining('book(id: "3")') });
+    await expect.poll(() => page.evaluate(() => JSON.parse(window.__pirloE2E.store.requests[0].bodyContent))).toMatchObject({ variables: {}, query: expect.stringContaining('book(id: "3")') });
     await fillCodeEditor(page, 'graphql-query-editor', 'query Catalog { books { title } }');
     await expect(check('book')).not.toBeChecked();
     await page.getByRole('button', { name: 'Collapse book', exact: true }).click();
@@ -997,10 +997,10 @@ test('builds and sends a nested GraphQL operation from live introspection', asyn
 });
 
 test('subscribes to a GraphQL subscription over graphql-ws and unsubscribes', async ({ page }) => {
-  await installKurloBridge(page, '', 'windows/e2e', false, {
+  await installPirloBridge(page, '', 'windows/e2e', false, {
     collections: [{ id: 'live', name: 'Live', workspaceId: 'workspace-e2e' }],
     requests: [{ id: 'ticks', name: 'Ticks', collectionId: 'live', collection: 'Live',
-      requestType: 'graphql', method: 'POST', url: 'https://api.kurlo.test/graphql', requestTab: 'query', bodyType: 'graphql',
+      requestType: 'graphql', method: 'POST', url: 'https://api.pirlo.test/graphql', requestTab: 'query', bodyType: 'graphql',
       bodyContent: JSON.stringify({ query: 'query Me {\n  me { id }\n}', variables: { n: 2 } }) }],
     activeId: 'ticks', openIds: ['ticks'],
   });
@@ -1018,10 +1018,10 @@ test('subscribes to a GraphQL subscription over graphql-ws and unsubscribes', as
   await subscribe.click();
 
   await expect(page.getByRole('button', { name: 'Unsubscribe', exact: true })).toBeVisible();
-  const connect = await page.evaluate(() => window.__kurloE2E.webSocketConnects.at(-1)!);
+  const connect = await page.evaluate(() => window.__pirloE2E.webSocketConnects.at(-1)!);
   expect(connect.sessionId).toBe('ticks');
   expect(connect.request.graphqlSubscription).toBe(true);
-  expect(connect.request.url).toBe('https://api.kurlo.test/graphql');
+  expect(connect.request.url).toBe('https://api.pirlo.test/graphql');
   expect(JSON.parse(connect.request.graphqlConnectionPayload ?? '')).toEqual({ authorization: 'Bearer live-token' });
   expect(JSON.parse(connect.request.body)).toEqual({ query: 'subscription OnTick($n: Int) {\n  tick(n: $n)\n}', variables: { n: 2 } });
 
@@ -1030,7 +1030,7 @@ test('subscribes to a GraphQL subscription over graphql-ws and unsubscribes', as
       id: `gql-${Math.random()}`, direction, type: 'text', data, encoding: 'plain', size: data.length,
       timestamp: Date.now(), isSystem, isError: false, message: '',
     });
-    window.__kurloE2E.emit('ws:events', {
+    window.__pirloE2E.emit('ws:events', {
       sessionId: 'ticks',
       events: [
         frame('outgoing', '{"type":"connection_init","payload":{"authorization":"Bearer live-token"}}'),
@@ -1042,7 +1042,7 @@ test('subscribes to a GraphQL subscription over graphql-ws and unsubscribes', as
     });
   });
   await expect(page.locator('.ws-message-list')).toContainText('"tick":2');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-graphql-subscription-${test.info().project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-graphql-subscription-${test.info().project.name}.png`), animations: 'disabled' });
 
   await page.getByRole('button', { name: 'Unsubscribe', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Subscribe', exact: true })).toBeVisible();
@@ -1050,14 +1050,14 @@ test('subscribes to a GraphQL subscription over graphql-ws and unsubscribes', as
 
   await page.keyboard.press('Control+s');
   await expect.poll(async () => page.evaluate(() => {
-    const saved = window.__kurloE2E.store.requests.find(request => request.id === 'ticks');
+    const saved = window.__pirloE2E.store.requests.find(request => request.id === 'ticks');
     return saved ? JSON.parse(saved.bodyContent).connectionPayload : null;
   })).toEqual({ authorization: 'Bearer live-token' });
 });
 
 test('orders MCP request tabs like HTTP with Examples before Settings', async ({ page }) => {
   await page.setViewportSize({ width: 1900, height: 900 });
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'MCP Request');

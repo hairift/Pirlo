@@ -10,7 +10,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	if os.Getenv("KURLO_TEST_K6_HELPER") == "1" {
+	if os.Getenv("PIRLO_TEST_K6_HELPER") == "1" {
 		os.Exit(runFakeCLIK6())
 	}
 	if len(os.Args) >= 2 && os.Args[1] == "git-credential" {
@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 	if err := os.Setenv(requestStoreDisableKeychain, "1"); err != nil {
 		panic(err)
 	}
-	home, err := os.MkdirTemp("", "kurlo-api-test-home-")
+	home, err := os.MkdirTemp("", "pirlo-api-test-home-")
 	if err != nil {
 		panic(err)
 	}

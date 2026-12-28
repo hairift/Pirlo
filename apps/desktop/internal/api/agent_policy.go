@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -204,13 +204,13 @@ func agentWorkspaceUsesHost(s *mcpServer, env, host string) bool {
 func agentForeignRun(s *mcpServer, tool string, arguments json.RawMessage) (bool, string) {
 	target := agentRunTargets(s, tool, arguments)
 	if !target.known || len(target.urls) == 0 {
-		return true, "Kurlo could not resolve the URL of this request to check where it goes."
+		return true, "Pirlo could not resolve the URL of this request to check where it goes."
 	}
 	checked := map[string]bool{}
 	for _, raw := range target.urls {
 		host := agentURLHost(raw)
 		if host == "" {
-			return true, "Kurlo could not tell which host this request goes to."
+			return true, "Pirlo could not tell which host this request goes to."
 		}
 		if checked[host] {
 			continue

@@ -399,7 +399,7 @@ export const requestSerializationFeature = {
     secretEnvironmentKeys = this.activeSecretEnvironmentKeys(),
     requestId = req.id,
   ): AiRequest {
-    const usesConnection = req.aiProvider === 'kurlo';
+    const usesConnection = req.aiProvider === 'pirlo';
     const source = usesConnection ? { ...req, url: '', auth: { ...req.auth, type: 'none' as const } } : req;
     const base = this.savedRequestToRunnableHttpRequest(source, envValues, secretEnvironmentValues, secretEnvironmentKeys, requestId);
     const resolved = this.requestWithCollectionDefaults(req);
@@ -442,7 +442,7 @@ export const requestSerializationFeature = {
       toolServers,
       maxSteps: aiOptionalNumber(resolved.aiMaxSteps) ?? 0,
       ...(usesConnection && resolved.aiConnectionId ? { connectionId: resolved.aiConnectionId } : {}),
-      ...(resolved.aiKurloTools ? { kurloTools: true, kurloEnvironment: this.activeEnvironment?.name ?? '' } : {}),
+      ...(resolved.aiPirloTools ? { pirloTools: true, pirloEnvironment: this.activeEnvironment?.name ?? '' } : {}),
     };
   },
 

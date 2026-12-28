@@ -39,12 +39,12 @@ func buildFakeRelease(t *testing.T, withSignatures bool) (dir string, checksums 
 	dir = t.TempDir()
 	checksums = map[string]string{}
 	assets := map[string]string{
-		"darwin-universal":     "kurlo-darwin-universal",
-		"darwin-universal-app": "kurlo-darwin-universal.app.zip",
-		"windows-amd64":        "kurlo-9.9.9-windows-amd64-portable.exe",
-		"windows-arm64":        "kurlo-9.9.9-windows-arm64-portable.exe",
-		"linux-amd64":          "kurlo-linux-amd64",
-		"linux-amd64-appimage": "kurlo-9.9.9-linux-amd64.AppImage",
+		"darwin-universal":     "pirlo-darwin-universal",
+		"darwin-universal-app": "pirlo-darwin-universal.app.zip",
+		"windows-amd64":        "pirlo-9.9.9-windows-amd64-portable.exe",
+		"windows-arm64":        "pirlo-9.9.9-windows-arm64-portable.exe",
+		"linux-amd64":          "pirlo-linux-amd64",
+		"linux-amd64-appimage": "pirlo-9.9.9-linux-amd64.AppImage",
 	}
 	for platform, asset := range assets {
 		body := []byte("fake binary for " + platform)
@@ -71,7 +71,7 @@ func generateManifest(t *testing.T, releaseDir string, extraArgs ...string) *upd
 		filepath.Join(root, "scripts", "make-latest-json.py"),
 		"--release-dir", releaseDir,
 		"--tag", "v9.9.9",
-		"--repo", "stormhop/kurlo",
+		"--repo", "hairift/Pirlo",
 		"--platforms", "darwin-universal,darwin-universal-app,windows-amd64,windows-arm64,linux-amd64,linux-amd64-appimage",
 	}, extraArgs...)
 
@@ -113,7 +113,7 @@ func TestGeneratedManifestDecodesWithTheUpdaterParser(t *testing.T) {
 		if entry.SHA256 != want {
 			t.Fatalf("platform %q: checksum %q does not match the asset (%q)", platform, entry.SHA256, want)
 		}
-		if !strings.HasPrefix(entry.URL, "https://github.com/stormhop/kurlo/releases/download/v9.9.9/") {
+		if !strings.HasPrefix(entry.URL, "https://github.com/hairift/Pirlo/releases/download/v9.9.9/") {
 			t.Fatalf("platform %q: unexpected download URL %q", platform, entry.URL)
 		}
 		if entry.Signature == "" {
@@ -150,17 +150,17 @@ func TestGeneratedManifestPointsAppImagesAtTheVersionedAppImage(t *testing.T) {
 
 	manifest := generateManifest(t, releaseDir, "--require-signature")
 
-	info, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("linux", "", "/home/u/Kurlo.AppImage", "linux-amd64"))
+	info, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("linux", "", "/home/u/Pirlo.AppImage", "linux-amd64"))
 	if err != nil {
 		t.Fatalf("an AppImage found no update in a manifest the release would publish: %v", err)
 	}
-	if info.AssetName != "kurlo-9.9.9-linux-amd64.AppImage" || !isAppImageAsset(info.AssetName) {
+	if info.AssetName != "pirlo-9.9.9-linux-amd64.AppImage" || !isAppImageAsset(info.AssetName) {
 		t.Fatalf("expected the versioned AppImage, got %q", info.AssetName)
 	}
 	if info.SHA256 != checksums["linux-amd64-appimage"] {
 		t.Fatal("the AppImage checksum does not match the built asset")
 	}
-	if !strings.HasSuffix(info.SignatureURL, "/kurlo-9.9.9-linux-amd64.AppImage.minisig") {
+	if !strings.HasSuffix(info.SignatureURL, "/pirlo-9.9.9-linux-amd64.AppImage.minisig") {
 		t.Fatalf("expected the AppImage signature, got %q", info.SignatureURL)
 	}
 }
@@ -171,11 +171,11 @@ func TestGeneratedManifestPointsWindowsAtThePortableApp(t *testing.T) {
 	manifest := generateManifest(t, releaseDir, "--require-signature")
 
 	for _, arch := range []string{"amd64", "arm64"} {
-		info, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("windows", "", `C:\Users\u\Kurlo.exe`, "windows-"+arch))
+		info, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("windows", "", `C:\Users\u\Pirlo.exe`, "windows-"+arch))
 		if err != nil {
 			t.Fatalf("windows-%s found no update: %v", arch, err)
 		}
-		want := "kurlo-9.9.9-windows-" + arch + "-portable.exe"
+		want := "pirlo-9.9.9-windows-" + arch + "-portable.exe"
 		if info.AssetName != want || !strings.HasSuffix(info.DownloadURL, "/v9.9.9/"+want) {
 			t.Fatalf("windows-%s update = %q (%s), want %s", arch, info.AssetName, info.DownloadURL, want)
 		}
@@ -194,7 +194,7 @@ func TestGeneratedManifestIsRejectedWhenASignatureIsMissing(t *testing.T) {
 		filepath.Join(root, "scripts", "make-latest-json.py"),
 		"--release-dir", releaseDir,
 		"--tag", "v9.9.9",
-		"--repo", "stormhop/kurlo",
+		"--repo", "hairift/Pirlo",
 		"--platforms", "darwin-universal",
 		"--require-signature",
 	).CombinedOutput()
@@ -212,7 +212,7 @@ func TestGeneratedManifestIsRejectedWhenASignatureIsMissing(t *testing.T) {
 
 func TestGeneratedManifestFailsOnAMissingAsset(t *testing.T) {
 	releaseDir, _ := buildFakeRelease(t, true)
-	if err := os.Remove(filepath.Join(releaseDir, "kurlo-linux-amd64")); err != nil {
+	if err := os.Remove(filepath.Join(releaseDir, "pirlo-linux-amd64")); err != nil {
 		t.Fatalf("remove asset: %v", err)
 	}
 	root := repoRootForTest(t)
@@ -222,7 +222,7 @@ func TestGeneratedManifestFailsOnAMissingAsset(t *testing.T) {
 		filepath.Join(root, "scripts", "make-latest-json.py"),
 		"--release-dir", releaseDir,
 		"--tag", "v9.9.9",
-		"--repo", "stormhop/kurlo",
+		"--repo", "hairift/Pirlo",
 		"--platforms", "darwin-universal,windows-amd64,linux-amd64",
 	).CombinedOutput()
 

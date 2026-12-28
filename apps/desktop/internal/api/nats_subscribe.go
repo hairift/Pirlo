@@ -15,7 +15,7 @@ import (
 
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -350,7 +350,7 @@ func discoverNats(ctx context.Context, req model.HttpRequest) (model.NatsDiscove
 		var listed []model.NatsStream
 		defer func() {
 			if r := recover(); r != nil {
-				log.Printf("kurlo: listing NATS streams panicked: %v\n%s", r, debug.Stack())
+				log.Printf("pirlo: listing NATS streams panicked: %v\n%s", r, debug.Stack())
 				listed = []model.NatsStream{}
 			}
 			streams <- listed

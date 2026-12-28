@@ -276,7 +276,7 @@
     <div class="overview-blocked" role="alert">
       <div class="overview-blocked-copy">
         <strong>Editing is paused: {blockingDiagnostics.length} workspace {blockingDiagnostics.length === 1 ? 'file needs' : 'files need'} fixing</strong>
-        <p>Kurlo will not save or change anything in this workspace until {blockingDiagnostics.length === 1 ? 'it is' : 'they are'} fixed, so nothing on disk is overwritten.</p>
+        <p>Pirlo will not save or change anything in this workspace until {blockingDiagnostics.length === 1 ? 'it is' : 'they are'} fixed, so nothing on disk is overwritten.</p>
         <p class="overview-blocked-file"><code>{first.path}</code> — {first.message}</p>
       </div>
       <div class="overview-blocked-actions">
@@ -289,7 +289,7 @@
   {#if isEmpty}
     <div class="overview-first-run">
       <h2>Send your first request</h2>
-      <p>Open a new request and paste a URL or a whole cURL command — Kurlo fills in the method, headers and body. Or bring in what you already have.</p>
+      <p>Open a new request and paste a URL or a whole cURL command — Pirlo fills in the method, headers and body. Or bring in what you already have.</p>
       <div class="overview-first-run-actions">
         <button class="btn btn-primary" type="button" onclick={() => createNewRequest()} disabled={workspaceBlocked}>New request</button>
         <button class="btn btn-secondary" type="button" onclick={openImport} disabled={workspaceBlocked}>Import collection</button>
@@ -455,7 +455,7 @@
             disabled={workspaceBlocked}
           ></textarea>
           {#if readmeTooLarge}
-            <p class="overview-readme-hint error" role="alert">README is over 256 KB. Kurlo still saves it, but shows it read-only until it is shorter.</p>
+            <p class="overview-readme-hint error" role="alert">README is over 256 KB. Pirlo still saves it, but shows it read-only until it is shorter.</p>
           {:else}
             <p class="overview-readme-hint">Markdown. Saved as README.md in the workspace folder{storedInGit ? ', so your Git host shows it too' : ''}.</p>
           {/if}

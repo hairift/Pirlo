@@ -37,7 +37,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
   <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
   <link rel="sitemap" href={href('sitemap-index.xml')} />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Kurlo" />
+  <meta property="og:site_name" content="Pirlo" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   {canonical && <meta property="og:url" content={canonical} />}
@@ -64,19 +64,19 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
   <a class="k-skip" href="#main">Skip to content</a>
 
   <header class:list={['k-nav', { 'k-nav-solid': !overlay }]} data-nav data-overlay={overlay ? '' : undefined}>
-    <a class="k-brand" href={base} aria-label="Kurlo home">
+    <a class="k-brand" href={base} aria-label="Pirlo home">
       <img src={logo.src} alt="" width="30" height="30" />
-      <span>kurlo</span>
+      <span>pirlo</span>
     </a>
     <nav class="k-links" aria-label="Site">
       {links.map(link => <a href={link.href}>{link.label}</a>)}
       <a href={href('docs/')}>Docs</a>
     </nav>
-    <a class="k-star k-support" href={href('support/')} aria-label="Support Kurlo">
+    <a class="k-star k-support" href={href('support/')} aria-label="Support Pirlo">
       <svg class="k-support-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.8 4.5 6.6 4.5c2.3 0 3.9 1.3 5.4 3.2 1.5-1.9 3.1-3.2 5.4-3.2 3.8 0 5.7 4.1 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>
       <span class="k-star-word">Support</span>
     </a>
-    <a class="k-star" href={GITHUB_SOURCE} aria-label="Star Kurlo on GitHub">
+    <a class="k-star" href={GITHUB_SOURCE} aria-label="Star Pirlo on GitHub">
       <svg class="k-star-gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       <span class="k-star-word">Star</span>
       <svg class="k-star-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
@@ -92,7 +92,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
     <p class="k-foot-line">The bird always comes back.</p>
     <div class="k-foot-cols">
       <nav aria-label="Product">
-        <b>Kurlo</b>
+        <b>Pirlo</b>
         <a href={href('download/')}>Download</a>
         <a href={href('features/')}>Features</a>
         <a href={href('agent/')}>Agent mode</a>
@@ -119,12 +119,12 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
         <b>Source</b>
         <a href={GITHUB_SOURCE}>GitHub</a>
         <a href={`${GITHUB_SOURCE}/issues`}>Issues</a>
-        <a href="https://www.npmjs.com/package/@kurlo/cli">npm</a>
+        <a href="https://www.npmjs.com/package/@pirlo/cli">npm</a>
       </nav>
     </div>
     <div class="k-foot-legal">
-      <span>© 2026 Kurlo · MIT licensed · No account, no cloud, no telemetry</span>
-      <a class="k-foot-love" href="https://github.com/stormhop">Made with <svg class="k-heart" width="14" height="14" viewBox="0 0 24 24" aria-label="love" role="img"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.8 4.5 6.6 4.5c2.3 0 3.9 1.3 5.4 3.2 1.5-1.9 3.1-3.2 5.4-3.2 3.8 0 5.7 4.1 4.2 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg> by <b>stormhop</b></a>
+      <span>© 2026 Pirlo · MIT licensed · No account, no cloud, no telemetry</span>
+      <a class="k-foot-love" href="https://github.com/hairift">Made with <svg class="k-heart" width="14" height="14" viewBox="0 0 24 24" aria-label="love" role="img"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.8 4.5 6.6 4.5c2.3 0 3.9 1.3 5.4 3.2 1.5-1.9 3.1-3.2 5.4-3.2 3.8 0 5.7 4.1 4.2 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg> by <b>hairift</b></a>
     </div>
   </footer>
 
@@ -196,7 +196,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
         : (/linux/i.test(platform) || /Linux|X11/i.test(ua)) && !/Android/i.test(ua) ? 'linux'
         : '';
       if (os) {
-        document.documentElement.dataset.kurloOs = os;
+        document.documentElement.dataset.pirloOs = os;
         const names = { mac: 'Mac', windows: 'Windows', linux: 'Linux' };
         const kinds = { mac: 'Universal', windows: 'x64', linux: 'AppImage' };
         document.querySelectorAll('[data-os-download]').forEach(button => {
@@ -295,7 +295,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
       linux: '-linux-amd64.AppImage',
     };
     const KINDS: Record<string, string> = { mac: 'Universal', windows: 'x64', linux: 'AppImage' };
-    const os = document.documentElement.dataset.kurloOs ?? '';
+    const os = document.documentElement.dataset.pirloOs ?? '';
     const suffix = SUFFIXES[os];
     const buttons = document.querySelectorAll<HTMLAnchorElement>('[data-os-download]');
     if (buttons.length && suffix) {

@@ -72,7 +72,7 @@ func (a *App) WriteWorkspaceYAMLFile(path string, content string) WorkspaceOpenR
 	if err := writeTextFileAtomic(fullPath, []byte(content)); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: workspaceOpenStatus(root)}
 	}
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(requestStorePath(), root)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(requestStorePath(), root)
 	if err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: workspaceOpenStatus(root), Diagnostics: diagnostics}
 	}
@@ -162,7 +162,7 @@ func writeFileAtomicMode(path string, data []byte, mode os.FileMode) error {
 }
 
 func replaceFileAtomicMode(path string, data []byte, mode os.FileMode) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".kurlo-*.tmp")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".pirlo-*.tmp")
 	if err != nil {
 		return err
 	}

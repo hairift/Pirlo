@@ -15,7 +15,7 @@ static gboolean applyWindowIcon(gpointer icon) {
     return G_SOURCE_REMOVE;
 }
 
-int kurloSetWindowIcon(const void *data, size_t length) {
+int pirloSetWindowIcon(const void *data, size_t length) {
     GdkPixbufLoader *loader = gdk_pixbuf_loader_new();
     gdk_pixbuf_loader_set_size(loader, 128, 128);
     gboolean ok = gdk_pixbuf_loader_write(loader, data, length, NULL);

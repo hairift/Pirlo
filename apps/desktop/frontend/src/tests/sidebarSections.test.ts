@@ -29,9 +29,9 @@ describe('sidebar sections', () => {
   });
 
   it('opens every section when the saved value is broken', () => {
-    stored.set('kurlo.sidebar.collapsedSections.v1', '{');
+    stored.set('pirlo.sidebar.collapsedSections.v1', '{');
     expect(new SidebarSections().collapsed).toEqual([]);
-    stored.set('kurlo.sidebar.collapsedSections.v1', '["other","specs"]');
+    stored.set('pirlo.sidebar.collapsedSections.v1', '["other","specs"]');
     expect(new SidebarSections().collapsed).toEqual(['specs']);
   });
 });

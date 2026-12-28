@@ -2,7 +2,7 @@
 import AgentIcon from './AgentIcon.astro';
 
 const agents = [
-  { id: 'kurlo', name: 'Kurlo agent', note: 'Use OpenRouter, RouterAI, your own API key or a local model.', model: 'llama3.3 · Ollama', meter: 'Local model · free', pct: 100 },
+  { id: 'pirlo', name: 'Pirlo agent', note: 'Use OpenRouter, RouterAI, your own API key or a local model.', model: 'llama3.3 · Ollama', meter: 'Local model · free', pct: 100 },
   { id: 'claude', name: 'Claude Code', note: 'The CLI you already use, signed in with your Claude plan.', model: 'Opus 5.5 · High', meter: 'Claude plan · 5-hour window 82% left', pct: 82 },
   { id: 'codex', name: 'Codex', note: 'The CLI you already use, signed in with your ChatGPT plan.', model: 'Codex · High', meter: 'Codex plan · 5-hour window 70% left', pct: 70 },
 ];
@@ -13,7 +13,7 @@ const agents = [
     <p class="k-a3-pick-label">Pick who answers</p>
     {agents.map((agent, i) => (
       <button type="button" role="radio" class={i === 1 ? 'on' : ''} aria-checked={i === 1 ? 'true' : 'false'} data-agent={agent.id} data-model={agent.model} data-meter={agent.meter} data-pct={agent.pct} data-name={agent.name}>
-        <span class={`k-a3-glyph g-${agent.id}`} aria-hidden="true"><AgentIcon id={agent.id as 'kurlo' | 'claude' | 'codex'} /></span>
+        <span class={`k-a3-glyph g-${agent.id}`} aria-hidden="true"><AgentIcon id={agent.id as 'pirlo' | 'claude' | 'codex'} /></span>
         <span class="k-a3-pick-copy"><b>{agent.name}</b><small>{agent.note}</small></span>
       </button>
     ))}
@@ -21,7 +21,7 @@ const agents = [
   </div>
 
   <div class="k-a3-win" aria-label="Example Agent mode chat">
-    <div class="k-app-bar"><i></i><i></i><i></i><span>Kurlo — Agent</span></div>
+    <div class="k-app-bar"><i></i><i></i><i></i><span>Pirlo — Agent</span></div>
     <div class="k-a3-chathead">
       <b>Why does Cancel order fail?</b>
       <span class="k-a3-who"><span class="k-a3-glyph g-claude" data-a3-glyph aria-hidden="true"><AgentIcon id="claude" /></span><span data-a3-model>Claude Code · Opus 5.5 · High</span></span>

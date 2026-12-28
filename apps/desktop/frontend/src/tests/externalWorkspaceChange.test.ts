@@ -48,7 +48,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('files changed outside Kurlo', () => {
+describe('files changed outside Pirlo', () => {
   it.each([true, false])('load at once and leave an unsaved draft usable (autosave %s)', async autosave => {
     vm.autosave = autosave;
     const draftId = await openDraft('https://draft.example.test');
@@ -103,7 +103,7 @@ describe('files changed outside Kurlo', () => {
 
   it('let a draft be discarded while workspace files need fixing', async () => {
     const draftId = await openDraft('https://draft.example.test');
-    vm.workspaceDiagnostics = [{ scope: 'store', path: 'kurlo.yml', message: 'invalid', blocking: true }] as typeof vm.workspaceDiagnostics;
+    vm.workspaceDiagnostics = [{ scope: 'store', path: 'pirlo.yml', message: 'invalid', blocking: true }] as typeof vm.workspaceDiagnostics;
     vi.spyOn(vm, 'openConfirmDialog').mockResolvedValue(true);
     await vm.closeRequestTab(draftId);
     expect(vm.requestsById.has(draftId)).toBe(false);

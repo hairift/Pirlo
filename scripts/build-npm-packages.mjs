@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const goModule = 'github.com/stormhop/kurlo/apps/desktop/internal/api';
+const goModule = 'github.com/hairift/Pirlo/apps/desktop/internal/api';
 
 const targets = [
   { goos: 'darwin', goarch: 'arm64', os: 'darwin', cpu: 'arm64' },
@@ -37,9 +37,9 @@ const license = join(root, 'LICENSE');
 rmSync(out, { recursive: true, force: true });
 
 for (const target of only) {
-  const name = `@kurlo/${target.os}-${target.cpu}`;
+  const name = `@pirlo/${target.os}-${target.cpu}`;
   const dir = join(out, name);
-  const exe = target.os === 'win32' ? 'kurlo.exe' : 'kurlo';
+  const exe = target.os === 'win32' ? 'pirlo.exe' : 'pirlo';
   mkdirSync(join(dir, 'bin'), { recursive: true });
 
   execFileSync('go', [
@@ -47,7 +47,7 @@ for (const target of only) {
     '-trimpath',
     '-ldflags', `-s -w -X ${goModule}.appVersion=${version}`,
     '-o', join(dir, 'bin', exe),
-    './cmd/kurlo',
+    './cmd/pirlo',
   ], {
     cwd: join(root, 'apps/desktop'),
     stdio: 'inherit',
@@ -58,7 +58,7 @@ for (const target of only) {
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify({
     name,
     version,
-    description: `The ${target.os} ${target.cpu} binary for @kurlo/cli.`,
+    description: `The ${target.os} ${target.cpu} binary for @pirlo/cli.`,
     homepage: template.homepage,
     repository: { ...template.repository, directory: 'npm/cli' },
     license: template.license,
@@ -68,17 +68,17 @@ for (const target of only) {
     preferUnplugged: true,
     publishConfig: template.publishConfig,
   }, null, 2)}\n`);
-  writeFileSync(join(dir, 'README.md'), `# ${name}\n\nThe ${target.os} ${target.cpu} binary of [@kurlo/cli](https://www.npmjs.com/package/@kurlo/cli). Install \`@kurlo/cli\` instead; npm picks this package for you.\n`);
+  writeFileSync(join(dir, 'README.md'), `# ${name}\n\nThe ${target.os} ${target.cpu} binary of [@pirlo/cli](https://www.npmjs.com/package/@pirlo/cli). Install \`@pirlo/cli\` instead; npm picks this package for you.\n`);
   copyFileSync(license, join(dir, 'LICENSE'));
 }
 
-const main = join(out, '@kurlo', 'cli');
+const main = join(out, '@pirlo', 'cli');
 cpSync(join(root, 'npm/cli'), main, { recursive: true });
 copyFileSync(license, join(main, 'LICENSE'));
 writeFileSync(join(main, 'package.json'), `${JSON.stringify({
   ...template,
   version,
-  optionalDependencies: Object.fromEntries(targets.map(t => [`@kurlo/${t.os}-${t.cpu}`, version])),
+  optionalDependencies: Object.fromEntries(targets.map(t => [`@pirlo/${t.os}-${t.cpu}`, version])),
 }, null, 2)}\n`);
 
 console.log(`npm packages for ${version} written to ${out}`);

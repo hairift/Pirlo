@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/perftrack"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/perftrack"
 )
 
 type perfRawProcess struct {
@@ -81,7 +81,7 @@ func (p *performanceMonitor) sample() model.PerformanceSample {
 		if process.pid == mainPID {
 			selfFound = true
 			row.Kind = "main"
-			row.Name = "Kurlo (main)"
+			row.Name = "Pirlo (main)"
 			row.Role = "Application"
 		} else if perfWebview(process.name) {
 			row.Kind = "webview"

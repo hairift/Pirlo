@@ -11,8 +11,8 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/loadtest"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/loadtest"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func (s *mcpServer) toolListLoadTests(_ context.Context, arguments json.RawMessage) (any, error) {
@@ -174,7 +174,7 @@ func (s *mcpServer) toolStartLoadTest(ctx context.Context, arguments json.RawMes
 			return nil, err
 		}
 		if env.Protected {
-			return nil, fmt.Errorf("environment %q is protected; run this test in Kurlo", env.Name)
+			return nil, fmt.Errorf("environment %q is protected; run this test in Pirlo", env.Name)
 		}
 		payload.Environment = &env
 		payload.LoadTest.Settings.Environment = env.Name

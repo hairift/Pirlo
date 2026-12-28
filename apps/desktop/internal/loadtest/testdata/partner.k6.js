@@ -100,7 +100,7 @@ function header(res, name) {
 
 export function setup() {
   const tokens = [];
-  const token0 = http.post("https://id.partner.test/token", { grant_type: "client_credentials", scope: "sync" }, { headers: { Authorization: 'Basic ' + encoding.b64encode(t("kurlo:{{clientSecret}}")) } });
+  const token0 = http.post("https://id.partner.test/token", { grant_type: "client_credentials", scope: "sync" }, { headers: { Authorization: 'Basic ' + encoding.b64encode(t("pirlo:{{clientSecret}}")) } });
   check(token0, { 'token received': (r) => r.status === 200 });
   tokens.push(token0.json('access_token'));
   return { tokens };

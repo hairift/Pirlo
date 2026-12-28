@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 func TestSecretProviderStateSurvivesAFailedRead(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 func TestRequestFileYAMLRoundTripSurvivesFullStoreSave(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()
@@ -174,7 +174,7 @@ func TestRequestFileYAMLFormatOnlySaveDoesNotRewriteCanonicalFile(t *testing.T) 
 func TestRequestFileYAMLPreservesMissingLocalSecretReference(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	localStore, _, err := loadLocalRequestStore(requestStorePath())
@@ -182,7 +182,7 @@ func TestRequestFileYAMLPreservesMissingLocalSecretReference(t *testing.T) {
 		t.Fatal(err)
 	}
 	localStore["secrets"] = map[string]string{}
-	if err := saveLocalKurloStore(requestStorePath(), localStore); err != nil {
+	if err := saveLocalPirloStore(requestStorePath(), localStore); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()
@@ -194,7 +194,7 @@ func TestRequestFileYAMLPreservesMissingLocalSecretReference(t *testing.T) {
 	if !file.Ok {
 		t.Fatal(file.Error)
 	}
-	secretRef := "{{kurloSecret:request.req-main.auth.bearerToken}}"
+	secretRef := "{{pirloSecret:request.req-main.auth.bearerToken}}"
 	if !strings.Contains(file.Content, secretRef) || strings.Contains(file.Content, "token-a") {
 		t.Fatalf("request YAML did not preserve the missing secret reference safely: %s", file.Content)
 	}
@@ -230,7 +230,7 @@ func TestRequestFileYAMLPreservesMissingLocalSecretReference(t *testing.T) {
 func TestRequestFileYAMLDoesNotWriteWhenLocalStoreIsUnreadable(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()
@@ -267,7 +267,7 @@ func TestRequestFileYAMLDoesNotWriteWhenLocalStoreIsUnreadable(t *testing.T) {
 func TestRequestFileYAMLConflictAndInvalidContentDoNotOverwrite(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()
@@ -333,7 +333,7 @@ func TestRequestFileYAMLConflictAndInvalidContentDoNotOverwrite(t *testing.T) {
 func TestRequestFileYAMLRoundTripsLegacyNestedRequestPath(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()
@@ -376,7 +376,7 @@ func TestRequestFileYAMLRoundTripsLegacyNestedRequestPath(t *testing.T) {
 func TestRequestFileYAMLReturnsExamplesAndRejectsProtectedChanges(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	store, err := decodeJSONMap(kurloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, ""))
+	store, err := decodeJSONMap(pirloSaveFlowPayload("https://saved.example.test", "token-a", []string{"req-main"}, ""))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -394,7 +394,7 @@ func TestRequestFileYAMLReturnsExamplesAndRejectsProtectedChanges(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(requestStorePath(), root, string(payload)); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, string(payload)); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()
@@ -425,7 +425,7 @@ func TestRequestFileYAMLReturnsExamplesAndRejectsProtectedChanges(t *testing.T) 
 	}{
 		{name: "request id", content: strings.Replace(file.Content, "id: req-main", "id: req-other", 1), errorContains: `request field "id" is managed`},
 		{name: "boolean field", content: strings.Replace(file.Content, "request:\n", "request:\n    isPinned: \"false\"\n", 1), errorContains: "request.isPinned: Use true or false"},
-		{name: "new secret literal", content: strings.Replace(file.Content, "{{kurloSecret:request.req-main.auth.bearerToken}}", "literal-secret", 1), errorContains: "edit new secret values in Auth or Vars"},
+		{name: "new secret literal", content: strings.Replace(file.Content, "{{pirloSecret:request.req-main.auth.bearerToken}}", "literal-secret", 1), errorContains: "edit new secret values in Auth or Vars"},
 		{name: "draft request", content: strings.Replace(file.Content, "request:\n", "request:\n    isDraft: true\n", 1), errorContains: "draft requests cannot be saved"},
 		{name: "file examples", content: strings.Replace(file.Content, "request:\n", "request:\n    examples: []\n", 1), errorContains: "request examples are stored separately"},
 		{name: "yaml alias", content: strings.Replace(file.Content, "request:\n", "request: &request\n", 1), errorContains: "YAML aliases and anchors are not supported"},
@@ -462,7 +462,7 @@ func TestRequestFileYAMLReturnsExamplesAndRejectsProtectedChanges(t *testing.T) 
 func TestRequestFileYAMLProtectsStructureAndSupportsSparseRequests(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	pathHint := "workspaces/Main/collections/Core/requests/Main-request.yml"
@@ -531,7 +531,7 @@ func TestRequestFileYAMLProtectsStructureAndSupportsSparseRequests(t *testing.T)
 func TestRequestFileYAMLInlineStructuralErrorReturnsLine(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	pathHint := "workspaces/Main/collections/Core/requests/Main-request.yml"
@@ -558,7 +558,7 @@ func TestRequestFileYAMLInlineStructuralErrorReturnsLine(t *testing.T) {
 func TestRequestFileYAMLReadRejectsNegativeOrder(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	pathHint := "workspaces/Main/collections/Core/requests/Main-request.yml"
@@ -584,7 +584,7 @@ func TestRequestFileYAMLReadRejectsNegativeOrder(t *testing.T) {
 func TestRequestFileYAMLAllowsSparseStructureAndURLProtocolChanges(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	pathHint := "workspaces/Main/collections/Core/requests/Main-request.yml"
@@ -694,7 +694,7 @@ func TestRequestFileYAMLAllowsSparseStructureAndURLProtocolChanges(t *testing.T)
 func TestRequestFileYAMLLargeCompactContentRoundTrip(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), root, kurloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), root, pirloSaveFlowPayload("https://saved.example.test", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	pathHint := "workspaces/Main/collections/Core/requests/Main-request.yml"

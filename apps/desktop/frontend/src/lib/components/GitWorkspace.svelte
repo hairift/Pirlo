@@ -9,7 +9,7 @@
   import { tabListKeyboard, trapFocus } from '../a11y';
   import { gitDiffRows } from '../gitDiffRows';
   import GitDiffView from './GitDiffView.svelte';
-  import { kurloChangedFiles, otherChangedFileCount } from '../gitFiles';
+  import { pirloChangedFiles, otherChangedFileCount } from '../gitFiles';
   import GitIcon from './GitIcon.svelte';
   import { gitPullRequestUrl } from '../backend';
   import { openExternalURL } from '../externalLinks';
@@ -176,7 +176,7 @@
   let visibleYamlDiagnostics = $derived(workspaceDiagnostics.slice(0, yamlVisibleCount));
   let yamlHiddenCount = $derived(Math.max(0, yamlDiagnosticTotal - yamlVisibleCount));
   let yamlNextPage = $derived(Math.min(YAML_PAGE_SIZE, yamlHiddenCount));
-  let changedFiles = $derived(kurloChangedFiles(status));
+  let changedFiles = $derived(pirloChangedFiles(status));
   let changeCount = $derived(changedFiles.length);
   let otherChangeCount = $derived(otherChangedFileCount(status));
   let conflictedFiles = $derived((status.files ?? []).filter(file => file.status === 'conflicted'));
@@ -207,27 +207,27 @@
     try {
       const result = await gitPullRequestUrl();
       if (result.url) openExternalURL(result.url);
-      else pullRequestError = result.error || 'Kurlo could not build a pull request link.';
+      else pullRequestError = result.error || 'Pirlo could not build a pull request link.';
     } finally {
       pullRequestBusy = false;
     }
   }
 
   let showRepositorySetup = $derived(!status.isRepo || (!status.upstream && remoteCount === 0));
-  let storagePath = $derived(status.isRepo ? status.root : (status.workspaceRoot || 'Kurlo local app storage'));
+  let storagePath = $derived(status.isRepo ? status.root : (status.workspaceRoot || 'Pirlo local app storage'));
   let workspaceMissing = $derived(!status.isRepo && Boolean(status.missingRoot));
   let isAppStoragePath = $derived(!status.isRepo && (
     !status.workspaceRoot ||
-    /[\\/](Application Support|AppData[\\/](Roaming|Local)|\.config)[\\/]Kurlo([\\/]|$)/i.test(status.workspaceRoot)
+    /[\\/](Application Support|AppData[\\/](Roaming|Local)|\.config)[\\/]Pirlo([\\/]|$)/i.test(status.workspaceRoot)
   ));
   let gitUnavailable = $derived(Boolean(status.gitMissing));
   let localEyebrow = $derived(gitUnavailable ? 'Git unavailable' : (workspaceMissing ? 'Folder missing' : (isAppStoragePath ? 'App storage · default location' : 'Folder workspace')));
   let localDescription = $derived(gitUnavailable
-    ? 'Kurlo cannot run Git on this machine, so it cannot tell whether this folder is a repository. The workspace still works without Git; install Git and restart Kurlo to use branches, commits and remotes.'
+    ? 'Pirlo cannot run Git on this machine, so it cannot tell whether this folder is a repository. The workspace still works without Git; install Git and restart Pirlo to use branches, commits and remotes.'
     : (workspaceMissing
-      ? 'Kurlo cannot find this workspace folder. Choose another folder, open an existing repository, or clone it again.'
+      ? 'Pirlo cannot find this workspace folder. Choose another folder, open an existing repository, or clone it again.'
       : (isAppStoragePath
-        ? "Workspace lives inside Kurlo's default app data. Create a folder workspace in a location you control for backup, sharing and Git."
+        ? "Workspace lives inside Pirlo's default app data. Create a folder workspace in a location you control for backup, sharing and Git."
         : 'Workspace stored in your folder. Create another folder workspace or initialize Git here to track changes and sync with a remote.')));
   let localDividerLabel = $derived(gitUnavailable ? 'needs Git' : (workspaceMissing ? 'recover workspace' : (isAppStoragePath ? 'or start from a Git repository' : 'other options')));
   let localBranches = $derived(branches.localBranches ?? []);
@@ -975,7 +975,7 @@
               <div class="git-more-sep"></div>
               <button class="menu-item git-more-item" type="button" onclick={() => runAndCloseMore(onStash)} disabled={!canStash} role="menuitem">
                 <GitIcon name="archive" />
-                Stash Kurlo changes
+                Stash Pirlo changes
               </button>
               <button class="menu-item git-more-item" type="button" onclick={() => runAndCloseMore(() => onPopStash())} disabled={!canPopStash} role="menuitem">
                 <GitIcon name="download" />
@@ -1102,7 +1102,7 @@
       <div class="git-conflict-card">
         <div class="git-provider-copy">
           <span>{operationTitle() || 'Conflicts'}</span>
-          <strong>{conflictedFiles.length ? `${conflictedFiles.length} conflicted Kurlo file${conflictedFiles.length === 1 ? '' : 's'}` : 'All conflicts are staged'}</strong>
+          <strong>{conflictedFiles.length ? `${conflictedFiles.length} conflicted Pirlo file${conflictedFiles.length === 1 ? '' : 's'}` : 'All conflicts are staged'}</strong>
           <small>{conflictedFiles.length ? 'Select a conflicted file, choose ours/theirs, or edit the conflict content manually.' : 'Continue the Git operation to finish.'}</small>
         </div>
         <div class="git-provider-actions">
@@ -1186,8 +1186,8 @@
           {#if workspaceMissing}
             <button class="option-card git-local-option" class:loading={isBusy('use-app-storage')} type="button" onclick={onUseAppStorage} disabled={loading} aria-busy={isBusy('use-app-storage')}>
               <GitIcon name="folder-open" busy={isBusy('use-app-storage')} />
-              <strong>Use Kurlo's app storage</strong>
-              <small>Switch back to the workspaces Kurlo keeps in its own data folder</small>
+              <strong>Use Pirlo's app storage</strong>
+              <small>Switch back to the workspaces Pirlo keeps in its own data folder</small>
             </button>
           {/if}
           <button class="option-card git-local-option" class:loading={isBusy('open')} type="button" onclick={onOpen} disabled={loading} aria-busy={isBusy('open')}>
@@ -1325,7 +1325,7 @@
           {/if}
           {#if !changeCount}
             <EmptyState title="No changed files" className="git-empty" />
-            {#if otherChangeCount}<p class="git-other-changes">{otherChangeCount} other {otherChangeCount === 1 ? 'change' : 'changes'} in this repository {otherChangeCount === 1 ? "isn't a Kurlo file" : "aren't Kurlo files"}. Commit {otherChangeCount === 1 ? 'it' : 'them'} with your usual Git tool.</p>{/if}
+            {#if otherChangeCount}<p class="git-other-changes">{otherChangeCount} other {otherChangeCount === 1 ? 'change' : 'changes'} in this repository {otherChangeCount === 1 ? "isn't a Pirlo file" : "aren't Pirlo files"}. Commit {otherChangeCount === 1 ? 'it' : 'them'} with your usual Git tool.</p>{/if}
           {:else}
             <VirtualList rows={fileRows} rowHeight={FILE_ROW_HEIGHT} className="git-file-list virtual" role="list" growLimit={600}>
               {#snippet row({ file })}
@@ -1351,7 +1351,7 @@
                 </div>
               {/snippet}
             </VirtualList>
-            {#if otherChangeCount}<p class="git-other-changes">{otherChangeCount} other {otherChangeCount === 1 ? 'change' : 'changes'} in this repository {otherChangeCount === 1 ? "isn't a Kurlo file" : "aren't Kurlo files"}. Commit {otherChangeCount === 1 ? 'it' : 'them'} with your usual Git tool.</p>{/if}
+            {#if otherChangeCount}<p class="git-other-changes">{otherChangeCount} other {otherChangeCount === 1 ? 'change' : 'changes'} in this repository {otherChangeCount === 1 ? "isn't a Pirlo file" : "aren't Pirlo files"}. Commit {otherChangeCount === 1 ? 'it' : 'them'} with your usual Git tool.</p>{/if}
           {/if}
         {/if}
       </div>
@@ -1469,7 +1469,7 @@
               <p>What Git printed for the last command</p>
             {:else}
               <h2 id="git-review-title">Resolve conflict{selectedPath ? ` · ${pathName(selectedPath)}` : ''}</h2>
-              <p>{selectedPath ? (pathFolder(selectedPath) || selectedPath) : 'Choose a conflicted Kurlo file'}</p>
+              <p>{selectedPath ? (pathFolder(selectedPath) || selectedPath) : 'Choose a conflicted Pirlo file'}</p>
             {/if}
           </div>
           <button type="button" class="btn btn-ghost btn-icon dialog-close" onclick={closeExpandedPanel} aria-label={expandedPanel === 'output' ? 'Close Git output' : 'Close review'}><AddCloseIcon /></button>

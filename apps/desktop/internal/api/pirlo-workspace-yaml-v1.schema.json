@@ -1,0 +1,1074 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/hairift/Pirlo/main/schemas/pirlo-workspace-yaml-v1.schema.json",
+  "title": "Pirlo Workspace YAML v1",
+  "description": "Public contract for Pirlo workspace YAML files stored with path layout yaml-filesystem-names.v1.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/definitions/rootFile" },
+    { "$ref": "#/definitions/workspaceFile" },
+    { "$ref": "#/definitions/collectionFile" },
+    { "$ref": "#/definitions/requestFile" },
+    { "$ref": "#/definitions/environmentFile" },
+    { "$ref": "#/definitions/exampleFile" },
+    { "$ref": "#/definitions/loadTestFile" }
+  ],
+  "definitions": {
+    "mqttPublishProperties": {
+      "type": "object",
+      "properties": {
+        "contentType": { "type": "string" },
+        "responseTopic": { "type": "string" },
+        "correlationData": { "type": "string" },
+        "messageExpiryInterval": { "type": "string" },
+        "topicAlias": { "type": "string" },
+        "payloadFormatIndicator": { "type": "boolean" },
+        "userProperties": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } }
+      }
+    },
+    "fileVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "filesystemName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "description": "Stable Git path segment. It must not contain slashes."
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kvRow": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "oneOf": [
+            { "type": "integer" },
+            { "type": "string" }
+          ]
+        },
+        "enabled": { "type": "boolean", "default": true },
+        "key": { "type": "string" },
+        "value": {
+          "type": "string",
+          "description": "May be a pirlo secret placeholder such as {{pirloSecret:request:req-main:auth:bearerToken}}."
+        },
+        "description": { "type": "string", "default": "" },
+        "isFile": { "type": "boolean" },
+        "fileName": { "type": "string" },
+        "contentType": { "type": "string" },
+        "secret": { "type": "boolean" },
+        "secretRef": { "$ref": "#/definitions/secretRef" }
+      }
+    },
+    "secretRef": {
+      "type": "object",
+      "description": "Links an environment variable to a secret provider. The value is fetched when a request is sent and is never written to YAML.",
+      "additionalProperties": false,
+      "required": ["provider", "path"],
+      "properties": {
+        "provider": { "type": "string", "description": "The id of an entry in secretProviders of workspace.yml." },
+        "path": { "type": "string", "description": "Where the secret lives: secret/data/app for Vault, op://Vault/Item for 1Password, a secret name or ARN for AWS, a variable name for env." },
+        "field": { "type": "string", "description": "A key inside the secret. Leave it out when the secret holds one value." },
+        "version": { "type": "string", "description": "A secret version. Leave it out for the latest one." }
+      }
+    },
+    "secretSource": {
+      "type": "object",
+      "description": "Imports every key of one secret as an environment variable. Values are fetched when a request is sent and are never written to YAML.",
+      "additionalProperties": false,
+      "required": ["provider", "path"],
+      "properties": {
+        "provider": { "type": "string", "description": "The id of an entry in secretProviders of workspace.yml." },
+        "path": { "type": "string", "description": "A secret with several keys: a Vault KV secret, a 1Password item, or a JSON secret in AWS." },
+        "version": { "type": "string", "description": "A secret version. Leave it out for the latest one." },
+        "prefix": { "type": "string", "description": "Text added before each key to form the variable name." },
+        "keys": { "type": "array", "items": { "type": "string" }, "description": "Only these keys become variables. Leave it out to import every key." }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["inherit", "none", "bearer", "basic", "apikey", "jwt", "oauth1", "oauth2", "aws", "digest", "ntlm", "nkey", "natscreds", "clientcert"]
+        },
+        "bearerToken": { "type": "string" },
+        "basicUser": { "type": "string" },
+        "basicPass": { "type": "string" },
+        "apiKeyName": { "type": "string" },
+        "apiKeyValue": { "type": "string" },
+        "apiKeyIn": { "type": "string", "enum": ["header", "query"] },
+        "oauth2ProfileId": { "type": "string", "description": "Id of an entry in oauth2Profiles of workspace.yml. The other oauth2 fields are then taken from that profile." },
+        "oauth2GrantType": { "type": "string", "enum": ["client_credentials", "authorization_code", "password", "device_code"] },
+        "oauth2AuthURL": { "type": "string" },
+        "oauth2TokenURL": { "type": "string" },
+        "oauth2ClientID": { "type": "string" },
+        "oauth2DeviceAuthURL": { "type": "string" },
+        "oauth2Audience": { "type": "string" },
+        "oauth2Username": { "type": "string" },
+        "oauth2Password": { "type": "string" },
+        "oauth2ClientAuth": { "type": "string", "enum": ["body", "basic", "client_secret_jwt", "private_key_jwt"] },
+        "oauth2AssertionAlgorithm": { "type": "string" },
+        "oauth2AssertionPrivateKey": { "type": "string" },
+        "oauth2AssertionKeyID": { "type": "string" },
+        "oauth2AssertionAudience": { "type": "string" },
+        "oauth2Secret": { "type": "string" },
+        "oauth2Scope": { "type": "string" },
+        "oauth2Token": { "type": "string" },
+        "oauth2RefreshToken": { "type": "string" },
+        "oauth2TokenExpiry": { "type": "number", "minimum": 0 },
+        "oauth2UsePKCE": { "type": "boolean" },
+        "awsAccessKey": { "type": "string" },
+        "awsSessionToken": { "type": "string" },
+        "awsSecretKey": { "type": "string" },
+        "awsRegion": { "type": "string" },
+        "awsService": { "type": "string" },
+        "oauth1ConsumerKey": { "type": "string" },
+        "oauth1ConsumerSecret": { "type": "string" },
+        "oauth1Token": { "type": "string" },
+        "oauth1TokenSecret": { "type": "string" },
+        "oauth1SignatureMethod": { "type": "string", "enum": ["HMAC-SHA1", "HMAC-SHA256", "HMAC-SHA512", "RSA-SHA1", "RSA-SHA256", "RSA-SHA512", "PLAINTEXT"] },
+        "oauth1PrivateKey": { "type": "string" },
+        "oauth1Realm": { "type": "string" },
+        "oauth1Callback": { "type": "string" },
+        "oauth1Verifier": { "type": "string" },
+        "oauth1Timestamp": { "type": "string" },
+        "oauth1Nonce": { "type": "string" },
+        "oauth1Version": { "type": "string" },
+        "oauth1AddTo": { "type": "string", "enum": ["header", "query", "body"] },
+        "oauth1IncludeBodyHash": { "type": "boolean" },
+        "oauth1AddEmptyParams": { "type": "boolean" },
+        "jwtAlgorithm": { "type": "string", "enum": ["HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512"] },
+        "jwtSecret": { "type": "string" },
+        "jwtSecretBase64": { "type": "boolean" },
+        "jwtPrivateKey": { "type": "string" },
+        "natsSeed": { "type": "string", "description": "NKey user seed for NATS." },
+        "natsCredentials": { "type": "string", "description": "Path to a NATS .creds file, or a variable with its contents." },
+        "jwtPayload": { "type": "string" },
+        "jwtHeaders": { "type": "string" },
+        "jwtExpiresIn": { "type": "string" },
+        "jwtAddTo": { "type": "string", "enum": ["header", "query"] },
+        "jwtHeaderPrefix": { "type": "string" },
+        "jwtQueryParam": { "type": "string" }
+      }
+    },
+    "requestSettings": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "httpVersion": { "type": "string", "enum": ["auto", "1.1", "2"] },
+        "enableSSLVerification": { "type": "boolean" },
+        "followRedirects": { "type": "boolean" },
+        "followOriginalMethod": { "type": "boolean" },
+        "followAuthorizationHeader": { "type": "boolean" },
+        "removeRefererHeader": { "type": "boolean" },
+        "encodeUrlAutomatically": { "type": "boolean" },
+        "disableCookieJar": { "type": "boolean" },
+        "maxRedirects": { "type": "integer", "minimum": 0 },
+        "timeoutMs": { "type": "integer", "minimum": 0 },
+        "scriptTimeoutMs": { "type": "integer", "minimum": 0 },
+        "allowSendRequest": { "type": "boolean" },
+        "wsKeepAliveIntervalMs": { "type": "integer", "minimum": 0 },
+        "sseDisableReconnect": { "type": "boolean" },
+        "sseReconnectIntervalMs": { "type": "integer", "minimum": 0 },
+        "compressRequestBody": { "type": "boolean", "description": "Send the body compressed with gzip." },
+        "hostOverrides": { "type": "string", "description": "Addresses to connect to instead of DNS, such as api.example.com=10.0.0.5, separated by commas." },
+        "proxyUrl": { "type": "string" },
+        "clientCertPath": { "type": "string" },
+        "clientKeyPath": { "type": "string" },
+        "clientKeyPassword": { "type": "string" },
+        "schemaRegistryUrl": { "type": "string" },
+        "schemaRegistryAuth": { "type": "string", "enum": ["none", "basic", "bearer"] },
+        "schemaRegistryUser": { "type": "string" },
+        "schemaRegistryPassword": { "type": "string" },
+        "browserEmulation": { "type": "boolean" },
+        "browserOrigin": { "type": "string" },
+        "browserWithCredentials": { "type": "boolean" },
+        "browserEnforceCORS": { "type": "boolean" },
+        "browserEnforceCSP": { "type": "boolean" },
+        "browserCSP": { "type": "string" },
+        "wsHandshakeTimeoutMs": { "type": "integer", "minimum": 0 },
+        "wsReconnectAttempts": { "type": "integer", "minimum": 0 },
+        "wsReconnectIntervalMs": { "type": "integer", "minimum": 0 },
+        "wsMaxMessageSizeMb": { "type": "integer", "minimum": 1 },
+        "sioClientVersion": { "type": "string", "enum": ["v2", "v3"] },
+        "sioPath": { "type": "string" },
+        "sioNamespace": { "type": "string" },
+        "grpcUseTls": { "type": "boolean" },
+        "grpcUseReflection": { "type": "boolean" },
+        "grpcServerName": { "type": "string" },
+        "grpcIncludeDefaultValues": { "type": "boolean" },
+        "grpcMaxResponseMessageSizeMb": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sioArg": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "content": { "type": "string" },
+        "bodyType": { "type": "string", "enum": ["text", "json", "html", "xml", "binary"] },
+        "encoding": { "type": "string", "enum": ["base64", "hex"] }
+      }
+    },
+    "savedMessage": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string", "description": "Name shown in the Saved menu." },
+        "content": { "type": "string", "description": "WebSocket message text." },
+        "bodyType": { "type": "string", "enum": ["text", "json", "html", "xml", "binary"], "description": "WebSocket message type. Defaults to text." },
+        "event": { "type": "string", "description": "Socket.IO event name." },
+        "args": {
+          "type": "array",
+          "description": "Socket.IO event arguments.",
+          "items": { "$ref": "#/definitions/sioArg" }
+        },
+        "ack": { "type": "boolean", "description": "Socket.IO: wait for an acknowledgement." }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "filesystemName": { "$ref": "#/definitions/filesystemName" },
+        "description": { "type": "string" },
+        "apiSpecs": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "API specs of this workspace, read only. A collection links to one with openapi.spec.",
+          "properties": {
+            "sources": { "type": "array", "items": { "$ref": "#/definitions/apiSpecSource" } },
+            "specs": { "type": "array", "items": { "$ref": "#/definitions/apiSpec" } }
+          }
+        },
+        "oauth2Profiles": {
+          "type": "array",
+          "description": "Named OAuth 2.0 settings that requests, folders and collections select with auth.oauth2ProfileId.",
+          "items": { "$ref": "#/definitions/oauth2Profile" }
+        }
+      }
+    },
+    "oauth2Profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "OAuth 2.0 settings without tokens: Pirlo keeps the tokens on each device, one for every environment.",
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "auth": { "$ref": "#/definitions/auth" }
+      }
+    },
+    "apiSpecSource": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "Where specs come from: OpenAPI, .proto and AsyncAPI. Set one of git, url or file.",
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "git": { "type": "string", "description": "Repository address as git understands it: ssh://, git@host:path, https:// or a local path. Pirlo only fetches from it." },
+        "url": { "type": "string", "description": "URL of a single spec. May use {{variables}}." },
+        "file": { "type": "string", "description": "Path of a single spec. A relative path is read from the workspace folder. May use {{variables}}." },
+        "follow": { "type": "string", "enum": ["version", "tag", "branch"], "description": "version: versions come from info.version in the spec's history on the branch, or from the commits that changed a .proto file and its imports. tag: git tags. branch: the newest commit." },
+        "branch": { "type": "string", "description": "Branch read in version and branch modes. Default: the repository's default branch." },
+        "headers": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } },
+        "skipTlsVerification": { "type": "boolean" },
+        "ignore": { "type": "array", "items": { "type": "string" }, "description": "For git: spec files inside the repository that Add specs lists as ignored, such as templates." },
+        "protoPaths": { "type": "array", "items": { "type": "string" }, "description": "Folders to search for the imports of .proto files, relative to the repository or, for a file, to the workspace folder. Needed only when Pirlo cannot find an import by itself." }
+      }
+    },
+    "apiSpec": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "source"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["openapi", "proto", "asyncapi"], "description": "Default: openapi." },
+        "source": { "type": "string", "description": "Id of the source in apiSpecs.sources." },
+        "path": { "type": "string", "description": "Path of the spec file inside a git source." },
+        "version": { "type": "string", "description": "Pinned version: an info.version value, a commit for a .proto file, or a tag in tag mode. Empty follows the newest." }
+      }
+    },
+    "secretProvider": {
+      "type": "object",
+      "description": "A connection to a secret store. It holds no credentials: tokens come from the environment or are saved on each device.",
+      "additionalProperties": true,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+        "type": { "type": "string", "enum": ["vault", "1password", "aws-secrets-manager", "aws-ssm", "gcp-secret-manager", "azure-key-vault", "bitwarden", "doppler", "infisical", "command", "env", "keepassxc", "passwork"] },
+        "name": { "type": "string" },
+        "address": { "type": "string", "description": "Vault server URL, Azure Key Vault URL, Passwork HTTPS server URL, or a self-hosted Bitwarden, Doppler or Infisical server." },
+        "namespace": { "type": "string", "description": "Vault Enterprise or HCP namespace." },
+        "caCert": { "type": "string", "description": "Path to a PEM file with a private certificate authority." },
+        "skipTlsVerify": { "type": "boolean" },
+        "account": { "type": "string", "description": "1Password account to use when several are signed in, for example my.1password.com." },
+        "region": { "type": "string", "description": "AWS region, for example eu-central-1." },
+        "profile": { "type": "string", "description": "AWS profile from ~/.aws/config. SSO profiles need the AWS CLI." },
+        "endpoint": { "type": "string", "description": "Custom AWS or Google Cloud endpoint, for example a VPC endpoint or LocalStack." },
+        "project": { "type": "string", "description": "Google Cloud project id, or Infisical project id." },
+        "roleArn": { "type": "string", "pattern": "^arn:aws[a-z-]*:iam::[0-9]{12}:role/.+$", "description": "AWS role that Pirlo assumes with the base credentials." },
+        "externalId": { "type": "string", "minLength": 2, "maxLength": 1224, "description": "External ID for the AWS role, if its trust policy asks for one." },
+        "mfaSerial": { "type": "string", "description": "AWS MFA device ARN or serial. Pirlo asks for a code, or reads AWS_MFA_CODE in the CLI." },
+        "command": {
+          "oneOf": [{ "type": "array", "items": { "type": "string" }, "minItems": 1 }, { "type": "string" }],
+          "description": "For type command: the program and its arguments. {path} and {version} are replaced; without {path} the path is added as the last argument. Runs without a shell."
+        },
+        "cacheTtl": { "oneOf": [{ "type": "string" }, { "type": "integer" }], "description": "How long fetched values stay in memory: 30s, 5m, 0 or session, up to 24h. Defaults to 5m." },
+        "timeout": { "oneOf": [{ "type": "string" }, { "type": "integer" }], "description": "Timeout of one call to the provider, from 1s to 10m. Defaults to 10s." },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": { "type": "string", "enum": ["token", "token-master-key", "approle", "kubernetes", "oidc", "ldap", "userpass", "cli", "client-secret", "universal"] },
+            "roleId": { "type": "string", "description": "Vault AppRole role ID." },
+            "role": { "type": "string", "description": "Vault role for kubernetes or oidc auth." },
+            "mount": { "type": "string", "description": "Vault auth mount. Defaults to the method name." },
+            "username": { "type": "string", "description": "Vault ldap or userpass user name. Leave it out so each person saves their own on the device or sets VAULT_USERNAME." },
+            "tokenPath": { "type": "string", "description": "Service account token file for Vault kubernetes auth." },
+            "redirectUri": { "type": "string", "description": "Loopback redirect for Vault OIDC. Defaults to http://localhost:8250/oidc/callback." },
+            "tenantId": { "type": "string", "description": "Azure tenant id." },
+            "clientId": { "type": "string", "description": "Azure application (client) id, or Infisical machine identity client id." }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "passwork" } } },
+          "then": {
+            "required": ["address", "auth"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {},
+              "type": {},
+              "name": {},
+              "address": {},
+              "auth": {
+                "required": ["method"],
+                "additionalProperties": false,
+                "properties": {
+                  "method": { "enum": ["token", "token-master-key"] }
+                }
+              },
+              "cacheTtl": {},
+              "timeout": {}
+            }
+          }
+        },
+        {
+          "if": { "not": { "properties": { "type": { "const": "passwork" } } } },
+          "then": {
+            "properties": {
+              "auth": {
+                "properties": {
+                  "method": { "not": { "const": "token-master-key" } }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "workspaceId": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "filesystemName": { "$ref": "#/definitions/filesystemName" },
+        "description": { "type": "string" },
+        "collapsed": { "type": "boolean" },
+        "folderPaths": {
+          "type": "array",
+          "description": "Persisted empty and non-empty collection folder paths. Each nested array contains UI display names.",
+          "items": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "environmentIds": {
+          "type": "array",
+          "description": "Ids of workspace environments pinned to this collection. While a request from the collection is open, the environment switcher lists only these.",
+          "items": { "$ref": "#/definitions/id" }
+        },
+        "defaultEnvironmentId": {
+          "$ref": "#/definitions/id",
+          "description": "Pinned environment selected when the collection is opened. Defaults to the first pinned environment."
+        },
+        "defaults": { "$ref": "#/definitions/collectionDefaults" },
+        "specs": { "type": "array", "items": { "type": "string" }, "description": "Ids of the .proto and AsyncAPI specs under apiSpecs in workspace.yml that this collection was created from." },
+        "openapi": {
+          "type": "object",
+          "additionalProperties": true,
+          "anyOf": [{ "required": ["source"] }, { "required": ["spec"] }],
+          "description": "OpenAPI spec this collection is kept in sync with. The spec from the last applied sync is stored next to collection.yml as openapi/spec.json.",
+          "properties": {
+            "source": { "type": "string", "description": "URL or path relative to the workspace folder. May use {{variables}}." },
+            "spec": { "type": "string", "description": "Id of an API spec listed under apiSpecs in workspace.yml. Used instead of source." },
+            "headers": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } },
+            "intervalMinutes": { "type": "integer", "minimum": 0, "description": "How often the app checks while it is open. 0 checks only by hand." },
+            "skipTlsVerification": { "type": "boolean" },
+            "ignored": { "type": "array", "description": "Operations not to offer again, as METHOD /path.", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "collectionDefaults": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "headers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "variables": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "auth": { "$ref": "#/definitions/auth" },
+        "preRequestScriptJs": { "type": "string" },
+        "testScriptJs": { "type": "string" },
+        "settings": { "$ref": "#/definitions/requestSettings" }
+      }
+    },
+    "bodyVariant": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "[^\\s]" },
+        "bodyType": { "type": "string", "enum": ["none", "json", "text", "xml", "html", "form", "urlencoded", "binary"] },
+        "rawBodyType": { "type": "string", "enum": ["text", "json", "html", "xml"] },
+        "bodyContent": { "type": "string" },
+        "bodyFilePath": { "type": "string" },
+        "bodyFileName": { "type": "string" },
+        "formRows": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } }
+      }
+    },
+    "request": {
+      "type": "object",
+      "dependencies": {
+        "bodyVariants": ["activeBodyVariant"],
+        "activeBodyVariant": {
+          "properties": {
+            "requestType": { "const": "http" },
+            "bodyType": { "$ref": "#/definitions/bodyVariant/properties/bodyType" }
+          },
+          "if": { "not": { "required": ["requestType"] } },
+          "then": { "properties": { "url": { "not": { "pattern": "^[wW][sS][sS]?://" } } } }
+        }
+      },
+      "additionalProperties": true,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "filesystemName": { "$ref": "#/definitions/filesystemName" },
+        "nameAuto": { "type": "boolean" },
+        "requestType": { "type": "string", "enum": ["http", "graphql", "ws", "socketio", "grpc", "kafka", "mqtt", "nats", "amqp", "mcp", "ai"] },
+        "isDraft": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "collectionId": { "$ref": "#/definitions/id" },
+        "folderPath": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "method": { "type": "string", "anyOf": [{ "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "QUERY", "SSE"] }, { "pattern": "^[A-Z0-9!#$%&'*+.^_`|~-]{1,32}$" }] },
+        "url": { "type": "string" },
+        "requestTab": { "type": "string", "description": "Legacy editor section. Pirlo remembers the selection locally for each request.", "enum": ["docs", "params", "query", "auth", "headers", "vars", "metadata", "environment", "body", "schema", "service", "events", "scripts", "settings", "examples", "tools", "properties", "will"] },
+        "params": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "pathParams": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "vars": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "postResponseVars": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "headers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "auth": { "$ref": "#/definitions/auth" },
+        "bodyType": { "type": "string", "enum": ["none", "json", "text", "xml", "html", "form", "urlencoded", "binary", "graphql"] },
+        "rawBodyType": { "type": "string", "enum": ["text", "json", "html", "xml"] },
+        "bodyContent": { "type": "string" },
+        "bodyFilePath": { "type": "string" },
+        "bodyFileName": { "type": "string" },
+        "formRows": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "activeBodyVariant": { "description": "Name of the HTTP body stored in the request’s ordinary body fields.", "type": "string", "pattern": "[^\\s]" },
+        "bodyVariants": { "description": "Up to four other HTTP bodies. Each name must be unique within the request, including the active body.", "type": "array", "maxItems": 4, "items": { "$ref": "#/definitions/bodyVariant" } },
+        "graphqlSchema": { "type": "string" },
+        "preRequestScriptJs": { "type": "string" },
+        "testScriptJs": { "type": "string" },
+        "requestNotes": { "type": "string" },
+        "openapi": { "type": "string", "description": "OpenAPI operation this request is linked to, as METHOD /path/{template}." },
+        "settings": { "$ref": "#/definitions/requestSettings" },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "target": { "type": "string" },
+              "operator": { "type": "string" },
+              "value": { "type": "string" }
+            }
+          }
+        },
+        "settingsOverrides": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "sioEvents": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "sioEventName": { "type": "string" },
+        "sioArgs": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/sioArg" }
+        },
+        "sioAck": { "type": "boolean" },
+        "savedMessages": {
+          "type": "array",
+          "description": "WebSocket, Socket.IO and gRPC messages saved with the request.",
+          "items": { "$ref": "#/definitions/savedMessage" }
+        },
+        "grpcMethod": { "type": "string" },
+        "grpcMetadata": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "grpcUseReflection": { "type": "boolean" },
+        "grpcProtoFilePath": { "type": "string", "description": "Path of a .proto file, or spec:<id> for a spec listed under apiSpecs in workspace.yml." },
+        "grpcProtoFileName": { "type": "string" },
+        "grpcProtoImportPaths": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "kafka": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["produce", "consume"] },
+            "keyFormat": { "type": "string", "enum": ["text", "json", "hex", "base64", "avro", "protobuf", "jsonschema"] },
+            "format": { "type": "string", "enum": ["json", "text", "hex", "base64", "avro", "protobuf", "jsonschema", "tombstone"] },
+            "schemaPath": { "type": "string", "description": "Path of a schema file, or spec:<id> for a spec listed under apiSpecs in workspace.yml." },
+            "schemaSource": { "type": "string", "enum": ["registry", "file"] },
+            "keySchemaSource": { "type": "string", "enum": ["registry", "file"] },
+            "keySchemaPath": { "type": "string" },
+            "schemaSubject": { "type": "string" },
+            "schemaVersion": { "type": "string" },
+            "schemaMessage": { "type": "string" },
+            "keySchemaSubject": { "type": "string" },
+            "keySchemaVersion": { "type": "string" },
+            "keySchemaMessage": { "type": "string" },
+            "onMessage": { "type": "string" },
+            "timestamp": { "type": "string" },
+            "acks": { "type": "string", "enum": ["none", "leader", "all"] },
+            "compression": { "type": "string", "enum": ["none", "gzip", "snappy", "lz4", "zstd"] },
+            "mechanism": { "type": "string", "enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"] },
+            "startFrom": { "type": "string", "enum": ["earliest", "latest", "offset", "timestamp"] },
+            "stopAfter": { "type": "string", "enum": ["records", "duration", "idle", "match", "timestamp"] },
+            "stopField": { "type": "string", "description": "With stopAfter match: the message field that must equal stopValue, such as value.orderId, key or headers.trace. Empty finds stopValue anywhere in the message." },
+            "topic": { "type": "string" },
+            "key": { "type": "string" },
+            "partition": { "type": "string" },
+            "startValue": { "type": "string" },
+            "stopValue": { "type": "string" },
+            "tls": { "type": "boolean" },
+            "topics": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": {
+              "name": { "type": "string" }, "partitions": { "type": "string" }, "schemaPath": { "type": "string" },
+              "startOffset": { "type": "string" }, "endOffset": { "type": "string" },
+              "schemaMessage": { "type": "string" }, "keySchemaPath": { "type": "string" }, "keySchemaMessage": { "type": "string" }
+            } } },
+            "savedMessages": { "type": "array", "description": "Kafka messages saved with the request.", "items": { "type": "object", "required": ["name"], "properties": {
+              "id": { "type": "string" }, "name": { "type": "string" }, "topic": { "type": "string" }, "key": { "type": "string" },
+              "keyFormat": { "type": "string", "enum": ["text", "json", "hex", "base64", "avro", "protobuf", "jsonschema"] }, "value": { "type": "string" },
+              "format": { "type": "string", "enum": ["json", "text", "hex", "base64", "avro", "protobuf", "jsonschema", "tombstone"] },
+              "schemaSource": { "type": "string", "enum": ["registry", "file"] }, "schemaPath": { "type": "string" }, "keySchemaSource": { "type": "string", "enum": ["registry", "file"] }, "keySchemaPath": { "type": "string" },
+              "schemaSubject": { "type": "string" }, "schemaVersion": { "type": "string" }, "schemaMessage": { "type": "string" }, "keySchemaSubject": { "type": "string" }, "keySchemaVersion": { "type": "string" }, "keySchemaMessage": { "type": "string" }
+            } } }
+          }
+        },
+        "mqtt": {
+          "type": "object",
+          "properties": {
+            "version": { "type": "string", "enum": ["3.1", "3.1.1", "5"] },
+            "clientId": { "type": "string" },
+            "cleanSession": { "type": "boolean" },
+            "keepAliveSec": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "connectTimeoutMs": { "type": "integer", "minimum": 0 },
+            "autoReconnect": { "type": "boolean" },
+            "topic": { "type": "string" },
+            "qos": { "type": "integer", "enum": [0, 1, 2] },
+            "retain": { "type": "boolean" },
+            "format": { "type": "string", "enum": ["text", "json", "base64", "hex"] },
+            "topics": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": {
+              "name": { "type": "string" }, "qos": { "type": "integer", "enum": [0, 1, 2] }, "enabled": { "type": "boolean" },
+              "description": { "type": "string" }, "noLocal": { "type": "boolean" }, "retainAsPublished": { "type": "boolean" }
+            } } },
+            "properties": { "$ref": "#/definitions/mqttPublishProperties" },
+            "connectProperties": { "type": "object", "properties": {
+              "sessionExpiryInterval": { "type": "string" }, "receiveMaximum": { "type": "string" },
+              "maximumPacketSize": { "type": "string" }, "topicAliasMaximum": { "type": "string" },
+              "requestResponseInformation": { "type": "boolean" }, "requestProblemInformation": { "type": "boolean" },
+              "userProperties": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } }
+            } },
+            "will": { "type": "object", "properties": {
+              "enabled": { "type": "boolean" }, "topic": { "type": "string" }, "payload": { "type": "string" },
+              "format": { "type": "string", "enum": ["text", "json", "base64", "hex"] },
+              "qos": { "type": "integer", "enum": [0, 1, 2] }, "retain": { "type": "boolean" },
+              "delayInterval": { "type": "string" },
+              "properties": { "$ref": "#/definitions/mqttPublishProperties" }
+            } }
+          }
+        },
+        "nats": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["request", "publish", "subscribe"] },
+            "subject": { "type": "string", "description": "Subject a request or message is sent to." },
+            "format": { "type": "string", "enum": ["json", "text", "hex", "base64", "protobuf"] },
+            "schemaPath": { "type": "string", "description": "A .proto file, or spec:<id>, that encodes a protobuf message or decodes the messages a subscription receives." },
+            "schemaMessage": { "type": "string", "description": "Message type in schemaPath. Needed when the file has several." },
+            "replyMessage": { "type": "string", "description": "Message type that decodes replies to a protobuf request. Empty leaves them as they are." },
+            "replies": { "type": "string", "enum": ["first", "all"], "description": "Take the first reply, or collect all of them for replyWaitMs." },
+            "replyWaitMs": { "type": "string" },
+            "jetstream": { "type": "boolean", "description": "Wait until a JetStream stream confirms the published message." },
+            "messageId": { "type": "string", "description": "Sent as Nats-Msg-Id so JetStream can drop duplicates." },
+            "source": { "type": "string", "enum": ["live", "stream"] },
+            "subjects": { "type": "array", "description": "Subjects to listen to, or filters for a stream. * matches one part and > the rest.", "items": { "type": "string" } },
+            "queueGroup": { "type": "string" },
+            "stream": { "type": "string" },
+            "startFrom": { "type": "string", "enum": ["all", "new", "last", "lastPerSubject", "sequence", "time"] },
+            "startValue": { "type": "string" },
+            "stopAfter": { "type": "string", "enum": ["records", "duration", "idle", "match", "end"] },
+            "stopField": { "type": "string", "description": "With stopAfter match: the message field that must equal stopValue, such as value.orderId, key or headers.trace. Empty finds stopValue anywhere in the message." },
+            "stopValue": { "type": "string" },
+            "inboxPrefix": { "type": "string" },
+            "handshakeFirst": { "type": "boolean" },
+            "onMessage": { "type": "string", "description": "JavaScript that runs for each received message." },
+            "savedMessages": { "type": "array", "description": "NATS messages saved with the request.", "items": { "type": "object", "required": ["name"], "properties": {
+              "id": { "type": "string" }, "name": { "type": "string" }, "subject": { "type": "string" }, "value": { "type": "string" },
+              "format": { "type": "string", "enum": ["json", "text", "hex", "base64", "protobuf"] },
+              "schemaPath": { "type": "string" }, "schemaMessage": { "type": "string" }, "replyMessage": { "type": "string" }
+            } } }
+          }
+        },
+        "amqp": {
+          "type": "object",
+          "description": "RabbitMQ settings of an AMQP 0-9-1 request.",
+          "properties": {
+            "mode": { "type": "string", "enum": ["publish", "request", "consume"] },
+            "exchange": { "type": "string", "description": "Exchange to publish to or watch. Empty publishes straight to the queue named in routingKey." },
+            "routingKey": { "type": "string" },
+            "format": { "type": "string", "enum": ["json", "text", "hex", "base64"] },
+            "transient": { "type": "boolean", "description": "Do not ask the broker to keep the message on disk." },
+            "contentType": { "type": "string" },
+            "messageId": { "type": "string" },
+            "correlationId": { "type": "string", "description": "Generated for a request when empty." },
+            "messageType": { "type": "string", "description": "Sent as the type property." },
+            "expiration": { "type": "string", "description": "Milliseconds before an unread message expires." },
+            "priority": { "type": "string" },
+            "appId": { "type": "string" },
+            "source": { "type": "string", "enum": ["exchange", "queue"], "description": "Watch copies of new messages in an exchange, or read an existing queue." },
+            "bindingKeys": { "type": "array", "description": "Routing keys to watch. * matches one word and # any number of words.", "items": { "type": "string" } },
+            "queue": { "type": "string" },
+            "read": { "type": "string", "enum": ["browse", "take"], "description": "browse returns messages to the queue, take removes them." },
+            "stopAfter": { "type": "string", "enum": ["records", "duration", "idle", "match", "end"] },
+            "stopField": { "type": "string", "description": "With stopAfter match: the message field that must equal stopValue, such as value.orderId, key or headers.trace. Empty finds stopValue anywhere in the message." },
+            "stopValue": { "type": "string" },
+            "queuePrefix": { "type": "string", "description": "Name prefix of the temporary queue that watches an exchange." },
+            "onMessage": { "type": "string", "description": "JavaScript that runs for each received message." },
+            "savedMessages": { "type": "array", "description": "RabbitMQ messages saved with the request.", "items": { "type": "object", "required": ["name"], "properties": {
+              "id": { "type": "string" }, "name": { "type": "string" }, "exchange": { "type": "string" }, "routingKey": { "type": "string" }, "value": { "type": "string" },
+              "format": { "type": "string", "enum": ["json", "text", "hex", "base64"] }
+            } } }
+          }
+        },
+        "mcpMethod": { "type": "string" },
+        "mcpName": { "type": "string" },
+        "mcpArguments": { "type": "string" },
+        "mcpProtocolVersion": { "type": "string" },
+        "mcpTransport": { "type": "string", "description": "How Pirlo reaches the MCP server: empty for HTTP, stdio to start it with mcpCommand.", "enum": ["", "http", "stdio"] },
+        "mcpCommand": { "type": "string", "description": "Command line that starts a local MCP server when mcpTransport is stdio." },
+        "mcpEnv": {
+          "type": "array",
+          "description": "Environment variables for the local MCP server process.",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "aiProvider": { "type": "string" },
+        "aiModel": { "type": "string" },
+        "aiSystem": { "type": "string", "maxLength": 50000 },
+        "aiPrompt": { "type": "string", "maxLength": 200000 },
+        "aiTemperature": { "type": "string" },
+        "aiTopP": { "type": "string" },
+        "aiMaxTokens": { "type": "string" },
+        "aiMaxSteps": { "type": "string" },
+        "aiIdleTimeoutSec": { "type": "string" },
+        "aiThinking": { "type": "string", "enum": ["", "summarized"] },
+        "aiStream": { "type": "boolean" },
+        "aiToolRequestIds": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/id" }
+        },
+        "aiPirloTools": { "type": "boolean", "description": "Give the model Pirlo's read and run tools for this workspace." },
+        "aiConnectionId": { "type": "string", "description": "With aiProvider pirlo: the AI connection from Settings → AI to use. Empty uses the default connection." }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "workspaceId": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "filesystemName": { "$ref": "#/definitions/filesystemName" },
+        "protected": { "type": "boolean" },
+        "sandbox": { "type": "boolean" },
+        "confirmSend": { "type": "boolean", "description": "Pirlo asks before it sends a request that can change data with this environment or one that inherits from it." },
+        "color": { "type": "string", "enum": ["red", "amber", "green", "blue", "gray"] },
+        "values": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/kvRow" }
+        },
+        "secretSources": {
+          "type": "array",
+          "description": "Secrets whose keys all become variables of this environment. A variable row with the same name wins.",
+          "items": { "$ref": "#/definitions/secretSource" }
+        }
+      }
+    },
+    "rootFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "format", "workspaceOrder"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "format": { "type": "string", "const": "pirlo.workspace.yaml.v1" },
+        "workspaceOrder": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/id" }
+        }
+      }
+    },
+    "workspaceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "workspace"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "workspace": { "$ref": "#/definitions/workspace" },
+        "collectionOrder": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/id" }
+        },
+        "cookies": {
+          "type": "array",
+          "description": "Cookies kept for this workspace. Values that are secrets are stored as {{pirloSecret:...}} placeholders.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": "string" },
+              "domain": { "type": "string" },
+              "path": { "type": "string" }
+            }
+          }
+        },
+        "secretProviders": {
+          "type": "array",
+          "description": "Secret providers that environment variables can link to with secretRef.",
+          "items": { "$ref": "#/definitions/secretProvider" }
+        }
+      }
+    },
+    "collectionFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "collection"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "collection": { "$ref": "#/definitions/collection" },
+        "requestOrder": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/id" }
+        }
+      }
+    },
+    "requestFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "request"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "order": { "$ref": "#/definitions/order" },
+        "request": { "$ref": "#/definitions/request" }
+      }
+    },
+    "environmentFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "environment"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "order": { "$ref": "#/definitions/order" },
+        "environment": { "$ref": "#/definitions/environment" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "description": "A saved response paired with the request snapshot that produced it. Stored under collections/<collection>/examples/<request filesystemName>/, one file per example, with the response body inside it.",
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "requestId": {
+          "$ref": "#/definitions/id",
+          "description": "The request this example belongs to. The directory name locates it; this re-links it when the request file is renamed."
+        },
+        "name": { "type": "string" },
+        "filesystemName": { "$ref": "#/definitions/filesystemName" },
+        "source": {
+          "type": "string",
+          "enum": ["captured", "manual", "openapi", "postman"]
+        },
+        "notes": { "type": "string" },
+        "snapshot": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "The request as it was when the response came back. Kept whole because the request itself may change afterwards.",
+          "properties": {
+            "method": { "type": "string" },
+            "url": { "type": "string" },
+            "params": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } },
+            "headers": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } },
+            "bodyType": { "type": "string" },
+            "bodyContent": { "type": "string" }
+          }
+        },
+        "response": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": ["statusCode"],
+          "properties": {
+            "statusCode": { "type": "integer" },
+            "status": { "type": "string" },
+            "headers": { "type": "array", "items": { "$ref": "#/definitions/kvRow" } },
+            "bodyMediaType": { "type": "string" },
+            "body": { "type": "string", "description": "The response body, stored byte for byte." },
+            "bodyFile": {
+              "type": "string",
+              "description": "Older layout: plain file name of the body, in the same directory as this file. Read on load and replaced by body on the next save. A path separator is refused.",
+              "pattern": "^[^/\\\\]+$"
+            },
+            "durationMs": { "type": "number", "minimum": 0 }
+          }
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "How a mock server would select this example. Recorded from the start so serving examples needs no workspace migration.",
+          "properties": {
+            "pathTemplate": { "type": "string" },
+            "query": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "exampleFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "example"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "order": { "$ref": "#/definitions/order" },
+        "example": { "$ref": "#/definitions/example" }
+      }
+    },
+    "loadTestDuration": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Milliseconds."
+    },
+    "loadExecutor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "description": "How load is applied. constant-vus and ramping-vus loop a number of virtual users through the flow; constant-arrival-rate and ramping-arrival-rate start iterations at a fixed rate however slow the server gets.",
+      "properties": {
+        "type": { "type": "string", "enum": ["constant-vus", "ramping-vus", "constant-arrival-rate", "ramping-arrival-rate"] },
+        "vus": { "type": "integer", "minimum": 0 },
+        "durationMs": { "$ref": "#/definitions/loadTestDuration" },
+        "stages": {
+          "type": "array",
+          "description": "ramping-vus: target is virtual users. ramping-arrival-rate: target is iterations per time unit.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["durationMs", "target"],
+            "properties": {
+              "durationMs": { "$ref": "#/definitions/loadTestDuration" },
+              "target": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "rate": { "type": "integer", "minimum": 0, "description": "Iterations started per time unit." },
+        "timeUnitMs": { "$ref": "#/definitions/loadTestDuration", "description": "Defaults to 1000." },
+        "preAllocatedVUs": { "type": "integer", "minimum": 0 },
+        "maxVUs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "loadStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "requestId"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "requestId": { "$ref": "#/definitions/id", "description": "An HTTP or GraphQL request in the same collection." },
+        "name": { "type": "string", "description": "Name used to tag the step in results." },
+        "once": { "type": "boolean", "description": "Run once per virtual user, for example to log in." },
+        "extract": {
+          "type": "array",
+          "description": "Values saved from the response for later steps, used as {{var}}.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["var", "from", "path"],
+            "properties": {
+              "var": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+              "from": { "type": "string", "enum": ["json", "header", "regex"] },
+              "path": { "type": "string", "description": "json: a path such as $.items[0].id. header: the header name. regex: a pattern with one ( ) group." }
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "type": "string", "enum": ["status", "jsonExists", "bodyContains"] },
+              "path": { "type": "string" },
+              "value": { "type": "string" }
+            }
+          }
+        },
+        "thinkTimeMs": { "$ref": "#/definitions/loadTestDuration", "description": "Wait after the step." },
+        "thinkJitterMs": { "$ref": "#/definitions/loadTestDuration", "description": "Random extra wait added to thinkTimeMs." }
+      }
+    },
+    "loadTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "description": "A load test built from requests in this collection. Stored under collections/<collection>/loadtests/, one file per load test.",
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "filesystemName": { "$ref": "#/definitions/filesystemName" },
+        "scenarios": {
+          "type": "array",
+          "description": "The flow the virtual users run. Pirlo uses exactly one.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "executor"],
+            "properties": {
+              "id": { "$ref": "#/definitions/id" },
+              "name": { "type": "string" },
+              "executor": { "$ref": "#/definitions/loadExecutor" },
+              "steps": { "type": "array", "items": { "$ref": "#/definitions/loadStep" } }
+            }
+          }
+        },
+        "thresholds": {
+          "type": "array",
+          "description": "Pass criteria. The run fails when any of them is not met.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["metric", "stat", "op", "value"],
+            "properties": {
+              "metric": { "type": "string", "enum": ["http_req_duration", "http_req_failed", "checks"] },
+              "stat": { "type": "string", "enum": ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)", "rate"] },
+              "op": { "type": "string", "enum": ["<", "<=", ">", ">="] },
+              "value": { "type": "number", "minimum": 0, "description": "Milliseconds for http_req_duration, a fraction from 0 to 1 for rate." },
+              "step": { "$ref": "#/definitions/id", "description": "Limit the threshold to one step, by its id." },
+              "abortOnFail": { "type": "boolean", "description": "Stop the test as soon as the threshold fails." }
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "mode"],
+          "properties": {
+            "path": { "type": "string", "description": "CSV or JSON file, relative to the workspace folder." },
+            "mode": { "type": "string", "enum": ["per-vu", "per-iteration", "random"] }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "environment": { "type": "string", "description": "Environment used when the test runs." },
+            "insecure": { "type": "boolean", "description": "Skip TLS certificate checks." },
+            "timeoutMs": { "$ref": "#/definitions/loadTestDuration", "description": "Request timeout." }
+          }
+        }
+      }
+    },
+    "loadTestFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "loadTest"],
+      "properties": {
+        "version": { "$ref": "#/definitions/fileVersion" },
+        "order": { "$ref": "#/definitions/order" },
+        "loadTest": { "$ref": "#/definitions/loadTest" }
+      }
+    }
+  },
+  "x-pirlo-format": "pirlo.workspace.yaml.v1",
+  "x-pirlo-path-layout": "yaml-filesystem-names.v1",
+  "x-pirlo-storage-kind": "workspace-yaml"
+}

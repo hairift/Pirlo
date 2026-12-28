@@ -28,13 +28,13 @@ const (
 	maxGitLogPageLen     = 200
 )
 
-var kurloSecretRefPattern = regexp.MustCompile(`\{\{kurloSecret:([^}]+)\}\}`)
+var pirloSecretRefPattern = regexp.MustCompile(`\{\{pirloSecret:([^}]+)\}\}`)
 var gitRemoteNamePattern = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 var gitCommitHashPattern = regexp.MustCompile(`^[0-9A-Fa-f]{4,64}$`)
 var gitStashRefPattern = regexp.MustCompile(`^stash@\{\d+\}$`)
 var gitCredentialURLPattern = regexp.MustCompile(`(https?://)[^/\s:@]+:[^/\s@]+@`)
 
-var kurloRunnerReportArtifactPattern = regexp.MustCompile(`-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.html$`)
+var pirloRunnerReportArtifactPattern = regexp.MustCompile(`-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.html$`)
 
 var gitOperationMu workspaceOperationLock
 var workspaceGitignoreMu sync.Mutex
@@ -737,7 +737,7 @@ func (a *App) UseLocalWorkspaceStore() WorkspaceOpenResult {
 	if err := persistActiveWorkspaceRootMode(root, workspaceStorageModeLocal); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: localWorkspaceGitStatus(root)}
 	}
-	payload, diagnostics, err := loadKurloStorePayloadLocked(requestStorePath(), root)
+	payload, diagnostics, err := loadPirloStorePayloadLocked(requestStorePath(), root)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: localWorkspaceGitStatus(root), Diagnostics: diagnostics}
 	}
@@ -784,7 +784,7 @@ func (a *App) CreateLocalWorkspaceRoot(parentDir, directoryName, initMode string
 	if err := persistActiveWorkspaceRootMode(target, workspaceStorageModeLocal); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: target, Error: err.Error(), Git: localWorkspaceGitStatus(target)}
 	}
-	if err := saveKurloStorePayload(requestStorePath(), target, payload); err != nil {
+	if err := savePirloStorePayload(requestStorePath(), target, payload); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: target, Error: err.Error(), Git: localWorkspaceGitStatus(target)}
 	}
 	result := a.openLocalWorkspaceRoot(target)
@@ -841,7 +841,7 @@ func (a *App) gitCloneWorkspace(remoteURL, parentDir, directoryName, initMode, s
 
 	cloneDest := target
 	if targetExists && overwrite {
-		cloneDest = filepath.Join(parent, fmt.Sprintf(".kurlo-clone-%d", time.Now().UnixNano()))
+		cloneDest = filepath.Join(parent, fmt.Sprintf(".pirlo-clone-%d", time.Now().UnixNano()))
 	}
 	output, err := gitOutputEnv(parent, cloneEnv, "clone", "--", cleanedRemoteURL, cloneDest)
 	if err != nil {
@@ -856,7 +856,7 @@ func (a *App) gitCloneWorkspace(remoteURL, parentDir, directoryName, initMode, s
 
 	backupDir := ""
 	if cloneDest != target {
-		backupDir = filepath.Join(parent, fmt.Sprintf(".kurlo-backup-%d", time.Now().UnixNano()))
+		backupDir = filepath.Join(parent, fmt.Sprintf(".pirlo-backup-%d", time.Now().UnixNano()))
 		if mvErr := os.Rename(target, backupDir); mvErr != nil {
 			_ = os.RemoveAll(cloneDest)
 			return WorkspaceOpenResult{Root: target, Error: "Could not replace the existing folder: " + mvErr.Error(), Output: output}
@@ -895,7 +895,7 @@ func (a *App) gitCloneWorkspace(remoteURL, parentDir, directoryName, initMode, s
 			rollback()
 			return WorkspaceOpenResult{Output: output, Error: err.Error()}
 		}
-		if err := saveKurloStorePayload(requestStorePath(), target, initPayload); err != nil {
+		if err := savePirloStorePayload(requestStorePath(), target, initPayload); err != nil {
 			rollback()
 			return WorkspaceOpenResult{Output: output, Error: err.Error()}
 		}
@@ -943,7 +943,7 @@ func (a *App) SaveWorkspaceSecrets(values map[string]string) WorkspaceOpenResult
 	storage["root"] = persistedWorkspaceRoot(root)
 	storage["mode"] = fileWorkspaceStorageMode()
 	store["storage"] = storage
-	if err := saveLocalKurloStore(requestStorePath(), store); err != nil {
+	if err := saveLocalPirloStore(requestStorePath(), store); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: gitStatusForWorkspace(root)}
 	}
 	return a.openWorkspaceRoot(root)
@@ -959,7 +959,7 @@ func (a *App) openWorkspaceRootOpts(path string, ensureGitignore bool) Workspace
 		return WorkspaceOpenResult{Ok: false, Root: path, Error: friendlyWorkspaceRootError(err), Git: gitStatusForWorkspace(path)}
 	}
 	if !hasYAMLWorkspaceStore(root) {
-		return WorkspaceOpenResult{Ok: false, Root: root, Error: "Selected folder does not contain a Kurlo YAML workspace.", Git: gitStatusForWorkspace(root)}
+		return WorkspaceOpenResult{Ok: false, Root: root, Error: "Selected folder does not contain a Pirlo YAML workspace.", Git: gitStatusForWorkspace(root)}
 	}
 	if err := persistActiveWorkspaceRootMode(root, workspaceStorageModeGit); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: gitStatusForWorkspace(root)}
@@ -971,7 +971,7 @@ func (a *App) openWorkspaceRootOpts(path string, ensureGitignore bool) Workspace
 			return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: status}
 		}
 	}
-	payload, diagnostics, err := loadKurloStorePayloadLocked(requestStorePath(), root)
+	payload, diagnostics, err := loadPirloStorePayloadLocked(requestStorePath(), root)
 	if err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: gitStatusForWorkspace(root), Diagnostics: diagnostics}
 	}
@@ -1008,12 +1008,12 @@ func (a *App) openLocalWorkspaceRoot(path string) WorkspaceOpenResult {
 		return WorkspaceOpenResult{Ok: false, Root: path, Error: friendlyWorkspaceRootError(err), Git: localWorkspaceGitStatus(path)}
 	}
 	if !hasYAMLWorkspaceStore(root) {
-		return WorkspaceOpenResult{Ok: false, Root: root, Error: "Selected folder does not contain a Kurlo YAML workspace.", Git: localWorkspaceGitStatus(root)}
+		return WorkspaceOpenResult{Ok: false, Root: root, Error: "Selected folder does not contain a Pirlo YAML workspace.", Git: localWorkspaceGitStatus(root)}
 	}
 	if err := persistActiveWorkspaceRootMode(root, workspaceStorageModeLocal); err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: localWorkspaceGitStatus(root)}
 	}
-	payload, diagnostics, err := loadKurloStorePayloadLocked(requestStorePath(), root)
+	payload, diagnostics, err := loadPirloStorePayloadLocked(requestStorePath(), root)
 	if err != nil {
 		return WorkspaceOpenResult{Ok: false, Root: root, Error: err.Error(), Git: localWorkspaceGitStatus(root), Diagnostics: diagnostics}
 	}
@@ -1056,7 +1056,7 @@ func persistActiveWorkspaceRootMode(root, mode string) error {
 	if _, ok := store["secrets"]; !ok {
 		store["secrets"] = map[string]string{}
 	}
-	return saveLocalKurloStore(requestStorePath(), store)
+	return saveLocalPirloStore(requestStorePath(), store)
 }
 
 func localWorkspaceGitStatus(root string) GitWorkspaceStatus {
@@ -1148,7 +1148,7 @@ func parseGitPorcelainStatus(workspaceRoot, repoRoot, output string, branch *Git
 			Index:    index,
 			Worktree: worktree,
 			Status:   gitStatusLabel(index, worktree),
-			Managed:  isDiscardableKurloGitPath(workspaceRoot, repoRoot, path),
+			Managed:  isDiscardablePirloGitPath(workspaceRoot, repoRoot, path),
 		})
 	}
 	return files
@@ -1170,7 +1170,7 @@ func gitInitWorkspaceForRoot(root string) GitOperationResult {
 		return GitOperationResult{Ok: false, Error: friendlyWorkspaceRootError(err), Git: gitStatusForWorkspace(root)}
 	}
 	if !hasYAMLWorkspaceStore(workspaceRoot) {
-		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(workspaceRoot), Error: "Current folder does not contain a Kurlo YAML workspace."}
+		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(workspaceRoot), Error: "Current folder does not contain a Pirlo YAML workspace."}
 	}
 	status := gitStatusForWorkspace(workspaceRoot)
 	if status.IsRepo {
@@ -1495,7 +1495,7 @@ func gitStageWorkspaceFilesForRoot(root string) GitOperationResult {
 	}
 	files := managedChangedGitPaths(root, status)
 	if len(files) == 0 {
-		return GitOperationResult{Ok: true, Git: status, Files: []string{}, Output: "No Kurlo workspace file changes to stage."}
+		return GitOperationResult{Ok: true, Git: status, Files: []string{}, Output: "No Pirlo workspace file changes to stage."}
 	}
 	args := append([]string{"add", "--"}, files...)
 	output, err := runGit(status.Root, args...)
@@ -1524,9 +1524,9 @@ func gitCommitWorkspaceForRoot(root, message string) GitOperationResult {
 	if err != nil {
 		return GitOperationResult{Ok: false, Git: status, Error: err.Error()}
 	}
-	kurloFiles, otherFiles := partitionManagedGitPaths(root, status.Root, staged)
+	pirloFiles, otherFiles := partitionManagedGitPaths(root, status.Root, staged)
 	if len(otherFiles) > 0 {
-		return GitOperationResult{Ok: false, Git: status, Error: "Unstage non-Kurlo files before committing from Kurlo: " + strings.Join(otherFiles, ", "), Files: kurloFiles}
+		return GitOperationResult{Ok: false, Git: status, Error: "Unstage non-Pirlo files before committing from Pirlo: " + strings.Join(otherFiles, ", "), Files: pirloFiles}
 	}
 	filesToStage := managedChangedGitPaths(root, status)
 	if len(filesToStage) > 0 {
@@ -1540,18 +1540,18 @@ func gitCommitWorkspaceForRoot(root, message string) GitOperationResult {
 	if err != nil {
 		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(root), Error: err.Error(), Files: filesToStage}
 	}
-	kurloFiles, otherFiles = partitionManagedGitPaths(root, status.Root, staged)
+	pirloFiles, otherFiles = partitionManagedGitPaths(root, status.Root, staged)
 	if len(otherFiles) > 0 {
-		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(root), Error: "Unstage non-Kurlo files before committing from Kurlo: " + strings.Join(otherFiles, ", "), Files: kurloFiles}
+		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(root), Error: "Unstage non-Pirlo files before committing from Pirlo: " + strings.Join(otherFiles, ", "), Files: pirloFiles}
 	}
-	if len(kurloFiles) == 0 {
-		return GitOperationResult{Ok: false, Git: status, Error: "No Kurlo workspace changes to commit.", Files: []string{}}
+	if len(pirloFiles) == 0 {
+		return GitOperationResult{Ok: false, Git: status, Error: "No Pirlo workspace changes to commit.", Files: []string{}}
 	}
 	output, err := runGit(status.Root, "commit", "-m", message)
 	if err != nil {
-		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(root), Error: friendlyGitError("commit", output, err), Output: output, Files: kurloFiles}
+		return GitOperationResult{Ok: false, Git: gitStatusForWorkspace(root), Error: friendlyGitError("commit", output, err), Output: output, Files: pirloFiles}
 	}
-	return GitOperationResult{Ok: true, Git: gitStatusForWorkspace(root), Output: output, Files: kurloFiles}
+	return GitOperationResult{Ok: true, Git: gitStatusForWorkspace(root), Output: output, Files: pirloFiles}
 }
 
 func gitCommitWorkspaceFilesForRoot(root string, paths []string, message string) GitOperationResult {
@@ -1574,7 +1574,7 @@ func gitCommitWorkspaceFilesForRoot(root string, paths []string, message string)
 		return GitOperationResult{Ok: false, Git: status, Error: err.Error()}
 	}
 	if len(files) == 0 {
-		return GitOperationResult{Ok: false, Git: status, Error: "No selected Kurlo workspace changes to commit.", Files: []string{}}
+		return GitOperationResult{Ok: false, Git: status, Error: "No selected Pirlo workspace changes to commit.", Files: []string{}}
 	}
 	addArgs := append([]string{"add", "--"}, files...)
 	addOutput, addErr := runGit(status.Root, addArgs...)
@@ -1599,11 +1599,11 @@ func gitStashWorkspaceForRoot(root, message string) GitOperationResult {
 	}
 	files := managedChangedGitPaths(root, status)
 	if len(files) == 0 {
-		return GitOperationResult{Ok: false, Git: status, Error: "No Kurlo workspace changes to stash.", Files: []string{}}
+		return GitOperationResult{Ok: false, Git: status, Error: "No Pirlo workspace changes to stash.", Files: []string{}}
 	}
 	message = strings.TrimSpace(message)
 	if message == "" {
-		message = "Kurlo workspace changes"
+		message = "Pirlo workspace changes"
 	}
 	args := append([]string{"stash", "push", "-u", "-m", message, "--"}, files...)
 	output, err := runGit(status.Root, args...)
@@ -1636,7 +1636,7 @@ func gitStashPopWorkspaceForRoot(root, ref string) GitOperationResult {
 		next := gitStatusForWorkspace(root)
 		message := friendlyGitError("stash pop", output, err)
 		if hasConflictedFiles(next) {
-			message = "Applying the stash stopped with conflicts. Resolve the conflicted Kurlo files, then continue or abort the Git operation."
+			message = "Applying the stash stopped with conflicts. Resolve the conflicted Pirlo files, then continue or abort the Git operation."
 		}
 		return GitOperationResult{Ok: false, Git: next, Error: message, Output: output}
 	}
@@ -1765,8 +1765,8 @@ func gitDiscardWorkspaceFileForRoot(root, path string) GitOperationResult {
 	if err != nil {
 		return GitOperationResult{Ok: false, Git: status, Error: err.Error()}
 	}
-	if !isDiscardableKurloGitPath(root, status.Root, relPath) {
-		return GitOperationResult{Ok: false, Git: status, Error: "Kurlo can only discard Kurlo workspace files and Kurlo-generated reports."}
+	if !isDiscardablePirloGitPath(root, status.Root, relPath) {
+		return GitOperationResult{Ok: false, Git: status, Error: "Pirlo can only discard Pirlo workspace files and Pirlo-generated reports."}
 	}
 	if !gitChangedPathExists(status.Files, relPath) {
 		return GitOperationResult{Ok: true, Git: status, Output: "No local changes for " + relPath + ".", Files: []string{}}
@@ -1793,7 +1793,7 @@ func gitDiscardWorkspaceChangesForRoot(root string) GitOperationResult {
 	}
 	files := discardableChangedGitPaths(root, status)
 	if len(files) == 0 {
-		return GitOperationResult{Ok: true, Git: status, Output: "No Kurlo workspace changes to discard.", Files: []string{}}
+		return GitOperationResult{Ok: true, Git: status, Output: "No Pirlo workspace changes to discard.", Files: []string{}}
 	}
 	if !gitRepositoryHasHead(status.Root) {
 		return GitOperationResult{Ok: false, Git: status, Error: "No committed baseline to restore from. Commit the initial workspace before using discard.", Files: files}
@@ -1815,7 +1815,7 @@ func gitDiscardWorkspaceFilesForRoot(root string, paths []string) GitOperationRe
 		return GitOperationResult{Ok: false, Git: status, Error: err.Error()}
 	}
 	if len(files) == 0 {
-		return GitOperationResult{Ok: true, Git: status, Output: "No selected Kurlo workspace changes to discard.", Files: []string{}}
+		return GitOperationResult{Ok: true, Git: status, Output: "No selected Pirlo workspace changes to discard.", Files: []string{}}
 	}
 	hasHead := gitRepositoryHasHead(status.Root)
 	if hasHead {
@@ -1882,7 +1882,7 @@ func gitOutgoingChangesForWorkspace(workspaceRoot string) GitDiffResult {
 		return GitDiffResult{Path: resultPath, Error: "Current workspace is not inside a Git repository."}
 	}
 	if _, err := gitOutput(status.Root, "rev-parse", "--verify", "HEAD"); err != nil {
-		return GitDiffResult{Path: resultPath, Diff: "No commits yet. Commit Kurlo workspace files before pushing."}
+		return GitDiffResult{Path: resultPath, Diff: "No commits yet. Commit Pirlo workspace files before pushing."}
 	}
 
 	pathspecs := managedWorkspaceGitPathspecs(workspaceRoot, status.Root)
@@ -1914,9 +1914,9 @@ func gitOutgoingChangesForWorkspace(workspaceRoot string) GitDiffResult {
 
 	patchOutput = strings.TrimSpace(patchOutput)
 	if patchOutput == "" {
-		message := "No committed Kurlo workspace changes to push."
+		message := "No committed Pirlo workspace changes to push."
 		if baseRef != "" {
-			message = "No committed Kurlo workspace changes ahead of " + baseRef + "."
+			message = "No committed Pirlo workspace changes ahead of " + baseRef + "."
 		}
 		return GitDiffResult{Path: resultPath, Diff: message}
 	}
@@ -2010,7 +2010,7 @@ func gitCommitDiffForRoot(root, commit string) GitDiffResult {
 	}
 	diff := strings.TrimSpace(normalizeGitDiffPaths(status.Root, output))
 	if diff == "" {
-		diff = "No Kurlo workspace changes in this commit."
+		diff = "No Pirlo workspace changes in this commit."
 	}
 	diff, truncated := truncateGitOutput(diff, maxGitDiffBytes)
 	return GitDiffResult{
@@ -2031,7 +2031,7 @@ func gitConflictFileForRoot(root, path string) GitConflictFileResult {
 		return GitConflictFileResult{Ok: false, Git: status, Error: err.Error()}
 	}
 	if !isManagedWorkspaceGitPath(root, status.Root, relPath) {
-		return GitConflictFileResult{Ok: false, Git: status, Path: relPath, Error: "Kurlo can only resolve Kurlo workspace files."}
+		return GitConflictFileResult{Ok: false, Git: status, Path: relPath, Error: "Pirlo can only resolve Pirlo workspace files."}
 	}
 	if gitStatusForPath(status.Files, relPath) != "conflicted" {
 		return GitConflictFileResult{Ok: false, Git: status, Path: relPath, Error: "Selected file is not conflicted."}
@@ -2075,7 +2075,7 @@ func gitResolveConflictFileForRoot(root, path, resolution, content string) GitOp
 		return GitOperationResult{Ok: false, Git: status, Error: err.Error()}
 	}
 	if !isManagedWorkspaceGitPath(root, status.Root, relPath) {
-		return GitOperationResult{Ok: false, Git: status, Error: "Kurlo can only resolve Kurlo workspace files."}
+		return GitOperationResult{Ok: false, Git: status, Error: "Pirlo can only resolve Pirlo workspace files."}
 	}
 	if gitStatusForPath(status.Files, relPath) != "conflicted" {
 		return GitOperationResult{Ok: false, Git: status, Error: "Selected file is not conflicted.", Files: []string{relPath}}
@@ -2304,7 +2304,7 @@ func gitContinueOperationForRoot(root, message string) GitOperationResult {
 	case "merge":
 		message = strings.TrimSpace(message)
 		if message == "" {
-			message = "Merge Kurlo workspace"
+			message = "Merge Pirlo workspace"
 		}
 		staged, err := stagedGitFiles(status.Root)
 		if err != nil {
@@ -2312,7 +2312,7 @@ func gitContinueOperationForRoot(root, message string) GitOperationResult {
 		}
 		_, otherFiles := partitionManagedGitPaths(root, status.Root, staged)
 		if len(otherFiles) > 0 {
-			return GitOperationResult{Ok: false, Git: status, Error: "Unstage non-Kurlo files before continuing the merge: " + strings.Join(otherFiles, ", ")}
+			return GitOperationResult{Ok: false, Git: status, Error: "Unstage non-Pirlo files before continuing the merge: " + strings.Join(otherFiles, ", ")}
 		}
 		output, err := runGit(status.Root, "commit", "-m", message)
 		if err != nil {
@@ -2806,7 +2806,7 @@ func discardGitPaths(repoRoot string, statusFiles []GitFileStatus, paths []strin
 		}
 	}
 	if len(outputParts) == 0 {
-		return "Discarded Kurlo workspace changes.", nil
+		return "Discarded Pirlo workspace changes.", nil
 	}
 	return strings.Join(outputParts, "\n"), nil
 }
@@ -2881,9 +2881,9 @@ func gitPullSummaryForRange(repoRoot, beforeHead, afterHead string) GitPullSumma
 
 func gitPullConflictMessage(status GitWorkspaceStatus) string {
 	if status.Operation != "" {
-		return "Pull stopped with conflicts. Resolve the conflicted Kurlo files, then continue or abort the Git operation."
+		return "Pull stopped with conflicts. Resolve the conflicted Pirlo files, then continue or abort the Git operation."
 	}
-	return "Pull applied remote changes, but your uncommitted edits conflicted while being re-applied. Resolve the conflicted Kurlo files; the resolved files will stay as local changes."
+	return "Pull applied remote changes, but your uncommitted edits conflicted while being re-applied. Resolve the conflicted Pirlo files; the resolved files will stay as local changes."
 }
 
 func parseGitPullSummary(output string) GitPullSummary {
@@ -3124,7 +3124,7 @@ func selectedManagedChangedGitPaths(workspaceRoot string, status GitWorkspaceSta
 			return nil, err
 		}
 		if !isManagedWorkspaceGitPath(workspaceRoot, status.Root, relPath) {
-			return nil, fmt.Errorf("Kurlo can only operate on Kurlo workspace files.")
+			return nil, fmt.Errorf("Pirlo can only operate on Pirlo workspace files.")
 		}
 		if _, ok := changed[relPath]; !ok {
 			continue
@@ -3180,7 +3180,7 @@ func isWorkspaceReadmeGitPath(path string) bool {
 	return len(parts) == 3 && parts[0] == fileStoreWorkspacesDir && parts[1] != "" && isWorkspaceReadmeName(parts[2])
 }
 
-func isKurloGeneratedArtifactGitPath(workspaceRoot, repoRoot, repoRelPath string) bool {
+func isPirloGeneratedArtifactGitPath(workspaceRoot, repoRoot, repoRelPath string) bool {
 	prefix := workspaceGitPrefix(workspaceRoot, repoRoot)
 	path := filepath.ToSlash(strings.TrimSpace(repoRelPath))
 	if path == "" || strings.HasPrefix(path, "../") || path == ".." {
@@ -3192,12 +3192,12 @@ func isKurloGeneratedArtifactGitPath(workspaceRoot, repoRoot, repoRelPath string
 		}
 		path = strings.TrimPrefix(path, prefix+"/")
 	}
-	return kurloRunnerReportArtifactPattern.MatchString(filepath.Base(path))
+	return pirloRunnerReportArtifactPattern.MatchString(filepath.Base(path))
 }
 
-func isDiscardableKurloGitPath(workspaceRoot, repoRoot, repoRelPath string) bool {
+func isDiscardablePirloGitPath(workspaceRoot, repoRoot, repoRelPath string) bool {
 	return isManagedWorkspaceGitPath(workspaceRoot, repoRoot, repoRelPath) ||
-		isKurloGeneratedArtifactGitPath(workspaceRoot, repoRoot, repoRelPath)
+		isPirloGeneratedArtifactGitPath(workspaceRoot, repoRoot, repoRelPath)
 }
 
 func discardableChangedGitPaths(workspaceRoot string, status GitWorkspaceStatus) []string {
@@ -3205,7 +3205,7 @@ func discardableChangedGitPaths(workspaceRoot string, status GitWorkspaceStatus)
 	var paths []string
 	for _, file := range status.Files {
 		path := filepath.ToSlash(file.Path)
-		if !isDiscardableKurloGitPath(workspaceRoot, status.Root, path) {
+		if !isDiscardablePirloGitPath(workspaceRoot, status.Root, path) {
 			continue
 		}
 		if _, exists := seen[path]; exists {
@@ -3230,8 +3230,8 @@ func selectedDiscardableChangedGitPaths(workspaceRoot string, status GitWorkspac
 		if err != nil {
 			return nil, err
 		}
-		if !isDiscardableKurloGitPath(workspaceRoot, status.Root, relPath) {
-			return nil, fmt.Errorf("Kurlo can only discard Kurlo workspace files and Kurlo-generated reports.")
+		if !isDiscardablePirloGitPath(workspaceRoot, status.Root, relPath) {
+			return nil, fmt.Errorf("Pirlo can only discard Pirlo workspace files and Pirlo-generated reports.")
 		}
 		if _, ok := changed[relPath]; !ok {
 			continue
@@ -3420,45 +3420,45 @@ func appendGitOutput(output, message string) string {
 func cloneInitializationPayload(initMode, workspaceName string) (string, string, error) {
 	switch strings.TrimSpace(initMode) {
 	case "", "empty":
-		payload, err := emptyKurloWorkspacePayload(workspaceName)
-		return payload, "Initialized an empty Kurlo YAML workspace in the cloned repository.", err
+		payload, err := emptyPirloWorkspacePayload(workspaceName)
+		return payload, "Initialized an empty Pirlo YAML workspace in the cloned repository.", err
 	case "copy":
-		payload, err := loadKurloStorePayload(requestStorePath(), fileWorkspaceStorePath())
+		payload, err := loadPirloStorePayload(requestStorePath(), fileWorkspaceStorePath())
 		if err != nil || strings.TrimSpace(payload) == "" {
 			if err == nil {
 				err = fmt.Errorf("current local workspace is empty")
 			}
-			return "", "", fmt.Errorf("repository was cloned, but Kurlo could not copy the current local workspace: %w", err)
+			return "", "", fmt.Errorf("repository was cloned, but Pirlo could not copy the current local workspace: %w", err)
 		}
-		return payload, "Copied the current Kurlo workspace into the cloned repository.", nil
+		return payload, "Copied the current Pirlo workspace into the cloned repository.", nil
 	default:
-		return "", "", fmt.Errorf("repository was cloned, but Kurlo workspace initialization was canceled")
+		return "", "", fmt.Errorf("repository was cloned, but Pirlo workspace initialization was canceled")
 	}
 }
 
 func localWorkspaceInitializationPayload(initMode, workspaceName string) (string, string, error) {
 	switch strings.TrimSpace(initMode) {
 	case "", "empty":
-		payload, err := emptyKurloWorkspacePayload(workspaceName)
-		return payload, "Created an empty Kurlo folder workspace.", err
+		payload, err := emptyPirloWorkspacePayload(workspaceName)
+		return payload, "Created an empty Pirlo folder workspace.", err
 	case "copy":
-		payload, err := loadKurloStorePayload(requestStorePath(), fileWorkspaceStorePath())
+		payload, err := loadPirloStorePayload(requestStorePath(), fileWorkspaceStorePath())
 		if err != nil || strings.TrimSpace(payload) == "" {
 			if err == nil {
 				err = fmt.Errorf("current local workspace is empty")
 			}
-			return "", "", fmt.Errorf("Kurlo could not copy the current workspace: %w", err)
+			return "", "", fmt.Errorf("Pirlo could not copy the current workspace: %w", err)
 		}
-		return payload, "Copied the current Kurlo workspace into a folder workspace.", nil
+		return payload, "Copied the current Pirlo workspace into a folder workspace.", nil
 	default:
-		return "", "", fmt.Errorf("Kurlo folder workspace creation was canceled")
+		return "", "", fmt.Errorf("Pirlo folder workspace creation was canceled")
 	}
 }
 
-func emptyKurloWorkspacePayload(workspaceName string) (string, error) {
+func emptyPirloWorkspacePayload(workspaceName string) (string, error) {
 	name := strings.TrimSpace(workspaceName)
 	if name == "" {
-		name = "Kurlo Workspace"
+		name = "Pirlo Workspace"
 	}
 	workspaceID := "workspace-" + pathSafeID(name)
 	collectionID := "collection-default"
@@ -3521,9 +3521,9 @@ func appendGitAuthHint(message string) string {
 	case strings.Contains(lower, "permission denied (publickey)"):
 		return message + "\n\nAuthentication hint: for private repositories, add your SSH public key to GitHub/GitLab/Bitbucket and make sure ssh-agent has the private key loaded with ssh-add."
 	case strings.Contains(lower, "could not read username") || strings.Contains(lower, "terminal prompts disabled"):
-		return message + "\n\nAuthentication hint: this HTTPS repository needs credentials. Kurlo asks for a personal access token and keeps it encrypted on this device, or you can pick an SSH key instead. A system Git credential helper also works."
+		return message + "\n\nAuthentication hint: this HTTPS repository needs credentials. Pirlo asks for a personal access token and keeps it encrypted on this device, or you can pick an SSH key instead. A system Git credential helper also works."
 	case strings.Contains(lower, "authentication failed"):
-		return message + "\n\nAuthentication hint: the token or password was rejected. Enter a new personal access token when Kurlo asks, or pick an SSH key instead."
+		return message + "\n\nAuthentication hint: the token or password was rejected. Enter a new personal access token when Pirlo asks, or pick an SSH key instead."
 	case strings.Contains(lower, "repository not found"):
 		return message + "\n\nAuthentication hint: the repository may be private or the remote URL may be wrong. Verify access in your Git provider and prefer the SSH clone URL for private repositories."
 	default:
@@ -3664,7 +3664,7 @@ func missingWorkspaceSecrets(root string, secrets map[string]string) []Workspace
 			return
 		}
 		found := false
-		for _, match := range kurloSecretRefPattern.FindAllSubmatch(data, -1) {
+		for _, match := range pirloSecretRefPattern.FindAllSubmatch(data, -1) {
 			if len(match) < 2 {
 				continue
 			}
@@ -3717,7 +3717,7 @@ func collectSecretRowKeys(data []byte, rowKeys map[string]string) {
 					if value.Kind != yaml.ScalarNode {
 						continue
 					}
-					if key, ok := kurloSecretKeyFromPlaceholder(strings.TrimSpace(value.Value)); ok {
+					if key, ok := pirloSecretKeyFromPlaceholder(strings.TrimSpace(value.Value)); ok {
 						rowKeys[key] = rowKey
 					}
 				}

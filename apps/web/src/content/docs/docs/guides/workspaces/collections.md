@@ -25,14 +25,14 @@ The `⋯` button next to a collection reveals:
 - **Change icon and color…** — preview an icon and color for a collection or folder. Choose **Done** to keep them on this device or press `Esc` to cancel. Shared workspace files stay unchanged.
 - **Rename** — opens the same inline editor as double-click.
 - **Duplicate** — copies the collection with all its folders and requests. See [Duplicate a collection or folder](#duplicate-a-collection-or-folder).
-- **Build documentation** — choose which requests to include in an HTML reference. Kurlo opens the saved file in your browser. See [Build collection documentation](/docs/guides/cli-runner/docs/).
+- **Build documentation** — choose which requests to include in an HTML reference. Pirlo opens the saved file in your browser. See [Build collection documentation](/docs/guides/cli-runner/docs/).
 - **Export…** — opens the format picker for [collection exports](/docs/guides/import-export/export/#export), including files and folders.
 - **Show in Finder** / **Show in Explorer** — shows the collection's folder in the workspace on disk, so you can see its YAML files or open them in another editor. On Linux it is **Show in file manager**.
-- **Delete collection** — asks for confirmation before removing the collection and its contents. You can restore it from **Recently deleted** until you quit Kurlo.
+- **Delete collection** — asks for confirmation before removing the collection and its contents. You can restore it from **Recently deleted** until you quit Pirlo.
 
 Once you customize a collection, the others in that workspace show gray folders. For a folder, only its siblings show gray icons. Click any icon to change it. Choose **Reset to default** and then **Done** to remove a customization. Reset the last one at that level to hide those icons again.
 
-Renaming a folder in Kurlo keeps its icon and those of its subfolders. **Undo** and **Recently deleted** restore the icons too. If you have already assigned a new icon at the same path, Kurlo keeps your newer choice.
+Renaming a folder in Pirlo keeps its icon and those of its subfolders. **Undo** and **Recently deleted** restore the icons too. If you have already assigned a new icon at the same path, Pirlo keeps your newer choice.
 
 ## Duplicate a collection or folder
 
@@ -46,7 +46,7 @@ The copy is named `Orders Copy`, then `Orders Copy 2` and so on. A folder copy a
 
 The copy includes every request with its examples, every subfolder, the collection and folder settings (auth, headers, variables and scripts), the environments pinned to the collection and the icons you chose. Requests keep their names. Edits you have not saved yet go into the copy as they are and stay unsaved on the original.
 
-A script in the copy that calls [`setNextRequest`](/docs/guides/collection-runner/execution/#choose-the-next-request) with the ID of a copied request now points at the copy of that request. A name stays as it is. If a folder copy leaves that name on more than one request, Kurlo lists those scripts, because a run goes to the first request with the name; use the request ID there.
+A script in the copy that calls [`setNextRequest`](/docs/guides/collection-runner/execution/#choose-the-next-request) with the ID of a copied request now points at the copy of that request. A name stays as it is. If a folder copy leaves that name on more than one request, Pirlo lists those scripts, because a run goes to the first request with the name; use the request ID there.
 
 ## Drag-and-drop reorder
 

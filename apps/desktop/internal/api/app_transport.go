@@ -1,6 +1,6 @@
 package api
 
-import "github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+import "github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 
 var (
 	appHTTPTransport         = netcfg.NewTransport(netcfg.TransportOptions{})

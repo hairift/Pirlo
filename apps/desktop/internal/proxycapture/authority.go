@@ -23,8 +23,8 @@ import (
 )
 
 const (
-	authorityCertFile = "kurlo-capture-ca.pem"
-	authorityKeyFile  = "kurlo-capture-ca-key.pem"
+	authorityCertFile = "pirlo-capture-ca.pem"
+	authorityKeyFile  = "pirlo-capture-ca-key.pem"
 	leafLifetime      = 30 * 24 * time.Hour
 )
 
@@ -72,18 +72,18 @@ func LoadAuthority(dir string, create bool) (*Authority, error) {
 	}
 	pair, err := tls.X509KeyPair(certPEM, keyPEM)
 	if err != nil {
-		return nil, fmt.Errorf("Kurlo capture certificate is damaged: %w", err)
+		return nil, fmt.Errorf("Pirlo capture certificate is damaged: %w", err)
 	}
 	cert, err := x509.ParseCertificate(pair.Certificate[0])
 	if err != nil {
 		return nil, err
 	}
 	if !cert.IsCA {
-		return nil, errors.New("Kurlo capture certificate is not a certificate authority")
+		return nil, errors.New("Pirlo capture certificate is not a certificate authority")
 	}
 	signer, ok := pair.PrivateKey.(crypto.Signer)
 	if !ok {
-		return nil, errors.New("Kurlo capture key cannot sign certificates")
+		return nil, errors.New("Pirlo capture key cannot sign certificates")
 	}
 	return newAuthority(cert, signer, certPEM, certPath)
 }
@@ -103,7 +103,7 @@ func createAuthority(dir string) (*Authority, error) {
 	now := time.Now()
 	template := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: "Kurlo Capture CA " + strings.ToUpper(hex.EncodeToString(serial.Bytes())[:8]), Organization: []string{"Kurlo"}},
+		Subject:               pkix.Name{CommonName: "Pirlo Capture CA " + strings.ToUpper(hex.EncodeToString(serial.Bytes())[:8]), Organization: []string{"Pirlo"}},
 		NotBefore:             now.Add(-time.Hour),
 		NotAfter:              now.AddDate(10, 0, 0),
 		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign | x509.KeyUsageDigitalSignature,
@@ -178,7 +178,7 @@ func (a *Authority) Info() AuthorityInfo {
 }
 
 func (a *Authority) Trusted() bool {
-	leaf, err := a.issue("kurlo-trust-check.invalid")
+	leaf, err := a.issue("pirlo-trust-check.invalid")
 	if err != nil {
 		return false
 	}
@@ -186,7 +186,7 @@ func (a *Authority) Trusted() bool {
 	if err != nil {
 		return false
 	}
-	_, err = parsed.Verify(x509.VerifyOptions{DNSName: "kurlo-trust-check.invalid", KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}})
+	_, err = parsed.Verify(x509.VerifyOptions{DNSName: "pirlo-trust-check.invalid", KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}})
 	return err == nil
 }
 
@@ -220,7 +220,7 @@ func (a *Authority) issue(host string) (*tls.Certificate, error) {
 	}
 	template := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: host, Organization: []string{"Kurlo capture"}},
+		Subject:               pkix.Name{CommonName: host, Organization: []string{"Pirlo capture"}},
 		NotBefore:             now.Add(-time.Hour),
 		NotAfter:              notAfter,
 		KeyUsage:              x509.KeyUsageDigitalSignature,

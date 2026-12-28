@@ -7,10 +7,10 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const site = Astro.site ? new URL(base, Astro.site).toString() : base;
 const pageUrl = new URL('support/', site).href;
 
-const title = 'Support Kurlo — a free, open-source API client';
-const description = 'Kurlo has no paid plan and never will. Leave a one-time tip with any card and no account, or support it monthly on Boosty.';
+const title = 'Support Pirlo — a free, open-source API client';
+const description = 'Pirlo has no paid plan and never will. Leave a one-time tip with any card and no account, or support it monthly on Boosty.';
 
-const tests = ['no account required', 'any card, any currency', 'Kurlo stays free'];
+const tests = ['no account required', 'any card, any currency', 'Pirlo stays free'];
 
 const options = [
   {
@@ -38,13 +38,13 @@ const options = [
 ];
 
 const costs = [
-  { title: 'The server', text: 'kurlo.dev, the docs, the update feed and the downloads.' },
-  { title: 'Code signing', text: 'The Apple developer account that lets macOS open Kurlo without a warning.' },
+  { title: 'The server', text: 'hairift.github.io, the docs, the update feed and the downloads.' },
+  { title: 'Code signing', text: 'The Apple developer account that lets macOS open Pirlo without a warning.' },
   { title: 'Time', text: 'New protocols, fixes and the agent. Every feature lands in the free app.' },
 ];
 
 const help = [
-  { title: 'Star it', text: 'A star on GitHub helps other people find Kurlo.', url: GITHUB_SOURCE, cta: 'Star on GitHub' },
+  { title: 'Star it', text: 'A star on GitHub helps other people find Pirlo.', url: GITHUB_SOURCE, cta: 'Star on GitHub' },
   { title: 'Report a bug', text: 'Settings → Support → Copy diagnostics collects what helps fix it.', url: `${GITHUB_SOURCE}/issues`, cta: 'Open issues' },
   { title: 'Contribute', text: 'Code and docs are MIT licensed. Pull requests are welcome.', url: `${GITHUB_SOURCE}/blob/main/CONTRIBUTING.md`, cta: 'Read the guide' },
 ];
@@ -57,7 +57,7 @@ const help = [
       <div>
         <p class="k-label k-label-hero">POST /support → 200 OK</p>
         <h1 id="hero-title" class="k-h1-long"><span>Keep it</span><span>free.</span></h1>
-        <p class="k-lead">Kurlo has no paid plan and never will. If it saves you time, you can chip in for the server, code signing and the hours that go into it.</p>
+        <p class="k-lead">Pirlo has no paid plan and never will. If it saves you time, you can chip in for the server, code signing and the hours that go into it.</p>
         <div class="k-cta">
           <a class="k-btn k-btn-solid" href={DONATIONALERTS_URL}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.8 4.5 6.6 4.5c2.3 0 3.9 1.3 5.4 3.2 1.5-1.9 3.1-3.2 5.4-3.2 3.8 0 5.7 4.1 4.2 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>
@@ -69,13 +69,13 @@ const help = [
           </a>
         </div>
       </div>
-      <div class="k-app" data-tabs aria-label="Kurlo showing POST https://kurlo.dev/support answered with 200 OK">
-        <div class="k-app-bar"><i></i><i></i><i></i><span>Kurlo</span></div>
+      <div class="k-app" data-tabs aria-label="Pirlo showing POST https://github.com/hairift/Pirlo/support answered with 200 OK">
+        <div class="k-app-bar"><i></i><i></i><i></i><span>Pirlo</span></div>
         <div class="k-app-body">
           <div class="k-app-main">
             <div class="k-app-url">
               <span class="k-method m-post">POST</span>
-              <span class="k-url">https://kurlo.dev/support</span>
+              <span class="k-url">https://github.com/hairift/Pirlo/support</span>
               <span class="k-send" aria-hidden="true"><span>Send</span></span>
             </div>
             <div class="k-app-res">
@@ -106,7 +106,7 @@ const help = [
   <section class="k-wrap" id="ways" aria-labelledby="ways-title">
     <p class="k-label">Two ways</p>
     <h2 class="k-display" id="ways-title">Pick one.</h2>
-    <p class="k-sub">Both go to the same place: Kurlo’s development. Nothing in the app is held back for supporters.</p>
+    <p class="k-sub">Both go to the same place: Pirlo’s development. Nothing in the app is held back for supporters.</p>
     <div class="k-support-options">
       {options.map(option => (
         <article class:list={['k-support-option', { 'k-support-primary': option.primary }]} aria-labelledby={`option-${option.id}`}>

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 
 const count = 21;
@@ -17,12 +17,12 @@ for (const [kind, { label, ...request }] of Object.entries(kinds)) {
   for (const editorHeight of [180, 420, 700]) {
     test(`keeps the ${kind} Saved menu on screen with a ${editorHeight}px editor`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 860 });
-      await installKurloBridge(page, '', 'browser/e2e', false, {
+      await installPirloBridge(page, '', 'browser/e2e', false, {
         collections: [{ id: 'col', workspaceId: 'workspace-e2e', name: 'Saved' }],
         requests: [{ id: 'req', collectionId: 'col', collection: 'Saved', name: 'Saved menu', auth: { type: 'none' }, requestTab: 'body', ...request }],
         activeId: 'req', openIds: ['req'],
       });
-      await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'below'));
+      await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'below'));
       await page.goto('/');
       const divider = page.getByRole('button', { name: 'Resize panels', exact: true });
       const box = await divider.boundingBox();
@@ -35,7 +35,7 @@ for (const [kind, { label, ...request }] of Object.entries(kinds)) {
       await trigger.click();
       const menu = page.getByRole('dialog', { name: label });
       await expect(menu).toBeVisible();
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-saved-menu-${kind}-${editorHeight}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-saved-menu-${kind}-${editorHeight}.png`), animations: 'disabled' });
       const visible = await menu.evaluate(node => {
         const rect = node.getBoundingClientRect();
         const inside = rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;

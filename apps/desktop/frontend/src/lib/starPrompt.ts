@@ -1,5 +1,5 @@
-export const KURLO_REPO_URL = 'https://github.com/stormhop/kurlo';
-export const STAR_PROMPT_STORAGE_KEY = 'kurlo.starPrompt.v1';
+export const PIRLO_REPO_URL = 'https://github.com/hairift/Pirlo';
+export const STAR_PROMPT_STORAGE_KEY = 'pirlo.starPrompt.v1';
 export const STAR_PROMPT_AFTER_SENDS = 20;
 
 export type StarPromptState = { sends: number; done: boolean };

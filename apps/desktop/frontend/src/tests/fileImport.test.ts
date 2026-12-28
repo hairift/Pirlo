@@ -320,7 +320,7 @@ describe('importing a WSDL that imports other files', () => {
 
     await app.importDroppedFiles(['/work/split.wsdl']);
 
-    expect(app.collectionImportToast).toBe('Import failed: Kurlo could not load parts/messages.wsdl, which the WSDL imports: no such file');
+    expect(app.collectionImportToast).toBe('Import failed: Pirlo could not load parts/messages.wsdl, which the WSDL imports: no such file');
     expect(app.collections).toHaveLength(0);
   });
 

@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { chooseRequestSection, collectionRow, openCollectionImport } from './support/actions';
 
-const screenshotPath = (name: string) => join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), name);
+const screenshotPath = (name: string) => join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), name);
 
 test('hydrates legacy URL-only and params-only query data without making clean drafts dirty', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'query-legacy', workspaceId: 'workspace-e2e', name: 'Legacy requests' }],
     requests: [
       {
@@ -26,7 +26,7 @@ test('hydrates legacy URL-only and params-only query data without making clean d
     ],
     activeId: '', openIds: [],
   });
-  await page.addInitScript(() => localStorage.setItem('kurlo.autosave.v1', 'false'));
+  await page.addInitScript(() => localStorage.setItem('pirlo.autosave.v1', 'false'));
   await page.goto('/');
   const collection = collectionRow(page, 'Legacy requests');
   const expand = collection.getByLabel('Expand collection');
@@ -41,7 +41,7 @@ test('hydrates legacy URL-only and params-only query data without making clean d
   const urlOnlyTab = page.locator('.saved-request-tab.active');
   await expect(urlOnlyTab).not.toHaveClass(/\bunsaved\b/);
   await expect.poll(() => page.evaluate(() => {
-    const saved = window.__kurloE2E.store.requests.find(request => request.id === 'url-only')!;
+    const saved = window.__pirloE2E.store.requests.find(request => request.id === 'url-only')!;
     return [saved.url, saved.params.length];
   })).toEqual(['https://example.test/items?tag=red&tag=blue&limit=2', 0]);
   await page.screenshot({ path: screenshotPath('query-editor-url-only-hydrated.png'), animations: 'disabled' });
@@ -82,8 +82,8 @@ test('hydrates legacy URL-only and params-only query data without making clean d
 });
 
 test('imports a Postman URL query once, retains disabled rows and raw spelling after editing', async ({ page }) => {
-  await installKurloBridge(page);
-  await page.addInitScript(() => localStorage.setItem('kurlo.autosave.v1', 'false'));
+  await installPirloBridge(page);
+  await page.addInitScript(() => localStorage.setItem('pirlo.autosave.v1', 'false'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Collections' }).click();
   await openCollectionImport(page);
@@ -115,7 +115,7 @@ test('imports a Postman URL query once, retains disabled rows and raw spelling a
   await rows.nth(1).getByPlaceholder('Value').fill('green');
   await expect(page.getByLabel('Request URL')).toHaveValue('https://api.example.test/items?tag=red&tag=green&limit=2#results');
   await expect.poll(() => page.evaluate(() => {
-    const saved = window.__kurloE2E.store.requests.find(request => request.name === 'Search')!;
+    const saved = window.__pirloE2E.store.requests.find(request => request.name === 'Search')!;
     return { url: saved.url, params: saved.params.map(({ key, value, enabled }) => [key, value, enabled]) };
   })).toEqual({
     url: 'https://api.example.test/items?tag=red&tag=blue&limit=2#results',
@@ -125,8 +125,8 @@ test('imports a Postman URL query once, retains disabled rows and raw spelling a
 });
 
 test('imports an HTTP file query into the editor and preserves every occurrence after a table edit', async ({ page }) => {
-  await installKurloBridge(page);
-  await page.addInitScript(() => localStorage.setItem('kurlo.autosave.v1', 'false'));
+  await installPirloBridge(page);
+  await page.addInitScript(() => localStorage.setItem('pirlo.autosave.v1', 'false'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Collections' }).click();
   await openCollectionImport(page);
@@ -150,7 +150,7 @@ test('imports an HTTP file query into the editor and preserves every occurrence 
 });
 
 test('the variable menu in a params cell is never cut off by the table and shows long names in full', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     activeEnvironmentId: 'env-dev',
     environments: [{ id: 'env-dev', workspaceId: 'workspace-e2e', name: 'Dev', values: [
       { key: 'project_id', value: '1844', enabled: true },

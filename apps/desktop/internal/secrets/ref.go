@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	markerPrefix = "{{kurloRef:"
+	markerPrefix = "{{pirloRef:"
 	markerSuffix = "}}"
 )
 
-var markerPattern = regexp.MustCompile(`\{\{kurloRef:([A-Za-z0-9_-]+)\}\}`)
+var markerPattern = regexp.MustCompile(`\{\{pirloRef:([A-Za-z0-9_-]+)\}\}`)
 
 type Ref struct {
 	Provider string `json:"p"`

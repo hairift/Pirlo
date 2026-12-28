@@ -11,7 +11,7 @@ The header sums up the run before you start it: selected requests, iterations, t
 
 Choose **In parallel** under **Order & pacing** only for independent requests. If a test mutates shared environment values, keep the run sequential so each request sees the latest values from the previous request.
 
-**Max concurrent requests** caps how many run at the same time (default 8, maximum 64). Raise it for fast, independent read-only endpoints; lower it when the server rate-limits or when a large collection would otherwise open more sockets than the machine is happy with. Kurlo keeps up to 64 idle connections per host between requests, so parallel requests reuse their TCP and TLS connections instead of reconnecting.
+**Max concurrent requests** caps how many run at the same time (default 8, maximum 64). Raise it for fast, independent read-only endpoints; lower it when the server rate-limits or when a large collection would otherwise open more sockets than the machine is happy with. Pirlo keeps up to 64 idle connections per host between requests, so parallel requests reuse their TCP and TLS connections instead of reconnecting.
 
 ## Iterations
 
@@ -30,13 +30,13 @@ const status = pm.response.json().status
 pm.execution.setNextRequest(status === "done" ? "Report" : "Poll job")
 ```
 
-- Pass the name or ID of a request in the run. Kurlo looks for an exact ID first, then the first matching name in run order.
+- Pass the name or ID of a request in the run. Pirlo looks for an exact ID first, then the first matching name in run order.
 - Type `setNextRequest("` in a script to pick a request of the collection from a list. When several requests share a name, the list shows their folders and inserts the ID of the one you pick.
 - `pm.execution.setNextRequest(null)` ends the current iteration. The next iteration starts from the first request again.
 - The last call wins. Tests run after pre-request scripts, so they can override the next request. A pre-request script can also choose the next request when it calls `pm.execution.skipRequest()`.
 - Imported scripts can use the equivalent `postman.setNextRequest(...)`.
 
-The runner, `kurlo run` and the MCP server's `run_collection` follow the same rules.
+The runner, `pirlo run` and the MCP server's `run_collection` follow the same rules.
 
 ### Limits and details
 

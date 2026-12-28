@@ -11,7 +11,7 @@ describe('openCollectionBundleFromFiles', () => {
     const bundle = openCollectionBundleFromFiles([
       {
         path: 'opencollection.yml',
-        content: `info:\n  name: Bruno API\ndocs: |-\n  Collection docs.\nvariables:\n  - name: workspace\n    value: core\nheaders:\n  - name: X-Collection\n    value: kurlo\nauth:\n  type: bearer\n  token: "{{collectionToken}}"\nruntime:\n  scripts:\n    - type: before-request\n      code: |-\n        bru.setVar("collection", "yes");\nsettings:\n  timeout: 9000\n  sslVerification: false\n  proxyUrl: http://localhost:8080\n`,
+        content: `info:\n  name: Bruno API\ndocs: |-\n  Collection docs.\nvariables:\n  - name: workspace\n    value: core\nheaders:\n  - name: X-Collection\n    value: pirlo\nauth:\n  type: bearer\n  token: "{{collectionToken}}"\nruntime:\n  scripts:\n    - type: before-request\n      code: |-\n        bru.setVar("collection", "yes");\nsettings:\n  timeout: 9000\n  sslVerification: false\n  proxyUrl: http://localhost:8080\n`,
       },
       {
         path: 'users/folder.yml',
@@ -23,14 +23,14 @@ describe('openCollectionBundleFromFiles', () => {
       },
       {
         path: 'environments/local.yml',
-        content: `info:\n  name: Local\nvariables:\n  - name: baseUrl\n    value: https://api.example.test\n  - name: token\n    value: "{{kurloSecret:token}}"\n    secret: true\n`,
+        content: `info:\n  name: Local\nvariables:\n  - name: baseUrl\n    value: https://api.example.test\n  - name: token\n    value: "{{pirloSecret:token}}"\n    secret: true\n`,
       },
     ], 'collection-1', 'Fallback', 'workspace-1');
 
     expect(bundle.name).toBe('Bruno API');
     expect(bundle.description).toBe('Collection docs.');
     expect(bundle.defaults.variables[0]).toMatchObject({ key: 'workspace', value: 'core' });
-    expect(bundle.defaults.headers[0]).toMatchObject({ key: 'X-Collection', value: 'kurlo' });
+    expect(bundle.defaults.headers[0]).toMatchObject({ key: 'X-Collection', value: 'pirlo' });
     expect(bundle.defaults.auth).toMatchObject({ type: 'bearer', bearerToken: '{{collectionToken}}' });
     expect(bundle.defaults.preRequestScriptJs).toContain('collection');
     expect(bundle.defaults.settings.timeoutMs).toBe(9000);
@@ -311,7 +311,7 @@ describe('buildOpenCollectionFiles', () => {
     expect(files.find(file => file.path === 'Parent/Empty-Child/folder.yml')?.content).toContain('name: Empty Child');
   });
 
-  it('round-trips all Kurlo request types through OpenCollection files', () => {
+  it('round-trips all Pirlo request types through OpenCollection files', () => {
     const files = buildOpenCollectionFiles('Mixed API', '', emptyCollectionDefaults(), [
       testRequest({ id: 'req-http', name: 'HTTP', requestType: 'http', url: 'https://api.example.test/ping' }),
       testRequest({

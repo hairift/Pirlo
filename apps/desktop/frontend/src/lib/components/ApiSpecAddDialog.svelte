@@ -402,7 +402,7 @@
       <button type="button" class="btn btn-ghost btn-icon" onclick={close} aria-label="Close dialog"><AddCloseIcon /></button>
     </div>
     <div class="apispec-add-body">
-      <p class="apispec-add-lead">Specs are read only. Kurlo fetches them and never pushes; the list is saved in the workspace, so the whole team sees the same specs.</p>
+      <p class="apispec-add-lead">Specs are read only. Pirlo fetches them and never pushes; the list is saved in the workspace, so the whole team sees the same specs.</p>
       {#if !existingSource}
         <div class="segmented apispec-add-modes" role="radiogroup" aria-label="Source">
           <button class="segmented-item" type="button" role="radio" aria-checked={mode === 'git'} onclick={() => setMode('git')}>Git repository</button>
@@ -462,16 +462,16 @@
             {/if}
           </div>
           <p class="apispec-add-hint">
-            {#if follow === 'version'}Each spec is pinned to its own <code>info.version</code>. Kurlo reads versions from the history of each spec file on {branch} and tells you when one goes up.{#if kinds.includes('proto')}{' '}A <code>.proto</code> file is pinned to the commit that last changed it or its imports.{/if}
-            {:else if follow === 'tag'}Specs are pinned to a git tag. Kurlo tells you when a newer tag appears.
+            {#if follow === 'version'}Each spec is pinned to its own <code>info.version</code>. Pirlo reads versions from the history of each spec file on {branch} and tells you when one goes up.{#if kinds.includes('proto')}{' '}A <code>.proto</code> file is pinned to the commit that last changed it or its imports.{/if}
+            {:else if follow === 'tag'}Specs are pinned to a git tag. Pirlo tells you when a newer tag appears.
             {:else}Specs follow every commit on {branch}.{/if}
           </p>
-          {@render candidateList(`Specs found on ${scanned}`, `No OpenAPI, .proto or AsyncAPI files on this ${info.tag ? 'tag' : 'branch'}.`, 'Kurlo looked at the first 400 YAML and JSON files and 5,000 .proto files only. Specs in the other files are not listed.')}
+          {@render candidateList(`Specs found on ${scanned}`, `No OpenAPI, .proto or AsyncAPI files on this ${info.tag ? 'tag' : 'branch'}.`, 'Pirlo looked at the first 400 YAML and JSON files and 5,000 .proto files only. Specs in the other files are not listed.')}
           {#if kinds.includes('proto')}
             <label class="apispec-add-field">
               <span>Proto import paths</span>
               <input class="field field-mono" placeholder="Found automatically" aria-label="Proto import paths" bind:value={protoPaths} onchange={() => { if (info && !info.error && !repoChanged) void inspect(branch, false, info.tag ?? ''); }} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
-              <span class="apispec-add-hint">Set folders, separated by commas, only when Kurlo cannot tell which imported file you mean.</span>
+              <span class="apispec-add-hint">Set folders, separated by commas, only when Pirlo cannot tell which imported file you mean.</span>
             </label>
           {/if}
         {/if}
@@ -498,7 +498,7 @@
         {#if mode === 'url'}
           <p class="apispec-add-hint">May use {'{{variables}}'} from the active environment.</p>
         {:else}
-          <p class="apispec-add-hint">Choose or drop a file or a folder, or type its path. In a folder Kurlo finds every spec, subfolders included, and adds each one you pick as its own file. A path relative to the workspace folder works on every clone; <code>../</code> may leave it within the same Git repository. May use {'{{variables}}'} from the active environment. Files the spec $refs are read too.</p>
+          <p class="apispec-add-hint">Choose or drop a file or a folder, or type its path. In a folder Pirlo finds every spec, subfolders included, and adds each one you pick as its own file. A path relative to the workspace folder works on every clone; <code>../</code> may leave it within the same Git repository. May use {'{{variables}}'} from the active environment. Files the spec $refs are read too.</p>
           {#if filePath?.unresolved}
             <p class="apispec-add-hint apispec-add-path" data-state="missing">A variable in this path is not set in the active environment.</p>
           {:else if folderMode}
@@ -507,7 +507,7 @@
             {:else if folder?.error}
               <Notice>{folder.error}</Notice>
             {:else if folder}
-              {@render candidateList(`Specs found in ${folder.path}`, 'No OpenAPI, .proto or AsyncAPI files in this folder.', 'The folder is large: Kurlo looked at the first 400 YAML and JSON files and 5,000 .proto files only. Specs in the other files are not listed.')}
+              {@render candidateList(`Specs found in ${folder.path}`, 'No OpenAPI, .proto or AsyncAPI files in this folder.', 'The folder is large: Pirlo looked at the first 400 YAML and JSON files and 5,000 .proto files only. Specs in the other files are not listed.')}
             {/if}
           {:else if filePath}
             <p class="apispec-add-hint apispec-add-path" data-state={filePath.exists ? 'found' : 'missing'}>

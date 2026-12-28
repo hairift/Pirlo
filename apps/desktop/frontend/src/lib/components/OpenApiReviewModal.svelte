@@ -25,7 +25,7 @@
 
   const GROUPS: Array<{ kind: OpenApiEndpointKind; title: string; hint: string }> = [
     { kind: 'new', title: 'New', hint: 'Added to the collection, in the folder of their first tag.' },
-    { kind: 'changed', title: 'Changed', hint: 'Only the spec changed these fields, so Kurlo takes the spec version.' },
+    { kind: 'changed', title: 'Changed', hint: 'Only the spec changed these fields, so Pirlo takes the spec version.' },
     { kind: 'conflict', title: 'Conflicts', hint: 'You and the spec both changed these. Your version stays unless you pick the spec.' },
     { kind: 'removed', title: 'Removed from the spec', hint: 'Tick a request to move it to Recently deleted.' },
   ];
@@ -107,7 +107,7 @@
     </div>
     <div class="openapi-review-body">
       {#if review.firstSync}
-        <p class="openapi-review-note">First sync for this collection. Kurlo has no earlier copy of the spec, so every difference from your requests is shown as a conflict. Your version stays unless you pick the spec.</p>
+        <p class="openapi-review-note">First sync for this collection. Pirlo has no earlier copy of the spec, so every difference from your requests is shown as a conflict. Your version stays unless you pick the spec.</p>
       {/if}
       {#if plan.collection}
         <section class="openapi-review-group" aria-label="Collection settings">

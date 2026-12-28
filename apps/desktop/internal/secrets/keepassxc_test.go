@@ -175,7 +175,7 @@ func (f *fakeKeePassXC) serve(in io.Reader, out io.Writer) {
 func newFakeKeePassXC() *fakeKeePassXC {
 	return &fakeKeePassXC{
 		keys:         map[string]string{},
-		associatedAs: "kurlo laptop",
+		associatedAs: "pirlo laptop",
 		broadcast:    true,
 		entries: []keepassxcEntry{
 			{Login: "ci-bot", Password: "s3cret", Name: "API", UUID: "aa11", Group: "api.example.com", StringFields: []map[string]string{{"KPH: apiKey": "key-123"}}},
@@ -216,14 +216,14 @@ func TestKeePassXCAssociateThenFetch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if credentials["associationId"] != "kurlo laptop" || credentials["associationKey"] == "" {
+	if credentials["associationId"] != "pirlo laptop" || credentials["associationKey"] == "" {
 		t.Fatalf("credentials %#v", credentials)
 	}
 	fake.mu.Lock()
-	stored := fake.keys["kurlo laptop"]
+	stored := fake.keys["pirlo laptop"]
 	fake.mu.Unlock()
 	if stored != credentials["associationKey"] {
-		t.Fatalf("KeePassXC stored %q, Kurlo kept %q", stored, credentials["associationKey"])
+		t.Fatalf("KeePassXC stored %q, Pirlo kept %q", stored, credentials["associationKey"])
 	}
 	provider := keepassxcTestProvider(t, fake, credentials, nil)
 	secret, err := provider.Fetch(ctx, "api.example.com", "")
@@ -243,7 +243,7 @@ func TestKeePassXCAssociateThenFetch(t *testing.T) {
 		t.Fatalf("url sent %v", last["url"])
 	}
 	status, err := provider.Check(ctx)
-	if err != nil || status.Detail != "Connected to KeePassXC 2.7.10 as kurlo laptop" {
+	if err != nil || status.Detail != "Connected to KeePassXC 2.7.10 as pirlo laptop" {
 		t.Fatalf("check %#v %v", status, err)
 	}
 }
@@ -350,7 +350,7 @@ func TestKeePassXCConfigAndCredentials(t *testing.T) {
 	if len(names) != 2 || names[0].Env != KeePassXCAssociationIDEnv || names[1].Env != KeePassXCAssociationKeyEnv {
 		t.Fatalf("env names %#v", names)
 	}
-	if problem := CredentialProblem("associationId", "kurlo laptop"); problem != "" {
+	if problem := CredentialProblem("associationId", "pirlo laptop"); problem != "" {
 		t.Fatalf("a connection name with a space: %s", problem)
 	}
 	if problem := CredentialProblem("associationKey", "a b"); problem == "" {

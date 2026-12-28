@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestMCPRequestStdioHelperProcess(t *testing.T) {
-	if os.Getenv("KURLO_MCP_REQUEST_HELPER") != "1" {
+	if os.Getenv("PIRLO_MCP_REQUEST_HELPER") != "1" {
 		t.Skip("helper process")
 	}
 	fmt.Fprintln(os.Stderr, "helper started")
@@ -132,7 +132,7 @@ func stdioRequest(method string) model.HttpRequest {
 		McpTransport: "stdio",
 		McpCommand:   helperCommandLine(),
 		McpEnv: []model.KeyValue{
-			{Key: "KURLO_MCP_REQUEST_HELPER", Value: "1", Enabled: true},
+			{Key: "PIRLO_MCP_REQUEST_HELPER", Value: "1", Enabled: true},
 			{Key: "HELPER_TOKEN", Value: "s3cret", Enabled: true},
 			{Key: "DISABLED", Value: "x", Enabled: false},
 		},
@@ -345,9 +345,9 @@ func TestSendMcpStdioExplainsSetupProblems(t *testing.T) {
 		message string
 	}{
 		{"empty command", func(r *model.HttpRequest) { r.McpCommand = "  " }, "enter the command that starts the MCP server"},
-		{"missing program", func(r *model.HttpRequest) { r.McpCommand = "kurlo-no-such-mcp-server --stdio" }, "kurlo-no-such-mcp-server was not found"},
+		{"missing program", func(r *model.HttpRequest) { r.McpCommand = "pirlo-no-such-mcp-server --stdio" }, "pirlo-no-such-mcp-server was not found"},
 		{"unclosed quote", func(r *model.HttpRequest) { r.McpCommand = `node "server.js` }, `unclosed " quote`},
-		{"unknown protocol", func(r *model.HttpRequest) { r.McpProtocolVersion = "1999-01-01" }, "Kurlo does not speak MCP 1999-01-01"},
+		{"unknown protocol", func(r *model.HttpRequest) { r.McpProtocolVersion = "1999-01-01" }, "Pirlo does not speak MCP 1999-01-01"},
 		{"bad env name", func(r *model.HttpRequest) {
 			r.McpEnv = append(r.McpEnv, model.KeyValue{Key: "A=B", Value: "x", Enabled: true})
 		}, "cannot contain ="},
@@ -401,7 +401,7 @@ func TestSplitCommandLine(t *testing.T) {
 
 func TestMCPStdioEnvironmentHelpers(t *testing.T) {
 	t.Parallel()
-	if got := parseLoginShellPath([]byte("motd\n__KURLO_PATH__/a:/b__KURLO_PATH__\n")); got != "/a:/b" {
+	if got := parseLoginShellPath([]byte("motd\n__PIRLO_PATH__/a:/b__PIRLO_PATH__\n")); got != "/a:/b" {
 		t.Fatalf("parse = %q", got)
 	}
 	if got := parseLoginShellPath([]byte("no markers")); got != "" {
@@ -484,7 +484,7 @@ func TestMCPServerRefusesStdioRequests(t *testing.T) {
 	}
 	s := newMCPServer(mcpServerOptions{workspace: root}, nil)
 	_, err := s.toolRunRequest(context.Background(), json.RawMessage(`{"request":"Flow/Local server"}`))
-	if err == nil || !strings.Contains(err.Error(), "runs only in the Kurlo app") {
+	if err == nil || !strings.Contains(err.Error(), "runs only in the Pirlo app") {
 		t.Fatalf("err = %v", err)
 	}
 }

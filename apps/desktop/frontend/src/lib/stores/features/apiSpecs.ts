@@ -53,7 +53,7 @@ type SeenRecord = { hash: string; version: string };
 
 export type ApiSpecDialogState = { open: boolean; sourceId: string; file?: string };
 
-const SEEN_KEY = 'kurlo.apiSpecs.seen.v1';
+const SEEN_KEY = 'pirlo.apiSpecs.seen.v1';
 const FETCH_THROTTLE_MS = 60_000;
 const loadedByRepo = new Map<string, Map<string, Promise<LoadedApiSpec>>>();
 const lastFetch = new Map<string, number>();
@@ -235,12 +235,12 @@ export const apiSpecsFeature = {
   async importSpecCollection(this: ApiSpecsHost, spec: ApiSpec, loaded: LoadedApiSpec) {
     if (apiSpecKindOf(spec.kind) === 'openapi') {
       const created = await this.importOpenApiPayload(loaded.spec, spec.name);
-      if (!await this.linkCollectionToApiSpec(created.collectionId, spec.id, loaded.spec, loaded.result.content)) throw new Error('The collection was created, but Kurlo could not link it to the spec.');
+      if (!await this.linkCollectionToApiSpec(created.collectionId, spec.id, loaded.spec, loaded.result.content)) throw new Error('The collection was created, but Pirlo could not link it to the spec.');
       return created;
     }
     const built = await this.specRequestsWithExamples(spec, loaded.spec);
     const created = await this.importRequestsPayload(spec.name, (collectionId, collection) => built.requests.map(request => ({ ...request, collectionId, collection })), { variables: built.variables });
-    if (!await this.setCollectionSpecs(collection => collection.id === created.collectionId ? [spec.id] : undefined)) throw new Error('The collection was created, but Kurlo could not link it to the spec.');
+    if (!await this.setCollectionSpecs(collection => collection.id === created.collectionId ? [spec.id] : undefined)) throw new Error('The collection was created, but Pirlo could not link it to the spec.');
     return created;
   },
 
@@ -313,7 +313,7 @@ export const apiSpecsFeature = {
     try {
       const loadedSpec = await this.loadApiSpec(specId);
       if (!apiSpecHasOperations(loadedSpec.spec)) throw new Error(`${spec.name} has no operations, so there are no requests to create. Its reference still shows the schemas${spec.kind ? '' : ' and webhooks'}.`);
-      if (!apiSpecIsCallable(loadedSpec.spec)) throw new Error(`Kurlo has no requests for the protocols of ${spec.name}. Its reference still works.`);
+      if (!apiSpecIsCallable(loadedSpec.spec)) throw new Error(`Pirlo has no requests for the protocols of ${spec.name}. Its reference still works.`);
       const { collectionId, requestCount } = await this.importSpecCollection(spec, loadedSpec);
       const toast = `Created ${spec.name} with ${requestCount} request${requestCount === 1 ? '' : 's'}`;
       this.collectionImportToast = toast;
@@ -668,7 +668,7 @@ export const apiSpecsFeature = {
       const built = await this.specRequestsWithExamples(apiSpec, specOrCollection.spec);
       const found = built.requests.find(item => requestOperationKeys(model, item).includes(operationKey));
       if (!found) {
-        await this.openAlertDialog('Operation not found', 'Kurlo cannot build a request for this operation.');
+        await this.openAlertDialog('Operation not found', 'Pirlo cannot build a request for this operation.');
         return;
       }
       const values = Object.fromEntries(built.variables.filter(row => row.enabled).map(row => [row.key, row.value]));

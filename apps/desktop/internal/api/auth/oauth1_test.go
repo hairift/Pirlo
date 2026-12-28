@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func twitterOAuth1Config() model.AuthConfig {

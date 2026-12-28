@@ -628,7 +628,7 @@ describe('buildPostmanCollection', () => {
     expect(JSON.parse(String(item.body?.graphql?.variables))).toEqual({ id: '{{viewerId}}' });
   });
 
-  it('round-trips all Kurlo request types through Postman export metadata', () => {
+  it('round-trips all Pirlo request types through Postman export metadata', () => {
     const requests = [
       testRequest({ id: 'req-http', name: 'HTTP', requestType: 'http', url: 'https://api.example.test/ping' }),
       testRequest({

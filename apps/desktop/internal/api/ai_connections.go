@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -98,6 +98,9 @@ func aiConnectionKeyHint(key string) string {
 	if key == "" {
 		return ""
 	}
+	if len(key) < 3 {
+		return "…"
+	}
 	if len(key) < 12 {
 		return "…" + key[len(key)-2:]
 	}
@@ -134,7 +137,7 @@ func newAiConnectionID() string {
 func sealAiConnectionKey(key string) (string, error) {
 	sealed, err := encryptRequestStorePayload([]byte(key))
 	if err != nil {
-		return "", fmt.Errorf("Kurlo could not encrypt the key, so it was not saved: %v", err)
+		return "", fmt.Errorf("Pirlo could not encrypt the key, so it was not saved: %v", err)
 	}
 	return string(sealed), nil
 }
@@ -145,7 +148,7 @@ func savedAiConnectionKey(saved savedAiConnection) (string, error) {
 	}
 	plaintext, err := decryptRequestStorePayload([]byte(saved.KeyEncrypted))
 	if err != nil {
-		return "", fmt.Errorf("Kurlo could not read the saved key of %s; add it again: %v", savedAiConnectionLabel(saved), err)
+		return "", fmt.Errorf("Pirlo could not read the saved key of %s; add it again: %v", savedAiConnectionLabel(saved), err)
 	}
 	return strings.TrimSpace(string(plaintext)), nil
 }
@@ -225,6 +228,9 @@ func buildSavedAiConnection(input model.AiConnectionInput, existing *savedAiConn
 	if err != nil {
 		return savedAiConnection{}, err
 	}
+	if existing != nil && normalized != existing.BaseURL && existing.KeyEncrypted != "" && strings.TrimSpace(input.Key) == "" {
+		return savedAiConnection{}, errors.New("Masukkan ulang kunci untuk alamat baru")
+	}
 	saved.BaseURL = normalized
 
 	key := strings.TrimSpace(input.Key)
@@ -236,6 +242,9 @@ func buildSavedAiConnection(input model.AiConnectionInput, existing *savedAiConn
 		saved.KeyEncrypted = sealed
 		saved.KeyHint = aiConnectionKeyHint(key)
 	}
+	if normalized == alamatPtero && (saved.KeyEncrypted == "" || (key != "" && len(key) < 12)) {
+		return savedAiConnection{}, errors.New("Masukkan kunci Ptero yang lengkap")
+	}
 	if saved.KeyEncrypted == "" && aiConnectionNeedsKey(kind) {
 		return savedAiConnection{}, errors.New("Enter the API key")
 	}
@@ -245,7 +254,7 @@ func buildSavedAiConnection(input model.AiConnectionInput, existing *savedAiConn
 func loadSavedAiConnections() ([]savedAiConnection, error) {
 	preferences, err := loadAppPreferences()
 	if err != nil {
-		return nil, fmt.Errorf("Kurlo could not read its settings: %v", err)
+		return nil, fmt.Errorf("Pirlo could not read its settings: %v", err)
 	}
 	return preferences.AiConnections, nil
 }
@@ -255,7 +264,7 @@ func updateSavedAiConnections(change func([]savedAiConnection) ([]savedAiConnect
 	defer aiConnectionsMu.Unlock()
 	preferences, err := loadAppPreferences()
 	if err != nil {
-		return nil, fmt.Errorf("Kurlo could not read its settings: %v", err)
+		return nil, fmt.Errorf("Pirlo could not read its settings: %v", err)
 	}
 	next, err := change(append([]savedAiConnection(nil), preferences.AiConnections...))
 	if err != nil {
@@ -264,7 +273,7 @@ func updateSavedAiConnections(change func([]savedAiConnection) ([]savedAiConnect
 	ensureOneDefaultAiConnection(next)
 	preferences.AiConnections = next
 	if err := saveAppPreferences(preferences); err != nil {
-		return preferences.AiConnections, fmt.Errorf("Kurlo could not save its settings: %v", err)
+		return preferences.AiConnections, fmt.Errorf("Pirlo could not save its settings: %v", err)
 	}
 	return next, nil
 }
@@ -362,10 +371,10 @@ func defaultSavedAiConnection() (savedAiConnection, error) {
 	if len(connections) > 0 {
 		return connections[0], nil
 	}
-	return savedAiConnection{}, errors.New("No AI connection yet: connect a model in Settings → AI to use the Kurlo connection")
+	return savedAiConnection{}, errors.New("No AI connection yet: connect a model in Settings → AI to use the Pirlo connection")
 }
 
-func resolveKurloAiRequest(req model.AiRequest) (model.AiRequest, string, error) {
+func resolvePirloAiRequest(req model.AiRequest) (model.AiRequest, string, error) {
 	var connection savedAiConnection
 	var err error
 	if id := strings.TrimSpace(req.ConnectionID); id != "" {
@@ -395,6 +404,9 @@ func resolveAiConnectionRequest(req model.AiRequest, connection savedAiConnectio
 	}
 	if strings.TrimSpace(req.Model) == "" {
 		return req, "", fmt.Errorf("Choose a model for this request or for %s in Settings → AI", savedAiConnectionLabel(connection))
+	}
+	if connection.BaseURL == alamatPtero && !modelPteroDiizinkan(req.Model) {
+		return req, "", errors.New("Pilih salah satu dari enam model Ptero yang didukung")
 	}
 	req.Provider = aiConnectionProvider(connection.Kind)
 	req.HTTP.URL = connection.BaseURL

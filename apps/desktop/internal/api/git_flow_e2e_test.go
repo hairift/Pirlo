@@ -41,7 +41,7 @@ func (f *gitFlow) reloadAndAutosave(label string) string {
 	if payload == "" {
 		f.t.Fatalf("%s: workspace did not load", label)
 	}
-	if frontend := os.Getenv("KURLO_ROUNDTRIP_FRONTEND"); frontend != "" {
+	if frontend := os.Getenv("PIRLO_ROUNDTRIP_FRONTEND"); frontend != "" {
 		payload = f.throughAppStore(frontend, payload, label)
 	}
 	if result := f.app.SaveRequestStoreWithError(payload); !result.Ok {
@@ -62,7 +62,7 @@ func (f *gitFlow) throughAppStore(frontend, payload, label string) string {
 	}
 	cmd := exec.Command("npx", "playwright", "test", "e2e/workspace.spec.ts", "-g", "real workspace round trip", "--project=chromium", "--workers=1")
 	cmd.Dir = frontend
-	cmd.Env = append(os.Environ(), "HOME="+f.home, "KURLO_ROUNDTRIP_IN="+in, "KURLO_ROUNDTRIP_OUT="+out)
+	cmd.Env = append(os.Environ(), "HOME="+f.home, "PIRLO_ROUNDTRIP_IN="+in, "PIRLO_ROUNDTRIP_OUT="+out)
 	if output, err := cmd.CombinedOutput(); err != nil {
 		f.t.Fatalf("%s: app store round trip failed: %v\n%s", label, err, output)
 	}
@@ -178,13 +178,13 @@ func (f *gitFlow) peerEditsRequestURL(id, url, message string) {
 }
 
 func TestGitFlowOnARealWorkspace(t *testing.T) {
-	source := os.Getenv("KURLO_GIT_E2E_SOURCE")
+	source := os.Getenv("PIRLO_GIT_E2E_SOURCE")
 	if source == "" {
-		t.Skip("set KURLO_GIT_E2E_SOURCE to a Kurlo Git workspace to run the full flow on a copy of it")
+		t.Skip("set PIRLO_GIT_E2E_SOURCE to a Pirlo Git workspace to run the full flow on a copy of it")
 	}
 	realHome := os.Getenv("HOME")
 	useTempConfigDir(t, t.TempDir())
-	for key, value := range map[string]string{"GIT_AUTHOR_NAME": "Kurlo E2E", "GIT_AUTHOR_EMAIL": "e2e@kurlo.test", "GIT_COMMITTER_NAME": "Kurlo E2E", "GIT_COMMITTER_EMAIL": "e2e@kurlo.test"} {
+	for key, value := range map[string]string{"GIT_AUTHOR_NAME": "Pirlo E2E", "GIT_AUTHOR_EMAIL": "e2e@pirlo.test", "GIT_COMMITTER_NAME": "Pirlo E2E", "GIT_COMMITTER_EMAIL": "e2e@pirlo.test"} {
 		t.Setenv(key, value)
 	}
 
@@ -205,7 +205,7 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 	}
 	f.expectClean("after clone")
 
-	id := f.editFirstRequestURL("https://e2e.kurlo.test/first")
+	id := f.editFirstRequestURL("https://e2e.pirlo.test/first")
 	if files := f.dirtyFiles(); len(files) != 1 {
 		t.Fatalf("one URL edit should change one file, got %v", files)
 	}
@@ -227,7 +227,7 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 	if status := f.app.GitStatus(); status.Branch != "e2e-feature" || status.Upstream != "" {
 		t.Fatalf("new branch %q upstream %q", status.Branch, status.Upstream)
 	}
-	f.editFirstRequestURL("https://e2e.kurlo.test/feature")
+	f.editFirstRequestURL("https://e2e.pirlo.test/feature")
 	f.okOp("commit on branch", f.app.GitCommitWorkspace("E2E: feature change").Ok, "", "")
 	publish := f.app.GitPushWorkspace("origin")
 	f.okOp("publish branch", publish.Ok, publish.Error, publish.Output)
@@ -239,11 +239,11 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 	back := f.app.GitCheckoutBranch(branch)
 	f.okOp("checkout base", back.Ok, back.Error, back.Output)
 	f.expectClean("after checkout")
-	if url := f.requestURL(id); url != "https://e2e.kurlo.test/first" {
+	if url := f.requestURL(id); url != "https://e2e.pirlo.test/first" {
 		t.Fatalf("checkout did not load the base branch: url %q", url)
 	}
 
-	f.peerEditsRequestURL(id, "https://e2e.kurlo.test/teammate", "E2E: teammate change")
+	f.peerEditsRequestURL(id, "https://e2e.pirlo.test/teammate", "E2E: teammate change")
 	fetched := f.app.GitFetchWorkspace()
 	if fetched.Behind != 1 {
 		t.Fatalf("behind %d after fetch, want 1", fetched.Behind)
@@ -251,12 +251,12 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 	pulled := f.app.GitPullWorkspace()
 	f.okOp("pull", pulled.Ok, pulled.Error, pulled.Output)
 	f.expectClean("after pull")
-	if url := f.requestURL(id); url != "https://e2e.kurlo.test/teammate" {
+	if url := f.requestURL(id); url != "https://e2e.pirlo.test/teammate" {
 		t.Fatalf("pull did not bring the teammate change: %q", url)
 	}
 
-	f.peerEditsRequestURL(id, "https://e2e.kurlo.test/theirs", "E2E: conflicting teammate change")
-	f.editFirstRequestURL("https://e2e.kurlo.test/ours")
+	f.peerEditsRequestURL(id, "https://e2e.pirlo.test/theirs", "E2E: conflicting teammate change")
+	f.editFirstRequestURL("https://e2e.pirlo.test/ours")
 	f.okOp("commit ours", f.app.GitCommitWorkspace("E2E: conflicting change").Ok, "", "")
 	if diverged := f.app.GitPullWorkspace(); diverged.Ok || !strings.Contains(diverged.Error, "fast-forward") {
 		t.Fatalf("a plain pull on diverged branches should stop and offer merge or rebase: ok=%v err=%s", diverged.Ok, diverged.Error)
@@ -285,22 +285,22 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 	continued := f.app.GitContinueOperation("")
 	f.okOp("continue merge", continued.Ok, continued.Error, continued.Output)
 	f.expectClean("after resolving the conflict")
-	if url := f.requestURL(id); url != "https://e2e.kurlo.test/ours" {
+	if url := f.requestURL(id); url != "https://e2e.pirlo.test/ours" {
 		t.Fatalf("resolution with ours kept %q", url)
 	}
 	f.okOp("push merge", f.app.GitPushWorkspace("origin").Ok, "", "")
 
 	other := f.otherHTTPRequestID(id)
-	f.peerEditsRequestURL(other, "https://e2e.kurlo.test/teammate-other", "E2E: teammate edits another request")
-	f.editFirstRequestURL("https://e2e.kurlo.test/rebased")
+	f.peerEditsRequestURL(other, "https://e2e.pirlo.test/teammate-other", "E2E: teammate edits another request")
+	f.editFirstRequestURL("https://e2e.pirlo.test/rebased")
 	f.okOp("commit before rebase", f.app.GitCommitWorkspace("E2E: local change before rebase").Ok, "", "")
 	rebased := f.app.GitPullWorkspaceWithStrategy("rebase")
 	f.okOp("pull --rebase", rebased.Ok, rebased.Error, rebased.Output)
 	f.expectClean("after rebase")
-	if url := f.requestURL(id); url != "https://e2e.kurlo.test/rebased" {
+	if url := f.requestURL(id); url != "https://e2e.pirlo.test/rebased" {
 		t.Fatalf("rebase lost the local change: %q", url)
 	}
-	if url := f.requestURL(other); url != "https://e2e.kurlo.test/teammate-other" {
+	if url := f.requestURL(other); url != "https://e2e.pirlo.test/teammate-other" {
 		t.Fatalf("rebase lost the teammate change: %q", url)
 	}
 	if status := f.app.GitStatus(); status.Ahead != 1 || status.Behind != 0 {
@@ -308,19 +308,19 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 	}
 	f.okOp("push rebased", f.app.GitPushWorkspace("origin").Ok, "", "")
 
-	f.editFirstRequestURL("https://e2e.kurlo.test/stashed")
+	f.editFirstRequestURL("https://e2e.pirlo.test/stashed")
 	stashed := f.app.GitStashWorkspace("E2E stash")
 	f.okOp("stash", stashed.Ok, stashed.Error, stashed.Output)
 	f.expectClean("after stash")
 	popped := f.app.GitStashPopWorkspace("")
 	f.okOp("stash pop", popped.Ok, popped.Error, popped.Output)
-	if url := f.requestURL(id); url != "https://e2e.kurlo.test/stashed" {
+	if url := f.requestURL(id); url != "https://e2e.pirlo.test/stashed" {
 		t.Fatalf("stash pop restored %q", url)
 	}
 	discarded := f.app.GitDiscardWorkspaceChanges()
 	f.okOp("discard", discarded.Ok, discarded.Error, discarded.Output)
 	f.expectClean("after discard")
-	if url := f.requestURL(id); url != "https://e2e.kurlo.test/rebased" {
+	if url := f.requestURL(id); url != "https://e2e.pirlo.test/rebased" {
 		t.Fatalf("discard left %q", url)
 	}
 
@@ -356,9 +356,9 @@ func TestGitFlowOnARealWorkspace(t *testing.T) {
 }
 
 func TestGitFlowAgainstARealRemote(t *testing.T) {
-	remoteURL := os.Getenv("KURLO_GIT_E2E_REMOTE")
+	remoteURL := os.Getenv("PIRLO_GIT_E2E_REMOTE")
 	if remoteURL == "" {
-		t.Skip("set KURLO_GIT_E2E_REMOTE to push a temporary branch to a real remote and delete it again")
+		t.Skip("set PIRLO_GIT_E2E_REMOTE to push a temporary branch to a real remote and delete it again")
 	}
 	realHome := os.Getenv("HOME")
 	sandbox := t.TempDir()
@@ -372,7 +372,7 @@ func TestGitFlowAgainstARealRemote(t *testing.T) {
 	t.Setenv("GIT_TERMINAL_PROMPT", "0")
 	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(realHome, ".gitconfig"))
 	t.Setenv("GH_CONFIG_DIR", filepath.Join(realHome, ".config", "gh"))
-	for key, value := range map[string]string{"GIT_AUTHOR_NAME": "Kurlo E2E", "GIT_AUTHOR_EMAIL": "e2e@kurlo.test", "GIT_COMMITTER_NAME": "Kurlo E2E", "GIT_COMMITTER_EMAIL": "e2e@kurlo.test"} {
+	for key, value := range map[string]string{"GIT_AUTHOR_NAME": "Pirlo E2E", "GIT_AUTHOR_EMAIL": "e2e@pirlo.test", "GIT_COMMITTER_NAME": "Pirlo E2E", "GIT_COMMITTER_EMAIL": "e2e@pirlo.test"} {
 		t.Setenv(key, value)
 	}
 	base := t.TempDir()
@@ -389,7 +389,7 @@ func TestGitFlowAgainstARealRemote(t *testing.T) {
 	}()
 	base0 := f.app.GitStatus().Branch
 	f.okOp("create branch", f.app.GitCreateBranch(branch, base0).Ok, "", "")
-	f.editFirstRequestURL("https://e2e.kurlo.test/real-remote")
+	f.editFirstRequestURL("https://e2e.pirlo.test/real-remote")
 	f.okOp("commit", f.app.GitCommitWorkspace("E2E: temporary check, deleted right after").Ok, "", "")
 	published := f.app.GitPushWorkspace("origin")
 	f.okOp("publish to the real remote", published.Ok, published.Error, published.Output)

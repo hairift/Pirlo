@@ -1,11 +1,11 @@
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { expect, test } from '@playwright/test';
 
 test('traps YAML editor focus and restores the opener on Escape', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go.api.App;
-    app.LoadWorkspaceDiagnostics = async () => [{ scope: 'workspace', severity: 'error', blocking: true, workspaceId: window.__kurloE2E.store.activeWorkspaceId, path: 'workspace.yml', line: 1, message: 'Invalid YAML' }];
+    app.LoadWorkspaceDiagnostics = async () => [{ scope: 'workspace', severity: 'error', blocking: true, workspaceId: window.__pirloE2E.store.activeWorkspaceId, path: 'workspace.yml', line: 1, message: 'Invalid YAML' }];
     app.ReadWorkspaceYAMLFile = async () => ({ ok: true, path: 'workspace.yml', content: 'name: Example' });
   });
   await page.goto('/');
@@ -24,7 +24,7 @@ test('traps YAML editor focus and restores the opener on Escape', async ({ page 
 });
 
 test('closes theme, protocol and send menus with Escape and keeps the opener focused', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   for (const name of ['Switch theme', 'Method and protocol', 'Send options']) {
     const trigger = page.getByRole('button', { name, exact: true });
@@ -41,7 +41,7 @@ test('closes theme, protocol and send menus with Escape and keeps the opener foc
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await expect(trigger).toBeFocused();
   }
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
 });
 
 for (const { protocol, control, next } of [
@@ -52,7 +52,7 @@ for (const { protocol, control, next } of [
   { protocol: 'MCP', control: 'MCP transport', next: 'stdio' },
 ]) {
   test(`leaves no focus ring in the URL bar after picking ${control} with the mouse`, async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     const field = page.locator('.url-field');
     await expect(field).toBeVisible();

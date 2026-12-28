@@ -20,7 +20,7 @@ Body types are JSON, text, XML, HTML, form data, URL-encoded, a GraphQL-shaped b
 
 ## Path variables
 
-A path segment that starts with a colon is a path variable. Type `{{baseUrl}}/users/:userId/posts/:postId` and the **Params** tab lists `userId` and `postId` under **Path variables**, below the query params. Fill in the values there. Kurlo puts them into the URL when it sends the request, so `/users/:userId` goes out as `/users/42`, while the URL field keeps showing `:userId`.
+A path segment that starts with a colon is a path variable. Type `{{baseUrl}}/users/:userId/posts/:postId` and the **Params** tab lists `userId` and `postId` under **Path variables**, below the query params. Fill in the values there. Pirlo puts them into the URL when it sends the request, so `/users/:userId` goes out as `/users/42`, while the URL field keeps showing `:userId`.
 
 The rows follow the URL: adding `:name` to the path adds a row, and removing it removes the row. To rename a variable, edit the URL. A value can use `{{variables}}`, such as `{{userId}}` from the environment.
 
@@ -36,7 +36,7 @@ The badge on **Saved** shows how many variants the request has, and a checkmark 
 
 ![The Saved menu in the HTTP Body tab with three named payloads](../../../../../assets/screenshots/request-body-variants.png)
 
-Saving the request writes every variant and the selection to its YAML file; with autosave on, this happens by itself. The Collection Runner and `kurlo run` send the selected variant. To keep a response for comparison or mocking, capture a [request example](/docs/guides/examples/).
+Saving the request writes every variant and the selection to its YAML file; with autosave on, this happens by itself. The Collection Runner and `pirlo run` send the selected variant. To keep a response for comparison or mocking, capture a [request example](/docs/guides/examples/).
 
 ## Send a file as the body
 
@@ -44,25 +44,25 @@ Choose **Body → Binary** to send a file byte for byte. Drop a file onto the pa
 
 ![The Binary body with a chosen image, its size and type, and the path relative to the workspace](../../../../../assets/screenshots/request-binary-body.png)
 
-A file inside the workspace folder (the folder with `kurlo.yml`) is saved as a path relative to it, such as `fixtures/avatar.png`. Anyone who opens the workspace from Git sends the same file, and so do `kurlo run` and `kurlo mcp`. A file outside the folder keeps its absolute path and works only on your computer; Kurlo says so under the path.
+A file inside the workspace folder (the folder with `pirlo.yml`) is saved as a path relative to it, such as `fixtures/avatar.png`. Anyone who opens the workspace from Git sends the same file, and so do `pirlo run` and `pirlo mcp`. A file outside the folder keeps its absolute path and works only on your computer; Pirlo says so under the path.
 
-Kurlo sends `application/octet-stream` unless the request has a `Content-Type` header. When the file has a known type, **Use image/png** (or whichever type Kurlo detected) adds that header for you.
+Pirlo sends `application/octet-stream` unless the request has a `Content-Type` header. When the file has a known type, **Use image/png** (or whichever type Pirlo detected) adds that header for you.
 
 Files in **Form data** are saved the same way: drop a file onto the value cell of a **File** row or click **Choose file…**, then edit the path there.
 
 ## Suggestions while you type
 
-Kurlo finishes what you are typing in faded text. Press `Tab` to accept it, or `Escape` to hide it.
+Pirlo finishes what you are typing in faded text. Press `Tab` to accept it, or `Escape` to hide it.
 
-- **URL.** Kurlo offers the rest of a URL you have sent or saved in this workspace, newest history first. Typing the start of a request's name offers that request's URL instead, as in `create order → {{baseUrl}}/orders`. At the end of the URL field, `→` accepts too.
-- **JSON body.** When the request has [saved examples](/docs/guides/examples/), Kurlo offers the next key where one can go: inside quotes you have opened, or on a new line after a comma. It follows the nested object you are in and skips keys that are already there. Examples an OpenAPI import created from the spec's schemas count too.
+- **URL.** Pirlo offers the rest of a URL you have sent or saved in this workspace, newest history first. Typing the start of a request's name offers that request's URL instead, as in `create order → {{baseUrl}}/orders`. At the end of the URL field, `→` accepts too.
+- **JSON body.** When the request has [saved examples](/docs/guides/examples/), Pirlo offers the next key where one can go: inside quotes you have opened, or on a new line after a comma. It follows the nested object you are in and skips keys that are already there. Examples an OpenAPI import created from the spec's schemas count too.
 
 ## Limits and details
 
 - **Path variables.** Only a whole segment counts: `/users/:id` has a variable, while `/v1:beta` and `http://localhost:8080` do not, and the query string and fragment are left alone.
 - **Path variable encoding.** Characters that would change the URL's structure, such as `/`, `?`, `#` and spaces, are percent-encoded. Sequences that are already encoded, like `%2F`, are kept as they are. A variable with an empty value stays in the URL as `:name`.
 - **Path variables elsewhere.** They apply to HTTP, GraphQL and SSE requests. Pre-request scripts see the URL with `:name` in it, as Postman's do, and can read and change the values with [`pm.request.pathVariables`](/docs/reference/scripting-api/). Copy as cURL and generated code put the values into the URL. The mock server treats `:name` as any value when it matches requests against saved examples.
-- **File paths.** The path field of a binary body accepts `{{variables}}`. Kurlo checks the file when it can resolve every variable, otherwise when you send. **File not found** means nothing is at the path on this computer; choose **Replace…** or fix the path. **Show in Finder** (or Explorer, or your file manager) opens the file's folder.
+- **File paths.** The path field of a binary body accepts `{{variables}}`. Pirlo checks the file when it can resolve every variable, otherwise when you send. **File not found** means nothing is at the path on this computer; choose **Replace…** or fix the path. **Show in Finder** (or Explorer, or your file manager) opens the file's folder.
 - **File size.** A file body can be up to 256 MB.
-- **Managed framing headers.** You can set `Host` in the **Headers** tab to reach a virtual host or a service behind a load balancer while the connection still goes to the URL's address. Headers that control connection framing — `Content-Length`, `Transfer-Encoding`, `Connection`, `Upgrade`, `Keep-Alive`, `TE`, `Trailer`, and `Proxy-*` — are managed by Kurlo and omitted if you enable them manually; the response panel notes which headers were skipped.
+- **Managed framing headers.** You can set `Host` in the **Headers** tab to reach a virtual host or a service behind a load balancer while the connection still goes to the URL's address. Headers that control connection framing — `Content-Length`, `Transfer-Encoding`, `Connection`, `Upgrade`, `Keep-Alive`, `TE`, `Trailer`, and `Proxy-*` — are managed by Pirlo and omitted if you enable them manually; the response panel notes which headers were skipped.
 - **URL suggestions** come from requests of the same kind, so an HTTP request does not offer WebSocket addresses.

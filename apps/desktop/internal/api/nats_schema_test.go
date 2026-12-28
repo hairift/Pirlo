@@ -12,8 +12,8 @@ import (
 	"github.com/nats-io/nats-server/v2/server"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
-	"github.com/stormhop/kurlo/apps/desktop/internal/kafkaschema"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/kafkaschema"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const natsTestProto = `syntax="proto3"; package shop;

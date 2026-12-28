@@ -16,8 +16,8 @@ func TestRenderUsesSharedSuccessAndFailureLayout(t *testing.T) {
 		{name: "failure", title: "Authorization failed", mark: "&#10007;"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			page := Render(test.ok, test.title, "Return to Kurlo.", false)
-			for _, want := range []string{"lang=\"en\"", "name=\"viewport\"", "class=\"mark\"", "class=\"brand\"", test.title, test.mark, "Return to Kurlo."} {
+			page := Render(test.ok, test.title, "Return to Pirlo.", false)
+			for _, want := range []string{"lang=\"en\"", "name=\"viewport\"", "class=\"mark\"", "class=\"brand\"", test.title, test.mark, "Return to Pirlo."} {
 				if !strings.Contains(page, want) {
 					t.Errorf("callback page is missing %q", want)
 				}

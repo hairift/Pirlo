@@ -20,7 +20,7 @@ When a grant needs a browser and there is no refresh token to fall back on, the 
 Keep the client secret out of the workspace and pass it in:
 
 ```bash
-kurlo run . --env CI --var oauthClientSecret="$OAUTH_CLIENT_SECRET"
+pirlo run . --env CI --var oauthClientSecret="$OAUTH_CLIENT_SECRET"
 ```
 
 ## See also

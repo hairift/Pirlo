@@ -13,14 +13,14 @@ func TestGitPullWorkspaceDirtyOverlapLeavesResolvableConflict(t *testing.T) {
 
 	requireGitForTest(t)
 	dir, peer := setupGitPullRemoteForTest(t)
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nlocal: true\n"), 0644); err != nil {
-		t.Fatalf("write dirty local kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nlocal: true\n"), 0644); err != nil {
+		t.Fatalf("write dirty local pirlo index: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo update")
+	runGitForTest(t, peer, "add", "pirlo.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo update")
 	runGitForTest(t, peer, "push")
 
 	result := gitPullWorkspaceForRoot(dir, "ff")
@@ -37,7 +37,7 @@ func TestGitPullWorkspaceDirtyOverlapLeavesResolvableConflict(t *testing.T) {
 		t.Fatalf("expected dirty conflict message, got %q", result.Error)
 	}
 
-	conflict := gitConflictFileForRoot(dir, "kurlo.yml")
+	conflict := gitConflictFileForRoot(dir, "pirlo.yml")
 	if !conflict.Ok {
 		t.Fatalf("read conflict failed: %s", conflict.Error)
 	}
@@ -57,7 +57,7 @@ func TestGitPullWorkspaceDirtyOverlapLeavesResolvableConflict(t *testing.T) {
 	if !strings.Contains(markerTheirs, "remote: true") {
 		t.Fatalf("expected visual theirs marker side to contain pulled remote change, got:\n%s", markerTheirs)
 	}
-	resolveResult := gitResolveConflictFileForRoot(dir, "kurlo.yml", "ours", "")
+	resolveResult := gitResolveConflictFileForRoot(dir, "pirlo.yml", "ours", "")
 	if !resolveResult.Ok {
 		t.Fatalf("resolve dirty pull conflict failed: %s\n%s", resolveResult.Error, resolveResult.Output)
 	}
@@ -67,10 +67,10 @@ func TestGitPullWorkspaceDirtyOverlapLeavesResolvableConflict(t *testing.T) {
 	if resolveResult.Git.Clean {
 		t.Fatalf("expected local resolution to remain as an uncommitted change")
 	}
-	if status := gitStatusForPath(resolveResult.Git.Files, "kurlo.yml"); status != "modified" {
-		t.Fatalf("expected kurlo.yml to stay modified after resolving with local side, got %q in %#v", status, resolveResult.Git.Files)
+	if status := gitStatusForPath(resolveResult.Git.Files, "pirlo.yml"); status != "modified" {
+		t.Fatalf("expected pirlo.yml to stay modified after resolving with local side, got %q in %#v", status, resolveResult.Git.Files)
 	}
-	content := readFileForTest(t, filepath.Join(dir, "kurlo.yml"))
+	content := readFileForTest(t, filepath.Join(dir, "pirlo.yml"))
 	if !strings.Contains(content, "local: true") || strings.Contains(content, "remote: true") {
 		t.Fatalf("expected local side to remain after resolution, got:\n%s", content)
 	}
@@ -86,12 +86,12 @@ func TestGitPullMergeConflictCanResolveAndContinue(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
@@ -104,17 +104,17 @@ func TestGitPullMergeConflictCanResolveAndContinue(t *testing.T) {
 	peer := filepath.Join(t.TempDir(), "peer")
 	cloneGitForTest(t, remote, peer)
 	configureGitUserForTest(t, peer)
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo change")
+	runGitForTest(t, peer, "add", "pirlo.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo change")
 	runGitForTest(t, peer, "push")
 
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nlocal: true\n"), 0644); err != nil {
-		t.Fatalf("write local kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nlocal: true\n"), 0644); err != nil {
+		t.Fatalf("write local pirlo index: %v", err)
 	}
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Local Kurlo change"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Local Pirlo change"); !commitResult.Ok {
 		t.Fatalf("local commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 
@@ -138,7 +138,7 @@ func TestGitPullMergeConflictCanResolveAndContinue(t *testing.T) {
 		t.Fatalf("expected merge guard error, got %q", commitDuringMerge.Error)
 	}
 
-	conflict := gitConflictFileForRoot(dir, "kurlo.yml")
+	conflict := gitConflictFileForRoot(dir, "pirlo.yml")
 	if !conflict.Ok {
 		t.Fatalf("read conflict failed: %s", conflict.Error)
 	}
@@ -152,26 +152,26 @@ func TestGitPullMergeConflictCanResolveAndContinue(t *testing.T) {
 		t.Fatalf("expected theirs side to contain remote change, got:\n%s", conflict.TheirsContent)
 	}
 
-	markerResult := gitResolveConflictFileForRoot(dir, "kurlo.yml", "manual", conflict.Content)
+	markerResult := gitResolveConflictFileForRoot(dir, "pirlo.yml", "manual", conflict.Content)
 	if markerResult.Ok || !strings.Contains(markerResult.Error, "conflict markers") {
 		t.Fatalf("manual resolution with markers should be rejected, got %#v", markerResult)
 	}
-	invalidYAMLResult := gitResolveConflictFileForRoot(dir, "kurlo.yml", "manual", "version: [\n")
+	invalidYAMLResult := gitResolveConflictFileForRoot(dir, "pirlo.yml", "manual", "version: [\n")
 	if invalidYAMLResult.Ok || !strings.Contains(invalidYAMLResult.Error, "Resolved YAML is invalid") {
 		t.Fatalf("manual resolution with invalid YAML should be rejected, got %#v", invalidYAMLResult)
 	}
 
-	resolveResult := gitResolveConflictFileForRoot(dir, "kurlo.yml", "ours", "")
+	resolveResult := gitResolveConflictFileForRoot(dir, "pirlo.yml", "ours", "")
 	if !resolveResult.Ok {
 		t.Fatalf("resolve failed: %s\n%s", resolveResult.Error, resolveResult.Output)
 	}
 	if hasConflictedFiles(resolveResult.Git) {
 		t.Fatalf("expected conflicts to be resolved, got %#v", resolveResult.Git.Files)
 	}
-	if resolved, err := os.ReadFile(filepath.Join(dir, "kurlo.yml")); err != nil || string(resolved) != "version: 1\nlocal: true\n" {
+	if resolved, err := os.ReadFile(filepath.Join(dir, "pirlo.yml")); err != nil || string(resolved) != "version: 1\nlocal: true\n" {
 		t.Fatalf("taking our side should keep the file byte for byte, got %q (%v)", resolved, err)
 	}
-	continueResult := gitContinueOperationForRoot(dir, "Merge Kurlo workspace")
+	continueResult := gitContinueOperationForRoot(dir, "Merge Pirlo workspace")
 	if !continueResult.Ok {
 		t.Fatalf("continue failed: %s\n%s", continueResult.Error, continueResult.Output)
 	}
@@ -185,17 +185,17 @@ func TestGitPullWorkspaceRebaseConflictMapsOursToLocalCommit(t *testing.T) {
 
 	requireGitForTest(t)
 	dir, peer := setupGitPullRemoteForTest(t)
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nlocal: true\n"), 0644); err != nil {
-		t.Fatalf("write local kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nlocal: true\n"), 0644); err != nil {
+		t.Fatalf("write local pirlo index: %v", err)
 	}
-	runGitForTest(t, dir, "add", "kurlo.yml")
-	runGitForTest(t, dir, "commit", "-m", "Local Kurlo update")
+	runGitForTest(t, dir, "add", "pirlo.yml")
+	runGitForTest(t, dir, "commit", "-m", "Local Pirlo update")
 
-	if err := os.WriteFile(filepath.Join(peer, "kurlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
-		t.Fatalf("write peer kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(peer, "pirlo.yml"), []byte("version: 1\nremote: true\n"), 0644); err != nil {
+		t.Fatalf("write peer pirlo index: %v", err)
 	}
-	runGitForTest(t, peer, "add", "kurlo.yml")
-	runGitForTest(t, peer, "commit", "-m", "Remote Kurlo update")
+	runGitForTest(t, peer, "add", "pirlo.yml")
+	runGitForTest(t, peer, "commit", "-m", "Remote Pirlo update")
 	runGitForTest(t, peer, "push")
 
 	result := gitPullWorkspaceForRoot(dir, "rebase")
@@ -206,7 +206,7 @@ func TestGitPullWorkspaceRebaseConflictMapsOursToLocalCommit(t *testing.T) {
 		t.Fatalf("expected rebase conflict status, got %#v\n%s", result.Git, result.Output)
 	}
 
-	conflict := gitConflictFileForRoot(dir, "kurlo.yml")
+	conflict := gitConflictFileForRoot(dir, "pirlo.yml")
 	if !conflict.Ok {
 		t.Fatalf("read conflict failed: %s", conflict.Error)
 	}
@@ -224,7 +224,7 @@ func TestGitPullWorkspaceRebaseConflictMapsOursToLocalCommit(t *testing.T) {
 		t.Fatalf("expected visual theirs marker side to contain remote commit, got:\n%s", markerTheirs)
 	}
 
-	resolveResult := gitResolveConflictFileForRoot(dir, "kurlo.yml", "ours", "")
+	resolveResult := gitResolveConflictFileForRoot(dir, "pirlo.yml", "ours", "")
 	if !resolveResult.Ok {
 		t.Fatalf("resolve rebase conflict failed: %s\n%s", resolveResult.Error, resolveResult.Output)
 	}
@@ -238,7 +238,7 @@ func TestGitPullWorkspaceRebaseConflictMapsOursToLocalCommit(t *testing.T) {
 	if continueResult.Git.Operation != "" || !continueResult.Git.Clean {
 		t.Fatalf("expected clean completed rebase, got %#v\n%s", continueResult.Git, continueResult.Output)
 	}
-	content := readFileForTest(t, filepath.Join(dir, "kurlo.yml"))
+	content := readFileForTest(t, filepath.Join(dir, "pirlo.yml"))
 	if !strings.Contains(content, "local: true") || strings.Contains(content, "remote: true") {
 		t.Fatalf("expected local commit side after rebase resolution, got:\n%s", content)
 	}
@@ -251,12 +251,12 @@ func TestGitResolveMarkerlessModifyDeleteConflict(t *testing.T) {
 	setup := func(t *testing.T) (string, string) {
 		t.Helper()
 		dir := t.TempDir()
-		writeKurloWorkspaceFiles(t, dir)
+		writePirloWorkspaceFiles(t, dir)
 		if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 			t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 		}
 		configureGitUserForTest(t, dir)
-		if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+		if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 			t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 		}
 		relPath := filepath.ToSlash(filepath.Join("workspaces", "Main", "collections", "Default", "collection.yml"))

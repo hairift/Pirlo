@@ -26,7 +26,7 @@ func mcpServerPrompts(readOnly bool) []mcpPrompt {
 		{
 			name:        "sync_collection",
 			title:       "Sync the collection with the code",
-			description: "Find the HTTP routes in this project's code and add a saved request with tests for each one the Kurlo collection is missing.",
+			description: "Find the HTTP routes in this project's code and add a saved request with tests for each one the Pirlo collection is missing.",
 			arguments: []mcpPromptArgument{
 				{name: "collection", description: "Collection to keep in sync. Defaults to the only one, or a new one named after the service."},
 				{name: "source", description: "Folder or glob where the routes are defined, for example src/routes. Defaults to the whole project."},
@@ -48,7 +48,7 @@ func mcpServerPrompts(readOnly bool) []mcpPrompt {
 		{
 			name:        "debug_last_failure",
 			title:       "Why did my request fail?",
-			description: "Explain why the last failed request sent from Kurlo failed and propose a fix.",
+			description: "Explain why the last failed request sent from Pirlo failed and propose a fix.",
 			arguments: []mcpPromptArgument{
 				{name: "entry", description: "History entry id from list_history. Defaults to the most recent failure."},
 			},
@@ -139,7 +139,7 @@ const mcpPromptBaseURLRules = "If no environment sets baseUrl, look for the addr
 func mcpSyncCollectionPrompt(args map[string]string) string {
 	target := "the workspace's collection"
 	if args["collection"] != "" {
-		target = "the Kurlo collection " + args["collection"]
+		target = "the Pirlo collection " + args["collection"]
 	}
 	where := "this project's code"
 	if args["source"] != "" {
@@ -169,7 +169,7 @@ func mcpCoverEndpointPrompt(args map[string]string) string {
 		collection = " in the collection " + args["collection"]
 	}
 	return strings.Join([]string{
-		"Add " + args["endpoint"] + " of this project's API to Kurlo" + collection + ".",
+		"Add " + args["endpoint"] + " of this project's API to Pirlo" + collection + ".",
 		"",
 		"1. Use search_code and read_file to find the handler for " + args["endpoint"] + " and inspect its parameters, request body type, the responses it returns and the auth it needs.",
 		"2. Call list_requests to check it is not saved already. If it is, change that request with save_request instead of adding a second one.",

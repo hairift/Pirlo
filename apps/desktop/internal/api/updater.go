@@ -22,10 +22,10 @@ import (
 	"github.com/Masterminds/semver/v3"
 
 	"github.com/minio/selfupdate"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
-var githubRepo = "stormhop/kurlo"
+var githubRepo = "hairift/Pirlo"
 
 var updatePublicKey = "RWTEfMAu7tDsMMu7Q9SCX5HgAEsBo5KZJzwvbIcP/ZKb1YyTg+Csj+9P"
 
@@ -318,7 +318,7 @@ func verifyReleaseSignature(ctx context.Context, binaryPath, signatureURL, versi
 
 func signatureNamesVersion(trustedComment, version string) bool {
 	version = strings.TrimPrefix(strings.TrimSpace(version), "v")
-	return version != "" && strings.HasPrefix(trustedComment, "kurlo v"+version+" ")
+	return version != "" && strings.HasPrefix(trustedComment, "pirlo v"+version+" ")
 }
 
 func verifySignedUpdate(ctx context.Context, binaryPath, signatureURL, rawPublicKey string) (string, error) {
@@ -431,7 +431,7 @@ func downloadUpdateAsset(ctx context.Context, downloadURL string) (string, error
 		return "", fmt.Errorf("download returned %d", resp.StatusCode)
 	}
 
-	tmp, err := os.CreateTemp("", "kurlo-update-*")
+	tmp, err := os.CreateTemp("", "pirlo-update-*")
 	if err != nil {
 		return "", err
 	}
@@ -480,7 +480,7 @@ func friendlyUpdateError(err error, action string) string {
 	}
 	var dnsErr *net.DNSError
 	if errors.As(err, &dnsErr) {
-		return base + " Kurlo could not reach the update service. Check your internet connection and try again."
+		return base + " Pirlo could not reach the update service. Check your internet connection and try again."
 	}
 	switch {
 	case errors.Is(err, errUpdateSignatureMissing),
@@ -496,20 +496,20 @@ func friendlyUpdateError(err error, action string) string {
 	case errors.Is(err, errUpdateVersionRollback):
 		return base + " The available update is not newer than the installed version."
 	case errors.Is(err, errUpdateAppImageNotWritable):
-		return base + " Kurlo cannot replace its AppImage file in this folder. Download the new AppImage from kurlo.dev and replace the old one."
+		return base + " Pirlo cannot replace its AppImage file in this folder. Download the new AppImage from hairift.github.io and replace the old one."
 	case errors.Is(err, errUpdateManagedByPackage):
-		return base + " Kurlo is installed from the Windows app package, which Windows keeps read-only. Download the new package and open it to update."
+		return base + " Pirlo is installed from the Windows app package, which Windows keeps read-only. Download the new package and open it to update."
 	}
 	lower := strings.ToLower(err.Error())
 	switch {
 	case strings.Contains(lower, "timeout"), strings.Contains(lower, "deadline exceeded"):
 		return base + " The request timed out. Check your internet connection and try again."
 	case strings.Contains(lower, "no such host"), strings.Contains(lower, "network is unreachable"):
-		return base + " Kurlo could not reach the update service. Check your internet connection and try again."
+		return base + " Pirlo could not reach the update service. Check your internet connection and try again."
 	case strings.Contains(lower, "certificate"), strings.Contains(lower, "tls"):
 		return base + " A secure connection could not be established. Check your network settings and try again."
 	case strings.Contains(lower, "permission"), strings.Contains(lower, "access denied"):
-		return base + " Kurlo does not have permission to replace the app. Try again after restarting the app."
+		return base + " Pirlo does not have permission to replace the app. Try again after restarting the app."
 	case strings.Contains(lower, "no release asset"):
 		return base + " No compatible update package is available for this device yet."
 	case strings.Contains(lower, "checksum"), strings.Contains(lower, "signature"):

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type oauthMCPFake struct {
@@ -52,7 +52,7 @@ func (f *oauthMCPFake) serve(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		w.WriteHeader(http.StatusCreated)
-		_ = json.NewEncoder(w).Encode(map[string]any{"client_id": "kurlo-client", "redirect_uris": body["redirect_uris"]})
+		_ = json.NewEncoder(w).Encode(map[string]any{"client_id": "pirlo-client", "redirect_uris": body["redirect_uris"]})
 		return
 	case "/authorize":
 		f.authorize = r.URL.Query()

@@ -208,7 +208,7 @@ function requireImportDestination(host: ImportExportHost, destination: ImportDes
     throw new Error('The workspace changed during import. Open the intended workspace and try again.');
   }
   if (!destination.workspaceId) throw new Error('No workspace available');
-  if (!host.guardWorkspaceWritable('Importing')) throw new Error('Kurlo could not write to the workspace.');
+  if (!host.guardWorkspaceWritable('Importing')) throw new Error('Pirlo could not write to the workspace.');
 }
 
 async function confirmImportedRequests(host: ImportExportHost, destination: ImportDestination, requests: SavedRequest[], write: Promise<boolean>) {
@@ -216,7 +216,7 @@ async function confirmImportedRequests(host: ImportExportHost, destination: Impo
   if (destination.persistEpoch !== host.requestStorePersistEpoch) throw new Error('The workspace changed during import.');
   if (saved) return;
   for (const request of requests) host.updateRequestDirtyState(request.id);
-  throw new Error('Kurlo could not save the workspace.');
+  throw new Error('Pirlo could not save the workspace.');
 }
 
 async function importEnvironments(host: ImportExportHost, imported: Environment[], destination: ImportDestination) {
@@ -358,7 +358,7 @@ export const importExportFeature = {
         continue;
       }
       if (!source) {
-        this.collectionImportToast = file.error ? `Import failed: ${file.error}` : `Kurlo can't import ${name}`;
+        this.collectionImportToast = file.error ? `Import failed: ${file.error}` : `Pirlo can't import ${name}`;
         setTimeout(() => (this.collectionImportToast = ''), 3200);
         continue;
       }
@@ -370,11 +370,11 @@ export const importExportFeature = {
     if (!this.guardWorkspaceWritable('Importing')) return;
     const entered = await this.openPromptWithToggleDialog(
       { title: 'Import from URL', direction: 'import', format: 'openapi' },
-      'Paste a link to an OpenAPI 3.x or Swagger 2.0 document. Kurlo fetches it and builds a collection from the paths it declares.',
+      'Paste a link to an OpenAPI 3.x or Swagger 2.0 document. Pirlo fetches it and builds a collection from the paths it declares.',
       'https://api.example.com/openapi.json',
       'Import',
       [
-        { label: 'Keep in sync with this URL', hint: 'Kurlo checks the spec every 15 minutes and asks before changing requests.', checked: true, warn: false },
+        { label: 'Keep in sync with this URL', hint: 'Pirlo checks the spec every 15 minutes and asks before changing requests.', checked: true, warn: false },
         { label: 'Skip TLS certificate check', hint: 'For self-signed or internal certificates. Only use it for a server you trust.' },
       ],
     );
@@ -407,7 +407,7 @@ export const importExportFeature = {
     const { collectionId, requestCount } = await this.importOpenApiPayload(spec, openApiNameFromUrl(url), url, destination);
     if (options.keepInSync) {
       const linked = await this.linkImportedOpenApiCollection(collectionId, { url, skipTlsVerification: options.skipTlsVerification }, spec);
-      if (!linked) throw new Error('The collection was imported, but Kurlo could not save its OpenAPI sync settings or spec snapshot.');
+      if (!linked) throw new Error('The collection was imported, but Pirlo could not save its OpenAPI sync settings or spec snapshot.');
     }
     return requestCount;
   },
@@ -567,7 +567,7 @@ export const importExportFeature = {
     if (!this.guardWorkspaceWritable('Importing')) return;
     const entered = await this.openPromptWithToggleDialog(
       { title: 'Import WSDL from URL', direction: 'import', format: 'wsdl' },
-      'Paste a link to a WSDL 1.1 document. Kurlo fetches it and builds a SOAP request for every operation.',
+      'Paste a link to a WSDL 1.1 document. Pirlo fetches it and builds a SOAP request for every operation.',
       'https://example.com/Service.svc?wsdl',
       'Import',
       { label: 'Skip TLS certificate check', hint: 'For self-signed or internal certificates. Only use it for a server you trust.' },
@@ -631,7 +631,7 @@ export const importExportFeature = {
       this.collectionImportSummary = `Imported ${environments.length} environment${environments.length === 1 ? '' : 's'}`;
       return 0;
     }
-    if (kind === 'mock' || kind === 'mcpclient') throw new Error(`Kurlo can't import an Insomnia ${kind === 'mock' ? 'mock server' : 'MCP client'}. Export a collection instead`);
+    if (kind === 'mock' || kind === 'mcpclient') throw new Error(`Pirlo can't import an Insomnia ${kind === 'mock' ? 'mock server' : 'MCP client'}. Export a collection instead`);
     if (kind) {
       const bundle = insomniaV5Bundle(payload, destination.workspaceId, fileName);
       if (!bundle.requests.length && !bundle.environments?.length) throw new Error('No requests found in import file');
@@ -708,7 +708,7 @@ export const importExportFeature = {
       { value: 'opencollection', label: 'OpenCollection YAML folder', format: 'opencollection', description: 'Export a Bruno v3-compatible folder with opencollection.yml and request .yml files.' },
       { value: 'postman', label: 'Postman collection v2.1', format: 'postman', description: 'Export a single Postman collection JSON file.' },
       { value: 'postman-v3', label: 'Postman collection v3 (YAML folder)', format: 'postman', description: 'Export a folder for Postman Local Files with native gRPC, GraphQL, and HTTP requests.' },
-      { value: 'insomnia', label: 'Insomnia Export v4', format: 'insomnia', description: 'Export an Insomnia workspace JSON file with Kurlo request metadata.' },
+      { value: 'insomnia', label: 'Insomnia Export v4', format: 'insomnia', description: 'Export an Insomnia workspace JSON file with Pirlo request metadata.' },
       { value: 'openapi3', label: 'OpenAPI 3.0 JSON', format: 'openapi', description: 'Export HTTP requests as an OpenAPI document.' },
       { value: 'swagger2', label: 'Swagger 2.0 JSON', format: 'swagger', description: 'Export HTTP requests as a Swagger 2.0 document.' },
     ], 'Export');
@@ -730,7 +730,7 @@ export const importExportFeature = {
     }
     const includeSecrets = await this.chooseCollectionSecretExportMode(reqs, exportHeading('OpenCollection export', 'opencollection'));
     if (includeSecrets === null) return;
-    const folderName = await this.openPromptDialog(exportHeading('OpenCollection folder', 'opencollection'), fileSegmentForExport(col.name), 'Kurlo will create this folder inside the parent directory you choose next.');
+    const folderName = await this.openPromptDialog(exportHeading('OpenCollection folder', 'opencollection'), fileSegmentForExport(col.name), 'Pirlo will create this folder inside the parent directory you choose next.');
     if (!folderName) return;
     const parentDir = await openDirectoryDialog(`Choose parent folder for ${folderName}`, await this.defaultWorkspaceParentForDialogs());
     if (!parentDir) return;
@@ -801,7 +801,7 @@ export const importExportFeature = {
     ];
     const includeSecrets = await this.chooseCollectionSecretExportMode(secretCandidates, exportHeading('Postman v3 export', 'postman'));
     if (includeSecrets === null) return;
-    const name = await this.openPromptDialog(exportHeading('Postman v3 folder', 'postman'), `${postmanV3FolderName(col.name)}-postman-v3`, 'Kurlo will create a new folder inside the parent directory you choose next.');
+    const name = await this.openPromptDialog(exportHeading('Postman v3 folder', 'postman'), `${postmanV3FolderName(col.name)}-postman-v3`, 'Pirlo will create a new folder inside the parent directory you choose next.');
     if (!name?.trim()) return;
     const folderName = postmanV3FolderName(name);
     const parent = await openDirectoryDialog(`Choose parent folder for ${folderName}`, await this.defaultWorkspaceParentForDialogs());

@@ -12,7 +12,7 @@ import (
 
 	"github.com/andybalholm/brotli"
 	"github.com/klauspost/compress/zstd"
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
 )
 
 func TestArchivedCompressedResponsesStayReadable(t *testing.T) {

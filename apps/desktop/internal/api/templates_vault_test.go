@@ -3,18 +3,18 @@ package api
 import (
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 )
 
 func TestVaultTemplatesReadTheVariable(t *testing.T) {
-	values := map[string]string{"apiToken": "{{kurloRef:abc}}", "vault:literal": "exact", "literal": "alias"}
+	values := map[string]string{"apiToken": "{{pirloRef:abc}}", "vault:literal": "exact", "literal": "alias"}
 	cases := map[string]string{
-		"Bearer {{vault:apiToken}}":       "Bearer {{kurloRef:abc}}",
-		"{{ vault: apiToken }}":           "{{kurloRef:abc}}",
+		"Bearer {{vault:apiToken}}":       "Bearer {{pirloRef:abc}}",
+		"{{ vault: apiToken }}":           "{{pirloRef:abc}}",
 		"{{vault:literal}}":               "exact",
 		"{{vault:missing}}":               "{{vault:missing}}",
-		"{{apiToken}}/{{vault:apiToken}}": "{{kurloRef:abc}}/{{kurloRef:abc}}",
+		"{{apiToken}}/{{vault:apiToken}}": "{{pirloRef:abc}}/{{pirloRef:abc}}",
 	}
 	for in, want := range cases {
 		if got := resolveTemplateValue(in, values); got != want {

@@ -1,6 +1,6 @@
 ---
 title: "GitHub Actions"
-description: "Run collections on every push with the Kurlo action: job summary, marks on failed request files and a pull request comment."
+description: "Run collections on every push with the Pirlo action: job summary, marks on failed request files and a pull request comment."
 ---
 
 Run your collections on every push or pull request, with credentials from the repository's secrets. For a full walkthrough from an empty workspace, see [Test an API in CI](/docs/getting-started/tutorials/test-in-ci/).
@@ -9,9 +9,9 @@ Run your collections on every push or pull request, with credentials from the re
 
 ## Add the action
 
-1. Commit the [workspace folder](/docs/guides/git-workspaces/) that contains `kurlo.yml`.
+1. Commit the [workspace folder](/docs/guides/git-workspaces/) that contains `pirlo.yml`.
 2. Add the token as a repository secret in **Settings → Secrets and variables → Actions**.
-3. Add a step with [`stormhop/kurlo-action`](https://github.com/stormhop/kurlo-action):
+3. Add a step with [`hairift/Pirlo-action`](https://github.com/hairift/Pirlo-action):
 
 ```yaml
 name: API tests
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: stormhop/kurlo-action@v1
+      - uses: hairift/Pirlo-action@v1
         with:
           workspace: ./workspace
           environment: CI
@@ -33,7 +33,7 @@ jobs:
             token=${{ secrets.API_TOKEN }}
 ```
 
-The step fails by the same [rules as `kurlo run`](/docs/guides/cli-runner/run/#error-statuses). The job summary lists every failed request with its reason, and GitHub marks the `.yml` file of each one.
+The step fails by the same [rules as `pirlo run`](/docs/guides/cli-runner/run/#error-statuses). The job summary lists every failed request with its reason, and GitHub marks the `.yml` file of each one.
 
 ![A job summary with two failed requests, their reasons and a table of all requests](../../../../../assets/screenshots/github-action-summary.png)
 
@@ -53,7 +53,7 @@ Set `comment: true` and let the job write comments. The action keeps one comment
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: stormhop/kurlo-action@v1
+      - uses: hairift/Pirlo-action@v1
         with:
           workspace: ./workspace
           environment: CI
@@ -65,7 +65,7 @@ Set `comment: true` and let the job write comments. The action keeps one comment
 The outputs `json-report` and `junit-report` are file paths for a later step:
 
 ```yaml
-      - uses: stormhop/kurlo-action@v1
+      - uses: hairift/Pirlo-action@v1
         id: api
         with:
           workspace: ./workspace
@@ -79,14 +79,14 @@ The outputs `json-report` and `junit-report` are file paths for a later step:
             ${{ steps.api.outputs.junit-report }}
 ```
 
-`collection`, `folder`, `data` and `fail-fast` select and limit the run, and `args` passes any other [flag](/docs/guides/cli-runner/options/). See the [action's README](https://github.com/stormhop/kurlo-action#inputs) for every input.
+`collection`, `folder`, `data` and `fail-fast` select and limit the run, and `args` passes any other [flag](/docs/guides/cli-runner/options/). See the [action's README](https://github.com/hairift/Pirlo-action#inputs) for every input.
 
 ## Other CI systems
 
 GitLab, Jenkins and others can run the CLI and read its JUnit report:
 
 ```bash
-npx -y @kurlo/cli run ./workspace --env CI --var token="$API_TOKEN" --reporters cli,junit --reporter-junit-export results.xml
+npx -y @pirlo/cli run ./workspace --env CI --var token="$API_TOKEN" --reporters cli,junit --reporter-junit-export results.xml
 ```
 
 ## Limits and details

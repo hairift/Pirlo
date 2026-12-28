@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 var mcpWriteToolNames = map[string]bool{
@@ -50,10 +50,10 @@ func loadMCPStore(root string) (*mcpStore, error) {
 		return nil, err
 	}
 	if len(diagnostics) > 0 {
-		return nil, fmt.Errorf("the workspace has files Kurlo cannot read, so it is not changed until they are fixed: %v", workspaceDiagnosticsError(diagnostics))
+		return nil, fmt.Errorf("the workspace has files Pirlo cannot read, so it is not changed until they are fixed: %v", workspaceDiagnosticsError(diagnostics))
 	}
 	if len(workspaces) == 0 {
-		return nil, fmt.Errorf("the workspace at %s has no workspaces in it; open it in Kurlo once to create one", root)
+		return nil, fmt.Errorf("the workspace at %s has no workspaces in it; open it in Pirlo once to create one", root)
 	}
 	return &mcpStore{root: root, workspaces: workspaces, collections: collections, requests: requests, environments: environments, cookies: cookies}, nil
 }
@@ -74,7 +74,7 @@ func (st *mcpStore) scope(workspaceID string) error {
 		found = found || stringValue(workspace, "id") == workspaceID
 	}
 	if !found {
-		return fmt.Errorf("the workspace this chat belongs to is no longer in %s; open the chat's workspace in Kurlo", st.root)
+		return fmt.Errorf("the workspace this chat belongs to is no longer in %s; open the chat's workspace in Pirlo", st.root)
 	}
 	keep := func(items []map[string]any, inScope func(map[string]any) bool) (visible, hidden []map[string]any) {
 		for _, item := range items {
@@ -122,7 +122,7 @@ func (st *mcpStore) save() error {
 	collections := sanitizeCollectionsForFilesystem(collectionsAll, existing, secrets)
 	cookies := sanitizeWorkspaceCookiesForFilesystem(st.cookies, entityIDSet(workspacesAll), existing, secrets)
 	if len(secrets) > 0 {
-		return fmt.Errorf("secret values cannot be written through MCP; put the value in an environment variable marked secret in Kurlo and reference it as {{name}}")
+		return fmt.Errorf("secret values cannot be written through MCP; put the value in an environment variable marked secret in Pirlo and reference it as {{name}}")
 	}
 	return writeFilesystemWorkspaceStore(st.root, workspaces, collections, requests, environments, cookies, nil)
 }
@@ -388,7 +388,7 @@ func mcpRows(field string, args []mcpRowArg, existing any) ([]any, error) {
 			return nil, fmt.Errorf("every entry in %s needs a key", field)
 		}
 		if secretKeys[strings.ToLower(key)] {
-			return nil, fmt.Errorf("%s %q holds a secret value; change it in Kurlo, not through MCP", strings.TrimSuffix(field, "s"), key)
+			return nil, fmt.Errorf("%s %q holds a secret value; change it in Pirlo, not through MCP", strings.TrimSuffix(field, "s"), key)
 		}
 		for usedIDs[fmt.Sprint(nextID)] {
 			nextID++
@@ -422,7 +422,7 @@ type mcpAuthArg struct {
 func mcpAuth(arg mcpAuthArg) (map[string]any, error) {
 	secret := func(field, value string) error {
 		if secretFieldNeedsVault(value) {
-			return fmt.Errorf("auth.%s must be a variable reference such as {{token}}: keep the value itself in an environment variable marked secret in Kurlo", field)
+			return fmt.Errorf("auth.%s must be a variable reference such as {{token}}: keep the value itself in an environment variable marked secret in Pirlo", field)
 		}
 		return nil
 	}
@@ -454,7 +454,7 @@ func mcpAuth(arg mcpAuthArg) (map[string]any, error) {
 		}
 		return map[string]any{"type": "apikey", "apiKeyName": defaultString(strings.TrimSpace(arg.Key), "X-API-Key"), "apiKeyValue": arg.Value, "apiKeyIn": in}, nil
 	default:
-		return nil, fmt.Errorf("auth.type %q cannot be set through MCP; use none, inherit, bearer, basic or apikey, or set it up in Kurlo", arg.Type)
+		return nil, fmt.Errorf("auth.type %q cannot be set through MCP; use none, inherit, bearer, basic or apikey, or set it up in Pirlo", arg.Type)
 	}
 }
 
@@ -580,7 +580,7 @@ func mcpApplyRequestArgs(request map[string]any, args mcpSaveRequestArgs) error 
 		case "http", "graphql":
 			request["requestType"] = kind
 		default:
-			return fmt.Errorf("type must be http or graphql; set up %s requests in Kurlo", *args.Type)
+			return fmt.Errorf("type must be http or graphql; set up %s requests in Pirlo", *args.Type)
 		}
 	}
 	if kind := stringValue(request, "requestType"); kind != "" && kind != "http" && kind != "graphql" {
@@ -1090,22 +1090,22 @@ func (s *mcpServer) editSetVariable(st *mcpStore, arguments json.RawMessage) (fu
 		created = true
 	}
 	if boolValue(environment["protected"]) {
-		return nil, fmt.Errorf("environment %s is protected; change its variables in Kurlo", stringValue(environment, "name"))
+		return nil, fmt.Errorf("environment %s is protected; change its variables in Pirlo", stringValue(environment, "name"))
 	}
 	ancestors := rawEnvironmentAncestors(st.environments, environment)
 	for _, ancestor := range ancestors {
 		if boolValue(ancestor["protected"]) {
-			return nil, fmt.Errorf("environment %s inherits from the protected environment %s; change its variables in Kurlo", stringValue(environment, "name"), stringValue(ancestor, "name"))
+			return nil, fmt.Errorf("environment %s inherits from the protected environment %s; change its variables in Pirlo", stringValue(environment, "name"), stringValue(ancestor, "name"))
 		}
 	}
 	if _, own := rawEnvironmentRow(environment, key); !own {
 		for _, ancestor := range ancestors {
 			if row, ok := rawEnvironmentRow(ancestor, key); ok {
 				if row["secretRef"] != nil {
-					return nil, fmt.Errorf("%s in %s comes from %s and is linked to a secret manager; change it in Kurlo", key, stringValue(environment, "name"), stringValue(ancestor, "name"))
+					return nil, fmt.Errorf("%s in %s comes from %s and is linked to a secret manager; change it in Pirlo", key, stringValue(environment, "name"), stringValue(ancestor, "name"))
 				}
 				if boolValue(row["secret"]) {
-					return nil, fmt.Errorf("%s in %s comes from %s and is a secret; change it in Kurlo", key, stringValue(environment, "name"), stringValue(ancestor, "name"))
+					return nil, fmt.Errorf("%s in %s comes from %s and is a secret; change it in Pirlo", key, stringValue(environment, "name"), stringValue(ancestor, "name"))
 				}
 				break
 			}
@@ -1129,10 +1129,10 @@ func (s *mcpServer) editSetVariable(st *mcpStore, arguments json.RawMessage) (fu
 	previous := ""
 	if target != nil {
 		if target["secretRef"] != nil {
-			return nil, fmt.Errorf("%s in %s is linked to a secret manager; change the link in Kurlo", key, stringValue(environment, "name"))
+			return nil, fmt.Errorf("%s in %s is linked to a secret manager; change the link in Pirlo", key, stringValue(environment, "name"))
 		}
 		if boolValue(target["secret"]) {
-			return nil, fmt.Errorf("%s in %s is a secret; change it in Kurlo", key, stringValue(environment, "name"))
+			return nil, fmt.Errorf("%s in %s is a secret; change it in Pirlo", key, stringValue(environment, "name"))
 		}
 		previous = stringValue(target, "value")
 		target["value"] = args.Value
@@ -1282,7 +1282,7 @@ func mcpServerWriteTools() []map[string]any {
 		{
 			"name":        "apply_changes",
 			"title":       "Apply a batch of workspace edits",
-			"description": "Apply ordered workspace edits in one review. No edits are saved if an operation fails validation. Supports create_collection, save_request, patch_request, delete_request, save_example, set_variable, duplicate_request (request, optional patch), patch_collection (collection, patch for defaults, folderPaths, folderDefaults, name or description), patch_example (request, example, patch) delete_example (request, example), move_folder and duplicate_folder (collection, from, to, optional targetCollection), duplicate_collection (collection, optional name), create_environment (workspace, name, optional patch with name, parentId and values), patch_environment (environment, patch; values replaces the whole list), delete_environment (environment), and edit_global (key with value, a new name, or delete: true). Environment values are a list of {key, value, optional description, optional enabled} or an object of key: value pairs, so one batch can create many environments with their variables; secrets are added in Kurlo. References may use names, paths or ids.",
+			"description": "Apply ordered workspace edits in one review. No edits are saved if an operation fails validation. Supports create_collection, save_request, patch_request, delete_request, save_example, set_variable, duplicate_request (request, optional patch), patch_collection (collection, patch for defaults, folderPaths, folderDefaults, name or description), patch_example (request, example, patch) delete_example (request, example), move_folder and duplicate_folder (collection, from, to, optional targetCollection), duplicate_collection (collection, optional name), create_environment (workspace, name, optional patch with name, parentId and values), patch_environment (environment, patch; values replaces the whole list), delete_environment (environment), and edit_global (key with value, a new name, or delete: true). Environment values are a list of {key, value, optional description, optional enabled} or an object of key: value pairs, so one batch can create many environments with their variables; secrets are added in Pirlo. References may use names, paths or ids.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -1312,7 +1312,7 @@ func mcpServerWriteTools() []map[string]any {
 		{
 			"name":  "save_example",
 			"title": "Save a response as an example",
-			"description": "Save an example response on a saved request. Kurlo's mock server serves examples, and live responses can be compared against them. " +
+			"description": "Save an example response on a saved request. Pirlo's mock server serves examples, and live responses can be compared against them. " +
 				"Without status and body it saves the response of the last run_request of that request in this session; secrets and cookies are removed from it. With status and body it saves the response you describe.",
 			"inputSchema": map[string]any{
 				"type": "object",
@@ -1336,7 +1336,7 @@ func mcpServerWriteTools() []map[string]any {
 		{
 			"name":        "set_variable",
 			"title":       "Set an environment variable",
-			"description": "Set a non-secret variable in an environment, creating the environment if it does not exist. The value is written to the environment's file, so it is shared through Git; never use it for a secret. Secret variables and protected environments can only be changed in Kurlo.",
+			"description": "Set a non-secret variable in an environment, creating the environment if it does not exist. The value is written to the environment's file, so it is shared through Git; never use it for a secret. Secret variables and protected environments can only be changed in Pirlo.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{

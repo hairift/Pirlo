@@ -22,7 +22,7 @@ import (
 
 var protobufExampleless = map[protoreflect.FullName]bool{"google.protobuf.Any": true, "google.protobuf.Value": true}
 
-const rootProto = "kurlo-registry-schema.proto"
+const rootProto = "pirlo-registry-schema.proto"
 
 var bundledProtos = map[string]string{
 	"confluent/meta.proto": `syntax = "proto3";

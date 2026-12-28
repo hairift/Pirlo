@@ -20,8 +20,8 @@ import (
 	"testing"
 
 	"aead.dev/minisign"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 type mirrorRoundTripper func(*http.Request) (*http.Response, error)
@@ -63,10 +63,10 @@ func newUpdateMirrorFixture(t *testing.T, version string) *updateMirrorFixture {
 		httpTransports.closeAll()
 	})
 
-	f := &updateMirrorFixture{payload: []byte("kurlo " + version + " binary"), private: privateKey}
-	f.sign("kurlo v" + version + " kurlo-test-asset")
+	f := &updateMirrorFixture{payload: []byte("pirlo " + version + " binary"), private: privateKey}
+	f.sign("pirlo v" + version + " pirlo-test-asset")
 	sum := sha256.Sum256(f.payload)
-	githubURL := "https://github.com/stormhop/kurlo/releases/download/v" + version + "/kurlo-test-asset"
+	githubURL := "https://github.com/hairift/Pirlo/releases/download/v" + version + "/pirlo-test-asset"
 	manifest := updateManifest{
 		Version: version,
 		Platforms: map[string]updatePlatform{
@@ -78,21 +78,21 @@ func newUpdateMirrorFixture(t *testing.T, version string) *updateMirrorFixture {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("/kurlo/latest.json", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/pirlo/latest.json", func(w http.ResponseWriter, r *http.Request) {
 		f.hits.Add(1)
 		_, _ = w.Write(manifestJSON)
 	})
-	mux.HandleFunc("/kurlo/kurlo-test-asset", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/pirlo/pirlo-test-asset", func(w http.ResponseWriter, r *http.Request) {
 		f.hits.Add(1)
 		_, _ = w.Write(f.payload)
 	})
-	mux.HandleFunc("/kurlo/kurlo-test-asset.minisig", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/pirlo/pirlo-test-asset.minisig", func(w http.ResponseWriter, r *http.Request) {
 		f.hits.Add(1)
 		_, _ = w.Write(f.signature)
 	})
 	f.server = httptest.NewTLSServer(mux)
 	t.Cleanup(f.server.Close)
-	f.url = f.server.URL + "/kurlo/latest.json"
+	f.url = f.server.URL + "/pirlo/latest.json"
 	f.caPath = filepath.Join(t.TempDir(), "corp-root.pem")
 	if err := os.WriteFile(f.caPath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: f.server.Certificate().Raw}), 0o600); err != nil {
 		t.Fatal(err)
@@ -131,11 +131,11 @@ func TestUpdateMirrorServesManifestAssetsAndSignatures(t *testing.T) {
 		t.Fatalf("CheckForUpdate() = %+v", result)
 	}
 	info := result.Info
-	if info.DownloadURL != f.server.URL+"/kurlo/kurlo-test-asset" || info.SignatureURL != f.server.URL+"/kurlo/kurlo-test-asset.minisig" {
+	if info.DownloadURL != f.server.URL+"/pirlo/pirlo-test-asset" || info.SignatureURL != f.server.URL+"/pirlo/pirlo-test-asset.minisig" {
 		t.Fatalf("asset URLs not rewritten to the mirror: %s %s", info.DownloadURL, info.SignatureURL)
 	}
 
-	github, _ := url.Parse("https://github.com/stormhop/kurlo/releases/download/v9.9.9/kurlo-test-asset")
+	github, _ := url.Parse("https://github.com/hairift/Pirlo/releases/download/v9.9.9/pirlo-test-asset")
 	if isTrustedReleaseURL(github) {
 		t.Fatal("GitHub must not be trusted while a mirror is configured")
 	}
@@ -153,7 +153,7 @@ func TestUpdateMirrorServesManifestAssetsAndSignatures(t *testing.T) {
 		t.Fatalf("signature from mirror: %v", err)
 	}
 
-	f.sign("kurlo v3.0.0 kurlo-test-asset")
+	f.sign("pirlo v3.0.0 pirlo-test-asset")
 	if err := verifyReleaseSignature(ctx, tmp, info.SignatureURL, info.Version); !errors.Is(err, errUpdateSignatureMismatch) {
 		t.Fatalf("an older signed release must not pass as %s, got %v", info.Version, err)
 	}
@@ -191,7 +191,7 @@ func TestInvalidUpdateMirrorNeverFallsBackToGitHub(t *testing.T) {
 			return "http://" + strings.TrimPrefix(f.url, "https://")
 		}
 		return ""
-	}, "/opt/kurlo/kurlo", "", nil)
+	}, "/opt/pirlo/pirlo", "", nil)
 	if !strings.Contains(state.UpdateURLError, "must use https") || state.mirror() != nil {
 		t.Fatalf("state = %+v", state)
 	}
@@ -234,13 +234,13 @@ func TestDisabledUpdatesWinOverTheMirror(t *testing.T) {
 }
 
 func TestMirrorAssetURL(t *testing.T) {
-	mirror, _ := url.Parse("https://repo.corp.test/kurlo/latest.json")
+	mirror, _ := url.Parse("https://repo.corp.test/pirlo/latest.json")
 	cases := map[string]string{
-		"https://github.com/stormhop/kurlo/releases/download/v4.0.0/kurlo-linux-amd64": "https://repo.corp.test/kurlo/kurlo-linux-amd64",
-		"kurlo-4.0.0-linux-amd64.AppImage":                                             "https://repo.corp.test/kurlo/kurlo-4.0.0-linux-amd64.AppImage",
-		"/artifacts/v4.0.0/kurlo-linux-amd64":                                          "https://repo.corp.test/artifacts/v4.0.0/kurlo-linux-amd64",
-		"https://repo.corp.test/other/kurlo-linux-amd64.minisig":                       "https://repo.corp.test/other/kurlo-linux-amd64.minisig",
-		"https://github.com/stormhop/kurlo/releases/download/v4.0.0/kurlo%20app.zip":   "https://repo.corp.test/kurlo/kurlo%20app.zip",
+		"https://github.com/hairift/Pirlo/releases/download/v4.0.0/pirlo-linux-amd64": "https://repo.corp.test/pirlo/pirlo-linux-amd64",
+		"pirlo-4.0.0-linux-amd64.AppImage":                                             "https://repo.corp.test/pirlo/pirlo-4.0.0-linux-amd64.AppImage",
+		"/artifacts/v4.0.0/pirlo-linux-amd64":                                          "https://repo.corp.test/artifacts/v4.0.0/pirlo-linux-amd64",
+		"https://repo.corp.test/other/pirlo-linux-amd64.minisig":                       "https://repo.corp.test/other/pirlo-linux-amd64.minisig",
+		"https://github.com/hairift/Pirlo/releases/download/v4.0.0/pirlo%20app.zip":   "https://repo.corp.test/pirlo/pirlo%20app.zip",
 		"": "",
 	}
 	for raw, want := range cases {
@@ -254,10 +254,10 @@ func TestMirrorAssetURL(t *testing.T) {
 }
 
 func TestSignatureNamesVersion(t *testing.T) {
-	if !signatureNamesVersion("kurlo v4.1.0-rc.1 kurlo-linux-amd64", "4.1.0-rc.1") {
+	if !signatureNamesVersion("pirlo v4.1.0-rc.1 pirlo-linux-amd64", "4.1.0-rc.1") {
 		t.Fatal("expected RC version to match")
 	}
-	for _, comment := range []string{"kurlo v4.1.0 kurlo-linux-amd64", "kurlo v4.1.0-rc.10 x", "timestamp:1 file:kurlo", ""} {
+	for _, comment := range []string{"pirlo v4.1.0 pirlo-linux-amd64", "pirlo v4.1.0-rc.10 x", "timestamp:1 file:pirlo", ""} {
 		if signatureNamesVersion(comment, "4.1.0-rc.1") {
 			t.Fatalf("comment %q must not match", comment)
 		}

@@ -2,7 +2,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { chooseRequestType } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { expect, test } from '@playwright/test';
 
@@ -10,15 +10,15 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('preflights all selected requests and stops before sending when one linked secret is unavailable', async ({ page }) => {
     await page.setViewportSize({ width: 1120, height: 680 });
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'col-secret-preflight', workspaceId: 'workspace-e2e', name: 'Secret preflight' }],
       requests: [
-        { id: 'preflight-plain', collectionId: 'col-secret-preflight', name: 'No linked secret', method: 'GET', url: 'https://api.kurlo.test/plain' },
-        { id: 'preflight-valid', collectionId: 'col-secret-preflight', name: 'Working linked secret', method: 'GET', url: 'https://api.kurlo.test/valid', headers: [{ key: 'Authorization', value: '{{secret:vault:app#token}}', enabled: true }] },
-        { id: 'preflight-broken', collectionId: 'col-secret-preflight', name: 'Broken linked secret', method: 'GET', url: 'https://api.kurlo.test/broken', headers: [{ key: 'Authorization', value: '{{secret:vault:missing#token}}', enabled: true }] },
+        { id: 'preflight-plain', collectionId: 'col-secret-preflight', name: 'No linked secret', method: 'GET', url: 'https://api.pirlo.test/plain' },
+        { id: 'preflight-valid', collectionId: 'col-secret-preflight', name: 'Working linked secret', method: 'GET', url: 'https://api.pirlo.test/valid', headers: [{ key: 'Authorization', value: '{{secret:vault:app#token}}', enabled: true }] },
+        { id: 'preflight-broken', collectionId: 'col-secret-preflight', name: 'Broken linked secret', method: 'GET', url: 'https://api.pirlo.test/broken', headers: [{ key: 'Authorization', value: '{{secret:vault:missing#token}}', enabled: true }] },
       ],
     });
     await page.goto('/');
@@ -38,19 +38,19 @@ test.describe("Kurlo desktop browser E2E", () => {
     await runner.getByRole('button', { name: 'Run 3 requests' }).click();
     await expect(runner.getByRole('alert', { name: 'Linked secret preflight errors' })).toContainText('Run stopped before sending requests');
     await expect(runner.getByRole('alert', { name: 'Linked secret preflight errors' })).toContainText('vault:missing#token');
-    expect(await page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(0);
+    expect(await page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(0);
     const alertBox = await runner.getByRole('alert', { name: 'Linked secret preflight errors' }).boundingBox();
     expect(alertBox).not.toBeNull();
     expect(alertBox!.y).toBeGreaterThanOrEqual(0);
     expect(alertBox!.y + alertBox!.height).toBeLessThanOrEqual(680);
-    await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'runner-linked-secret-preflight.png'), fullPage: false, animations: 'disabled' });
+    await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'runner-linked-secret-preflight.png'), fullPage: false, animations: 'disabled' });
   });
 
   test('scrolls a runner with hundreds of requests and results without pages', async ({ page }) => {
     const requests = Array.from({ length: 1000 }, (_, index) => ({
-      id: `big-${index}`, collectionId: 'col-big', name: `Request ${index}`, method: 'GET', url: `https://api.kurlo.test/slow?ms=1&n=${index}`, folderPath: [`Group ${Math.floor(index / 50)}`],
+      id: `big-${index}`, collectionId: 'col-big', name: `Request ${index}`, method: 'GET', url: `https://api.pirlo.test/slow?ms=1&n=${index}`, folderPath: [`Group ${Math.floor(index / 50)}`],
     }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'col-big', workspaceId: 'workspace-e2e', name: 'Big runner' }], requests });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'col-big', workspaceId: 'workspace-e2e', name: 'Big runner' }], requests });
     await page.goto('/');
     await page.getByRole('button', { name: 'Collection runner', exact: true }).click();
     const runner = page.getByRole('region', { name: 'Collection runner' });
@@ -82,9 +82,9 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('keeps the runner list still when it is scrolled to the end', async ({ page }) => {
     const requests = Array.from({ length: 491 }, (_, index) => ({
-      id: `drift-${index}`, collectionId: 'col-drift', name: `Request ${index}`, method: 'GET', url: `https://api.kurlo.test/n/${index}`, folderPath: [`Group ${index % 37}`],
+      id: `drift-${index}`, collectionId: 'col-drift', name: `Request ${index}`, method: 'GET', url: `https://api.pirlo.test/n/${index}`, folderPath: [`Group ${index % 37}`],
     }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'col-drift', workspaceId: 'workspace-e2e', name: 'Drift runner' }], requests });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'col-drift', workspaceId: 'workspace-e2e', name: 'Drift runner' }], requests });
     await page.goto('/');
     await page.getByRole('button', { name: 'Collection runner', exact: true }).click();
     const runner = page.getByRole('region', { name: 'Collection runner' });
@@ -117,16 +117,16 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(await body.evaluate(node => Math.round(node.scrollHeight - node.scrollTop - node.clientHeight))).toBe(0);
     await expect(runner.getByTestId('runner-request-row').last()).toContainText('Request 490');
     expect(await gaps()).toEqual([]);
-    await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'runner-scrolled-to-end.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'runner-scrolled-to-end.png'), animations: 'disabled' });
   });
 
   test('keeps a running collection on its original environment after switching to production', { tag: '@smoke' }, async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       activeEnvironmentId: 'dev',
       collections: [{ id: 'col-owned', workspaceId: 'workspace-e2e', name: 'Owned scopes' }],
       environments: [
-        { id: 'dev', workspaceId: 'workspace-e2e', name: 'Development', values: [{ id: 1, enabled: true, key: 'host', value: 'https://dev.kurlo.test' }] },
-        { id: 'prod', workspaceId: 'workspace-e2e', name: 'Production', values: [{ id: 2, enabled: true, key: 'host', value: 'https://prod.kurlo.test' }] },
+        { id: 'dev', workspaceId: 'workspace-e2e', name: 'Development', values: [{ id: 1, enabled: true, key: 'host', value: 'https://dev.pirlo.test' }] },
+        { id: 'prod', workspaceId: 'workspace-e2e', name: 'Production', values: [{ id: 2, enabled: true, key: 'host', value: 'https://prod.pirlo.test' }] },
       ],
       requests: [
         { id: 'owned-login', collectionId: 'col-owned', name: 'First request', method: 'GET', url: '{{host}}/slow?ms=1500&setenv=token:dev-token', testScriptJs: 'pm.environment.set("token", "dev-token")' },
@@ -140,27 +140,27 @@ test.describe("Kurlo desktop browser E2E", () => {
     await runner.locator('.runner-select .app-select-trigger').click();
     await runner.getByRole('option', { name: 'Owned scopes' }).click();
     await runner.getByRole('button', { name: 'Run 2 requests' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(1);
     await page.locator('.environment-select').click();
     await page.locator('.environment-menu').getByRole('button', { name: /Production/ }).click();
     await expect(page.locator('.environment-select')).toContainText('Production');
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(2);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(2);
     await expect(runner.locator('.runner-results-summary')).toContainText('Requests 2/2');
-    const sent = await page.evaluate(() => window.__kurloE2E.sentRequests);
+    const sent = await page.evaluate(() => window.__pirloE2E.sentRequests);
     expect(sent.map(request => request.url)).toEqual([
-      'https://dev.kurlo.test/slow?ms=1500&setenv=token:dev-token',
-      'https://dev.kurlo.test/slow?ms=1&seen=dev-token',
+      'https://dev.pirlo.test/slow?ms=1500&setenv=token:dev-token',
+      'https://dev.pirlo.test/slow?ms=1&seen=dev-token',
     ]);
     expect(sent[1]).toMatchObject({
-      scriptEnvironment: { host: 'https://dev.kurlo.test', token: 'dev-token' },
+      scriptEnvironment: { host: 'https://dev.pirlo.test', token: 'dev-token' },
       params: [],
     });
     await expect.poll(() => page.evaluate(() => {
-      const environments = window.__kurloE2E.store.environments as Array<{ id: string; values: Array<{ key: string; value: string }> }>;
+      const environments = window.__pirloE2E.store.environments as Array<{ id: string; values: Array<{ key: string; value: string }> }>;
       return environments.find(environment => environment.id === 'dev')?.values.find(row => row.key === 'token')?.value;
     })).toBe('dev-token');
     const production = await page.evaluate(() => {
-      const environments = window.__kurloE2E.store.environments as Array<{ id: string; values: Array<{ key: string; value: string }> }>;
+      const environments = window.__pirloE2E.store.environments as Array<{ id: string; values: Array<{ key: string; value: string }> }>;
       return environments.find(environment => environment.id === 'prod')?.values;
     });
     expect(production).not.toEqual(expect.arrayContaining([expect.objectContaining({ key: 'token' })]));
@@ -168,11 +168,11 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('fits the data file button and lines up the result tiles in a compact window', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 780 });
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'col-compact', workspaceId: 'workspace-e2e', name: 'Compact run' }],
       requests: [
-        { id: 'compact-one', collectionId: 'col-compact', name: 'First', method: 'GET', url: 'https://api.kurlo.test/one' },
-        { id: 'compact-two', collectionId: 'col-compact', name: 'Second', method: 'GET', url: 'https://api.kurlo.test/two' },
+        { id: 'compact-one', collectionId: 'col-compact', name: 'First', method: 'GET', url: 'https://api.pirlo.test/one' },
+        { id: 'compact-two', collectionId: 'col-compact', name: 'Second', method: 'GET', url: 'https://api.pirlo.test/two' },
       ],
     });
     await page.goto('/');
@@ -184,7 +184,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(fileLabel).toHaveText('Use a CSV or JSON file');
     expect(await fileLabel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(runner.getByRole('button', { name: 'Reset settings' })).toHaveClass(/btn-secondary/);
-    const rail = page.getByRole('navigation', { name: 'Kurlo' });
+    const rail = page.getByRole('navigation', { name: 'Pirlo' });
     await expect(rail.locator('.activity-rail-btn.active')).toHaveCount(1);
     await expect(rail.getByRole('button', { name: 'Collection runner' })).toHaveClass(/active/);
     await expect(rail.getByRole('button', { name: 'Collections' })).toHaveClass(/panel-open/);
@@ -195,20 +195,20 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(new Set(tops).size).toBe(1);
     const [summaryBox, progressBox] = await Promise.all([summary.boundingBox(), summary.locator('.runner-progress-wrap').boundingBox()]);
     expect(progressBox!.width).toBeGreaterThan(summaryBox!.width * 0.8);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-runner-compact.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-runner-compact.png'), animations: 'disabled' });
   });
 
   test('keeps the full saved runner verdict when result details are limited', async ({ page, browserName }) => {
     const results = Array.from({ length: 501 }, (_, index) => ({
       runId: `run-${index}`, requestId: 'req-limited', iteration: index + 1,
-      name: index === 500 ? 'Failure on iteration 501' : 'Health check', method: 'GET', url: 'https://api.kurlo.test/ping',
+      name: index === 500 ? 'Failure on iteration 501' : 'Health check', method: 'GET', url: 'https://api.pirlo.test/ping',
       status: index === 500 ? 'failed' : 'passed', statusCode: index === 500 ? 500 : 200,
       duration: 5, testsPassed: index === 500 ? 0 : 1, testsTotal: 1,
       error: index === 500 ? 'Unexpected server error' : '', tests: [],
     }));
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'col-limited', workspaceId: 'workspace-e2e', name: 'Health API' }],
-      requests: [{ id: 'req-limited', collectionId: 'col-limited', name: 'Health check', method: 'GET', url: 'https://api.kurlo.test/ping' }],
+      requests: [{ id: 'req-limited', collectionId: 'col-limited', name: 'Health check', method: 'GET', url: 'https://api.pirlo.test/ping' }],
       collectionRuns: {
         'col-limited': {
           collectionId: 'col-limited', title: 'Health API', startedAt: Date.now() - 6000, finishedAt: Date.now(),
@@ -228,34 +228,34 @@ test.describe("Kurlo desktop browser E2E", () => {
     await runner.getByRole('radio', { name: 'Failed 1', exact: true }).click();
     await expect(runner.getByTestId('runner-result-row')).toHaveCount(1);
     await expect(runner.getByTestId('runner-result-row')).toContainText('Failure on iteration 501');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-runner-retained-failures-${browserName}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-runner-retained-failures-${browserName}.png`), animations: 'disabled' });
     await runner.getByRole('button', { name: 'Download report' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(1);
-    const report = await page.evaluate(() => window.__kurloE2E.savedFiles.at(-1)?.content ?? '');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(1);
+    const report = await page.evaluate(() => window.__pirloE2E.savedFiles.at(-1)?.content ?? '');
     expect(report).toContain('501/501');
     expect(report).toContain('Showing 500 of 501 results');
     expect(report).toContain('Failure on iteration 501');
     const reportPage = await page.context().newPage();
     await reportPage.setContent(report);
     await expect(reportPage.locator('.badge')).toHaveText('Failed');
-    await reviewShot(reportPage, { path: join(tmpdir(), `kurlo-runner-retained-report-${browserName}.png`), animations: 'disabled' });
+    await reviewShot(reportPage, { path: join(tmpdir(), `pirlo-runner-retained-report-${browserName}.png`), animations: 'disabled' });
     await reportPage.close();
   });
 
   test('tells a scripted skip from a stopped run and keeps a failure visible', async ({ page }) => {
     const row = (index: number, status: string, extra: Record<string, unknown> = {}) => ({
-      runId: `run-${index}`, requestId: `req-${index}`, iteration: 1, name: `Step ${index}`, method: 'GET', url: `https://api.kurlo.test/${index}`,
+      runId: `run-${index}`, requestId: `req-${index}`, iteration: 1, name: `Step ${index}`, method: 'GET', url: `https://api.pirlo.test/${index}`,
       status, statusCode: status === 'passed' ? 200 : status === 'failed' ? 500 : 0, duration: 5, testsPassed: 0, testsTotal: 0,
       error: status === 'failed' ? '500 Internal Server Error' : '', tests: [], ...extra,
     });
     const run = (results: unknown[], settings?: Record<string, unknown>) => ({ collectionId: '', title: '', startedAt: Date.now() - 2000, finishedAt: Date.now(), results, ...(settings ? { settings } : {}) });
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [
         { id: 'col-skip', workspaceId: 'workspace-e2e', name: 'Skip API' },
         { id: 'col-fail', workspaceId: 'workspace-e2e', name: 'Fail API' },
         { id: 'col-stop', workspaceId: 'workspace-e2e', name: 'Stop API' },
       ],
-      requests: ['skip', 'fail', 'stop'].map(id => ({ id: `req-${id}`, collectionId: `col-${id}`, name: 'Step', method: 'GET', url: 'https://api.kurlo.test/step' })),
+      requests: ['skip', 'fail', 'stop'].map(id => ({ id: `req-${id}`, collectionId: `col-${id}`, name: 'Step', method: 'GET', url: 'https://api.pirlo.test/step' })),
       collectionRuns: {
         'col-skip': { ...run([row(1, 'skipped'), row(2, 'passed')], { iterations: 1, delayMs: 0, parallel: false, concurrency: 5, includeTags: '', excludeTags: '', dataFileName: 'items.csv' }), collectionId: 'col-skip', title: 'Skip API' },
         'col-fail': { ...run([row(1, 'failed'), row(2, 'skipped'), row(3, 'passed')]), collectionId: 'col-fail', title: 'Fail API' },
@@ -272,10 +272,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     await pick('Skip API');
     await expect(runner.locator('.runner-verdict')).toContainText('Passed');
     await expect(runner.locator('.runner-progress-legend')).toHaveText('1 passed · 1 skipped');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-runner-scripted-skip.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-runner-scripted-skip.png'), animations: 'disabled' });
     await runner.getByRole('button', { name: 'Download report' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(1);
-    const report = await page.evaluate(() => window.__kurloE2E.savedFiles.at(-1)?.content ?? '');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(1);
+    const report = await page.evaluate(() => window.__pirloE2E.savedFiles.at(-1)?.content ?? '');
     expect(report).toContain('items.csv (rows are not kept after the run)');
     expect(report).toContain('>Passed</span>');
     await pick('Fail API');
@@ -285,11 +285,11 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('shows only the failed runner results when asked, grouped requests by folder', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'col-filter', workspaceId: 'workspace-e2e', name: 'Filter API' }],
       requests: [
-        { id: 'req-filter-ok', collectionId: 'col-filter', collection: 'Filter API', folderPath: ['Health'], name: 'Ping', requestType: 'http', method: 'GET', url: 'https://api.kurlo.test/ping', auth: { type: 'none' }, testScriptJs: 'pm.test("passes", () => {})' },
-        { id: 'req-filter-bad', collectionId: 'col-filter', collection: 'Filter API', folderPath: ['Orders'], name: 'List orders', requestType: 'http', method: 'GET', url: 'https://api.kurlo.test/orders', auth: { type: 'none' }, testScriptJs: 'pm.test("breaks", () => pm.expect(1).to.eql(2))' },
+        { id: 'req-filter-ok', collectionId: 'col-filter', collection: 'Filter API', folderPath: ['Health'], name: 'Ping', requestType: 'http', method: 'GET', url: 'https://api.pirlo.test/ping', auth: { type: 'none' }, testScriptJs: 'pm.test("passes", () => {})' },
+        { id: 'req-filter-bad', collectionId: 'col-filter', collection: 'Filter API', folderPath: ['Orders'], name: 'List orders', requestType: 'http', method: 'GET', url: 'https://api.pirlo.test/orders', auth: { type: 'none' }, testScriptJs: 'pm.test("breaks", () => pm.expect(1).to.eql(2))' },
       ],
     });
     await page.goto('/');
@@ -317,13 +317,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     await filter.getByRole('radio', { name: 'Failed 1' }).click();
     await expect(runner.getByTestId('runner-result-row')).toHaveCount(1);
     await expect(runner.getByTestId('runner-result-row')).toContainText('breaks');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-runner-failed-filter.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-runner-failed-filter.png'), animations: 'disabled' });
     await filter.getByRole('radio', { name: 'All 2' }).click();
     await expect(runner.getByTestId('runner-result-row')).toHaveCount(2);
   });
 
   test('keeps the header actions anchored when the runner replaces the request view', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
@@ -350,7 +350,7 @@ for (const dockOpen of [false, true]) {
   for (const target of ['text', 'edge']) {
     test(`runner keeps forward wheel scrolling ${dockOpen ? 'with Performance open' : 'without Performance'} over ${target}`, async ({ page }) => {
       const requests = Array.from({ length: 500 }, (_, index) => ({ id: `wheel-${index}`, collectionId: 'wheel-runner', name: `Request ${index}`, method: 'GET', url: 'http://localhost:8080', folderPath: [`Group ${index}`] }));
-      await installKurloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'wheel-runner', workspaceId: 'workspace-e2e', name: 'Wheel runner' }], requests });
+      await installPirloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'wheel-runner', workspaceId: 'workspace-e2e', name: 'Wheel runner' }], requests });
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto('/');
       await page.getByRole('button', { name: 'Collection runner', exact: true }).click();
@@ -386,13 +386,13 @@ for (const dockOpen of [false, true]) {
         expect(frames[i].index, JSON.stringify(frames.slice(Math.max(0, i - 2), i + 1))).toBeGreaterThanOrEqual(frames[i - 1].index);
       }
       expect(frames.at(-1)!.index).toBeGreaterThan(20);
-      await page.screenshot({ path: `/tmp/kurlo-runner-wheel-${dockOpen ? 'performance' : 'plain'}-${target}.png`, animations: 'disabled' });
+      await page.screenshot({ path: `/tmp/pirlo-runner-wheel-${dockOpen ? 'performance' : 'plain'}-${target}.png`, animations: 'disabled' });
     });
   }
 }
 
 test('names the runner after its collection and tells an empty collection from an empty filter', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'col-empty', workspaceId: 'workspace-e2e', name: 'Empty suite' }],
     requests: [],
   });

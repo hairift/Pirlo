@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const mcpGitDiffLimit = 64 * 1024
@@ -35,14 +35,14 @@ func mcpGitTools(readOnly bool) []map[string]any {
 		{
 			"name":        "git_status",
 			"title":       "Show Git status",
-			"description": "Show the Git state of the workspace: branch, upstream, commits ahead and behind, and which Kurlo workspace files have uncommitted changes. Paths are relative to the repository root.",
+			"description": "Show the Git state of the workspace: branch, upstream, commits ahead and behind, and which Pirlo workspace files have uncommitted changes. Paths are relative to the repository root.",
 			"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
 			"annotations": readOnlyTool,
 		},
 		{
 			"name":        "git_diff",
 			"title":       "Show Git diff",
-			"description": "Show the uncommitted diff of the Kurlo workspace files, or of one file. With outgoing, show the committed changes that are not pushed yet.",
+			"description": "Show the uncommitted diff of the Pirlo workspace files, or of one file. With outgoing, show the committed changes that are not pushed yet.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -85,7 +85,7 @@ func mcpGitTools(readOnly bool) []map[string]any {
 		map[string]any{
 			"name":        "git_commit",
 			"title":       "Commit workspace changes",
-			"description": "Commit uncommitted changes of Kurlo workspace files on the current branch. Other files in the repository are never committed.",
+			"description": "Commit uncommitted changes of Pirlo workspace files on the current branch. Other files in the repository are never committed.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -201,7 +201,7 @@ func (s *mcpServer) toolGitDiff(_ context.Context, arguments json.RawMessage) (a
 			return nil, err
 		}
 		if !isManagedWorkspaceGitPath(s.opts.workspace, status.Root, rel) {
-			return nil, errors.New("git_diff only shows Kurlo workspace files")
+			return nil, errors.New("git_diff only shows Pirlo workspace files")
 		}
 		paths = []string{rel}
 	}
@@ -225,7 +225,7 @@ func (s *mcpServer) toolGitDiff(_ context.Context, arguments json.RawMessage) (a
 		truncated = truncated || diff.Truncated
 	}
 	if len(parts) == 0 {
-		return mcpGitDiffResult{Diff: "No uncommitted changes in the Kurlo workspace files."}, nil
+		return mcpGitDiffResult{Diff: "No uncommitted changes in the Pirlo workspace files."}, nil
 	}
 	return mcpGitDiffResult{Diff: strings.Join(parts, "\n"), Truncated: truncated}, nil
 }
@@ -435,7 +435,7 @@ func escapeBranchPath(branch string) string {
 func pullRequestURL(remoteURL, branch, base string) (string, error) {
 	host, repoPath, ok := parseGitRemote(remoteURL)
 	if !ok {
-		return "", fmt.Errorf("Kurlo could not read the remote URL %q.", remoteURL)
+		return "", fmt.Errorf("Pirlo could not read the remote URL %q.", remoteURL)
 	}
 	if strings.HasPrefix(host, "ssh.") {
 		host = strings.TrimPrefix(host, "ssh.")
@@ -455,7 +455,7 @@ func pullRequestURL(remoteURL, branch, base string) (string, error) {
 	case strings.Contains(host, "github"):
 		return web + "/compare/" + escapeBranchPath(base) + "..." + escapeBranchPath(branch) + "?expand=1", nil
 	}
-	return "", fmt.Errorf("Kurlo builds pull request links for GitHub, GitLab and Bitbucket only; %s is not one of them.", host)
+	return "", fmt.Errorf("Pirlo builds pull request links for GitHub, GitLab and Bitbucket only; %s is not one of them.", host)
 }
 
 func gitCommitPreview(workspaceRoot string, paths []string) ([]model.AgentFileChange, error) {
@@ -505,9 +505,9 @@ func agentBranchName(chatID, title string) string {
 		short = short[:6]
 	}
 	if slug == "" {
-		return "kurlo-agent/" + short
+		return "pirlo-agent/" + short
 	}
-	return "kurlo-agent/" + slug + "-" + short
+	return "pirlo-agent/" + slug + "-" + short
 }
 
 func agentCommitMessage(tool, chatTitle string, paths []string) string {
@@ -515,7 +515,7 @@ func agentCommitMessage(tool, chatTitle string, paths []string) string {
 	for _, rel := range paths {
 		name := strings.TrimSuffix(path.Base(rel), fileStoreYAMLExt)
 		switch name {
-		case "kurlo", ".gitignore", "collection", "folder", "workspace":
+		case "pirlo", ".gitignore", "collection", "folder", "workspace":
 			continue
 		}
 		names = append(names, name)

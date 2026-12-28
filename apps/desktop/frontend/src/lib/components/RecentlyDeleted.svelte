@@ -102,7 +102,7 @@
           <MenuIcon name="trash" />
           <span>Clear list</span>
         </button>
-        <div class="recently-deleted-note">Click an item to restore it. The list is kept until you quit Kurlo.</div>
+        <div class="recently-deleted-note">Click an item to restore it. The list is kept until you quit Pirlo.</div>
       </div>
     {/if}
   </div>

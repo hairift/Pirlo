@@ -1,8 +1,8 @@
 package model
 
 const (
-	AgentClientName     = "Kurlo agent"
-	AiRequestClientName = "Kurlo AI request"
+	AgentClientName     = "Pirlo agent"
+	AiRequestClientName = "Pirlo AI request"
 
 	AgentToolRead     = "read"
 	AgentToolRun      = "run"

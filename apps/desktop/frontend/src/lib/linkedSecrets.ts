@@ -1,7 +1,7 @@
 import type { KVRow, SecretRef, SecretSource } from './types/models';
 import type { InheritedRow } from './environmentInheritance';
 
-const MARKER_PREFIX = '{{kurloRef:';
+const MARKER_PREFIX = '{{pirloRef:';
 const MARKER_SUFFIX = '}}';
 
 function text(value: unknown) {

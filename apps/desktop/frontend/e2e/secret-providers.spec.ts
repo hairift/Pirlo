@@ -1,16 +1,16 @@
 import { chooseRequestType } from './support/actions';
 import { reviewShot } from './support/reviewShot';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { captureDocsScreenshot } from './support/screenshots';
 import { expectNoOverflow, expectUnobstructed, installSecretProviderBridge, openSecretTestWindow } from './support/secretProviders';
 import { expect, test, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const shot = (page: Page, name: string) => reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `${name}.png`), animations: 'disabled' });
+const shot = (page: Page, name: string) => reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `${name}.png`), animations: 'disabled' });
 
 async function openProdEnvironment(page: Page, values: Array<{ id: number; key: string; value: string; enabled: boolean }> = [{ id: 1, key: 'apiToken', value: '', enabled: true }]) {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values }],
     activeEnvironmentId: 'env-prod',
   });
@@ -53,7 +53,7 @@ const vaultProvider = { id: 'vault-prod', type: 'vault', name: 'Vault prod', con
 
 test.describe('secret providers', () => {
   test('shows one Add provider button and no Refresh on an empty page', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page);
     await page.goto('/');
     await openSecretProviders(page);
@@ -66,7 +66,7 @@ test.describe('secret providers', () => {
 
   test('fades the provider list where more types are hidden in a short window', async ({ page }) => {
     await page.setViewportSize({ width: 960, height: 600 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page);
     await page.goto('/');
     await openSecretProviders(page);
@@ -80,7 +80,7 @@ test.describe('secret providers', () => {
   });
 
   test('validates the new provider form before saving', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [vaultProvider] });
     await page.goto('/');
     await openSecretProviders(page);
@@ -137,14 +137,14 @@ test.describe('secret providers', () => {
     await expect(page.locator('.secret-field-error')).toHaveCount(0);
 
     await page.locator('.secret-page-head').getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.calls.find(call => call.startsWith('save:')))).toBeTruthy();
-    const saved = JSON.parse((await page.evaluate(() => window.__kurloSecrets.calls.find(call => call.startsWith('save:'))))!.slice(5));
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.calls.find(call => call.startsWith('save:')))).toBeTruthy();
+    const saved = JSON.parse((await page.evaluate(() => window.__pirloSecrets.calls.find(call => call.startsWith('save:'))))!.slice(5));
     expect(saved).toMatchObject({ id: 'vault-staging', type: 'vault', address: 'https://vault-staging.example.com:8200', timeout: '30s', auth: { method: 'approle', roleId: '3f1c-role', mount: 'team-a/approle' } });
     await expect(page.getByRole('heading', { name: /vault-staging/ })).toBeVisible();
   });
 
   test('checks type specific fields of cloud providers', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page);
     await page.goto('/');
     await openSecretProviders(page);
@@ -164,7 +164,7 @@ test.describe('secret providers', () => {
     await page.locator('#secret-provider-client').fill('0b8e2f7a-0c5d-4b8e-9a3f-1f2e3d4c5b6a');
     await expect(page.locator('.secret-field-error')).toHaveCount(0);
     await page.locator('.secret-page-head').getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.providers.map(provider => provider.id))).toEqual(['azure']);
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.providers.map(provider => provider.id))).toEqual(['azure']);
 
     await page.getByRole('button', { name: 'Add secret provider' }).click();
     await dialog.getByRole('radio', { name: /AWS Secrets Manager/ }).click();
@@ -181,7 +181,7 @@ test.describe('secret providers', () => {
   });
 
   test('refuses malformed credentials and saves a valid one', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [vaultProvider] });
     await page.goto('/');
     await openSecretProviders(page);
@@ -194,12 +194,12 @@ test.describe('secret providers', () => {
     await token.fill('hvs.CAESIJ');
     await expect(page.locator('#secret-credential-token-error')).toHaveCount(0);
     await row.getByRole('button', { name: 'Save' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.calls)).toContain('credential:vault-prod:token:10');
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.calls)).toContain('credential:vault-prod:token:10');
     await expect(row).toContainText('Saved on this device, encrypted.');
   });
 
   test('tests the connection, revokes and restores trust, and deletes a provider', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [vaultProvider, { id: 'git-vault', type: 'vault', name: 'From Git', config: { address: 'https://vault.other.example.com', auth: { method: 'token' } } }] });
     await page.goto('/');
     await openSecretProviders(page);
@@ -208,7 +208,7 @@ test.describe('secret providers', () => {
     const trust = page.getByRole('dialog', { name: /Trust .From Git. on this device/ });
     await expect(trust).toContainText('vault.other.example.com');
     await trust.getByRole('button', { name: 'Trust on this device' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.calls)).toContain('trust:git-vault');
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.calls)).toContain('trust:git-vault');
     await expect(gitRow.getByRole('button', { name: 'Review' })).toHaveCount(0);
 
     await page.locator('.secret-provider-open').filter({ hasText: 'Vault prod' }).click();
@@ -225,7 +225,7 @@ test.describe('secret providers', () => {
     await expect(confirm).toContainText('forgets its credentials on this device');
     await shot(page, 'secret-provider-delete-confirm');
     await confirm.getByRole('button', { name: 'Delete provider' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.providers.map(provider => provider.id))).toEqual(['git-vault']);
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.providers.map(provider => provider.id))).toEqual(['git-vault']);
     const toast = page.getByRole('status').filter({ hasText: 'Provider deleted' });
     await expect(toast).toBeVisible();
     const box = await toast.boundingBox();
@@ -236,7 +236,7 @@ test.describe('secret providers', () => {
   });
 
   test('connects a KeePassXC provider with the Connect button', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { secrets: { 'keepassxc:https://api.example.com': { password: 's3cret', username: 'ci-bot' } } });
     await page.goto('/');
     await openSecretProviders(page);
@@ -253,14 +253,14 @@ test.describe('secret providers', () => {
     await expect(page.getByText('Open KeePassXC, unlock the database and turn on Browser Integration.', { exact: false })).toBeVisible();
     await connect.click();
     await expect(page.getByRole('button', { name: 'Connect again' })).toBeVisible();
-    await expect(page.getByText('Connected to KeePassXC 2.7.10 as kurlo laptop')).toBeVisible();
-    expect(await page.evaluate(() => window.__kurloSecrets.calls)).toEqual(expect.arrayContaining(['connect:keepassxc', 'test:keepassxc']));
+    await expect(page.getByText('Connected to KeePassXC 2.7.10 as pirlo laptop')).toBeVisible();
+    expect(await page.evaluate(() => window.__pirloSecrets.calls)).toEqual(expect.arrayContaining(['connect:keepassxc', 'test:keepassxc']));
     await shot(page, 'secret-providers-keepassxc');
   });
 
   test('groups a long list of linked variables by environment', async ({ page }) => {
     const linked = (count: number, prefix: string) => Array.from({ length: count }, (_, index) => ({ id: index + 1, key: `${prefix}Secret${index + 1}`, value: '', enabled: true, secret: true, secretRef: { provider: 'vault-prod', path: `secret/data/${prefix}/${index + 1}`, field: 'value' } }));
-    await installKurloBridge(page, '', 'browser/e2e', undefined, {
+    await installPirloBridge(page, '', 'browser/e2e', undefined, {
       environments: [
         { id: 'env-dev', workspaceId: 'workspace-e2e', name: 'Dev', values: linked(3, 'dev') },
         { id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: linked(25, 'prod') },
@@ -293,7 +293,7 @@ test.describe('secret providers', () => {
   });
 
   test('links an environment variable to a secret through Browse', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [{ id: 1, key: 'apiToken', value: '', enabled: true }] }],
       activeEnvironmentId: 'env-prod',
     });
@@ -316,13 +316,13 @@ test.describe('secret providers', () => {
     await shot(page, 'secret-link-popover');
     await popover.getByRole('button', { name: 'Link' }).click();
     await expect.poll(() => page.evaluate(() => {
-      const store = window.__kurloE2E.store as { environments: Array<{ id: string; values: Array<{ key: string; secretRef?: unknown }> }> };
+      const store = window.__pirloE2E.store as { environments: Array<{ id: string; values: Array<{ key: string; secretRef?: unknown }> }> };
       return store.environments.find(environment => environment.id === 'env-prod')!.values.find(row => row.key === 'apiToken')?.secretRef;
     })).toEqual({ provider: 'vault-prod', path: 'secret/data/payments/api', field: 'token' });
   });
 
   test('imports every key of a secret into an environment', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [{ id: 1, key: 'baseUrl', value: 'https://api.example.com', enabled: true }] }],
       activeEnvironmentId: 'env-prod',
     });
@@ -338,7 +338,7 @@ test.describe('secret providers', () => {
     await expect(popover).toContainText('password');
     await popover.getByRole('button', { name: 'Import' }).click();
     await expect.poll(() => page.evaluate(() => {
-      const store = window.__kurloE2E.store as { environments: Array<{ id: string; secretSources?: unknown[] }> };
+      const store = window.__pirloE2E.store as { environments: Array<{ id: string; secretSources?: unknown[] }> };
       return store.environments.find(environment => environment.id === 'env-prod')!.secretSources;
     })).toEqual([expect.objectContaining({ provider: 'vault-prod', path: 'secret/data/db' })]);
     await expect(page.getByRole('region', { name: 'Imported from secret managers' })).toContainText('secret/data/db');
@@ -444,7 +444,7 @@ test.describe('secret providers', () => {
   });
 
   test('does not carry a pending secret test across workspace switches or back', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       workspaces: [
         { id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace' },
         { id: 'workspace-other', name: 'Other Workspace', filesystemName: 'Other-Workspace' },
@@ -500,7 +500,7 @@ test.describe('secret providers', () => {
   });
 
   test('exports saved credentials as a .env file for CI', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [{ ...vaultProvider, savedCredentials: ['token'] }] });
     await page.goto('/');
     await openSecretProviders(page);
@@ -513,13 +513,13 @@ test.describe('secret providers', () => {
     await expect(dialog).toContainText('plain text');
     await shot(page, 'secret-provider-export-ci');
     await dialog.getByRole('button', { name: 'Save .env file' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.calls)).toContain('exportEnv:vault-prod');
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.calls)).toContain('exportEnv:vault-prod');
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'Saved /Users/e2e/vault-prod.ci.env' })).toBeVisible();
   });
 
   test('saves Vault LDAP, an AWS role with MFA and a custom cache time', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [vaultProvider] });
     await page.goto('/');
     await openSecretProviders(page);
@@ -536,8 +536,8 @@ test.describe('secret providers', () => {
     await expect(page.locator('#secret-provider-cache-ttl-error')).toHaveText('Use up to 24h, or Session.');
     await page.locator('#secret-provider-cache-ttl').fill('2h');
     await page.locator('.secret-page-head').getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.startsWith('save:')).length)).toBe(1);
-    const vault = JSON.parse((await page.evaluate(() => window.__kurloSecrets.calls.find(call => call.startsWith('save:'))))!.slice(5));
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.startsWith('save:')).length)).toBe(1);
+    const vault = JSON.parse((await page.evaluate(() => window.__pirloSecrets.calls.find(call => call.startsWith('save:'))))!.slice(5));
     expect(vault).toMatchObject({ cacheTtl: '2h', auth: { method: 'ldap' } });
     expect(vault.auth.username).toBeUndefined();
     await expect(page.locator('#secret-credential-username')).toBeVisible();
@@ -555,12 +555,12 @@ test.describe('secret providers', () => {
     await page.locator('#secret-provider-role-arn').blur();
     await expect(page.locator('#secret-provider-role-arn-error')).toContainText('role ARN like');
     await page.locator('#secret-provider-role-arn').fill('arn:aws:iam::123456789012:role/payments-read');
-    await page.locator('#secret-provider-external-id').fill('kurlo-ext');
+    await page.locator('#secret-provider-external-id').fill('pirlo-ext');
     await page.locator('#secret-provider-mfa-serial').fill('arn:aws:iam::123456789012:mfa/ada');
     await page.locator('.secret-page-head').getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.startsWith('save:')).length)).toBe(2);
-    const aws = JSON.parse((await page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.startsWith('save:'))[1]))!.slice(5));
-    expect(aws).toMatchObject({ roleArn: 'arn:aws:iam::123456789012:role/payments-read', externalId: 'kurlo-ext', mfaSerial: 'arn:aws:iam::123456789012:mfa/ada' });
+    await expect.poll(() => page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.startsWith('save:')).length)).toBe(2);
+    const aws = JSON.parse((await page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.startsWith('save:'))[1]))!.slice(5));
+    expect(aws).toMatchObject({ roleArn: 'arn:aws:iam::123456789012:role/payments-read', externalId: 'pirlo-ext', mfaSerial: 'arn:aws:iam::123456789012:mfa/ada' });
     const mfa = page.locator('#secret-credential-mfaCode');
     await mfa.fill('12345');
     await expect(page.locator('#secret-credential-mfaCode-error')).toHaveText('Enter the 6 digits from your MFA device.');
@@ -571,7 +571,7 @@ test.describe('secret providers', () => {
   });
 
   test('fills a link from a pasted provider reference', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [{ id: 1, key: 'dbPassword', value: '', enabled: true }] }],
       activeEnvironmentId: 'env-prod',
     });
@@ -607,9 +607,9 @@ test.describe('secret providers', () => {
   });
 
   test('suggests and sends {{vault:name}} like Postman Vault', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [
-        { id: 1, key: 'baseUrl', value: 'https://api.kurlo.test', enabled: true },
+        { id: 1, key: 'baseUrl', value: 'https://api.pirlo.test', enabled: true },
         { id: 2, key: 'apiToken', value: '', enabled: true, secret: true, secretRef: { provider: 'vault-prod', path: 'secret/data/app', field: 'token' } },
         { id: 3, key: 'tenant', value: 'acme', enabled: true, secret: true },
       ] }],
@@ -638,13 +638,13 @@ test.describe('secret providers', () => {
     await page.keyboard.press('Escape');
     await url.press('Enter');
     await expect.poll(() => page.evaluate(() => {
-      const sent = window.__kurloE2E.sentRequests.at(-1) as { url: string; params: Array<{ key: string }> } | undefined;
+      const sent = window.__pirloE2E.sentRequests.at(-1) as { url: string; params: Array<{ key: string }> } | undefined;
       if (!sent) return null;
       const target = new URL(sent.url);
       return { endpoint: target.origin + target.pathname, tokens: target.searchParams.getAll('token'), extra: sent.params.filter(row => row.key === 'token').length };
     })).toEqual({
-      endpoint: 'https://api.kurlo.test/t/acme',
-      tokens: [expect.stringMatching(/^\{\{kurloRef:[A-Za-z0-9_-]+\}\}$/)],
+      endpoint: 'https://api.pirlo.test/t/acme',
+      tokens: [expect.stringMatching(/^\{\{pirloRef:[A-Za-z0-9_-]+\}\}$/)],
       extra: 0,
     });
 
@@ -655,7 +655,7 @@ test.describe('secret providers', () => {
   test('shows linked variables, the link popover and the provider list for the docs', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 780 });
     const ref = (provider: string, path: string, field?: string) => ({ provider, path, ...(field ? { field } : {}) });
-    await installKurloBridge(page, '', undefined, undefined, {
+    await installPirloBridge(page, '', undefined, undefined, {
       environments: [{
         id: 'env-prod',
         workspaceId: 'workspace-e2e',
@@ -718,7 +718,7 @@ const passworkProvider = {
   trusted: true, savedCredentials: ['passworkToken', 'passworkMasterKey'],
 };
 const passworkFields = { password: 'sample-password', login: 'demo', API_KEY: 'test-key' };
-const passworkChecks = (page: Page) => page.evaluate(() => window.__kurloSecrets.calls.filter(call => call === 'test:passwork').length);
+const passworkChecks = (page: Page) => page.evaluate(() => window.__pirloSecrets.calls.filter(call => call === 'test:passwork').length);
 const passworkForm = (page: Page) => page.locator('.secret-provider-form');
 const formStatus = (page: Page) => passworkForm(page).locator('.secret-status');
 const saveConfig = (page: Page) => passworkForm(page).locator('.secret-page-head').getByRole('button', { name: 'Save', exact: true });
@@ -750,18 +750,18 @@ async function openPassworkCI(page: Page) {
   await expect(dialog).toContainText('Use a separate access token for CI');
   await expect(dialog.getByRole('button', { name: 'Save .env file' })).toHaveCount(0);
   await expectNoOverflow(dialog.locator('.secret-trust-body, .secret-trust-config-row'));
-  expect(await page.evaluate(() => window.__kurloSecrets.calls.filter(call => /^(previewEnv|exportEnv):passwork$/.test(call)))).toEqual([]);
+  expect(await page.evaluate(() => window.__pirloSecrets.calls.filter(call => /^(previewEnv|exportEnv):passwork$/.test(call)))).toEqual([]);
   return dialog;
 }
 
 const savedVariable = (page: Page) => page.evaluate(() => {
-  const row = window.__kurloE2E.savedStores.at(-1)?.environments.find(item => item.id === 'env-prod')?.values.find(item => item.key === 'apiToken');
+  const row = window.__pirloE2E.savedStores.at(-1)?.environments.find(item => item.id === 'env-prod')?.values.find(item => item.key === 'apiToken');
   return row && { value: row.value, ref: row.secretRef ?? null };
 });
 
 test.describe('Passwork', () => {
   test('recovers from a TLS error and an expired access token through explicit checks', async ({ page, browserName }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [{ ...passworkProvider, passworkFailures: ['tls'] }] });
     await openSecretTestWindow(page, 'light', 125);
     await openSecretProviders(page);
@@ -779,7 +779,7 @@ test.describe('Passwork', () => {
     await help.getByRole('button', { name: 'Test again' }).click();
     await expect(formStatus(page)).toHaveText('Connected');
     expect(await passworkChecks(page)).toBe(2);
-    await page.evaluate(() => { window.__kurloSecrets.providers[0].passworkFailures = ['auth']; });
+    await page.evaluate(() => { window.__pirloSecrets.providers[0].passworkFailures = ['auth']; });
     await check.click();
     await expect(form.getByRole('status')).toContainText('Sign in required. The Passwork access token has expired');
     await expect(formStatus(page)).toHaveText('Sign in required');
@@ -792,7 +792,7 @@ test.describe('Passwork', () => {
 
   test('recovers a blocked request through Sign in, Edit link and Retry without account checks', async ({ page, browserName }) => {
     const ref = { provider: 'passwork', path: '00123', field: 'api_key' };
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop' }],
       requests: [{ id: 'order', name: 'Get order', collectionId: 'shop', collection: 'Shop', requestType: 'http', method: 'GET', url: 'https://api.example.test/orders?token={{apiToken}}' }],
       activeId: 'order', openIds: ['order'],
@@ -807,10 +807,10 @@ test.describe('Passwork', () => {
       const app = (window as unknown as E2EWindow).go.api.App;
       const send = app.SendRequest;
       app.SendRequest = async request => {
-        const calls = window.__kurloSecrets.calls;
+        const calls = window.__pirloSecrets.calls;
         calls.push('send');
         const signedIn = calls.some(call => call.startsWith('credential:passwork:passworkToken:'));
-        const field = window.__kurloE2E.store.environments[0].values[0].secretRef?.field;
+        const field = window.__pirloE2E.store.environments[0].values[0].secretRef?.field;
         if (signedIn && field === 'API_KEY') return send(request);
         const failure = signedIn ? { kind: 'not_found', message: 'No field api_key' } : { kind: 'not_authenticated', message: 'The Passwork access token has expired' };
         return { statusCode: 0, linkedSecretFailures: [{ ...ref, ...failure }] };
@@ -834,17 +834,17 @@ test.describe('Passwork', () => {
     await popover.getByLabel('Field', { exact: true }).fill('API_KEY');
     await popover.getByRole('button', { name: 'Update' }).click();
     await expect.poll(() => savedVariable(page)).toEqual({ value: '', ref: { ...ref, field: 'API_KEY' } });
-    expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+    expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
     await request.click();
     await panel.getByRole('button', { name: 'Retry' }).click();
     await expect(panel).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.map(request => request.url))).toEqual([expect.stringContaining('{{kurloRef:')]);
-    expect(await page.evaluate(() => window.__kurloSecrets.calls.filter(call => call === 'send' || call === 'clearCache'))).toEqual(['send', 'clearCache', 'send', 'clearCache', 'send']);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.map(request => request.url))).toEqual([expect.stringContaining('{{pirloRef:')]);
+    expect(await page.evaluate(() => window.__pirloSecrets.calls.filter(call => call === 'send' || call === 'clearCache'))).toEqual(['send', 'clearCache', 'send', 'clearCache', 'send']);
     expect(await passworkChecks(page)).toBe(0);
   });
 
   test('excludes Passwork from Add source and disables loading an existing source', async ({ page, browserName }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [],
         secretSources: [{ provider: 'passwork', path: '00123', keys: ['API_KEY'] }] }],
       activeEnvironmentId: 'env-prod',
@@ -864,13 +864,13 @@ test.describe('Passwork', () => {
     await expect(popover.getByRole('option')).toHaveText(['Vault prod · Vault']);
     await expectUnobstructed(popover.getByRole('option'));
     await popover.getByRole('option').click();
-    expect(await page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.includes(':passwork')))).toEqual([]);
+    expect(await page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.includes(':passwork')))).toEqual([]);
   });
 
   for (const theme of ['light', 'dark'] as const) {
     test(`reviews the full destination, changes method, revokes trust and forgets credentials in ${theme} mode`, async ({ page, browserName }) => {
       const address = 'https://passwork.finance.staging.internal.example.test:8443';
-      await installKurloBridge(page);
+      await installPirloBridge(page);
       await installSecretProviderBridge(page, { providers: [{
         ...passworkProvider, config: { ...passworkProvider.config, address }, trusted: false, trustChanged: true, savedCredentials: [],
       }] });
@@ -918,7 +918,7 @@ test.describe('Passwork', () => {
       await form.getByRole('button', { name: 'Forget credentials' }).click();
       await expect(formStatus(page)).toHaveText('Not checked');
       await expect(form.getByText('Saved credentials')).toHaveCount(0);
-      expect(await page.evaluate(() => window.__kurloSecrets.providers[0])).toMatchObject({
+      expect(await page.evaluate(() => window.__pirloSecrets.providers[0])).toMatchObject({
         trusted: true, savedCredentials: [], config: { address, auth: { method: 'token' } },
       });
       expect(await passworkChecks(page)).toBe(0);
@@ -930,7 +930,7 @@ test.describe('Passwork', () => {
           id: index + 1, key: `paymentsServiceAccessToken${index + 1}`, value: '', enabled: true, secret: true,
           secretRef: { provider: 'passwork', path: index === 23 ? '6941ab2ec4a8f52b8d210a73' : `0012${index + 1}`, field: 'API_KEY' },
         }));
-        await installKurloBridge(page, '', 'browser/e2e', false, {
+        await installPirloBridge(page, '', 'browser/e2e', false, {
           environments: [
             { id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: linked(25) },
             { id: 'env-dev', workspaceId: 'workspace-e2e', name: 'Dev', values: linked(2) },
@@ -974,7 +974,7 @@ test.describe('Passwork', () => {
       });
 
       test(`selects a provider, tests fields and persists link edits at ${scale}% in ${theme} mode`, async ({ page, browserName }) => {
-        await installKurloBridge(page, '', 'browser/e2e', false, {
+        await installPirloBridge(page, '', 'browser/e2e', false, {
           environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [{ id: 1, key: 'apiToken', value: 'local', enabled: true }] }],
           activeEnvironmentId: 'env-prod',
         });
@@ -1098,7 +1098,7 @@ test.describe('Passwork', () => {
       });
 
       test(`saves the connection and checks it only on demand at ${scale}% in ${theme} mode`, async ({ page, browserName }) => {
-        await installKurloBridge(page);
+        await installPirloBridge(page);
         await installSecretProviderBridge(page);
         await openSecretTestWindow(page, theme, scale);
         await openSecretProviders(page);
@@ -1127,7 +1127,7 @@ test.describe('Passwork', () => {
         await expect(address).toHaveAttribute('aria-invalid', 'true');
         await expectUnobstructed(error);
         await checkFormWidth(page);
-        expect(await page.evaluate(() => window.__kurloSecrets.providers)).toEqual([]);
+        expect(await page.evaluate(() => window.__pirloSecrets.providers)).toEqual([]);
         await shot(page, `passwork-${browserName}-invalid-${theme}-${scale}`);
         await address.fill('https://VAULT.example.test:443/');
         await saveConfig(page).click();
@@ -1140,7 +1140,7 @@ test.describe('Passwork', () => {
         await savePassworkCredential(page, 'Master key');
         await checkFormWidth(page);
         expect(await passworkChecks(page)).toBe(0);
-        expect(await page.evaluate(() => window.__kurloSecrets.providers)).toMatchObject([passworkProvider]);
+        expect(await page.evaluate(() => window.__pirloSecrets.providers)).toMatchObject([passworkProvider]);
         await shot(page, `passwork-${browserName}-credentials-${theme}-${scale}`);
         await form.getByRole('button', { name: 'Test connection' }).click();
         await expect(formStatus(page)).toHaveText('Connected');
@@ -1161,7 +1161,7 @@ test.describe('Passwork', () => {
 
 test.describe('secret provider UI stability', () => {
   test('retesting a connection keeps the status banner in place without shifting the form', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await installSecretProviderBridge(page, { providers: [vaultProvider] });
     await page.goto('/');
     await openSecretProviders(page);
@@ -1252,7 +1252,7 @@ test.describe('secret provider UI stability', () => {
       `field_${String(index + 1).padStart(3, '0')}`,
       `secret-value-${index + 1}`,
     ]));
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: manyVars }],
       activeEnvironmentId: 'env-prod',
     });
@@ -1301,7 +1301,7 @@ test.describe('secret provider UI stability', () => {
       `key_${String(index + 1).padStart(3, '0')}`,
       `val-${index + 1}`,
     ]));
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{ id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod', values: [] }],
       activeEnvironmentId: 'env-prod',
     });
@@ -1332,7 +1332,7 @@ test.describe('secret provider UI stability', () => {
   });
 
   test('shows linked secret chips in environment matrix view and allows editing them', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [
         {
           id: 'env-base',

@@ -56,7 +56,7 @@ func TestMarshalRequestWorkspaceYAMLUsesPlainOrDoubleQuotedStrings(t *testing.T)
 		"commentMarker": "word # value",
 		"booleanText":   "true",
 		"numberText":    "007",
-		"template":      "{{kurloSecret:request.token}}",
+		"template":      "{{pirloSecret:request.token}}",
 		"plainYes":      "yes",
 		"multiline":     "\n leading line\nsecond line",
 	}}
@@ -71,7 +71,7 @@ func TestMarshalRequestWorkspaceYAMLUsesPlainOrDoubleQuotedStrings(t *testing.T)
 		"commentMarker: \"word # value\"",
 		"booleanText: \"true\"",
 		"numberText: \"007\"",
-		"template: \"{{kurloSecret:request.token}}\"",
+		"template: \"{{pirloSecret:request.token}}\"",
 		`plainYes: "yes"`,
 	} {
 		if !strings.Contains(output, part) {
@@ -90,7 +90,7 @@ func TestMarshalRequestWorkspaceYAMLUsesPlainOrDoubleQuotedStrings(t *testing.T)
 		"version": 1,
 		"request": map[string]any{
 			"id": "r1", "safePlain": "ordinary words", "colon": "word: value", "commentMarker": "word # value",
-			"booleanText": "true", "numberText": "007", "template": "{{kurloSecret:request.token}}",
+			"booleanText": "true", "numberText": "007", "template": "{{pirloSecret:request.token}}",
 			"plainYes": "yes", "multiline": "\n leading line\nsecond line",
 		},
 	}

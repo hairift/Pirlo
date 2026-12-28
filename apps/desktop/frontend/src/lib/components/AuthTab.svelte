@@ -152,7 +152,7 @@
   </div>
 {/snippet}
 
-{#if vm.requestType === 'ai' && vm.aiProvider === 'kurlo'}
+{#if vm.requestType === 'ai' && vm.aiProvider === 'pirlo'}
   <p class="auth-connection-note" role="note">This request uses the default connection from Settings → AI, which adds its own key. The auth below is not sent.</p>
 {/if}
 <div class="auth-section">
@@ -322,7 +322,7 @@
           {#if jwtPreviewLoading}<BirdSpinner />{/if}
           Preview token
         </button>
-        <span class="field-label-hint">Shows the token as it would go out now, with variables and iat/exp filled in. Kurlo signs a fresh one on every send.</span>
+        <span class="field-label-hint">Shows the token as it would go out now, with variables and iat/exp filled in. Pirlo signs a fresh one on every send.</span>
       </div>
       {#if jwtPreview?.error}
         <div class="jwt-inspector jwt-inspector-error" role="alert"><div class="jwt-error-message">{jwtPreview.error}</div></div>
@@ -434,7 +434,7 @@
     {:else if vm.authType === 'nkey'}
       <label class="field-label" for="nats-seed">User seed</label>
       <SecretInput id="nats-seed" className="field field-input field-mono" bind:value={vm.natsSeed} suggestions={vm.variableSuggestions} placeholder="SU…" />
-      <p class="auth-none-hint">Kurlo signs the server’s challenge with this seed and never sends it.</p>
+      <p class="auth-none-hint">Pirlo signs the server’s challenge with this seed and never sends it.</p>
     {:else if vm.authType === 'natscreds'}
       <span class="field-label">Credentials file</span>
       <FilePathField variant="cell" bind:value={vm.natsCredentials} ariaLabel="NATS credentials file" dialogTitle="Choose a NATS .creds file" placeholder="path/to/user.creds" suggestions={vm.variableSuggestions} />

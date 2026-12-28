@@ -5,9 +5,9 @@ import DownloadButton from '../components/site/DownloadButton.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
-const title = 'There is no pricing page — Kurlo';
-const description = 'Kurlo has no paid plan. Every feature is in the free, open-source app.';
-const curl = 'curl -i https://kurlo.dev/pricing';
+const title = 'There is no pricing page — Pirlo';
+const description = 'Pirlo has no paid plan. Every feature is in the free, open-source app.';
+const curl = 'curl -i https://github.com/hairift/Pirlo/pricing';
 
 const headers = [
   ['server', 'nginx'],
@@ -36,13 +36,13 @@ const tests = ['no paywall', 'no seat limit', 'no account required'];
           <a class="k-source" href={`${base}features/#compare`}>Compare with Postman and Bruno</a>
         </div>
       </div>
-      <div class="k-app" data-tabs aria-label="Kurlo showing GET https://kurlo.dev/pricing answered with 404 Not Found">
-        <div class="k-app-bar"><i></i><i></i><i></i><span>Kurlo</span></div>
+      <div class="k-app" data-tabs aria-label="Pirlo showing GET https://github.com/hairift/Pirlo/pricing answered with 404 Not Found">
+        <div class="k-app-bar"><i></i><i></i><i></i><span>Pirlo</span></div>
         <div class="k-app-body">
           <div class="k-app-main">
             <div class="k-app-url">
               <span class="k-method m-get">GET</span>
-              <span class="k-url">https://kurlo.dev/pricing</span>
+              <span class="k-url">https://github.com/hairift/Pirlo/pricing</span>
               <span class="k-send" aria-hidden="true"><span>Send</span></span>
             </div>
             <div class="k-app-res">

@@ -15,10 +15,10 @@ describe('http status info', () => {
 
 describe('set-cookie parsing', () => {
   it('reads the pair and every attribute', () => {
-    expect(parseSetCookie('session="abc=1"; Domain=.kurlo.test; Path=/api; Max-Age=60; Secure; HttpOnly; SameSite=Strict; Partitioned')).toEqual({
+    expect(parseSetCookie('session="abc=1"; Domain=.pirlo.test; Path=/api; Max-Age=60; Secure; HttpOnly; SameSite=Strict; Partitioned')).toEqual({
       name: 'session',
       value: 'abc=1',
-      domain: 'kurlo.test',
+      domain: 'pirlo.test',
       path: '/api',
       expires: '',
       maxAge: '60',

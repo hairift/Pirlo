@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { openCollectionImport } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { captureDocsScreenshot } from './support/screenshots';
 import { reviewShot } from './support/reviewShot';
 
@@ -33,7 +33,7 @@ async function reopen(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
 });
 
 test('Postman v3 report links the exact test, environment and permission without sending', async ({ page }) => {
@@ -56,7 +56,7 @@ test('Postman v3 report links the exact test, environment and permission without
   await expect(dialog).toContainText('3 of 5 requests imported');
   await expect(dialog.getByRole('button', { name: /Issues 5/ })).toBeVisible();
   await captureDocsScreenshot(page, 'postman-import-report');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-postman-v3.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-postman-v3.png') });
   await dialog.getByRole('button', { name: 'Open script' }).click();
   await expect(page.locator('.cm-activeLine').filter({ hasText: 'pm.visualizer.set' })).toBeVisible();
   const back = page.getByRole('button', { name: 'Back to report' });
@@ -91,7 +91,7 @@ test('Postman v3 report links the exact test, environment and permission without
   await dialog.getByRole('button', { name: 'Done' }).click();
   await reopen(page);
   await expect(dialog).toContainText('Script network access is off');
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
 });
 
 test('Postman report handles clean imports, large folders and filtering the last item', async ({ page }) => {
@@ -169,7 +169,7 @@ test('Postman report keeps a skipped-only v3 import out of the editor', async ({
   await expect(dialog).toContainText('Nothing imported');
   await expect(dialog).toContainText('MCP over stdio');
   await expect(dialog.getByRole('button', { name: 'Imported' })).toHaveCount(0);
-  expect(await page.evaluate(() => window.__kurloE2E.sentMcpRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentMcpRequests)).toHaveLength(0);
 });
 
 test('Postman report opens shared folder tests at their source', async ({ page }) => {
@@ -188,7 +188,7 @@ test('Postman report opens shared folder tests at their source', async ({ page }
 
 test('keeps import controls visible at 150% and scrolls through 300 Postman issues', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 680 });
-  await page.addInitScript(() => localStorage.setItem('kurlo.uiScale.v1', '1.5'));
+  await page.addInitScript(() => localStorage.setItem('pirlo.uiScale.v1', '1.5'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Collections', exact: true }).click();
   await openCollectionImport(page);
@@ -197,12 +197,12 @@ test('keeps import controls visible at 150% and scrolls through 300 Postman issu
   const title = picker.getByRole('heading', { name: 'Import collection' });
   const submit = picker.getByRole('button', { name: 'Import', exact: true });
   const formats = picker.getByRole('radiogroup');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-postman-picker-150.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-postman-picker-150.png') });
   await expect(title).toBeInViewport({ ratio: 1 });
   await expect(submit).toBeInViewport({ ratio: 1 });
   await expect(picker.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 });
   const initial = await submit.boundingBox();
-  const direction = picker.getByRole('img', { name: 'Postman to Kurlo' });
+  const direction = picker.getByRole('img', { name: 'Postman to Pirlo' });
   await expect(direction).toBeVisible();
   await formats.hover();
   await page.mouse.wheel(0, 2000);
@@ -210,10 +210,10 @@ test('keeps import controls visible at 150% and scrolls through 300 Postman issu
   await expect(last).toBeInViewport({ ratio: 1 });
   await last.click();
   await expect(direction).toHaveCount(0);
-  await expect(picker.getByRole('img', { name: 'HTTP file to Kurlo' })).toBeVisible();
+  await expect(picker.getByRole('img', { name: 'HTTP file to Pirlo' })).toBeVisible();
   expect(await submit.boundingBox()).toEqual(initial);
   await expect(title).toBeInViewport({ ratio: 1 });
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-postman-picker-bottom.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-postman-picker-bottom.png') });
   await picker.getByRole('radio', { name: /^Postman collection / }).click();
   await expect(direction).toBeVisible();
   await submit.click();
@@ -228,7 +228,7 @@ test('keeps import controls visible at 150% and scrolls through 300 Postman issu
     buffer: Buffer.from(JSON.stringify({ info: { name: 'Orders' }, item: rows })),
   });
   const dialog = report(page);
-  await expect(dialog.getByRole('img', { name: 'Postman to Kurlo' })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'Postman to Pirlo' })).toBeVisible();
   await expect(dialog).toContainText('200 of 300 requests imported');
   await expect(dialog.getByRole('button', { name: 'Issues 300' })).toBeVisible();
   const issues = dialog.getByLabel('Compatibility issues');
@@ -244,11 +244,11 @@ test('keeps import controls visible at 150% and scrolls through 300 Postman issu
   await expect(detail.getByRole('button', { name: 'Open settings' })).toBeInViewport();
   await expect(finalIssue).toBeInViewport();
   await expect(dialog.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-postman-300.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-postman-300.png') });
   await dialog.getByRole('textbox').fill('Order 154');
   await expect(issues.getByRole('button')).toHaveCount(1);
   await expect(detail).toContainText('Order 154');
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
 });
 
 test('keeps the issue count and selected Postman issue readable in every theme', async ({ page }) => {

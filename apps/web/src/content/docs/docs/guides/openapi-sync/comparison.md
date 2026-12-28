@@ -9,7 +9,7 @@ For each request linked to an operation, sync compares the method and URL, query
 
 ![Reviewing spec changes: a new endpoint, a changed one with its Docs side by side, and a removed one](../../../../../assets/screenshots/openapi-sync-review.png)
 
-The comparison is three-way. Kurlo keeps the spec from the last applied sync and compares both your request and the new spec with it:
+The comparison is three-way. Pirlo keeps the spec from the last applied sync and compares both your request and the new spec with it:
 
 - Only the spec changed a field: the spec's version is taken.
 - Only you changed it: yours stays.

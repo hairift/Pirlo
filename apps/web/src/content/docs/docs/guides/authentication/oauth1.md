@@ -10,7 +10,7 @@ Use OAuth 1.0a ([RFC 5849](https://www.rfc-editor.org/rfc/rfc5849)) for older AP
 3. Pick the **Signature method**: `HMAC-SHA1` (the default), `HMAC-SHA256`, `HMAC-SHA512`, `RSA-SHA1`, `RSA-SHA256`, `RSA-SHA512` or `PLAINTEXT`. The RSA methods take a PEM private key instead of the two secrets.
 4. Choose where the parameters go in **Add parameters to**: the `Authorization: OAuth …` header (the default), the query string, or the body.
 
-Kurlo generates a fresh **timestamp** and **nonce** on every send and signs the method, the URL and its query, and the fields of a form-urlencoded body.
+Pirlo generates a fresh **timestamp** and **nonce** on every send and signs the method, the URL and its query, and the fields of a form-urlencoded body.
 
 **Advanced** holds the realm, the callback URL and the verifier of the three-legged flow, the version, **Include body hash** (`oauth_body_hash` for bodies that are not form-urlencoded) and **Sign empty parameters**. To debug a signature against another implementation, set a fixed timestamp and nonce there.
 

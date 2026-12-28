@@ -7,7 +7,7 @@ type CleanupReporterOptions = {
   artifactDir?: string;
 };
 
-class KurloCleanupReporter implements Reporter {
+class PirloCleanupReporter implements Reporter {
   private artifactDir: string;
   private passed = false;
   private ranTests = false;
@@ -25,7 +25,7 @@ class KurloCleanupReporter implements Reporter {
   }
 
   async onExit() {
-    if (process.env.CI || process.env.KURLO_E2E_KEEP_ARTIFACTS === '1' || process.env.KURLO_E2E_HTML_REPORT === '1') return;
+    if (process.env.CI || process.env.PIRLO_E2E_KEEP_ARTIFACTS === '1' || process.env.PIRLO_E2E_HTML_REPORT === '1') return;
     if (!this.ranTests || !this.passed || !this.isSafeArtifactDir()) return;
 
     rmSync(this.artifactDir, { recursive: true, force: true });
@@ -34,8 +34,8 @@ class KurloCleanupReporter implements Reporter {
   private isSafeArtifactDir() {
     const artifactDir = resolve(this.artifactDir);
     const tempRoot = resolve(tmpdir());
-    return artifactDir.startsWith(`${tempRoot}${sep}`) && basename(artifactDir).startsWith('kurlo-playwright-artifacts');
+    return artifactDir.startsWith(`${tempRoot}${sep}`) && basename(artifactDir).startsWith('pirlo-playwright-artifacts');
   }
 }
 
-export default KurloCleanupReporter;
+export default PirloCleanupReporter;

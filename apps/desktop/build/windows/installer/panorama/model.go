@@ -55,17 +55,17 @@ type problem struct {
 func failure(code int) problem {
 	switch code {
 	case 11:
-		return problem{"Couldn’t install Microsoft Edge WebView2", "Kurlo needs WebView2 to run. Check your internet connection and try again.", true}
+		return problem{"Couldn’t install Microsoft Edge WebView2", "Pirlo needs WebView2 to run. Check your internet connection and try again.", true}
 	case 12:
 		return problem{"Can’t write to this folder", "Choose another installation folder or check your Windows account permissions.", false}
 	case 13:
-		return problem{"Couldn’t replace Kurlo", "Close Kurlo, including any running background processes, and try again.", true}
+		return problem{"Couldn’t replace Pirlo", "Close Pirlo, including any running background processes, and try again.", true}
 	case 14:
 		return problem{"Couldn’t create a shortcut", "Check your Start menu and desktop permissions or go back to change the shortcut option.", false}
 	case 15:
 		return problem{"Couldn’t finish setup", "Windows couldn’t register the uninstaller. Check available disk space and try again.", true}
 	case 16:
-		return problem{"Couldn’t launch Kurlo", "Kurlo is installed. Try opening the app from the Start menu.", false}
+		return problem{"Couldn’t launch Pirlo", "Pirlo is installed. Try opening the app from the Start menu.", false}
 	default:
 		return problem{"Installation interrupted", "Check that the installer is still available and that you have enough disk space. Then try again.", true}
 	}
@@ -113,7 +113,7 @@ func (m model) controls() []control {
 			add(primary, "Close", 444, 359, 96, 36)
 		} else {
 			add(cancel, "Close", 342, 359, 78, 36)
-			add(primary, "Launch Kurlo", 429, 359, 111, 36)
+			add(primary, "Launch Pirlo", 429, 359, 111, 36)
 		}
 	case failed:
 		add(cancel, "Cancel", 357, 359, 78, 36)
@@ -168,7 +168,7 @@ func (m *model) fail(code int) {
 	if m.uninstall {
 		switch code {
 		case 21:
-			m.issue = problem{"Couldn’t remove Kurlo", "Close Kurlo and try again. If Kurlo is already closed, check that you have permission to remove it.", true}
+			m.issue = problem{"Couldn’t remove Pirlo", "Close Pirlo and try again. If Pirlo is already closed, check that you have permission to remove it.", true}
 		case 22:
 			m.issue = problem{"Couldn’t finish uninstalling", "Windows couldn’t remove all shortcuts or installation details. Check your folder permissions and try again.", true}
 		default:
@@ -182,9 +182,9 @@ func (m *model) fail(code int) {
 
 func (m model) title() string {
 	if m.uninstall {
-		return [...]string{"Uninstall Kurlo?", "Uninstalling Kurlo", "Kurlo uninstalled", "Uninstall paused"}[m.page]
+		return [...]string{"Uninstall Pirlo?", "Uninstalling Pirlo", "Pirlo uninstalled", "Uninstall paused"}[m.page]
 	}
-	return [...]string{"Install Kurlo", "Installing Kurlo", "Kurlo is ready", "Setup paused"}[m.page]
+	return [...]string{"Install Pirlo", "Installing Pirlo", "Pirlo is ready", "Setup paused"}[m.page]
 }
 
 func (m model) keyAction(enter bool) action {
@@ -218,11 +218,11 @@ func (m model) task() string {
 		return "Copying application files…"
 	case shortcuts:
 		if !m.desktop {
-			return "Adding Kurlo to the Start menu…"
+			return "Adding Pirlo to the Start menu…"
 		}
 		return "Creating shortcuts…"
 	case finishing:
-		return "Registering Kurlo…"
+		return "Registering Pirlo…"
 	}
 	return "Preparing to install…"
 }
@@ -247,8 +247,8 @@ func (m model) workerOptions(removeOld bool) string {
 
 func destination(selected string) string {
 	clean := strings.TrimRight(selected, "\\")
-	if strings.EqualFold(clean, "Kurlo") || strings.HasSuffix(strings.ToLower(clean), "\\kurlo") {
+	if strings.EqualFold(clean, "Pirlo") || strings.HasSuffix(strings.ToLower(clean), "\\pirlo") {
 		return clean
 	}
-	return clean + "\\Kurlo"
+	return clean + "\\Pirlo"
 }

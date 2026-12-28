@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { openRecentlyDeleted } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 
 const names = ['Login', 'Refresh', 'Profile', 'List orders', 'Create order', 'Customers', 'Payments', 'Health', 'Invoices', 'Update address', 'Logout'];
@@ -13,17 +13,17 @@ const requests = names.map((name, i) => ({
 
 async function start(page: Page, count = 4, preview = false) {
   await page.setViewportSize({ width: 1360, height: 760 });
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     workspaces: [{ id: 'workspace-e2e', name: 'Commerce' }, { id: 'second', name: 'Other' }],
     collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop API' }, { id: 'other', workspaceId: 'second', name: 'Other API' }],
     requests: [...requests, { ...requests[0], id: 'other-login', name: 'Other login', collectionId: 'other', collection: 'Other API' }],
     activeId: 'tab-0', openIds: requests.slice(0, count).map(r => r.id),
   }, { preserveStorage: true });
   await page.addInitScript(enabled => {
-    localStorage.setItem('kurlo.previewTabs.v1', String(enabled));
-    localStorage.setItem('kurlo.autosave.v1', 'false');
+    localStorage.setItem('pirlo.previewTabs.v1', String(enabled));
+    localStorage.setItem('pirlo.autosave.v1', 'false');
     const saved = sessionStorage.getItem('saved-tab-view');
-    if (saved) window.__kurloE2E.store = JSON.parse(saved);
+    if (saved) window.__pirloE2E.store = JSON.parse(saved);
   }, preview);
   await page.goto('/');
   await expect(page.getByLabel('Request URL')).toHaveValue(requests[0].url);
@@ -40,13 +40,13 @@ async function action(page: Page, index: number, name = 'Pin tab') {
 }
 
 async function reload(page: Page) {
-  await page.evaluate(() => sessionStorage.setItem('saved-tab-view', JSON.stringify(window.__kurloE2E.store)));
+  await page.evaluate(() => sessionStorage.setItem('saved-tab-view', JSON.stringify(window.__pirloE2E.store)));
   await page.reload();
 }
 
 test('pin and unpin a saved tab without changing the active request or the workspace files', async ({ page }) => {
   await start(page);
-  const saves = await page.evaluate(() => window.__kurloE2E.savedStores.length);
+  const saves = await page.evaluate(() => window.__pirloE2E.savedStores.length);
   await action(page, 2);
   await expect(pins(page)).toHaveText(['Profile']);
   await expect(regular(page)).toHaveText(['Login', 'Refresh', 'List orders']);
@@ -58,7 +58,7 @@ test('pin and unpin a saved tab without changing the active request or the works
   await action(page, 0);
   await action(page, 0, 'Unpin tab');
   await expect(page.locator('.pinned-tabs')).toHaveCount(0);
-  expect(await page.evaluate(() => window.__kurloE2E.savedStores.length)).toBe(saves);
+  expect(await page.evaluate(() => window.__pirloE2E.savedStores.length)).toBe(saves);
 });
 
 test('pinning promotes a preview and drafts cannot be pinned', async ({ page }) => {
@@ -85,7 +85,7 @@ test('pinned requests from two workspaces stay visible together after reload', a
   await page.locator('[data-request-tab-id="other-login"]').click({ button: 'right' });
   await menu(page).getByRole('menuitem', { name: 'Pin tab', exact: true }).click();
   await expect(pins(page)).toHaveText(['Refresh', 'Other login']);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.openIds?.slice(0, 2))).toEqual(['tab-1', 'other-login']);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.openIds?.slice(0, 2))).toEqual(['tab-1', 'other-login']);
   await reload(page);
   await expect(pins(page)).toHaveText(['Refresh', 'Other login']);
   await tab(page, 1).getByRole('tab').click();
@@ -153,12 +153,12 @@ test('pinned tabs stay fixed during scrolling and overflow into a separate list'
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.mouse.move(0, 80);
   const strip = page.locator('.request-tab-strip');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-pinned-dark.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-pinned-dark.png'), animations: 'disabled' });
   await tab(page, 2).getByRole('tab').click({ button: 'right' });
   await expect(menu(page)).toBeVisible();
   const anchor = (await tab(page, 2).boundingBox())!;
   expect((await menu(page).boundingBox())!.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-pin-menu.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-pin-menu.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
   const first = await tab(page, 0).boundingBox();
   const list = page.locator('.saved-request-tabs');
@@ -173,7 +173,7 @@ test('pinned tabs stay fixed during scrolling and overflow into a separate list'
   await more.click();
   const pinList = page.getByRole('listbox', { name: 'Pinned tabs' });
   await expect(pinList.getByRole('option')).toHaveCount(6);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-pinned-light.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-pinned-light.png'), animations: 'disabled' });
   await pinList.getByRole('option').filter({ hasText: 'Customers' }).click();
   await expect(tab(page, 5)).toHaveClass(/active/);
   await page.getByRole('button', { name: 'All open tabs' }).click();
@@ -195,7 +195,7 @@ test('pinned tabs can be reordered within their group and remember the order', a
   const box = (await second.boundingBox())!;
   await tab(page, 0).dragTo(second, { targetPosition: { x: box.width - 6, y: box.height / 2 } });
   await expect(pins(page)).toHaveText(['Refresh', 'Login']);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.openIds)).toEqual(['tab-1', 'tab-0', 'tab-2', 'tab-3']);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.openIds)).toEqual(['tab-1', 'tab-0', 'tab-2', 'tab-3']);
   await reload(page);
   await expect(pins(page)).toHaveText(['Refresh', 'Login']);
 });
@@ -233,7 +233,7 @@ test('pinned tabs restore their positions when a collection is removed and resto
   await openRecentlyDeleted(page);
   await page.getByRole('menuitem', { name: 'Restore collection Shop API' }).click();
   await expect(pins(page)).toHaveText(['Profile', 'Refresh']);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.openIds?.slice(0, 2))).toEqual(['tab-2', 'tab-1']);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.openIds?.slice(0, 2))).toEqual(['tab-2', 'tab-1']);
   await reload(page);
   await expect(pins(page)).toHaveText(['Profile', 'Refresh']);
 });
@@ -259,13 +259,13 @@ test('pinned tab order stays global when switching by number and closing the las
 for (const platform of ['darwin', 'windows', 'linux']) {
   test(`pinned tabs remain accessible at high zoom in a narrow ${platform} window`, async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 760 });
-    await installKurloBridge(page, '', platform + '/e2e', false, {
+    await installPirloBridge(page, '', platform + '/e2e', false, {
       collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop API' }],
       requests, openIds: requests.map(r => r.id), activeId: 'tab-0',
     }, { preserveStorage: true });
     await page.goto('/');
     for (const index of [0, 1, 2, 3, 4, 5]) await action(page, index);
-    await page.evaluate(() => localStorage.setItem('kurlo.uiScale.v1', '1.5'));
+    await page.evaluate(() => localStorage.setItem('pirlo.uiScale.v1', '1.5'));
     await reload(page);
     for (const width of [1100, 950, 850]) {
       await page.setViewportSize({ width, height: 680 });
@@ -285,7 +285,7 @@ for (const platform of ['darwin', 'windows', 'linux']) {
       const choices = page.getByRole('listbox', { name: compact ? 'Open tabs' : 'Pinned tabs', exact: true });
       await expect(choices).toBeInViewport({ ratio: 1 });
       await expect(choices.getByRole('option')).toHaveCount(compact ? requests.length + 1 : 6);
-      if (width === 850) await reviewShot(page, { path: join(tmpdir(), `kurlo-pins-zoom-${platform}.png`), animations: 'disabled' });
+      if (width === 850) await reviewShot(page, { path: join(tmpdir(), `pirlo-pins-zoom-${platform}.png`), animations: 'disabled' });
       await page.keyboard.press('End');
       await expect(choices.getByRole('option').last()).toBeFocused();
       await page.keyboard.press('Escape');
@@ -310,7 +310,7 @@ test('pinned request deletion and Undo retain unsaved edits without writing them
   await tab(page, 0).getByRole('tab').click();
   await expect(url).toHaveValue('https://api.example.test/local-only', { timeout: 2000 });
   await expect(tab(page, 0)).toHaveClass(/unsaved/);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'tab-0')?.url)).toBe(requests[0].url);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'tab-0')?.url)).toBe(requests[0].url);
 });
 
 test('pinned request keeps its identity after rename, side view and reopening other tabs', async ({ page }) => {
@@ -324,7 +324,7 @@ test('pinned request keeps its identity after rename, side view and reopening ot
   await editor.getByLabel('Request name').press('Enter');
   await expect(pins(page)).toHaveText(['Refresh credentials']);
   await editor.getByLabel('Request URL').press('Meta+s');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'tab-1')?.name)).toBe('Refresh credentials');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'tab-1')?.name)).toBe('Refresh credentials');
   await reload(page);
   await expect(pins(page)).toHaveText(['Refresh credentials']);
   await action(page, 2, 'Close');
@@ -338,25 +338,25 @@ test('pinned tabs and the saved request survive a failed save on explicit close'
   await action(page, 0);
   await page.getByLabel('Request URL').fill('https://api.example.test/edited');
   await expect(tab(page, 0)).toHaveClass(/unsaved/);
-  await page.evaluate(() => { window.__kurloE2E.failSaves = true; });
+  await page.evaluate(() => { window.__pirloE2E.failSaves = true; });
   await action(page, 0, 'Unpin and close');
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(/changes could not be saved/i)).toBeVisible();
   await expect(tab(page, 0)).toHaveClass(/pinned/);
   await expect(tab(page, 0)).toHaveClass(/unsaved/);
-  expect(await page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'tab-0')?.url)).toBe(requests[0].url);
-  await page.evaluate(() => { window.__kurloE2E.failSaves = false; });
+  expect(await page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'tab-0')?.url)).toBe(requests[0].url);
+  await page.evaluate(() => { window.__pirloE2E.failSaves = false; });
   await action(page, 0, 'Unpin and close');
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
   await expect(tab(page, 0)).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'tab-0')?.url)).toBe('https://api.example.test/edited');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'tab-0')?.url)).toBe('https://api.example.test/edited');
 });
 
 test('pinned tabs restore valid IDs only, and the overflow menu can unpin a hidden request', async ({ page }) => {
   await start(page, 1);
   await action(page, 0);
   await page.evaluate(() => {
-    const key = Object.keys(localStorage).find(name => name.startsWith('kurlo.pinned-tabs.v1.'))!;
+    const key = Object.keys(localStorage).find(name => name.startsWith('pirlo.pinned-tabs.v1.'))!;
     localStorage.setItem(key, JSON.stringify(['missing', 'tab-0', 0, 'tab-0', 'tab-1', 'tab-2', 'tab-3', 'tab-4', 'tab-5']));
   });
   await page.setViewportSize({ width: 1000, height: 660 });
@@ -377,7 +377,7 @@ test('pinned tabs restore valid IDs only, and the overflow menu can unpin a hidd
 
 test('pinned connection stays open across batch close and does not reconnect on unpin', async ({ page }) => {
   const ws = { ...requests[0], requestType: 'ws', name: 'Events', method: 'GET', url: 'wss://api.example.test/events' };
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop API' }],
     requests: [ws, requests[1]], activeId: ws.id, openIds: [ws.id, requests[1].id],
   });
@@ -392,7 +392,7 @@ test('pinned connection stays open across batch close and does not reconnect on 
   await expect(pins(page)).toHaveText(['Events']);
   await action(page, 0, 'Unpin tab');
   await expect(disconnect).toBeVisible();
-  expect(await page.evaluate(() => window.__kurloE2E.webSocketConnects.length)).toBe(1);
+  expect(await page.evaluate(() => window.__pirloE2E.webSocketConnects.length)).toBe(1);
 });
 
 test('pinned tabs show a local preference error and remain usable if storage is blocked', async ({ page }) => {
@@ -400,7 +400,7 @@ test('pinned tabs show a local preference error and remain usable if storage is 
   await page.evaluate(() => {
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith('kurlo.pinned-tabs.v1.')) throw new DOMException('Storage full', 'QuotaExceededError');
+      if (key.startsWith('pirlo.pinned-tabs.v1.')) throw new DOMException('Storage full', 'QuotaExceededError');
       set.call(this, key, value);
     };
   });
@@ -420,7 +420,7 @@ test('pinned tabs and ordinary tabs can be reordered independently', async ({ pa
   await tab(page, 4).dragTo(target, { targetPosition: { x: 5, y: 12 } });
   await expect(regular(page)).toHaveText(['Create order', 'Login', 'List orders']);
   await expect(pins(page)).toHaveText(['Refresh', 'Profile']);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.openIds)).toEqual(['tab-1', 'tab-2', 'tab-4', 'tab-0', 'tab-3']);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.openIds)).toEqual(['tab-1', 'tab-2', 'tab-4', 'tab-0', 'tab-3']);
   await reload(page);
   await expect(pins(page)).toHaveText(['Refresh', 'Profile']);
   await expect(regular(page)).toHaveText(['Create order', 'Login', 'List orders']);

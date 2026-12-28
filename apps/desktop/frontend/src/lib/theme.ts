@@ -44,8 +44,8 @@ export type ThemeVariant = {
   };
 };
 
-export const THEME_KEY = 'kurlo.theme.v2';
-const LEGACY_THEME_KEY = 'kurlo.theme.v1';
+export const THEME_KEY = 'pirlo.theme.v2';
+const LEGACY_THEME_KEY = 'pirlo.theme.v1';
 
 export const DEFAULT_THEME_SETTINGS: AppTheme = {
   mode: 'system',
@@ -57,8 +57,8 @@ export const THEME_VARIANTS: ThemeVariant[] = [
   {
     id: 'light',
     mode: 'light',
-    name: 'Light',
-    preview: { background: '#ffffff', surface: '#f7f7f8', rail: '#ececef', border: '#dfdfe4', accent: '#4f5be8', text: '#17171a' },
+    name: 'Susu karamel',
+    preview: { background: '#fffaf3', surface: '#f5ebdf', rail: '#39231f', border: '#d9c5af', accent: '#99421f', text: '#32211d' },
   },
   {
     id: 'github-light',
@@ -99,8 +99,8 @@ export const THEME_VARIANTS: ThemeVariant[] = [
   {
     id: 'dark',
     mode: 'dark',
-    name: 'Dark',
-    preview: { background: '#111113', surface: '#0c0c0e', rail: '#1f1f23', border: '#2d2d32', accent: '#5865f2', text: '#ececef' },
+    name: 'Kopi kayu manis',
+    preview: { background: '#211b19', surface: '#191412', rail: '#39231f', border: '#514038', accent: '#f4a56c', text: '#fff1dd' },
   },
   {
     id: 'github-dimmed',

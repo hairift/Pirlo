@@ -14,7 +14,7 @@ A request passes when:
 - gRPC returns `OK`.
 - All test-script assertions pass.
 
-A request fails when the transport errors, headers are invalid, a script errors, or any test or assertion fails. A 4xx or 5xx status fails a request that has no tests or assertions; when it has them and all pass, the status counts as expected. [`kurlo run`](/docs/guides/cli-runner/run/#error-statuses) and `run_collection` of the MCP server follow the same rule.
+A request fails when the transport errors, headers are invalid, a script errors, or any test or assertion fails. A 4xx or 5xx status fails a request that has no tests or assertions; when it has them and all pass, the status counts as expected. [`pirlo run`](/docs/guides/cli-runner/run/#error-statuses) and `run_collection` of the MCP server follow the same rule.
 
 ## Reports
 
@@ -26,11 +26,11 @@ After a run, click **Download report** to save an HTML report. It includes:
 - Every request result.
 - Test names and failures.
 
-Reports are local files; Kurlo does not upload them anywhere.
+Reports are local files; Pirlo does not upload them anywhere.
 
 ## Last run
 
-Kurlo remembers the most recent finished run of each collection — every request's status, time, checks and error, up to 500 results. Open the runner on that collection, or switch its *Collection* picker back to it, and the results are there with *Last run* and when it happened above them, until you run again. The collection's own page shows the same run as one line — *Last run 2 hours ago · 12 of 13 passed* — and the link opens the runner.
+Pirlo remembers the most recent finished run of each collection — every request's status, time, checks and error, up to 500 results. Open the runner on that collection, or switch its *Collection* picker back to it, and the results are there with *Last run* and when it happened above them, until you run again. The collection's own page shows the same run as one line — *Last run 2 hours ago · 12 of 13 passed* — and the link opens the runner.
 
 The request list and the results are one continuous list each, however many requests the collection has: scroll through them, there are no pages.
 
@@ -42,7 +42,7 @@ A run where every request was skipped is not recorded. The results live in the e
 
 - **No runnable requests:** the selected collection only contains realtime requests or empty folders.
 - **gRPC request fails immediately:** select a gRPC method before running it.
-- **Environment values changed:** scripts can call `pm.environment.set`; after the run Kurlo merges the final environment state back into the active environment.
+- **Environment values changed:** scripts can call `pm.environment.set`; after the run Pirlo merges the final environment state back into the active environment.
 - **Cookies changed:** the cookie jar is refreshed after the run, just like after normal sends.
 
 ## See also

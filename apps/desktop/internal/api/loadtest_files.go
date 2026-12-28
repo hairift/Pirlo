@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/loadtest"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/loadtest"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func (a *App) PreviewLoadTestData(path string) model.LoadDataPreview {
@@ -102,7 +102,7 @@ func writeLoadTestFolder(parent, name string, files []model.K6ExportFile) error 
 	} else if !os.IsNotExist(err) {
 		return err
 	}
-	dir, err := os.MkdirTemp(parent, ".kurlo-export-*")
+	dir, err := os.MkdirTemp(parent, ".pirlo-export-*")
 	if err != nil {
 		return err
 	}

@@ -421,7 +421,7 @@ function settingKeyFromOpenCollectionKey(key: string): keyof RequestSettings | u
 function settingsToOpenCollection(
   settings: RequestSettings,
   compact = false,
-  includeKurloExtensions = false,
+  includePirloExtensions = false,
   overrides?: RequestSettingsOverrides,
 ) {
   const candidates: Record<string, unknown> = {
@@ -431,7 +431,7 @@ function settingsToOpenCollection(
     maxRedirects: settings.maxRedirects,
     sslVerification: settings.enableSSLVerification,
   };
-  if (includeKurloExtensions) {
+  if (includePirloExtensions) {
     Object.assign(candidates, {
       httpVersion: settings.httpVersion,
       followOriginalMethod: settings.followOriginalMethod,

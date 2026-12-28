@@ -18,7 +18,7 @@
     return { row, folder, method, text };
   });
   let noticeTimer;
-  const variables = globalThis.kurloVariableReader(copy, notify);
+  const variables = globalThis.pirloVariableReader(copy, notify);
   for (const method of [...new Set(entries.map(entry => entry.method).filter(Boolean))].sort()) {
     methodFilter.add(new Option(method, method));
   }
@@ -27,7 +27,7 @@
   }
 
   let snippetLanguage;
-  try { snippetLanguage = localStorage.getItem('kurlo-docs-snippet'); } catch {}
+  try { snippetLanguage = localStorage.getItem('pirlo-docs-snippet'); } catch {}
 
   function selectLanguage(panel, language) {
     const tabs = [...panel.querySelectorAll('[role="tab"]')];
@@ -186,7 +186,7 @@
     const tab = event.target.closest('.code-tabs [role="tab"]');
     if (tab) {
       snippetLanguage = tab.dataset.lang;
-      try { localStorage.setItem('kurlo-docs-snippet', snippetLanguage); } catch {}
+      try { localStorage.setItem('pirlo-docs-snippet', snippetLanguage); } catch {}
       for (const panel of document.querySelectorAll('.code-panel')) selectLanguage(panel, snippetLanguage);
       return;
     }
@@ -262,10 +262,10 @@
   menu.addEventListener('click', () => setMenu(!sidebar.classList.contains('expanded')));
   theme.addEventListener('click', () => {
     setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-    try { localStorage.setItem('kurlo-docs-theme', root.dataset.theme); } catch {}
+    try { localStorage.setItem('pirlo-docs-theme', root.dataset.theme); } catch {}
   });
   let preference;
-  try { preference = localStorage.getItem('kurlo-docs-theme'); } catch {}
+  try { preference = localStorage.getItem('pirlo-docs-theme'); } catch {}
   setTheme(preference === 'light' || preference === 'dark' ? preference : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   let closedDetails;
   window.addEventListener('beforeprint', () => {

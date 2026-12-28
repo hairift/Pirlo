@@ -101,7 +101,7 @@ func TestMCPServerBuildsACollectionAnAgentCanRun(t *testing.T) {
 		t.Fatal("passing request should change it, not create one")
 	}
 	file = readWorkspaceFile(t, root, saved.File)
-	if !strings.Contains(file, "/v2/orders") || !strings.Contains(file, `"{{apiToken}}"`) || !strings.Contains(file, "X-Trace") || strings.Contains(file, "kurloSecret") {
+	if !strings.Contains(file, "/v2/orders") || !strings.Contains(file, `"{{apiToken}}"`) || !strings.Contains(file, "X-Trace") || strings.Contains(file, "pirloSecret") {
 		t.Fatalf("an update should change only what it names:\n%s", file)
 	}
 
@@ -174,7 +174,7 @@ func TestMCPServerSaveRequestKeepsSecretRowsAndRefusesToOverwriteThem(t *testing
 		"      enabled: true",
 		"      secret: true",
 		"      key: X-Api-Key",
-		"      value: '{{kurloSecret:request:req-ok:headers:7}}'",
+		"      value: '{{pirloSecret:request:req-ok:headers:7}}'",
 		"  bodyType: none",
 	}, "\n"), 1)
 	if err := os.WriteFile(path, []byte(withSecret), 0o644); err != nil {
@@ -195,7 +195,7 @@ func TestMCPServerSaveRequestKeepsSecretRowsAndRefusesToOverwriteThem(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(file), "kurloSecret:request:req-ok:headers:7") || !strings.Contains(string(file), "Accept") {
+	if !strings.Contains(string(file), "pirloSecret:request:req-ok:headers:7") || !strings.Contains(string(file), "Accept") {
 		t.Fatalf("the secret header should survive a headers update:\n%s", file)
 	}
 	if result := h.tool("save_request", map[string]any{"request": "req-ok", "headers": []map[string]any{{"key": "x-api-key", "value": "leak"}}}, nil); !result.IsError {

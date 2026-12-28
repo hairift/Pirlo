@@ -1,6 +1,6 @@
 import type { E2EWindow } from './support/bridge';
 import { chooseRequestSection, chooseRequestType } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { ALL_THEMES, applyTheme, contrastRatio, lowContrastText, paints } from './support/contrast';
 import { installSecretProviderBridge } from './support/secretProviders';
 import { expect, test, type Page } from '@playwright/test';
@@ -15,7 +15,7 @@ const providers = [
 
 async function setup(page: Page) {
   await page.setViewportSize({ width: 1280, height: 820 });
-  await installKurloBridge(page, '', 'browser/e2e', undefined, {
+  await installPirloBridge(page, '', 'browser/e2e', undefined, {
     environments: [{
       id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Prod',
       values: [
@@ -40,7 +40,7 @@ async function setup(page: Page) {
   await page.goto('/');
 }
 
-const shots = process.env.KURLO_THEME_SHOTS;
+const shots = process.env.PIRLO_THEME_SHOTS;
 
 async function audit(page: Page, screen: string, root: string) {
   const offenders: string[] = [];
@@ -111,7 +111,7 @@ test.describe('new screens in every theme', () => {
     }, body);
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders/42');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders/42');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.locator('.response-status-bar .status-badge')).toBeVisible();
     expect(await audit(page, 'response-body', '.response-panel, .response-area, main')).toEqual([]);
@@ -216,7 +216,7 @@ test.describe('controls in every theme', () => {
 });
 
 test('keeps the active SSE badge and schema link readable in every theme', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'SSE');
@@ -231,7 +231,7 @@ test('keeps the active SSE badge and schema link readable in every theme', async
 
 test('keeps MQTT topics and selected Kafka topic labels readable in every theme', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'MQTT');
@@ -239,11 +239,11 @@ test('keeps MQTT topics and selected Kafka topic labels readable in every theme'
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(page.getByTestId('mqtt-panel')).toContainText('Connected');
   await page.evaluate(() => {
-    const { sessionId } = window.__kurloE2E.mqttConnects[0];
+    const { sessionId } = window.__pirloE2E.mqttConnects[0];
     const messages = Array.from({ length: 8 }, (_, i) => ({
       id: String(i + 1), topic: 'devices/' + i, direction: 'incoming', payload: '1', size: 1, qos: 0, timestamp: Date.now(),
     }));
-    window.__kurloE2E.emit('mqtt:messages', { sessionId, messages });
+    window.__pirloE2E.emit('mqtt:messages', { sessionId, messages });
   });
   const topics = '.topic-chip';
   await expect(page.locator(topics)).toHaveCount(8);

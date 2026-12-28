@@ -2,7 +2,7 @@ import { chooseRequestType, collectionRow, fillPrompt } from './support/actions'
 import { expectNoOverflow, expectUnobstructed, openSecretTestWindow } from './support/secretProviders';
 import { reviewShot } from './support/reviewShot';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -14,9 +14,9 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('scrolls a long environment list without squeezing its rows', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: Array.from({ length: 30 }, (_, index) => ({ id: `env-${index + 1}`, workspaceId: 'workspace-e2e', name: `Environment ${index + 1}`, values: [] })),
     });
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -33,7 +33,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
     await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
     await expect(envRow('Environment 30')).toBeInViewport();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-environment-list-scrolled.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-environment-list-scrolled.png'), animations: 'disabled' });
 
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.getByRole('button', { name: 'History', exact: true }).click();
@@ -45,13 +45,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     for (const height of await rowHeights()) expect(Math.abs(height - noneHeight)).toBeLessThan(1);
     await page.setViewportSize({ width: 1280, height: 1000 });
     await expect(envRow('Environment 30')).toBeInViewport();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-environment-list-resized.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-environment-list-resized.png'), animations: 'disabled' });
   });
 
   test('pins collection environments from a searchable picker instead of a full list', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       collections: [{ id: 'col-pins', workspaceId: 'workspace-e2e', name: 'Pins API' }],
-      requests: [{ id: 'req-pins', collectionId: 'col-pins', collection: 'Pins API', name: 'Ping', requestType: 'http', method: 'GET', url: 'https://api.kurlo.test/ping', auth: { type: 'none' } }],
+      requests: [{ id: 'req-pins', collectionId: 'col-pins', collection: 'Pins API', name: 'Ping', requestType: 'http', method: 'GET', url: 'https://api.pirlo.test/ping', auth: { type: 'none' } }],
       environments: Array.from({ length: 30 }, (_, index) => ({ id: `env-${index + 1}`, workspaceId: 'workspace-e2e', name: `env-${String(index + 1).padStart(2, '0')}`, values: [] })),
     });
     await page.goto('/');
@@ -104,7 +104,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(geometry.inside).toBe(true);
     expect(geometry.scrollTop).toBe(scrollTopBefore);
     expect(geometry.overscroll).toBe('none');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-collection-environment-picker-open.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-collection-environment-picker-open.png'), animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(picker).toBeFocused();
@@ -122,12 +122,12 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(search).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(menu).toHaveCount(0);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-collection-environment-picker.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-collection-environment-picker.png'), animations: 'disabled' });
 
     const save = page.locator('.page-header-actions').getByRole('button', { name: 'Save', exact: true });
     await save.click();
     const savedPins = () => page.evaluate(() => {
-      const store = window.__kurloE2E.store as { collections?: Array<{ id: string; environmentIds?: string[]; defaultEnvironmentId?: string }> };
+      const store = window.__pirloE2E.store as { collections?: Array<{ id: string; environmentIds?: string[]; defaultEnvironmentId?: string }> };
       const collection = store.collections?.find(item => item.id === 'col-pins');
       return { ids: collection?.environmentIds ?? [], defaultId: collection?.defaultEnvironmentId ?? '' };
     });
@@ -140,7 +140,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('manage environments without one in use offers the existing environments instead of creating one', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [
         { id: 'env-local', workspaceId: 'workspace-e2e', name: 'Local', values: [{ key: 'baseUrl', value: 'http://localhost', enabled: true }] },
         { id: 'env-stage', workspaceId: 'workspace-e2e', name: 'Staging', values: [] },
@@ -152,11 +152,11 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.locator('.environment-menu').getByRole('button', { name: 'Manage environments' }).click();
     const state = page.getByTestId('environment-none-state');
     await expect(state).toBeVisible();
-    await expect(state.locator('.kurlo-bird')).toBeVisible();
+    await expect(state.locator('.pirlo-bird')).toBeVisible();
     await expect(state).toContainText('No environment in use');
     await expect(state.getByRole('button', { name: 'Create environment' })).toHaveCount(0);
     await expect(page.getByTestId('environment-empty-state')).toHaveCount(0);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-environment-none-state.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-environment-none-state.png'), animations: 'disabled' });
 
     await state.getByRole('button', { name: 'Compare all in matrix' }).click();
     await expect(page.locator('.environment-workspace.matrix')).toBeVisible();
@@ -169,20 +169,20 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('manage environments in a workspace without environments offers to create one', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, { environments: [] });
+    await installPirloBridge(page, '', 'browser/e2e', false, { environments: [] });
     await page.goto('/');
     await page.locator('.environment-select').click();
     await page.locator('.environment-menu').getByRole('button', { name: 'Manage environments' }).click();
     const empty = page.getByTestId('environment-empty-state');
     await expect(empty).toContainText('No environments yet');
-    await expect(empty.locator('.kurlo-bird')).toBeVisible();
+    await expect(empty.locator('.pirlo-bird')).toBeVisible();
     await empty.getByRole('button', { name: 'Create environment' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('textbox', { name: 'Environment name' })).toHaveValue('Environment 1');
   });
 
   test('scrolls and searches the environment switcher when a workspace has many environments', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: Array.from({ length: 30 }, (_, index) => ({ id: `env-${index + 1}`, workspaceId: 'workspace-e2e', name: `env-${String(index + 1).padStart(2, '0')}`, values: [] })),
     });
     await page.setViewportSize({ width: 1280, height: 640 });
@@ -201,7 +201,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(await list.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
     await list.evaluate(node => { node.scrollTop = node.scrollHeight; });
     await expect(list.getByRole('button', { name: 'env-30' })).toBeInViewport();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-environment-switcher-scroll.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-environment-switcher-scroll.png'), animations: 'disabled' });
 
     await search.fill('27');
     await expect(list.locator('.environment-menu-name')).toHaveText(['env-27']);
@@ -219,7 +219,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Control+Alt+E');
     await expect(menu.getByRole('searchbox', { name: 'Filter environments' })).toBeFocused();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-environment-switcher-active.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-environment-switcher-active.png'), animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(trigger).toHaveAccessibleName('env-27');
     await trigger.click();
@@ -228,7 +228,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('keeps environment selects and the matrix usable with many environments', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: Array.from({ length: 30 }, (_, index) => ({ id: `env-${index + 1}`, workspaceId: 'workspace-e2e', name: `env-${String(index + 1).padStart(2, '0')}`, values: [{ id: 1, key: 'baseUrl', value: `https://env-${index + 1}.example.test`, enabled: true }] })),
     });
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -252,7 +252,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(sizes.height).toBeLessThanOrEqual(20.5);
     expect(sizes.scrolls).toBe(true);
     expect(sizes.menuWidth - sizes.inputWidth).toBeLessThan(40);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-environment-parent-select.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-environment-parent-select.png'), animations: 'disabled' });
     await search.fill('05');
     await expect(menu.getByRole('option')).toHaveText(['env-05']);
     await menu.getByRole('option', { name: 'env-05' }).click();
@@ -273,7 +273,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await picker.getByRole('checkbox', { name: 'env-17' }).check();
     await expect(columnHeads).toHaveCount(6);
     await expect(columnHeads.nth(4)).toContainText('env-17');
-    await page.screenshot({ path: process.env.MATRIX_SHOT_DIR ? join(process.env.MATRIX_SHOT_DIR, 'picker.png') : join(tmpdir(), 'kurlo-environment-matrix-picker.png'), animations: 'disabled' });
+    await page.screenshot({ path: process.env.MATRIX_SHOT_DIR ? join(process.env.MATRIX_SHOT_DIR, 'picker.png') : join(tmpdir(), 'pirlo-environment-matrix-picker.png'), animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(picker).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Environments 6 of 30' })).toBeFocused();
@@ -297,7 +297,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     const after = (await name.boundingBox())!;
     expect(Math.abs(after.x - before.x)).toBeLessThan(1);
     await expect(page.getByLabel('baseUrl in env-30', { exact: true })).toBeInViewport();
-    await page.screenshot({ path: process.env.MATRIX_SHOT_DIR ? join(process.env.MATRIX_SHOT_DIR, 'scrolled.png') : join(tmpdir(), 'kurlo-environment-matrix-many.png'), animations: 'disabled' });
+    await page.screenshot({ path: process.env.MATRIX_SHOT_DIR ? join(process.env.MATRIX_SHOT_DIR, 'scrolled.png') : join(tmpdir(), 'pirlo-environment-matrix-many.png'), animations: 'disabled' });
 
     await page.getByRole('button', { name: 'Environments 30 of 30' }).click();
     await picker.getByRole('button', { name: 'Reset' }).click();
@@ -305,7 +305,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('opens environments one at a time by default', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [
         { id: 'env-a', workspaceId: 'workspace-e2e', name: 'Alpha', values: [{ id: 1, key: 'baseUrl', value: 'https://a.example.test', enabled: true }] },
         { id: 'env-b', workspaceId: 'workspace-e2e', name: 'Beta', values: [{ id: 1, key: 'baseUrl', value: 'https://b.example.test', enabled: true }] },
@@ -320,16 +320,16 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('imports a .env file picked in the dialog into an environment once', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [
         { id: 'env-dev', workspaceId: 'workspace-e2e', name: 'Dev', values: [{ id: 1, key: 'baseUrl', value: 'https://old.test', enabled: true }] },
       ],
     });
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
-      const e2e = (window as any).__kurloE2E;
+      const e2e = (window as any).__pirloE2E;
       e2e.envImports = [
-        { path: '/Users/me/project/.env', values: [{ key: 'baseUrl', value: 'https://api.kurlo.test' }, { key: 'token', value: 'abc' }], error: '' },
+        { path: '/Users/me/project/.env', values: [{ key: 'baseUrl', value: 'https://api.pirlo.test' }, { key: 'token', value: 'abc' }], error: '' },
         { path: '/Users/me/project/huge.env', values: [], error: '/Users/me/project/huge.env is larger than 1 MiB' },
       ];
       app.ChooseEnvFileToImport = async () => e2e.envImports.shift() ?? { path: '', values: [], error: '' };
@@ -341,15 +341,15 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('button', { name: 'More environment actions' }).click();
     await page.getByRole('menuitem', { name: 'Import .env' }).click();
     const values = page.getByTestId('environment-variable-row').getByLabel('Environment variable value');
-    await expect(values.nth(0)).toHaveValue('https://api.kurlo.test');
+    await expect(values.nth(0)).toHaveValue('https://api.pirlo.test');
     await expect(page.getByTestId('environment-variable-row').getByLabel('Environment variable key').nth(1)).toHaveValue('token');
     await expect(values.nth(1)).toHaveValue('abc');
     await page.locator('.environment-page-head').getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(() => page.evaluate(() => {
-      const store = (window as any).__kurloE2E.store as { environments?: Array<{ id: string; envFile?: string; values?: Array<{ key: string; value: string }> }> };
+      const store = (window as any).__pirloE2E.store as { environments?: Array<{ id: string; envFile?: string; values?: Array<{ key: string; value: string }> }> };
       const dev = store.environments?.find(environment => environment.id === 'env-dev');
       return dev ? Object.fromEntries((dev.values ?? []).filter(row => row.key).map(row => [row.key, row.value])) : null;
-    })).toEqual({ baseUrl: 'https://api.kurlo.test', token: 'abc' });
+    })).toEqual({ baseUrl: 'https://api.pirlo.test', token: 'abc' });
 
     await page.getByRole('button', { name: 'More environment actions' }).click();
     await page.getByRole('menuitem', { name: 'Import .env' }).click();
@@ -364,7 +364,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('compares and edits variables across environments in the matrix', { tag: '@smoke' }, async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByRole('button', { name: 'Environments' }).click();
@@ -384,12 +384,12 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByLabel('baseUrl in Local', { exact: true })).toHaveValue('http://localhost:4242');
 
     await page.getByRole('button', { name: 'Set baseUrl in Staging' }).click();
-    await page.getByLabel('baseUrl in Staging', { exact: true }).fill('https://staging.kurlo.test');
+    await page.getByLabel('baseUrl in Staging', { exact: true }).fill('https://staging.pirlo.test');
 
     const name = page.getByLabel('Name of baseUrl');
     await name.fill('apiBase');
     await name.press('Enter');
-    await expect(page.getByLabel('apiBase in Staging', { exact: true })).toHaveValue('https://staging.kurlo.test');
+    await expect(page.getByLabel('apiBase in Staging', { exact: true })).toHaveValue('https://staging.pirlo.test');
 
     await page.getByRole('button', { name: 'Make apiBase secret' }).click();
     await expect(page.getByLabel('apiBase in Local', { exact: true })).toHaveAttribute('type', 'password');
@@ -397,7 +397,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(async () => {
-      const store = await page.evaluate(() => window.__kurloE2E.store as {
+      const store = await page.evaluate(() => window.__pirloE2E.store as {
         environments?: Array<{ name: string; values: Array<{ key: string; value: string; secret?: boolean }> }>;
       });
       return (store.environments ?? []).map(environment => ({
@@ -406,7 +406,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       }));
     }).toEqual([
       { name: 'Local', values: ['apiBase=http://localhost:4242 (secret)'] },
-      { name: 'Staging', values: ['apiBase=https://staging.kurlo.test (secret)'] },
+      { name: 'Staging', values: ['apiBase=https://staging.pirlo.test (secret)'] },
     ]);
 
     await page.getByRole('radio', { name: 'Single' }).click();
@@ -421,7 +421,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('fits the Secret label of a global variable inside its button', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Environments' }).click();
     await page.locator('.environment-globals-item').click();
@@ -442,7 +442,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('lets an environment inherit the variables it does not set from another', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByRole('button', { name: 'Environments' }).click();
@@ -450,7 +450,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await fillPrompt(page, 'New environment', 'Base');
     const envRows = page.getByTestId('environment-variable-row');
     await envRows.nth(0).getByLabel('Environment variable key').fill('baseUrl');
-    await envRows.nth(0).getByLabel('Environment variable value').fill('https://api.kurlo.test');
+    await envRows.nth(0).getByLabel('Environment variable value').fill('https://api.pirlo.test');
     await envRows.nth(1).getByLabel('Environment variable key').fill('region');
     await envRows.nth(1).getByLabel('Environment variable value').fill('us');
 
@@ -473,7 +473,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await page.getByRole('radio', { name: 'Matrix' }).click();
     const fromBase = page.getByRole('button', { name: 'Override baseUrl in Staging, now inherited from Base' });
-    await expect(fromBase).toContainText('https://api.kurlo.test');
+    await expect(fromBase).toContainText('https://api.pirlo.test');
     await expect(page.getByLabel('region in Staging', { exact: true })).toHaveValue('eu');
     await expect(page.locator('.env-matrix-parent')).toHaveText('↳ Base');
     await captureDocsScreenshot(page, 'environment-matrix-inherited');
@@ -487,10 +487,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     const url = page.getByLabel('Request URL');
     await url.fill('{{baseUrl}}/{{region}}/orders');
     await url.press('Enter');
-    await expect.poll(() => page.evaluate(() => (window.__kurloE2E.sentRequests.at(-1) as { url?: string } | undefined)?.url)).toBe('https://api.kurlo.test/eu/orders');
+    await expect.poll(() => page.evaluate(() => (window.__pirloE2E.sentRequests.at(-1) as { url?: string } | undefined)?.url)).toBe('https://api.pirlo.test/eu/orders');
 
     await expect.poll(async () => {
-      const store = await page.evaluate(() => window.__kurloE2E.store as {
+      const store = await page.evaluate(() => window.__pirloE2E.store as {
         environments?: Array<{ name: string; parentId?: string; id: string; values: Array<{ key: string; value: string }> }>;
       });
       const environments = store.environments ?? [];
@@ -501,14 +501,14 @@ test.describe("Kurlo desktop browser E2E", () => {
         values: environment.values.filter(row => row.key).map(row => `${row.key}=${row.value}`),
       }));
     }).toEqual([
-      { name: 'Base', inherits: '', values: ['baseUrl=https://api.kurlo.test', 'region=us'] },
+      { name: 'Base', inherits: '', values: ['baseUrl=https://api.pirlo.test', 'region=us'] },
       { name: 'Staging', inherits: 'Base', values: ['region=eu'] },
     ]);
   });
 });
 
 test('marks an environment as a sandbox for the agent', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
   await page.getByLabel('New environment', { exact: true }).click();
@@ -520,7 +520,7 @@ test('marks an environment as a sandbox for the agent', async ({ page }, testInf
   await expect(workspace.locator('.env-sandbox')).toHaveText('Sandbox');
   await trigger.click();
   await expect(workspace.getByRole('menu').getByRole('menuitemcheckbox', { name: 'Stop treating as a sandbox' })).toHaveAttribute('aria-checked', 'true');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-sandbox-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-sandbox-${testInfo.project.name}.png`), animations: 'disabled' });
   await workspace.getByRole('menu').getByRole('menuitemcheckbox', { name: 'Protect from AI agents' }).click();
   await expect(workspace.locator('.env-protected')).toHaveText('Protected');
   const nameField = workspace.getByLabel('Environment name');
@@ -543,14 +543,14 @@ test('marks an environment as a sandbox for the agent', async ({ page }, testInf
   await nameField.fill('Sandbox test with a much longer name');
   await expect.poll(gapToText).toBeLessThan(32);
   expect(await gapToText()).toBeGreaterThanOrEqual(0);
-  await page.screenshot({ path: process.env.ENV_BADGE_SHOT || join(tmpdir(), `kurlo-environment-protected-${testInfo.project.name}.png`), animations: 'disabled' });
+  await page.screenshot({ path: process.env.ENV_BADGE_SHOT || join(tmpdir(), `pirlo-environment-protected-${testInfo.project.name}.png`), animations: 'disabled' });
   await nameField.press('Enter');
   await trigger.click();
   await expect(workspace.getByRole('menu').getByRole('menuitemcheckbox', { name: 'Stop treating as a sandbox' })).toBeDisabled();
 });
 
 test('dismisses environment actions outside the menu and keeps switching in the top bar and sidebar', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
   for (const name of ['Local menu test', 'Staging menu test']) {
@@ -578,7 +578,7 @@ test('dismisses environment actions outside the menu and keeps switching in the 
   await expect(menu).toHaveCount(0);
   await expect(workspace.locator('.env-protected')).toHaveText('Protected');
   await trigger.click();
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-actions-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-actions-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.locator('.environment-select').click();
   await expect(menu).toHaveCount(0);
   await page.locator('.environment-menu').getByRole('button', { name: 'Local menu test' }).click();
@@ -592,7 +592,7 @@ test('dismisses environment actions outside the menu and keeps switching in the 
 });
 
 test('renames environments inline in the header and sidebar without a dialog', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
   await page.getByLabel('New environment', { exact: true }).click();
@@ -604,7 +604,7 @@ test('renames environments inline in the header and sidebar without a dialog', a
   const sidebarName = page.getByRole('textbox', { name: 'Sidebar environment name', exact: true });
   await page.getByTestId('environment-variable-row').first().getByLabel('Environment variable key').fill('baseUrl');
   await page.getByTestId('environment-variable-row').first().getByLabel('Environment variable value').fill('https://example.test');
-  const original = await page.evaluate(() => (window.__kurloE2E.store as { environments: Array<{ id: string; name: string }> }).environments.find(environment => environment.name === 'Local rename')!.id);
+  const original = await page.evaluate(() => (window.__pirloE2E.store as { environments: Array<{ id: string; name: string }> }).environments.find(environment => environment.name === 'Local rename')!.id);
   await title.dblclick();
   await expect(dialog).toHaveCount(0);
   await title.fill('Cancel this');
@@ -642,22 +642,22 @@ test('renames environments inline in the header and sidebar without a dialog', a
   await expect(title).toHaveValue('Keyboard renamed');
   await title.fill('Final name');
   await title.press('Tab');
-  await expect.poll(() => page.evaluate(() => (window.__kurloE2E.store as { environments: Array<{ name: string }> }).environments.some(environment => environment.name === 'Final name'))).toBe(false);
+  await expect.poll(() => page.evaluate(() => (window.__pirloE2E.store as { environments: Array<{ name: string }> }).environments.some(environment => environment.name === 'Final name'))).toBe(false);
   await workspace.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(workspace.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
   await expect.poll(() => page.evaluate(() => {
-    const store = window.__kurloE2E.store as { activeEnvironmentId: string; environments: Array<{ id: string; name: string; values: Array<{ key: string; value: string }> }> };
+    const store = window.__pirloE2E.store as { activeEnvironmentId: string; environments: Array<{ id: string; name: string; values: Array<{ key: string; value: string }> }> };
     const environment = store.environments.find(environment => environment.name === 'Final name');
     return { id: environment?.id, active: store.activeEnvironmentId, value: environment?.values.find(row => row.key === 'baseUrl')?.value };
   })).toEqual({ id: original, active: original, value: 'https://example.test' });
   await row.focus();
   await row.press('F2');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-inline-name-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-inline-name-${testInfo.project.name}.png`), animations: 'disabled' });
   await sidebarName.press('Escape');
 });
 
 test('colors an environment and shows it in the switcher, sidebar and matrix', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
   await page.getByLabel('New environment', { exact: true }).click();
@@ -666,19 +666,19 @@ test('colors an environment and shows it in the switcher, sidebar and matrix', a
   await page.getByRole('button', { name: 'More environment actions', exact: true }).click();
   const swatches = workspace.getByRole('group', { name: 'Environment color' });
   await expect(swatches.getByRole('menuitemradio', { name: 'No color' })).toHaveAttribute('aria-checked', 'true');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-color-menu-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-color-menu-${testInfo.project.name}.png`), animations: 'disabled' });
   await swatches.getByRole('menuitemradio', { name: 'Red' }).click();
   await expect(workspace.locator('.env-title-color')).toBeVisible();
   await expect(workspace.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
   const storedColor = () => page.evaluate(() => {
-    const store = window.__kurloE2E.store as { environments?: Array<{ name: string; color?: string }> };
+    const store = window.__pirloE2E.store as { environments?: Array<{ name: string; color?: string }> };
     return store.environments?.find(environment => environment.name === 'Production')?.color;
   });
   expect(await storedColor()).toBeUndefined();
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-color-unsaved-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-color-unsaved-${testInfo.project.name}.png`), animations: 'disabled' });
   await workspace.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const store = (window as any).__kurloE2E.store as { environments?: Array<{ name: string; color?: string }> };
+    const store = (window as any).__pirloE2E.store as { environments?: Array<{ name: string; color?: string }> };
     return store.environments?.find(environment => environment.name === 'Production')?.color;
   })).toBe('red');
 
@@ -694,10 +694,10 @@ test('colors an environment and shows it in the switcher, sidebar and matrix', a
   await page.locator('.environment-menu').getByRole('button', { name: /Production/ }).click();
   await expect(switcher).toHaveClass(/env-colored/);
   await expect(switcher).toContainText('Production');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-color-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-color-${testInfo.project.name}.png`), animations: 'disabled' });
   if (testInfo.project.name === 'chromium') await captureDocsScreenshot(page, 'environment-colors');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-color-dark-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-color-dark-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.emulateMedia({ colorScheme: 'light' });
 
   await page.getByRole('button', { name: 'More environment actions', exact: true }).click();
@@ -726,7 +726,7 @@ test('colors an environment and shows it in the switcher, sidebar and matrix', a
   const columns = page.getByRole('dialog', { name: 'Environments in the matrix' });
   await expect(columns.locator('.env-matrix-columns-item').filter({ hasText: 'Production' }).locator('.env-color-dot')).toBeVisible();
   await expect(columns.locator('.env-matrix-columns-item').filter({ hasText: 'Staging' }).locator('.env-color-dot')).toHaveCount(0);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-columns-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-columns-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.keyboard.press('Escape');
   await page.getByRole('radio', { name: 'Single', exact: true }).click();
   const parent = workspace.getByRole('button', { name: /^Inherits from:/ });
@@ -735,12 +735,12 @@ test('colors an environment and shows it in the switcher, sidebar and matrix', a
   await page.getByRole('option', { name: 'Production', exact: true }).click();
   await expect(parent).toHaveClass(/env-colored/);
   await expect(parent.locator('.env-color-dot')).toBeVisible();
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-parent-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-parent-${testInfo.project.name}.png`), animations: 'disabled' });
 });
 
 test('shows more environment variables instead of paging them', async ({ page }) => {
   const values = Array.from({ length: 120 }, (_, index) => ({ id: index + 1, key: `v${index + 1}`, value: `val${index + 1}`, enabled: true }));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [{ id: 'env-pages', workspaceId: 'workspace-e2e', name: 'Pages', values }],
     activeEnvironmentId: 'env-pages',
   });
@@ -761,7 +761,7 @@ test('shows more environment variables instead of paging them', async ({ page })
   await rows.nth(119).getByLabel('Environment variable value').fill('changed-120');
   await page.locator('.environment-workspace').getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const store = window.__kurloE2E.store as { environments: Array<{ id: string; values: Array<{ key: string; value: string }> }> };
+    const store = window.__pirloE2E.store as { environments: Array<{ id: string; values: Array<{ key: string; value: string }> }> };
     const env = store.environments.find(environment => environment.id === 'env-pages')!;
     return { first: env.values.find(row => row.key === 'v101')?.value, last: env.values.find(row => row.key === 'v120')?.value };
   })).toEqual({ first: 'changed-101', last: 'changed-120' });
@@ -769,7 +769,7 @@ test('shows more environment variables instead of paging them', async ({ page })
 
 test('keeps the variable being added in view past one hundred', async ({ page }) => {
   const values = Array.from({ length: 100 }, (_, index) => ({ id: index + 1, key: `v${index + 1}`, value: `val${index + 1}`, enabled: true }));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [{ id: 'env-hundred', workspaceId: 'workspace-e2e', name: 'Hundred', values }],
     activeEnvironmentId: 'env-hundred',
   });
@@ -788,7 +788,7 @@ test('keeps the variable being added in view past one hundred', async ({ page })
   await expect(rows).toHaveCount(102);
   await page.locator('.environment-workspace').getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const store = window.__kurloE2E.store as { environments: Array<{ id: string; values: Array<{ key: string }> }> };
+    const store = window.__pirloE2E.store as { environments: Array<{ id: string; values: Array<{ key: string }> }> };
     return store.environments.find(environment => environment.id === 'env-hundred')!.values.some(row => row.key === 'v101');
   })).toBe(true);
 });
@@ -796,7 +796,7 @@ test('keeps the variable being added in view past one hundred', async ({ page })
 for (const theme of ['light', 'dark'] as const) {
   for (const scale of [100, 125] as const) {
     test(`keeps the secret provider picker reachable at ${scale}% scale in ${theme} mode`, async ({ page, browserName }) => {
-      await installKurloBridge(page, '', 'browser/e2e');
+      await installPirloBridge(page, '', 'browser/e2e');
       await openSecretTestWindow(page, theme, scale);
       await page.getByRole('button', { name: 'Environments', exact: true }).click();
       const add = page.getByRole('button', { name: 'Add secret provider' });
@@ -830,7 +830,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(passwork).toBeChecked();
       await expect.poll(() => passwork.locator('.secret-logo-color img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       await checkFrame();
-      await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `passwork-${browserName}-picker-${theme}-${scale}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `passwork-${browserName}-picker-${theme}-${scale}.png`), animations: 'disabled' });
       await page.mouse.wheel(0, 900);
       await expectUnobstructed(last);
       await last.click();

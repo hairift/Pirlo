@@ -1,0 +1,2 @@
+id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
+tema	transition	Sakelar membalik mode terang dan gelap	apps/desktop/frontend/src/lib/pirlo.ts	1d5dd6e7ec0052ff	node --experimental-strip-types verify/tema.mjs	sampled	verify/red/tema.txt	holds	2026-12-28T11:07:51Z	451eef6	1d5dd6e7ec0052ff

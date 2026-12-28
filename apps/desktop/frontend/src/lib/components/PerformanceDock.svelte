@@ -4,7 +4,7 @@
   import { vm } from '../stores/app.svelte';
   import { perfMetricsForView, perfSeriesForView, formatPerfCPU, formatPerfMemory, formatPerfUptime, type PerformanceView } from '../stores/features/performance';
 
-  const heightStorageKey = 'kurlo.performanceDockHeight.v1';
+  const heightStorageKey = 'pirlo.performanceDockHeight.v1';
   let dock: HTMLDivElement;
   let maxHeight = $state(Math.max(1, Math.min(38, window.innerHeight / parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5)));
   let minHeight = $derived(Math.min(14, maxHeight));

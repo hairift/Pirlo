@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestDiffWorkspaceFilesSummarizesChangesWithoutIDs(t *testing.T) {
@@ -18,21 +18,21 @@ func TestDiffWorkspaceFilesSummarizesChangesWithoutIDs(t *testing.T) {
 		"workspaces/Main/collections/Shop-API/collection.yml":           collection,
 		"workspaces/Main/collections/Shop-API/requests/List-orders.yml": []byte(beforeRequest),
 		"workspaces/Main/environments/Local.yml":                        []byte(beforeEnv),
-		"kurlo-agent.md":                                                []byte("notes"),
+		"pirlo-agent.md":                                                []byte("notes"),
 	}
 	after := map[string][]byte{
 		"workspaces/Main/collections/Shop-API/collection.yml":            collection,
 		"workspaces/Main/collections/Shop-API/requests/List-orders.yml":  []byte(afterRequest),
 		"workspaces/Main/collections/Shop-API/requests/Create-order.yml": []byte(newRequest),
 		"workspaces/Main/environments/Local.yml":                         []byte(afterEnv),
-		"kurlo-agent.md":                                                 []byte("notes and more"),
+		"pirlo-agent.md":                                                 []byte("notes and more"),
 	}
 	summaries := map[string]*model.AgentChangeSummary{}
 	for _, change := range diffWorkspaceFiles(before, after) {
 		summaries[change.Path] = change.Summary
 	}
 	want := map[string]*model.AgentChangeSummary{
-		"kurlo-agent.md": nil,
+		"pirlo-agent.md": nil,
 		"workspaces/Main/collections/Shop-API/requests/Create-order.yml": {Kind: "request", Name: "Create order", Location: "Shop API", Detail: "POST {{baseUrl}}/orders"},
 		"workspaces/Main/collections/Shop-API/requests/List-orders.yml":  {Kind: "request", Name: "List orders", Location: "Shop API / Orders", Detail: "GET {{baseUrl}}/orders", Fields: []model.AgentChangeField{{Label: "Tests", Change: "added"}}},
 		"workspaces/Main/environments/Local.yml": {Kind: "environment", Name: "Local", Fields: []model.AgentChangeField{

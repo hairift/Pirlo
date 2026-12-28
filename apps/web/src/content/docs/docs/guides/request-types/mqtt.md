@@ -54,17 +54,17 @@ Click a message to see its topic, QoS, retain flag, size, MQTT 5 properties and 
 - **Properties** (MQTT 5): session expiry, receive maximum, maximum packet size, topic alias maximum, requests for response and problem information, and user properties.
 - **Last Will**: a message the broker publishes when the connection drops without a clean disconnect. Set its topic, QoS, retain flag and payload. MQTT 5 adds a delay and the same properties as a published message.
 
-To start from a spec, [import an AsyncAPI document](/docs/guides/import-export/asyncapi/#mqtt-session): Kurlo fills in the broker, subscriptions and saved messages.
+To start from a spec, [import an AsyncAPI document](/docs/guides/import-export/asyncapi/#mqtt-session): Pirlo fills in the broker, subscriptions and saved messages.
 
 ## Settings
 
 - **Client ID**: empty uses a new random ID for each connection.
 - **Clean session** (**Clean start** in MQTT 5): starts without the subscriptions and queued messages of an earlier session. Turn it off and set a fixed client ID to resume a session.
-- **Keep alive**: how long, in seconds, the connection may stay silent before the broker drops it, 60 by default. Kurlo pings before it runs out. `0` turns pings off.
+- **Keep alive**: how long, in seconds, the connection may stay silent before the broker drops it, 60 by default. Pirlo pings before it runs out. `0` turns pings off.
 - **Connection timeout**: 30 seconds by default.
 - **Auto reconnect**: reconnects after the connection drops, up to 10 attempts, and subscribes to the same topics again. When the attempts run out or the broker refuses the connection, the request shows the error and **Connect** starts again.
 - **Verify server certificate** and **Client certificate** apply to `mqtts://` and `wss://` brokers.
-- **Proxy**: `ws://` and `wss://` brokers use the request, collection or global proxy, including the system proxy. `mqtt://` and `mqtts://` brokers go through an HTTP, HTTPS or SOCKS5 proxy only when one is set in Kurlo, with **On** or a proxy URL; system proxy variables are not used for them, because most HTTP proxies allow tunnels only to web ports. Bypass rules apply to both.
+- **Proxy**: `ws://` and `wss://` brokers use the request, collection or global proxy, including the system proxy. `mqtt://` and `mqtts://` brokers go through an HTTP, HTTPS or SOCKS5 proxy only when one is set in Pirlo, with **On** or a proxy URL; system proxy variables are not used for them, because most HTTP proxies allow tunnels only to web ports. Bypass rules apply to both.
 
 ![MQTT connection settings with a fixed client ID and a client certificate](../../../../../assets/screenshots/request-mqtt-settings.png)
 
@@ -72,10 +72,10 @@ To start from a spec, [import an AsyncAPI document](/docs/guides/import-export/a
 
 - **WebSocket path.** A WebSocket URL without a path connects to `/mqtt`.
 - **Locked picker.** While connected, the protocol picker is locked.
-- **Wildcards.** Kurlo rejects a filter with a misplaced wildcard before it reaches the broker.
-- **QoS 1 and 2.** A message waits up to 15 seconds for the broker to acknowledge it. If the connection drops first, Kurlo reports the error at once.
+- **Wildcards.** Pirlo rejects a filter with a misplaced wildcard before it reaches the broker.
+- **QoS 1 and 2.** A message waits up to 15 seconds for the broker to acknowledge it. If the connection drops first, Pirlo reports the error at once.
 - **Log size.** The log keeps the last 5,000 messages and shows the first 256 KB of a larger message; its full size is listed in the details. A payload that is not valid UTF-8 is shown as Base64.
-- **Fast brokers.** The log and the topic list draw only the rows on screen, so thousands of messages or subscriptions stay responsive. When a broker sends faster than the log can draw, Kurlo keeps the newest messages and notes how many it left out. Received messages are still acknowledged to the broker.
-- **Export.** MQTT requests are saved in the workspace YAML and exported to Postman and Insomnia files that Kurlo can import again.
-- **Scripts and runs.** MQTT requests do not run scripts, and the Collection Runner and `kurlo run` skip them because a connection does not finish on its own.
+- **Fast brokers.** The log and the topic list draw only the rows on screen, so thousands of messages or subscriptions stay responsive. When a broker sends faster than the log can draw, Pirlo keeps the newest messages and notes how many it left out. Received messages are still acknowledged to the broker.
+- **Export.** MQTT requests are saved in the workspace YAML and exported to Postman and Insomnia files that Pirlo can import again.
+- **Scripts and runs.** MQTT requests do not run scripts, and the Collection Runner and `pirlo run` skip them because a connection does not finish on its own.
 - **Not supported.** MQTT 5 enhanced authentication (AUTH packets).

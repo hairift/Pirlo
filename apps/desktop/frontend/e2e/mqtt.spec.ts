@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { chooseRequestType, fillCodeEditor } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { captureDocsScreenshot } from './support/screenshots';
 
 type MqttCall = { name: string; args: unknown[] };
 type MqttWindow = E2EWindow & { __mqttCalls: MqttCall[] };
 
 test('connects to an MQTT broker, subscribes, publishes and saves the request', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const w = window as unknown as MqttWindow;
@@ -15,12 +15,12 @@ test('connects to an MQTT broker, subscribes, publishes and saves the request', 
     w.__mqttCalls = [];
     let n = 0;
     const msg = (extra: Record<string, unknown>) => ({ id: 'm' + ++n, size: 0, qos: 0, timestamp: Date.UTC(2026, 0, 1, 10, 0, n), isSystem: false, isError: false, ...extra });
-    const emit = (id: string, messages: unknown[]) => w.__kurloE2E.emit('mqtt:messages', { sessionId: id, messages });
+    const emit = (id: string, messages: unknown[]) => w.__pirloE2E.emit('mqtt:messages', { sessionId: id, messages });
     bridge.MqttConnect = async (id, req) => {
       w.__mqttCalls.push({ name: 'connect', args: [id, req] });
       const mqtt = (req as { mqtt: { topics: { name: string; qos: number; enabled: boolean }[] } }).mqtt;
       setTimeout(() => {
-        w.__kurloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtt://broker.local:1883', clientId: 'kurlo-3f9a1c', version: '5', sessionPresent: false, timestamp: Date.now() });
+        w.__pirloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtt://broker.local:1883', clientId: 'pirlo-3f9a1c', version: '5', sessionPresent: false, timestamp: Date.now() });
         emit(id, mqtt.topics.filter(t => t.enabled).map(t => msg({ direction: 'system', isSystem: true, topic: t.name, qos: t.qos, message: `Subscribed to ${t.name} (QoS ${t.qos})` })));
         emit(id, [
           msg({ direction: 'incoming', topic: 'devices/kitchen/telemetry', payload: '{"temperature":21.4,"humidity":48}', size: 34, qos: 1 }),
@@ -30,7 +30,7 @@ test('connects to an MQTT broker, subscribes, publishes and saves the request', 
     };
     bridge.MqttDisconnect = async id => {
       w.__mqttCalls.push({ name: 'disconnect', args: [id] });
-      w.__kurloE2E.emit('mqtt:close', { sessionId: id, message: 'Disconnected', timestamp: Date.now() });
+      w.__pirloE2E.emit('mqtt:close', { sessionId: id, message: 'Disconnected', timestamp: Date.now() });
     };
     bridge.MqttSubscribe = async (id, topic) => {
       w.__mqttCalls.push({ name: 'subscribe', args: [id, topic] });
@@ -123,12 +123,12 @@ test('connects to an MQTT broker, subscribes, publishes and saves the request', 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.requestType === 'mqtt' && !r.isDraft)?.mqtt)).toMatchObject({
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.requestType === 'mqtt' && !r.isDraft)?.mqtt)).toMatchObject({
     topic: 'devices/kitchen/commands', qos: 1, format: 'json',
     topics: [{ name: 'devices/+/telemetry', enabled: true }, { name: 'devices/+/ack', enabled: false }],
     will: { enabled: true, topic: 'devices/kitchen/status', payload: 'offline' },
   });
-  const saved = await page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.requestType === 'mqtt' && !r.isDraft)!);
+  const saved = await page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.requestType === 'mqtt' && !r.isDraft)!);
   const tab = page.locator('.saved-request-tab.active');
   await tab.hover();
   await tab.getByLabel('Close tab').click();
@@ -139,14 +139,14 @@ test('connects to an MQTT broker, subscribes, publishes and saves the request', 
 });
 
 test('keeps a flood of MQTT messages over a thousand topics responsive', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const w = window as unknown as MqttWindow;
     const bridge = w.go.api.App as unknown as Record<string, (id: string, arg?: unknown) => Promise<unknown>>;
     bridge.MqttConnect = async id => {
       w.__mqttCalls = [{ name: 'connect', args: [id] }];
-      setTimeout(() => w.__kurloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtt://broker.local:1883', clientId: 'kurlo-load', version: '5', sessionPresent: false, timestamp: Date.now() }), 10);
+      setTimeout(() => w.__pirloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtt://broker.local:1883', clientId: 'pirlo-load', version: '5', sessionPresent: false, timestamp: Date.now() }), 10);
     };
     bridge.MqttDisconnect = async () => {};
   });
@@ -172,7 +172,7 @@ test('keeps a flood of MQTT messages over a thousand topics responsive', async (
         };
       });
       const before = performance.now();
-      w.__kurloE2E.emit('mqtt:messages', { sessionId: id, messages });
+      w.__pirloE2E.emit('mqtt:messages', { sessionId: id, messages });
       await new Promise(requestAnimationFrame);
       longest = Math.max(longest, performance.now() - before);
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -204,7 +204,7 @@ test('keeps a flood of MQTT messages over a thousand topics responsive', async (
   await page.locator('.mqtt-log').evaluate(node => { node.dispatchEvent(new WheelEvent('wheel', { deltaY: 1000, bubbles: true })); node.scrollTop = node.scrollHeight; });
   await expect(page.getByTestId('mqtt-message').last()).toContainText('"n":20000');
   expect(await page.getByTestId('mqtt-message').count()).toBeLessThanOrEqual(200);
-  await page.evaluate(id => (window as unknown as MqttWindow).__kurloE2E.emit('mqtt:messages', { sessionId: id, messages: [{ id: 'late', direction: 'incoming', topic: 'plant/late', payload: 'late', size: 4, qos: 0, timestamp: Date.now(), isSystem: false, isError: false }] }), sessionId);
+  await page.evaluate(id => (window as unknown as MqttWindow).__pirloE2E.emit('mqtt:messages', { sessionId: id, messages: [{ id: 'late', direction: 'incoming', topic: 'plant/late', payload: 'late', size: 4, qos: 0, timestamp: Date.now(), isSystem: false, isError: false }] }), sessionId);
   await expect(panel).toContainText('↓ 4001 · ↑ 999');
   await page.waitForTimeout(200);
   expect(await page.locator('.mqtt-log').evaluate(node => node.scrollHeight - node.scrollTop - node.clientHeight)).toBeLessThan(80);
@@ -219,7 +219,7 @@ test('keeps a flood of MQTT messages over a thousand topics responsive', async (
 
 test('opens and connects a saved MQTT request with three hundred subscriptions', async ({ page }) => {
   const topics = Array.from({ length: 300 }, (_, i) => ({ name: `site/${i}/+/state`, qos: i % 3, enabled: true, description: `Site ${i}` }));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'iot', workspaceId: 'workspace-e2e', name: 'IoT' }],
     activeId: 'fleet', openIds: ['fleet'],
     requests: [{ id: 'fleet', collectionId: 'iot', name: 'Fleet', requestType: 'mqtt', url: 'mqtt://broker.local:1883', bodyType: 'text', rawBodyType: 'text', bodyContent: '', mqtt: { version: '5', topics } }],
@@ -231,8 +231,8 @@ test('opens and connects a saved MQTT request with three hundred subscriptions',
     bridge.MqttConnect = async (id, req) => {
       const subscribed = (req as { mqtt: { topics: { name: string; qos: number; enabled: boolean }[] } }).mqtt.topics.filter(t => t.enabled);
       setTimeout(() => {
-        w.__kurloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtt://broker.local:1883', clientId: 'kurlo-fleet', version: '5', sessionPresent: false, timestamp: Date.now() });
-        w.__kurloE2E.emit('mqtt:messages', { sessionId: id, messages: subscribed.map((t, i) => ({ id: 'sub-' + i, direction: 'system', isSystem: true, isError: false, topic: t.name, qos: t.qos, size: 0, timestamp: Date.now(), message: `Subscribed to ${t.name} (QoS ${t.qos})` })) });
+        w.__pirloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtt://broker.local:1883', clientId: 'pirlo-fleet', version: '5', sessionPresent: false, timestamp: Date.now() });
+        w.__pirloE2E.emit('mqtt:messages', { sessionId: id, messages: subscribed.map((t, i) => ({ id: 'sub-' + i, direction: 'system', isSystem: true, isError: false, topic: t.name, qos: t.qos, size: 0, timestamp: Date.now(), message: `Subscribed to ${t.name} (QoS ${t.qos})` })) });
       }, 10);
     };
     bridge.MqttDisconnect = async () => {};
@@ -257,7 +257,7 @@ test('opens and connects a saved MQTT request with three hundred subscriptions',
 });
 
 test('sends and keeps every MQTT connection setting', async ({ page }) => {
-  await installKurloBridge(page, '', undefined, false, {
+  await installPirloBridge(page, '', undefined, false, {
     collections: [{ id: 'iot', workspaceId: 'workspace-e2e', name: 'IoT' }],
     activeId: 'sensor', openIds: ['sensor'],
     requests: [{ id: 'sensor', collectionId: 'iot', name: 'Sensor', requestType: 'mqtt', url: 'mqtts://broker.local:8883', bodyType: 'text', rawBodyType: 'text', bodyContent: '', mqtt: { version: '5' } }],
@@ -270,7 +270,7 @@ test('sends and keeps every MQTT connection setting', async ({ page }) => {
     (w.go.api.App as unknown as { OpenFileDialog: (title: string) => Promise<string> }).OpenFileDialog = async title => (title.includes('key') ? '/certs/device.key' : '/certs/device.crt');
     bridge.MqttConnect = async (id, req) => {
       w.__mqttCalls.push({ name: 'connect', args: [id, req] });
-      setTimeout(() => w.__kurloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtts://broker.local:8883', clientId: 'sensor-7', version: '5', sessionPresent: true, timestamp: Date.now() }), 10);
+      setTimeout(() => w.__pirloE2E.emit('mqtt:open', { sessionId: id, url: 'mqtts://broker.local:8883', clientId: 'sensor-7', version: '5', sessionPresent: true, timestamp: Date.now() }), 10);
     };
     bridge.MqttDisconnect = async () => {};
   });
@@ -322,7 +322,7 @@ test('sends and keeps every MQTT connection setting', async ({ page }) => {
   await page.locator('.btn-send').click();
 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'sensor')?.mqtt)).toMatchObject({
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'sensor')?.mqtt)).toMatchObject({
     clientId: 'sensor-{{device}}', cleanSession: false, keepAliveSec: 15, connectTimeoutMs: 5000, autoReconnect: true,
     connectProperties: { sessionExpiryInterval: '120', receiveMaximum: '50' }, will: { enabled: true, topic: 'devices/7/status', delayInterval: '10' },
   });

@@ -9,21 +9,21 @@ package api
 #include <stdint.h>
 #include <stdlib.h>
 
-extern void kurloWorkspaceFSEvents(uintptr_t handle, size_t count, char **paths, uint32_t *flags);
+extern void pirloWorkspaceFSEvents(uintptr_t handle, size_t count, char **paths, uint32_t *flags);
 
 typedef struct {
 	FSEventStreamRef stream;
 	dispatch_queue_t queue;
-} kurloWorkspaceStream;
+} pirloWorkspaceStream;
 
-static void kurloWorkspaceFSEventsCallback(ConstFSEventStreamRef stream, void *info, size_t count, void *paths, const FSEventStreamEventFlags flags[], const FSEventStreamEventId ids[]) {
-	kurloWorkspaceFSEvents((uintptr_t)info, count, (char **)paths, (uint32_t *)flags);
+static void pirloWorkspaceFSEventsCallback(ConstFSEventStreamRef stream, void *info, size_t count, void *paths, const FSEventStreamEventFlags flags[], const FSEventStreamEventId ids[]) {
+	pirloWorkspaceFSEvents((uintptr_t)info, count, (char **)paths, (uint32_t *)flags);
 }
 
-static void kurloWorkspaceQueueDrained(void *context) {
+static void pirloWorkspaceQueueDrained(void *context) {
 }
 
-static kurloWorkspaceStream *kurloWorkspaceStreamStart(const char *path, uintptr_t handle) {
+static pirloWorkspaceStream *pirloWorkspaceStreamStart(const char *path, uintptr_t handle) {
 	CFStringRef root = CFStringCreateWithCString(NULL, path, kCFStringEncodingUTF8);
 	if (root == NULL) {
 		return NULL;
@@ -34,13 +34,13 @@ static kurloWorkspaceStream *kurloWorkspaceStreamStart(const char *path, uintptr
 		return NULL;
 	}
 	FSEventStreamContext context = {0, (void *)handle, NULL, NULL, NULL};
-	FSEventStreamRef stream = FSEventStreamCreate(NULL, kurloWorkspaceFSEventsCallback, &context, paths, kFSEventStreamEventIdSinceNow, 0.2,
+	FSEventStreamRef stream = FSEventStreamCreate(NULL, pirloWorkspaceFSEventsCallback, &context, paths, kFSEventStreamEventIdSinceNow, 0.2,
 		kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer);
 	CFRelease(paths);
 	if (stream == NULL) {
 		return NULL;
 	}
-	dispatch_queue_t queue = dispatch_queue_create("dev.kurlo.workspace-watch", DISPATCH_QUEUE_SERIAL);
+	dispatch_queue_t queue = dispatch_queue_create("dev.pirlo.workspace-watch", DISPATCH_QUEUE_SERIAL);
 	FSEventStreamSetDispatchQueue(stream, queue);
 	if (!FSEventStreamStart(stream)) {
 		FSEventStreamInvalidate(stream);
@@ -48,17 +48,17 @@ static kurloWorkspaceStream *kurloWorkspaceStreamStart(const char *path, uintptr
 		dispatch_release(queue);
 		return NULL;
 	}
-	kurloWorkspaceStream *out = malloc(sizeof(kurloWorkspaceStream));
+	pirloWorkspaceStream *out = malloc(sizeof(pirloWorkspaceStream));
 	out->stream = stream;
 	out->queue = queue;
 	return out;
 }
 
-static void kurloWorkspaceStreamStop(kurloWorkspaceStream *watch) {
+static void pirloWorkspaceStreamStop(pirloWorkspaceStream *watch) {
 	FSEventStreamStop(watch->stream);
 	FSEventStreamInvalidate(watch->stream);
 	FSEventStreamRelease(watch->stream);
-	dispatch_sync_f(watch->queue, NULL, kurloWorkspaceQueueDrained);
+	dispatch_sync_f(watch->queue, NULL, pirloWorkspaceQueueDrained);
 	dispatch_release(watch->queue);
 	free(watch);
 }
@@ -77,7 +77,7 @@ type darwinWorkspaceWatch struct {
 	*workspaceWatchSignal
 	roots  []string
 	handle cgo.Handle
-	stream *C.kurloWorkspaceStream
+	stream *C.pirloWorkspaceStream
 	once   sync.Once
 }
 
@@ -94,7 +94,7 @@ func startWorkspaceNativeWatch(root string) (workspaceNativeWatch, error) {
 	watch.handle = cgo.NewHandle(watch)
 	path := C.CString(roots[len(roots)-1])
 	defer C.free(unsafe.Pointer(path))
-	watch.stream = C.kurloWorkspaceStreamStart(path, C.uintptr_t(watch.handle))
+	watch.stream = C.pirloWorkspaceStreamStart(path, C.uintptr_t(watch.handle))
 	if watch.stream == nil {
 		watch.handle.Delete()
 		return nil, errors.New("could not start FSEvents")
@@ -108,7 +108,7 @@ func (w *darwinWorkspaceWatch) changes() <-chan struct{} {
 
 func (w *darwinWorkspaceWatch) close() {
 	w.once.Do(func() {
-		C.kurloWorkspaceStreamStop(w.stream)
+		C.pirloWorkspaceStreamStop(w.stream)
 		w.handle.Delete()
 	})
 }

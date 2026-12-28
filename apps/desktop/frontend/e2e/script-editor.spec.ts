@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { chooseRequestSection, collectionRow, fillCodeEditor } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 
@@ -17,7 +17,7 @@ const request = (id: string, name: string, extra: Record<string, unknown> = {}) 
 });
 
 async function start(page: Page, requests: Record<string, unknown>[], preserveStorage = false) {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [collection], requests, activeId: 'one', openIds: requests.map(item => item.id),
   }, { preserveStorage });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -71,7 +71,7 @@ test('long scripts keep their caret, scroll and focus across script tabs, reques
   await expect(activeLine(pre)).toHaveText('const pre112 = 112;');
   await page.keyboard.type(' // here');
   await expect(activeLine(pre)).toHaveText('const pre112 = 112; // here');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-restored-caret.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-restored-caret.png') });
 
   await scriptTab(page, 'Tests').click();
   await expect(tests.locator('.cm-editor')).toHaveClass(/cm-focused/);
@@ -166,13 +166,13 @@ test('a missing bracket is marked on its line before the request is sent', async
     '',
     '});',
   ].join('\n'));
-  await expect(editor.locator('.cm-kurlo-issue-announcer')).toHaveText("Line 5: Unexpected ')': '{' from line 1 is not closed");
-  await expect(editor.locator('.cm-lineNumbers .cm-kurlo-issue-line')).toHaveText('5');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-syntax-issue.png') });
+  await expect(editor.locator('.cm-pirlo-issue-announcer')).toHaveText("Line 5: Unexpected ')': '{' from line 1 is not closed");
+  await expect(editor.locator('.cm-lineNumbers .cm-pirlo-issue-line')).toHaveText('5');
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-syntax-issue.png') });
 
   await page.keyboard.press('ArrowUp');
   await page.keyboard.insertText('  }');
-  await expect(editor.locator('.cm-kurlo-issue-announcer')).toHaveText('');
+  await expect(editor.locator('.cm-pirlo-issue-announcer')).toHaveText('');
   await expect(editor.locator('.cm-lintRange')).toHaveCount(0);
 });
 
@@ -225,7 +225,7 @@ test('setNextRequest completes request names and inserts the ID of a repeated na
   await page.keyboard.type('pm.execution.setNextRequest("');
   await expect(options.locator('.cm-completionLabel')).toHaveText(['One', 'Login', 'List orders', 'List orders']);
   await expect(options.locator('.cm-completionDetail')).toHaveText(['request', 'Auth', 'Shop · ID', 'Shop Copy · ID']);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-completion-next-request.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-completion-next-request.png') });
   await page.keyboard.type('Log');
   await expect(options.locator('.cm-completionLabel')).toHaveText(['Login']);
   await settleCompletions(page);
@@ -260,7 +260,7 @@ test('dot completion covers console, JSON, lodash and CryptoJS', async ({ page }
   await page.keyboard.type('warn(JSON.str');
   await expect(options).toHaveText(['stringify']);
   await expect(hint).toContainText('JSON.stringify(value, replacer?, space?): string');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-completion-globals.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-completion-globals.png') });
   await settleCompletions(page);
   await page.keyboard.press('Enter');
   await page.keyboard.type('(role));\nconst sig = CryptoJS.HmacSHA256("x", "k").');
@@ -295,7 +295,7 @@ test('selecting a name or putting the caret on it highlights the other occurrenc
   await expect(matches).toHaveCount(1);
   await expect(line(0).locator('.cm-selectionMatch')).toHaveText('t1');
   await expect(line(2).locator('.cm-selectionMatch')).toHaveCount(0);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-selection-matches.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-selection-matches.png') });
 
   await line(3).click();
   await page.keyboard.press('End');
@@ -303,7 +303,7 @@ test('selecting a name or putting the caret on it highlights the other occurrenc
   await page.keyboard.press('ArrowLeft');
   await expect(pre.locator('.cm-selectionMatch-main')).toHaveText('r');
   await expect(matches).toHaveText(['r', 'r', 'r']);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-word-matches.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-word-matches.png') });
 
   await page.keyboard.press('End');
   await expect(pre.locator('.cm-selectionMatch-main')).toHaveCount(0);
@@ -335,7 +335,7 @@ test('Ctrl or Cmd click and F12 jump to where a name is declared', async ({ page
   await page.keyboard.down('ControlOrMeta');
   await expect(pre.getByTestId('definition-link')).toHaveText('test');
   await expect(pre.getByTestId('definition-link')).toHaveCSS('cursor', 'pointer');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-definition-link.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-definition-link.png') });
   await page.mouse.down();
   await page.mouse.up();
   await page.keyboard.up('ControlOrMeta');
@@ -392,7 +392,7 @@ test('Beautify and Ctrl+B format scripts, and undo brings the original back', as
   await expect(pre.locator('.cm-line')).toHaveText(formattedScript);
   await expect(head.getByRole('button', { name: 'Beautified', exact: true })).toBeVisible();
   await expect(head.getByRole('button', { name: 'Beautify', exact: true })).toBeVisible();
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-beautified.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-beautified.png') });
   await pre.locator('.cm-content').click();
   await page.keyboard.press('ControlOrMeta+z');
   await expect(pre.locator('.cm-line')).toHaveText([oneLineScript]);
@@ -400,9 +400,9 @@ test('Beautify and Ctrl+B format scripts, and undo brings the original back', as
   await page.keyboard.press('Control+b');
   await expect(pre.locator('.cm-line')).toHaveText(formattedScript);
   await expect(head.getByRole('button', { name: 'Beautified', exact: true })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests[0].preRequestScriptJs)).toBe(oneLineScript);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests[0].preRequestScriptJs)).toBe(oneLineScript);
   await page.keyboard.press('Control+s');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests[0].preRequestScriptJs)).toBe(formattedScript.join('\n'));
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests[0].preRequestScriptJs)).toBe(formattedScript.join('\n'));
 
   await scriptTab(page, 'Tests').click();
   const tests = page.getByTestId('test-script-editor');
@@ -455,13 +455,13 @@ test('the code font and its size apply to code editors and survive a restart', a
   await page.getByLabel('Code font', { exact: true }).fill('Courier New, Menlo');
   for (let i = 0; i < 4; i += 1) await size.getByRole('button', { name: 'Larger code font' }).click();
   await expect(page.getByTestId('code-font-size')).toHaveText('16 px');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-settings-code-font.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-settings-code-font.png') });
   await page.keyboard.press('Escape');
 
   await expect.poll(fontOf).toMatchObject({ size: '16px' });
   expect((await fontOf()).family).toMatch(/^Courier New, Menlo, Geist Mono Variable,/);
   expect(await page.getByLabel('Request URL').evaluate(node => getComputedStyle(node).fontSize)).toBe(urlSize);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-code-font.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-code-font.png') });
 
   await page.reload();
   await chooseRequestSection(page, 'Scripts');
@@ -475,7 +475,7 @@ test('the code font and its size apply to code editors and survive a restart', a
   await page.keyboard.press('Escape');
   await expect.poll(fontOf).toMatchObject({ size: '12px' });
   expect((await fontOf()).family.startsWith('Geist Mono Variable,')).toBe(true);
-  expect(await page.evaluate(() => localStorage.getItem('kurlo.codeFont.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('pirlo.codeFont.v1'))).toBeNull();
 });
 
 test('every message editor flashes Beautified after formatting', async ({ page }) => {
@@ -488,7 +488,7 @@ test('every message editor flashes Beautified after formatting', async ({ page }
   await kafka.getByRole('button', { name: 'Beautify', exact: true }).click();
   await expect(page.getByTestId('kafka-message-editor').locator('.cm-line')).toHaveText(['{', '  "a": 1', '}']);
   await expect(kafka.getByRole('button', { name: 'Beautified', exact: true })).toBeVisible();
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-kafka-beautified.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-kafka-beautified.png') });
 
   await page.locator('.saved-request-tab', { hasText: 'Mqtt' }).getByRole('tab').click();
   const mqtt = page.getByTestId('mqtt-message-editor');
@@ -555,7 +555,7 @@ test('undo in one request never brings back the script or body of another', asyn
   await showInBoth('Body');
   await editAndUndoElsewhere(page.getByTestId('request-body-editor'), '{"from":"one"}', '{"from":"two"}');
 
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(item => item.id === 'two')?.preRequestScriptJs ?? 'console.log(2)')).toBe('console.log(2)');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(item => item.id === 'two')?.preRequestScriptJs ?? 'console.log(2)')).toBe('console.log(2)');
 });
 
 test('undo still reverts typing in the same script', async ({ page }) => {
@@ -571,7 +571,7 @@ test('undo still reverts typing in the same script', async ({ page }) => {
 });
 
 test('the wheel scrolls script and body completion lists', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     activeEnvironmentId: 'env-dev',
     environments: [{ id: 'env-dev', workspaceId: 'workspace-e2e', name: 'Dev', values: Array.from({ length: 30 }, (_, index) => ({ key: `var${index}`, value: `v${index}`, enabled: true })) }],
     collections: [collection],
@@ -596,7 +596,7 @@ test('the wheel scrolls script and body completion lists', async ({ page }) => {
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('\npm.');
   await wheelOverList();
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-completion-wheel.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-completion-wheel.png') });
   await page.keyboard.press('Escape');
 
   await chooseRequestSection(page, 'Body');
@@ -622,5 +622,5 @@ test('line numbers cover the code when a long script is scrolled sideways', asyn
   });
   expect(colors.gutter).toBe(colors.surface);
   expect(colors.gutter).toMatch(/^rgb\(/);
-  await page.screenshot({ path: join(tmpdir(), 'kurlo-script-gutter-scrolled.png'), animations: 'disabled' });
+  await page.screenshot({ path: join(tmpdir(), 'pirlo-script-gutter-scrolled.png'), animations: 'disabled' });
 });

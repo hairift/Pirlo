@@ -9,19 +9,19 @@ import (
 	"time"
 
 	amqp "github.com/rabbitmq/amqp091-go"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
 	amqpBrowseMax = 1000
 	amqpPrefetch  = 100
 	amqpPollEvery = 100 * time.Millisecond
-	amqpConsumer  = "kurlo"
+	amqpConsumer  = "pirlo"
 )
 
 var (
 	errAmqpStopped = errors.New("the broker stopped sending messages; the queue may have been deleted")
-	errAmqpSlow    = errors.New("messages arrived faster than Kurlo could read them; narrow the binding keys or simplify the message script")
+	errAmqpSlow    = errors.New("messages arrived faster than Pirlo could read them; narrow the binding keys or simplify the message script")
 )
 
 type amqpItem = brokerItem[amqpMessage]

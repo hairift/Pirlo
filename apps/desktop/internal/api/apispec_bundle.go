@@ -467,7 +467,7 @@ func (b *apiSpecBundler) external(file, pointer string, siblings []*yaml.Node) (
 	b.depth++
 	defer func() { b.depth-- }()
 	if b.depth > apiSpecMaxRefDepth {
-		return nil, errors.New("the spec nests $ref deeper than Kurlo can follow")
+		return nil, errors.New("the spec nests $ref deeper than Pirlo can follow")
 	}
 	key := file + "#" + pointer
 	if ref, ok := b.hoisted[key]; ok {
@@ -597,7 +597,7 @@ func (b *apiSpecBundler) ref(ref, file string, siblings []*yaml.Node) (*yaml.Nod
 	target, pointer := splitAPISpecRef(ref)
 	lower := strings.ToLower(target)
 	if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") {
-		b.warn("url:"+target, fmt.Sprintf("%s: $ref %s points to a URL; Kurlo keeps it as it is", file, ref))
+		b.warn("url:"+target, fmt.Sprintf("%s: $ref %s points to a URL; Pirlo keeps it as it is", file, ref))
 		return refNode(ref, siblings), nil
 	}
 	if target == "" {

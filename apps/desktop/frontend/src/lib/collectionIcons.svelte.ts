@@ -7,7 +7,7 @@ export type CollectionRef = Pick<Collection, 'id' | 'workspaceId'> & { folderPat
 export type CollectionIconDraft = CollectionRef & { value: CollectionAppearance };
 
 function folderKey(root: string, workspaceId: string) {
-  return 'kurlo.folder-icons.v1.' + JSON.stringify([root, workspaceId]);
+  return 'pirlo.folder-icons.v1.' + JSON.stringify([root, workspaceId]);
 }
 
 export class CollectionIcons {
@@ -25,7 +25,7 @@ export class CollectionIcons {
   });
 
   load(root: string, workspaceId: string) {
-    const key = 'kurlo.collection-icons.v1.' + JSON.stringify([root, workspaceId]);
+    const key = 'pirlo.collection-icons.v1.' + JSON.stringify([root, workspaceId]);
     if (key === this.key) return;
     this.key = key;
     if (this.root !== root) this.pending.clear();

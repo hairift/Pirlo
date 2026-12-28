@@ -20,7 +20,7 @@ The **unmatched** rows are the useful ones. They are the difference between *my 
 }
 ```
 
-The log is kept on Kurlo's side as well as streamed to the panel, so closing and reopening the tab does not lose what arrived while you were elsewhere. A request the client abandoned — it gave up during a reproduced delay — is listed too, with the example that would have answered, rather than vanishing.
+The log is kept on Pirlo's side as well as streamed to the panel, so closing and reopening the tab does not lose what arrived while you were elsewhere. A request the client abandoned — it gave up during a reproduced delay — is listed too, with the example that would have answered, rather than vanishing.
 
 ## Editing an example while the server runs
 

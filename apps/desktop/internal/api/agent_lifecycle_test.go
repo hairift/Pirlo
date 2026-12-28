@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func assertAgentReleased(t *testing.T, app *App) {
@@ -175,16 +175,16 @@ func TestCodexLifecycleWaitExpiryStopCrashAndIdle(t *testing.T) {
 			copyWorkspaceTo(t, agentTestWorkspace(t, "http://127.0.0.1:1"), root)
 			before := readWorkspaceFile(t, root, "workspaces/Demo/environments/Local.yml")
 			capture := filepath.Join(t.TempDir(), "calls.jsonl")
-			t.Setenv("KURLO_CODEX_CAPTURE", capture)
+			t.Setenv("PIRLO_CODEX_CAPTURE", capture)
 			marker := filepath.Join(t.TempDir(), "crash")
 			if scenario == "crash" {
-				t.Setenv("KURLO_CODEX_CRASH_ON_APPROVAL", marker)
+				t.Setenv("PIRLO_CODEX_CRASH_ON_APPROVAL", marker)
 			}
 			if scenario == "expire" {
 				app.agentRuntime().approvalTimeout = 30 * time.Millisecond
 			}
 			if scenario == "idle" {
-				t.Setenv("KURLO_CODEX_HANG", "1")
+				t.Setenv("PIRLO_CODEX_HANG", "1")
 				app.agentRuntime().codexIdleTimeout = 30 * time.Millisecond
 			}
 			if scenario == "wait" {
@@ -270,7 +270,7 @@ func TestCodexLifecycleWaitExpiryStopCrashAndIdle(t *testing.T) {
 
 func TestCodexLifecycleStopsToolLoops(t *testing.T) {
 	app, _ := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_TOOL_LOOP", "1")
+	t.Setenv("PIRLO_CODEX_TOOL_LOOP", "1")
 	root := fileWorkspaceStorePath()
 	copyWorkspaceTo(t, agentTestWorkspace(t, "http://127.0.0.1:1"), root)
 	app.agentEmit = func(name string, payload any) {

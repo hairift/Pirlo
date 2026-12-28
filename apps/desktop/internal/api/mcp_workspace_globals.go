@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type mcpGlobalsEdit struct {
@@ -20,7 +20,7 @@ type mcpGlobalsEdit struct {
 
 func mcpProfileForWorkspace(root string) (map[string]any, error) {
 	if workspaceLockKey(root) != workspaceLockKey(fileWorkspaceStorePath()) {
-		return nil, fmt.Errorf("globals belong to the local Kurlo profile; open this workspace in Kurlo before accessing them")
+		return nil, fmt.Errorf("globals belong to the local Pirlo profile; open this workspace in Pirlo before accessing them")
 	}
 	profile, _, err := loadLocalRequestStore(requestStorePath())
 	return profile, err
@@ -89,7 +89,7 @@ func mcpEditGlobal(st *mcpStore, arguments json.RawMessage) (func() any, error) 
 		}
 	}
 	if index >= 0 && boolValue(edit.rows[index]["secret"]) {
-		return nil, fmt.Errorf("edit secret globals in Kurlo")
+		return nil, fmt.Errorf("edit secret globals in Pirlo")
 	}
 	if args.Delete || args.Name != nil {
 		if index < 0 {

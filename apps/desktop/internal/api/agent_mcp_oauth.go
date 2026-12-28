@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -85,7 +85,7 @@ func agentMcpWellKnown(base *url.URL, name string) []string {
 
 func agentMcpProbeChallenge(ctx context.Context, serverURL string) (string, string) {
 	body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": map[string]any{
-		"protocolVersion": mcpStdioProtocolVersion, "capabilities": map[string]any{}, "clientInfo": map[string]any{"name": "Kurlo agent", "version": appVersion},
+		"protocolVersion": mcpStdioProtocolVersion, "capabilities": map[string]any{}, "clientInfo": map[string]any{"name": "Pirlo agent", "version": appVersion},
 	}})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, serverURL, bytes.NewReader(body))
 	if err != nil {
@@ -188,7 +188,7 @@ func registerAgentMcpClient(ctx context.Context, registerURL, redirect string) (
 		return "", "", errors.New("the authorization server does not register clients itself; enter a client ID for this server")
 	}
 	body, _ := json.Marshal(map[string]any{
-		"client_name":                "Kurlo",
+		"client_name":                "Pirlo",
 		"redirect_uris":              []string{redirect},
 		"grant_types":                []string{"authorization_code", "refresh_token"},
 		"response_types":             []string{"code"},
@@ -202,7 +202,7 @@ func registerAgentMcpClient(ctx context.Context, registerURL, redirect string) (
 	req.Header.Set("Accept", "application/json")
 	resp, err := agentMcpOAuthHTTP.Do(req)
 	if err != nil {
-		return "", "", fmt.Errorf("could not register Kurlo with the authorization server: %v", err)
+		return "", "", fmt.Errorf("could not register Pirlo with the authorization server: %v", err)
 	}
 	defer resp.Body.Close()
 	var out struct {
@@ -217,7 +217,7 @@ func registerAgentMcpClient(ctx context.Context, registerURL, redirect string) (
 		if detail == "" {
 			detail = resp.Status
 		}
-		return "", "", fmt.Errorf("the authorization server refused to register Kurlo: %s", detail)
+		return "", "", fmt.Errorf("the authorization server refused to register Pirlo: %s", detail)
 	}
 	return out.ClientID, out.ClientSecret, nil
 }

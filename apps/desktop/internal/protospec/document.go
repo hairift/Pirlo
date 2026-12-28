@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/bufbuild/protocompile"
-	"github.com/stormhop/kurlo/apps/desktop/internal/kafkaschema"
+	"github.com/hairift/Pirlo/apps/desktop/internal/kafkaschema"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
 )

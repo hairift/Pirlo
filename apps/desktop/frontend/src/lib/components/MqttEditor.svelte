@@ -123,7 +123,7 @@
     <div class="settings-header">
       <div>
         <span class="settings-title">Connection</span>
-        <span class="settings-subtitle">How Kurlo connects to the broker for this request.</span>
+        <span class="settings-subtitle">How Pirlo connects to the broker for this request.</span>
       </div>
     </div>
     <div class="settings-list">
@@ -133,7 +133,7 @@
       <SettingRow title={v5 ? 'Clean start' : 'Clean session'} description="Start without the subscriptions and queued messages of an earlier session with the same client ID.">
         <Switch aria-label="Clean session" bind:checked={vm.mqtt.cleanSession} />
       </SettingRow>
-      <SettingRow title="Keep alive" description="How long the connection may stay silent before the broker drops it. Kurlo pings before it runs out. 0 turns pings off.">
+      <SettingRow title="Keep alive" description="How long the connection may stay silent before the broker drops it. Pirlo pings before it runs out. 0 turns pings off.">
         <span class="setting-inline-number"><input class="field setting-number" type="number" min="0" max="65535" step="5" bind:value={vm.mqtt.keepAliveSec} /><span>s</span></span>
       </SettingRow>
       <SettingRow title="Connection timeout" description="How long to wait for the broker to accept the connection.">

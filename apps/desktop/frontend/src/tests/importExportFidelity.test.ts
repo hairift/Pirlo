@@ -86,7 +86,7 @@ describe('Postman round trip', () => {
     });
   });
 
-  it('reads the token URL Kurlo used to write', () => {
+  it('reads the token URL Pirlo used to write', () => {
     const payload = { info: { name: 'API' }, item: [{ name: 'R', request: { url: 'https://api.example.test', auth: { type: 'oauth2', oauth2: [{ key: 'tokenUrl', value: 'https://id.example.test/token' }] } } }] };
     expect(postmanCollectionBundle(payload, 'c', 'API').requests[0].auth.oauth2TokenURL).toBe('https://id.example.test/token');
   });

@@ -1,9 +1,9 @@
 type ListenerRegistry = Map<string, () => void>;
 
 function registry(): ListenerRegistry {
-  const host = window as Window & { __kurloRuntimeListeners?: ListenerRegistry };
-  host.__kurloRuntimeListeners ??= new Map();
-  return host.__kurloRuntimeListeners;
+  const host = window as Window & { __pirloRuntimeListeners?: ListenerRegistry };
+  host.__pirloRuntimeListeners ??= new Map();
+  return host.__pirloRuntimeListeners;
 }
 
 export function listenRuntime<T>(eventName: string, callback: (payload: T) => void): () => void {

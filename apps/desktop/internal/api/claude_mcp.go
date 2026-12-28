@@ -71,7 +71,7 @@ func claudeMCPAuthorized(r *http.Request, hexToken string) bool {
 
 func writeClaudeMCPConfig(dir, url string) (string, error) {
 	config, err := json.Marshal(map[string]any{"mcpServers": map[string]any{
-		"kurlo": map[string]string{"type": "http", "url": url},
+		"pirlo": map[string]string{"type": "http", "url": url},
 	}})
 	if err != nil {
 		return "", err
@@ -135,7 +135,7 @@ func claudeMCPHandler(bridge *agentToolBridge) http.Handler {
 			}
 			tool, ok := tools[params.Name]
 			if !ok {
-				reply["error"] = map[string]any{"code": -32602, "message": "Unknown Kurlo tool"}
+				reply["error"] = map[string]any{"code": -32602, "message": "Unknown Pirlo tool"}
 				break
 			}
 			select {

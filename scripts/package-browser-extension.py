@@ -19,7 +19,7 @@ def package(browser: str, version: str, out: Path) -> Path:
     manifest_name = "manifest.firefox.json" if browser == "firefox" else "manifest.json"
     manifest = json.loads((SOURCE / manifest_name).read_text())
     manifest["version"] = manifest_version(version)
-    target = out / f"kurlo-cookie-sync-{version.lstrip('v')}-{browser}.zip"
+    target = out / f"pirlo-cookie-sync-{version.lstrip('v')}-{browser}.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
         for name in SHIPPED:
@@ -30,7 +30,7 @@ def package(browser: str, version: str, out: Path) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Package the Kurlo Cookie Sync extension for a release.")
+    parser = argparse.ArgumentParser(description="Package the Pirlo Cookie Sync extension for a release.")
     parser.add_argument("--version", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()

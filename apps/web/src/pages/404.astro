@@ -5,8 +5,8 @@ import Scene from '../components/Scene.astro';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
 
-const title = 'Page not found — Kurlo';
-const description = 'This page does not exist. The Kurlo docs, download and home page are one click away.';
+const title = 'Page not found — Pirlo';
+const description = 'This page does not exist. The Pirlo docs, download and home page are one click away.';
 const places = [
   { label: 'Home', path: '' },
   { label: 'Docs', path: 'docs/' },
@@ -34,13 +34,13 @@ const places = [
           <a class="k-source" href={href('docs/')}>Search the docs</a>
         </div>
       </div>
-      <div class="k-app" data-tabs aria-label="Kurlo showing the missing page answered with 404 Not Found">
-        <div class="k-app-bar"><i></i><i></i><i></i><span>Kurlo</span></div>
+      <div class="k-app" data-tabs aria-label="Pirlo showing the missing page answered with 404 Not Found">
+        <div class="k-app-bar"><i></i><i></i><i></i><span>Pirlo</span></div>
         <div class="k-app-body">
           <div class="k-app-main">
             <div class="k-app-url">
               <span class="k-method m-get">GET</span>
-              <span class="k-url">https://kurlo.dev<span data-path>/this-page</span></span>
+              <span class="k-url">https://github.com/hairift/Pirlo<span data-path>/this-page</span></span>
               <span class="k-send" aria-hidden="true"><span>Send</span></span>
             </div>
             <div class="k-app-res">

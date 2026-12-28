@@ -20,9 +20,9 @@ import { applyPathParams, pathParamsFromUrl } from './pathParams';
 import { additionalQueryRows, appendQueryString, matchQueryRows, parseQuery, splitUrl, urlWithParams } from './queryParams';
 import type { PostmanDiagnostics } from './postmanDiagnostics';
 
-const KURLO_EXTENSION_KEY = 'x-kurlo';
-const KURLO_REQUEST_TYPES = new Set<RequestType>(['http', 'graphql', 'ws', 'socketio', 'grpc', 'mcp', 'kafka', 'mqtt', 'nats', 'amqp']);
-const KURLO_REQUEST_TABS = new Set<RequestTab>(['docs', 'params', 'query', 'auth', 'headers', 'metadata', 'body', 'schema', 'service', 'events', 'scripts', 'settings']);
+const PIRLO_EXTENSION_KEY = 'x-pirlo';
+const PIRLO_REQUEST_TYPES = new Set<RequestType>(['http', 'graphql', 'ws', 'socketio', 'grpc', 'mcp', 'kafka', 'mqtt', 'nats', 'amqp']);
+const PIRLO_REQUEST_TABS = new Set<RequestTab>(['docs', 'params', 'query', 'auth', 'headers', 'metadata', 'body', 'schema', 'service', 'events', 'scripts', 'settings']);
 
 function postmanDescription(value: unknown) {
   if (typeof value === 'string') return value;
@@ -108,31 +108,31 @@ export function postmanScriptsFromEvents(...sources: unknown[]): PostmanScripts 
   return result;
 }
 
-function kurloExtensionFromPostman(item: Record<string, unknown>, req: Record<string, unknown>): Record<string, unknown> {
-  const fromItem = item[KURLO_EXTENSION_KEY] ?? item.kurlo;
-  const fromRequest = req[KURLO_EXTENSION_KEY] ?? req.kurlo;
+function pirloExtensionFromPostman(item: Record<string, unknown>, req: Record<string, unknown>): Record<string, unknown> {
+  const fromItem = item[PIRLO_EXTENSION_KEY] ?? item.pirlo;
+  const fromRequest = req[PIRLO_EXTENSION_KEY] ?? req.pirlo;
   return isRecord(fromItem) ? fromItem : isRecord(fromRequest) ? fromRequest : {};
 }
 
-function kurloRequestType(value: unknown): RequestType | '' {
+function pirloRequestType(value: unknown): RequestType | '' {
   const type = asText(value).toLowerCase();
-  return KURLO_REQUEST_TYPES.has(type as RequestType) ? type as RequestType : '';
+  return PIRLO_REQUEST_TYPES.has(type as RequestType) ? type as RequestType : '';
 }
 
-function kurloRequestTab(value: unknown): RequestTab | '' {
+function pirloRequestTab(value: unknown): RequestTab | '' {
   const tab = asText(value).toLowerCase();
-  return KURLO_REQUEST_TABS.has(tab as RequestTab) ? tab as RequestTab : '';
+  return PIRLO_REQUEST_TABS.has(tab as RequestTab) ? tab as RequestTab : '';
 }
 
-function kurloSettings(value: unknown): Partial<RequestSettings> {
+function pirloSettings(value: unknown): Partial<RequestSettings> {
   return isRecord(value) ? value as Partial<RequestSettings> : {};
 }
 
-function kurloRows(value: unknown): KVRow[] {
+function pirloRows(value: unknown): KVRow[] {
   return postmanKvRows(value);
 }
 
-function kurloSIOArgs(value: unknown): SIOArg[] {
+function pirloSIOArgs(value: unknown): SIOArg[] {
   return asArray(value).map(item => {
     if (!isRecord(item)) return null;
     return {
@@ -274,7 +274,7 @@ function postmanAuthConfig(authValue: unknown, inheritedAuth?: unknown): SavedRe
   return config;
 }
 
-function postmanUrlToKurlo(urlValue: unknown) {
+function postmanUrlToPirlo(urlValue: unknown) {
   if (typeof urlValue === 'string') {
     const params = queryParamsFromUrl(urlValue);
     return { url: urlWithParams(urlValue, params), params, pathParams: [] as KVRow[] };
@@ -338,7 +338,7 @@ function postmanGraphQLVariables(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
-function postmanBodyToKurlo(bodyValue: unknown) {
+function postmanBodyToPirlo(bodyValue: unknown) {
   const result = { bodyType: 'none' as BodyType, rawBodyType: 'json' as RawBodyType, bodyContent: '', bodyFilePath: '', bodyFileName: '', formRows: [] as KVRow[] };
   if (!isRecord(bodyValue)) return result;
   const mode = asText(bodyValue.mode).toLowerCase();
@@ -393,8 +393,8 @@ function postmanExamplesFromItem(item: Record<string, unknown>, requestId: strin
     .map((entry, index) => {
       if (!isRecord(entry)) return null;
       const original = isRecord(entry.originalRequest) ? entry.originalRequest : {};
-      const originalUrl = postmanUrlToKurlo(original.url);
-      const originalBody = postmanBodyToKurlo(original.body);
+      const originalUrl = postmanUrlToPirlo(original.url);
+      const originalBody = postmanBodyToPirlo(original.body);
       const headers = postmanKvRows(entry.header);
       const code = Number(entry.code) || 0;
       const statusText = asText(entry.status);
@@ -456,74 +456,74 @@ export function postmanRequestsFromItems(
       return [];
     }
     const req = isRecord(requestValue) ? requestValue : { url: requestValue };
-    const urlData = postmanUrlToKurlo(req.url);
+    const urlData = postmanUrlToPirlo(req.url);
     if (!urlData.url.trim()) {
       diagnostics?.addSkipped(position, 'Request has no URL', name, path);
       return [];
     }
-    const body = postmanBodyToKurlo(req.body);
+    const body = postmanBodyToPirlo(req.body);
     const socketIO = socketIOImportDetails(postmanRawUrlForDetection(req.url) || urlData.url);
-    const kurlo = kurloExtensionFromPostman(item, req);
-    const requestType = kurloRequestType(kurlo.requestType) || (body.bodyType === 'graphql' ? 'graphql' : socketIO ? 'socketio' : isWebSocketUrl(urlData.url) ? 'ws' : 'http');
+    const pirlo = pirloExtensionFromPostman(item, req);
+    const requestType = pirloRequestType(pirlo.requestType) || (body.bodyType === 'graphql' ? 'graphql' : socketIO ? 'socketio' : isWebSocketUrl(urlData.url) ? 'ws' : 'http');
     const params = requestType === 'socketio' ? filterSocketIOTransportParams(urlData.params) : urlData.params;
-    const sioArgs = requestType === 'socketio' && kurloSIOArgs(kurlo.sioArgs).length
-      ? kurloSIOArgs(kurlo.sioArgs)
+    const sioArgs = requestType === 'socketio' && pirloSIOArgs(pirlo.sioArgs).length
+      ? pirloSIOArgs(pirlo.sioArgs)
       : requestType === 'socketio' && body.bodyContent.trim()
       ? [{ id: newRequestId(), content: body.bodyContent, bodyType: body.rawBodyType, encoding: 'base64' as const }]
       : undefined;
-    const grpcMethod = asText(kurlo.grpcMethod ?? kurlo.fullMethod);
-    const grpcMetadata = kurloRows(kurlo.grpcMetadata ?? kurlo.metadata);
-    const kurloTab = kurloRequestTab(kurlo.requestTab);
-    const assertions = requestTypeSupportsAssertions(requestType) ? normalizeAssertions(kurlo.assertions) : [];
-    const vars = kurloRows(kurlo.vars);
-    const postResponseVars = requestTypeSupportsAssertions(requestType) ? kurloRows(kurlo.postResponseVars) : [];
+    const grpcMethod = asText(pirlo.grpcMethod ?? pirlo.fullMethod);
+    const grpcMetadata = pirloRows(pirlo.grpcMetadata ?? pirlo.metadata);
+    const pirloTab = pirloRequestTab(pirlo.requestTab);
+    const assertions = requestTypeSupportsAssertions(requestType) ? normalizeAssertions(pirlo.assertions) : [];
+    const vars = pirloRows(pirlo.vars);
+    const postResponseVars = requestTypeSupportsAssertions(requestType) ? pirloRows(pirlo.postResponseVars) : [];
     const scripts = withoutGeneratedRequestVars(withoutGeneratedAssertions(mergeScripts(inheritedScripts, postmanScriptsFromEvents(item.event, req.event)), assertions), vars);
     const id = newRequestId();
     const examples = postmanExamplesFromItem(item, id);
-    const url = asText(kurlo.url) || socketIO?.url || urlData.url;
+    const url = asText(pirlo.url) || socketIO?.url || urlData.url;
     const pathParams = requestType === 'http' || requestType === 'graphql' ? pathParamsFromUrl(url, urlData.pathParams) : [];
     const importedRequest: SavedRequest = {
       id, name, filesystemName: filesystemNameFromName(name, id), collectionId, collection: collectionName, folderPath: path,
       requestType,
       method: (requestType === 'graphql' || requestType === 'grpc' ? 'POST' : asText(req.method).toUpperCase() || 'GET') as Method,
       url,
-      requestTab: kurloTab || (requestType === 'grpc' ? 'body' : requestType === 'socketio' ? 'events' : requestType === 'ws' ? 'body' : requestType === 'graphql' ? 'query' : 'params'),
+      requestTab: pirloTab || (requestType === 'grpc' ? 'body' : requestType === 'socketio' ? 'events' : requestType === 'ws' ? 'body' : requestType === 'graphql' ? 'query' : 'params'),
       params, ...(pathParams.length ? { pathParams } : {}), headers: postmanKvRows(req.header),
       ...(vars.length ? { vars } : {}),
       ...(postResponseVars.length ? { postResponseVars } : {}),
       auth: req.auth === undefined && childAuth === undefined ? inheritAuthState() : postmanAuthConfig(req.auth, childAuth),
       bodyType: requestType === 'grpc' && body.bodyType === 'none' ? 'json' : body.bodyType,
       rawBodyType: body.rawBodyType,
-      bodyContent: requestType === 'grpc' ? asText(kurlo.message) || body.bodyContent : body.bodyContent || asText(kurlo.message),
+      bodyContent: requestType === 'grpc' ? asText(pirlo.message) || body.bodyContent : body.bodyContent || asText(pirlo.message),
       bodyFilePath: body.bodyFilePath, bodyFileName: body.bodyFileName, formRows: body.formRows,
       ...(sioArgs ? { sioArgs } : {}),
-      ...(Array.isArray(kurlo.sioEvents) ? { sioEvents: kurloRows(kurlo.sioEvents) } : {}),
-      ...(typeof kurlo.sioAck === 'boolean' ? { sioAck: kurlo.sioAck } : {}),
-      ...(asText(kurlo.sioEventName) ? { sioEventName: asText(kurlo.sioEventName) } : {}),
-      ...(Array.isArray(kurlo.savedMessages) ? { savedMessages: kurlo.savedMessages as SavedRealtimeMessage[] } : {}),
+      ...(Array.isArray(pirlo.sioEvents) ? { sioEvents: pirloRows(pirlo.sioEvents) } : {}),
+      ...(typeof pirlo.sioAck === 'boolean' ? { sioAck: pirlo.sioAck } : {}),
+      ...(asText(pirlo.sioEventName) ? { sioEventName: asText(pirlo.sioEventName) } : {}),
+      ...(Array.isArray(pirlo.savedMessages) ? { savedMessages: pirlo.savedMessages as SavedRealtimeMessage[] } : {}),
       ...(requestType === 'mcp' ? {
-        mcpMethod: asText(kurlo.mcpMethod),
-        mcpName: asText(kurlo.mcpName),
-        mcpArguments: asText(kurlo.mcpArguments),
-        mcpProtocolVersion: asText(kurlo.mcpProtocolVersion),
-        ...(normalizeMcpTransport(kurlo.mcpTransport) === 'stdio' ? {
+        mcpMethod: asText(pirlo.mcpMethod),
+        mcpName: asText(pirlo.mcpName),
+        mcpArguments: asText(pirlo.mcpArguments),
+        mcpProtocolVersion: asText(pirlo.mcpProtocolVersion),
+        ...(normalizeMcpTransport(pirlo.mcpTransport) === 'stdio' ? {
           url: '',
           mcpTransport: 'stdio',
-          mcpCommand: asText(kurlo.mcpCommand),
-          mcpEnv: kurloRows(kurlo.mcpEnv),
+          mcpCommand: asText(pirlo.mcpCommand),
+          mcpEnv: pirloRows(pirlo.mcpEnv),
         } : {}),
       } : {}),
-      ...(requestType === 'kafka' ? { kafka: kafkaConfig(isRecord(kurlo.kafka) ? kurlo.kafka : undefined) } : {}),
-      ...(requestType === 'nats' ? { nats: natsConfig(isRecord(kurlo.nats) ? kurlo.nats : undefined) } : {}),
-      ...(requestType === 'amqp' ? { amqp: amqpConfig(isRecord(kurlo.amqp) ? kurlo.amqp : undefined) } : {}),
-      ...(requestType === 'mqtt' ? { mqtt: mqttConfig(isRecord(kurlo.mqtt) ? kurlo.mqtt : undefined) } : {}),
+      ...(requestType === 'kafka' ? { kafka: kafkaConfig(isRecord(pirlo.kafka) ? pirlo.kafka : undefined) } : {}),
+      ...(requestType === 'nats' ? { nats: natsConfig(isRecord(pirlo.nats) ? pirlo.nats : undefined) } : {}),
+      ...(requestType === 'amqp' ? { amqp: amqpConfig(isRecord(pirlo.amqp) ? pirlo.amqp : undefined) } : {}),
+      ...(requestType === 'mqtt' ? { mqtt: mqttConfig(isRecord(pirlo.mqtt) ? pirlo.mqtt : undefined) } : {}),
       ...(requestType === 'grpc' ? {
         grpcMethod,
         grpcMetadata,
-        grpcUseReflection: typeof kurlo.grpcUseReflection === 'boolean' ? kurlo.grpcUseReflection : undefined,
-        grpcProtoFilePath: asText(kurlo.grpcProtoFilePath),
-        grpcProtoFileName: asText(kurlo.grpcProtoFileName),
-        grpcProtoImportPaths: asArray(kurlo.grpcProtoImportPaths).map(asText).filter(Boolean),
+        grpcUseReflection: typeof pirlo.grpcUseReflection === 'boolean' ? pirlo.grpcUseReflection : undefined,
+        grpcProtoFilePath: asText(pirlo.grpcProtoFilePath),
+        grpcProtoFileName: asText(pirlo.grpcProtoFileName),
+        grpcProtoImportPaths: asArray(pirlo.grpcProtoImportPaths).map(asText).filter(Boolean),
       } : {}),
       preRequestScriptJs: scripts.preRequestScriptJs,
       testScriptJs: scripts.testScriptJs,
@@ -533,7 +533,7 @@ export function postmanRequestsFromItems(
         ...DEFAULT_REQUEST_SETTINGS,
         ...(socketIO?.settings ?? {}),
         ...postmanBehaviorSettings(item.protocolProfileBehavior ?? req.protocolProfileBehavior),
-        ...kurloSettings(kurlo.settings),
+        ...pirloSettings(pirlo.settings),
       },
       ...(examples.length ? { examples } : {}),
     };
@@ -678,7 +678,7 @@ function maskExplicitSecretQuery(url: string, rows: KVRow[], includeSecrets: boo
   return `${head}?${redacted.join('&')}${hash}`;
 }
 
-function postmanUrlFromKurlo(req: SavedRequest, includeSecrets = false) {
+function postmanUrlFromPirlo(req: SavedRequest, includeSecrets = false) {
   const params = secretAdjustedRows(req.params);
   const raw = requestUrlWithParams(req, includeSecrets, params);
   const query = params.filter(r => r.key).map(row => postmanKv(row, includeSecrets));
@@ -700,7 +700,7 @@ function postmanAuthPair(key: string, value: string, type = 'string', includeSec
   return { key, value: safeExportValue(redactionKey, value, includeSecrets), type };
 }
 
-function postmanGrantTypeFromKurlo(grant: OAuth2GrantType | undefined, pkce: boolean): string {
+function postmanGrantTypeFromPirlo(grant: OAuth2GrantType | undefined, pkce: boolean): string {
   switch (grant ?? 'client_credentials') {
     case 'authorization_code': return pkce ? 'authorization_code_with_pkce' : 'authorization_code';
     case 'password': return 'password_credentials';
@@ -709,7 +709,7 @@ function postmanGrantTypeFromKurlo(grant: OAuth2GrantType | undefined, pkce: boo
   }
 }
 
-export function postmanAuthFromKurlo(auth: SavedRequest['auth'], includeSecrets = false) {
+export function postmanAuthFromPirlo(auth: SavedRequest['auth'], includeSecrets = false) {
   if (auth.type === 'bearer') return { type: 'bearer', bearer: [postmanAuthPair('token', auth.bearerToken, 'string', includeSecrets)] };
   if (auth.type === 'basic' || auth.type === 'digest') {
     return { type: auth.type, [auth.type]: [postmanAuthPair('username', auth.basicUser, 'string', includeSecrets), postmanAuthPair('password', auth.basicPass, 'string', includeSecrets)] };
@@ -721,7 +721,7 @@ export function postmanAuthFromKurlo(auth: SavedRequest['auth'], includeSecrets 
   if (auth.type === 'oauth2') {
     const clientAuth = auth.oauth2ClientAuth === 'body' ? 'body' : !auth.oauth2ClientAuth || auth.oauth2ClientAuth === 'basic' ? 'header' : '';
     return { type: 'oauth2', oauth2: [
-      postmanAuthPair('grant_type', postmanGrantTypeFromKurlo(auth.oauth2GrantType, auth.oauth2UsePKCE === true), 'string', true),
+      postmanAuthPair('grant_type', postmanGrantTypeFromPirlo(auth.oauth2GrantType, auth.oauth2UsePKCE === true), 'string', true),
       postmanAuthPair('accessToken', auth.oauth2Token || auth.bearerToken, 'string', includeSecrets),
       postmanAuthPair('refreshToken', auth.oauth2RefreshToken ?? '', 'string', includeSecrets),
       postmanAuthPair('clientId', auth.oauth2ClientID, 'string', includeSecrets),
@@ -772,7 +772,7 @@ export function postmanAuthFromKurlo(auth: SavedRequest['auth'], includeSecrets 
   return undefined;
 }
 
-export function postmanBodyFromKurlo(req: SavedRequest, stripFn: (s: string, t: string) => string, includeSecrets = false) {
+export function postmanBodyFromPirlo(req: SavedRequest, stripFn: (s: string, t: string) => string, includeSecrets = false) {
   if (['json', 'text', 'xml', 'html'].includes(req.bodyType)) {
     const raw = stripFn(req.bodyContent, req.bodyType);
     if (req.bodyType === 'json') {
@@ -822,7 +822,7 @@ export function exportBodyLikeValue(source: string, bodyType: string, stripFn: (
   return safeExportValue('body', stripped, includeSecrets);
 }
 
-function kurloExtensionFromRequest(req: SavedRequest, stripFn: (s: string, t: string) => string, includeSecrets = false) {
+function pirloExtensionFromRequest(req: SavedRequest, stripFn: (s: string, t: string) => string, includeSecrets = false) {
   const requestType = req.requestType ?? 'http';
   const extension: Record<string, unknown> = {
     requestType,
@@ -919,20 +919,20 @@ export function postmanRequestScriptSources(req: SavedRequest, includeSecrets: b
 }
 
 function postmanItemFromRequest(req: SavedRequest, stripFn: (s: string, t: string) => string, includeSecrets = false) {
-  const auth = postmanAuthFromKurlo(req.auth, includeSecrets);
-  const body = postmanBodyFromKurlo(req, stripFn, includeSecrets);
+  const auth = postmanAuthFromPirlo(req.auth, includeSecrets);
+  const body = postmanBodyFromPirlo(req, stripFn, includeSecrets);
   const name = req.name || req.url;
   const scripts = postmanRequestScriptSources(req, includeSecrets);
   const event = postmanEventsFromScripts(scripts.before, scripts.after);
   const response = postmanResponsesFromExamples(req, includeSecrets);
   return {
     name,
-    [KURLO_EXTENSION_KEY]: kurloExtensionFromRequest(req, stripFn, includeSecrets),
+    [PIRLO_EXTENSION_KEY]: pirloExtensionFromRequest(req, stripFn, includeSecrets),
     ...(event ? { event } : {}),
     ...(response ? { response } : {}),
     request: {
       method: req.requestType === 'graphql' || req.bodyType === 'graphql' || req.requestType === 'grpc' ? 'POST' : req.method, header: req.headers.filter(r => r.key).map(row => postmanKv(row, includeSecrets)),
-      url: postmanUrlFromKurlo(req, includeSecrets),
+      url: postmanUrlFromPirlo(req, includeSecrets),
       ...(req.requestNotes ? { description: req.requestNotes } : {}),
       ...(auth ? { auth } : {}),
       ...(body ? { body } : {}),
@@ -983,18 +983,18 @@ export function buildPostmanCollection(
     const folderEvent = postmanEventsFromScripts(folderDefault.preRequestScriptJs, folderDefault.testScriptJs);
     if (folderEvent) folder.event = folderEvent;
     if (folderDefault.auth.type === 'none') folder.auth = { type: 'noauth' };
-    else if (folderDefault.auth.type !== 'inherit') folder.auth = postmanAuthFromKurlo(folderDefault.auth, includeSecrets);
+    else if (folderDefault.auth.type !== 'inherit') folder.auth = postmanAuthFromPirlo(folderDefault.auth, includeSecrets);
   }
   const event = postmanEventsFromScripts(defaults?.preRequestScriptJs ?? '', defaults?.testScriptJs ?? '');
   const auth = defaults && defaults.auth.type !== 'none' && defaults.auth.type !== 'inherit'
-    ? postmanAuthFromKurlo(defaults.auth, includeSecrets)
+    ? postmanAuthFromPirlo(defaults.auth, includeSecrets)
     : undefined;
   const variable = (defaults?.variables ?? [])
     .filter(row => row.key)
     .map(row => ({ ...postmanKv(row, includeSecrets), ...(row.secret ? { type: 'secret' } : {}) }));
   return {
     info: {
-      _postman_id: crypto.randomUUID?.() ?? `kurlo-${Date.now()}`,
+      _postman_id: crypto.randomUUID?.() ?? `pirlo-${Date.now()}`,
       name: collectionName,
       ...(collectionDescription ? { description: collectionDescription } : {}),
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
@@ -1044,6 +1044,6 @@ export function buildPostmanEnvironment(env: Environment, includeSecrets = false
       .map(v => ({ key: v.key, value: v.secretRef || (v.secret && !includeSecrets) ? '' : v.value, enabled: v.enabled, type: v.secret || v.secretRef ? 'secret' : 'default' })),
     _postman_variable_scope: 'environment',
     _postman_exported_at: new Date().toISOString(),
-    _postman_exported_using: 'Kurlo',
+    _postman_exported_using: 'Pirlo',
   };
 }

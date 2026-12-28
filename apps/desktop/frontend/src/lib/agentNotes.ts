@@ -1,4 +1,4 @@
-export const AGENT_NOTES_FILE = 'kurlo-agent.md';
+export const AGENT_NOTES_FILE = 'pirlo-agent.md';
 
 export const AGENT_NOTES_MAX_BYTES = 32 * 1024;
 

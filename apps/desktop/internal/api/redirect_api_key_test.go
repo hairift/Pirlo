@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func credentialsAfterRedirect(t *testing.T, auth model.AuthConfig, crossHost, tlsSource, follow bool) (http.Header, string) {

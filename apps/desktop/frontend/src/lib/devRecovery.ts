@@ -2,7 +2,7 @@ export const DEV_RELOAD_LIMIT = 5;
 export const DEV_RELOAD_WINDOW_MS = 60_000;
 export const DEV_BLANK_GRACE_MS = 1500;
 export const DEV_HMR_ERROR_WINDOW_MS = 5000;
-const STORAGE_KEY = 'kurlo.devRecovery.reloads';
+const STORAGE_KEY = 'pirlo.devRecovery.reloads';
 const POLL_MS = 500;
 
 const UNINITIALIZED = [
@@ -71,11 +71,11 @@ export function installDevRecovery(target: HTMLElement) {
     if (!allowed) {
       gaveUp = true;
       reloading = false;
-      console.warn(`[kurlo dev] ${reason}; auto-reload paused after ${DEV_RELOAD_LIMIT} reloads in a minute. Reload manually once the code settles.`);
+      console.warn(`[pirlo dev] ${reason}; auto-reload paused after ${DEV_RELOAD_LIMIT} reloads in a minute. Reload manually once the code settles.`);
       setTimeout(() => { gaveUp = false; }, DEV_RELOAD_WINDOW_MS);
       return;
     }
-    console.warn(`[kurlo dev] ${reason}; reloading`);
+    console.warn(`[pirlo dev] ${reason}; reloading`);
     window.location.reload();
   };
 

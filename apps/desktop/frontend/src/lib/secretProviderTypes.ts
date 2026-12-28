@@ -105,8 +105,8 @@ export const SECRET_PROVIDER_TYPES: SecretProviderTypeInfo[] = [
   },
   {
     type: 'env', name: 'Environment variables', short: 'Env', monogram: '$',
-    description: 'Reads variables of the Kurlo process. Handy in CI.',
-    pathPlaceholder: 'KURLO_CI_TOKEN', pathHint: 'Variable name.', fieldHint: 'JSON key, if the value is JSON', versionHint: '', idSuggestion: 'env',
+    description: 'Reads variables of the Pirlo process. Handy in CI.',
+    pathPlaceholder: 'PIRLO_CI_TOKEN', pathHint: 'Variable name.', fieldHint: 'JSON key, if the value is JSON', versionHint: '', idSuggestion: 'env',
     sourceHint: 'A variable that holds JSON. Each key becomes a variable.', browse: false,
   },
 ];
@@ -265,7 +265,7 @@ export function secretProviderSummary(provider: SecretProviderView) {
     case 'command':
       return `Runs ${joinCommand(commandList(config.command))}`;
     case 'env':
-      return 'Environment variables of the Kurlo process';
+      return 'Environment variables of the Pirlo process';
     default:
       return provider.type;
   }

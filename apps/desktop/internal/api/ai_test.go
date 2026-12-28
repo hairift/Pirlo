@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type aiEventLog struct {
@@ -571,7 +571,7 @@ func TestAiResponseReachesTheFrontendWithArrays(t *testing.T) {
 func TestAiTestScriptsReadTheNormalizedAnswer(t *testing.T) {
 	t.Parallel()
 	server := newAiTestServer(t, sseScript{events: []string{
-		openAIChunkEvent(`{"model":"gpt-test","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"c1","type":"function","function":{"name":"lookup","arguments":"{\"q\":\"kurlo\"}"}}]},"finish_reason":"tool_calls"}]}`),
+		openAIChunkEvent(`{"model":"gpt-test","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"c1","type":"function","function":{"name":"lookup","arguments":"{\"q\":\"pirlo\"}"}}]},"finish_reason":"tool_calls"}]}`),
 		openAIChunkEvent(`{"choices":[],"usage":{"prompt_tokens":9,"completion_tokens":4}}`),
 	}})
 	req := aiTestRequest(model.AiProviderOpenAI, server.URL)
@@ -579,7 +579,7 @@ func TestAiTestScriptsReadTheNormalizedAnswer(t *testing.T) {
 	req.HTTP.TestScript = `
 const llm = pm.response.llm();
 pm.test("tool", () => pm.expect(llm.toolCalls[0].name).to.equal("lookup"));
-pm.test("input", () => pm.expect(llm.toolCalls[0].input.q).to.equal("kurlo"));
+pm.test("input", () => pm.expect(llm.toolCalls[0].input.q).to.equal("pirlo"));
 pm.test("stop", () => pm.expect(llm.stopReason).to.equal("tool_use"));
 pm.test("usage", () => pm.expect(llm.usage.output).to.equal(4));
 pm.test("model", () => pm.expect(llm.model).to.equal("gpt-test"));

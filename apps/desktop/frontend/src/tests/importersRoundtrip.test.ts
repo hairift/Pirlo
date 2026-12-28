@@ -109,7 +109,7 @@ describe('examples from imports', () => {
     expect((saved[0].originalRequest as Record<string, unknown>).method).toBe('POST');
   });
 
-  it('round-trips a Postman example back into Kurlo', () => {
+  it('round-trips a Postman example back into Pirlo', () => {
     const original = testRequest({
       method: 'POST',
       examples: [{
@@ -396,7 +396,7 @@ describe('request vars import', () => {
     ]);
   });
 
-  it('runs Kurlo request vars in Postman as pm.variables.set lines', () => {
+  it('runs Pirlo request vars in Postman as pm.variables.set lines', () => {
     const collection = buildPostmanCollection('API', '', [testRequest({ vars: [testRow('userId', '42'), { ...testRow('off', '1'), enabled: false }] })], source => source, true) as { item: Array<{ event?: Array<{ listen: string; script: { exec: string[] } }> }> };
     const pre = collection.item[0].event?.find(event => event.listen === 'prerequest');
 

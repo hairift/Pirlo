@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type cookieSyncHarness struct {
@@ -82,7 +82,7 @@ func (h *cookieSyncHarness) post(t *testing.T, path string, payload map[string]a
 		t.Fatalf("build request: %v", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Origin", "chrome-extension://kurlotestextension")
+	req.Header.Set("Origin", "chrome-extension://pirlotestextension")
 	return h.do(t, req)
 }
 
@@ -103,7 +103,7 @@ func (h *cookieSyncHarness) dial(t *testing.T, token string) *websocket.Conn {
 	t.Helper()
 	url := fmt.Sprintf("ws://127.0.0.1:%d/ws?token=%s&browser=Chrome&version=1.4.0", h.port, token)
 	headers := http.Header{}
-	headers.Set("Origin", "chrome-extension://kurlotestextension")
+	headers.Set("Origin", "chrome-extension://pirlotestextension")
 	conn, _, err := websocket.DefaultDialer.Dial(url, headers)
 	if err != nil {
 		t.Fatalf("dial the bridge: %v", err)
@@ -169,7 +169,7 @@ func (h *cookieSyncHarness) jarCookies() []model.Cookie {
 func (h *cookieSyncHarness) connect(t *testing.T) *websocket.Conn {
 	t.Helper()
 	conn := h.dial(t, h.token)
-	if hello := readSyncMessageOfType(t, conn, "hello"); hello["app"] != "kurlo" {
+	if hello := readSyncMessageOfType(t, conn, "hello"); hello["app"] != "pirlo" {
 		t.Fatalf("unexpected greeting: %v", hello)
 	}
 	return conn
@@ -178,8 +178,8 @@ func (h *cookieSyncHarness) connect(t *testing.T) *websocket.Conn {
 func TestCookieSyncDiscoveryAnswersExtensionsOnly(t *testing.T) {
 	harness := startTestCookieSync(t, "example.com")
 
-	status, body := harness.get(t, "/discover", "chrome-extension://kurlotestextension")
-	if status != http.StatusOK || body["app"] != "kurlo" {
+	status, body := harness.get(t, "/discover", "chrome-extension://pirlotestextension")
+	if status != http.StatusOK || body["app"] != "pirlo" {
 		t.Fatalf("an extension should be able to find the bridge, got %d %v", status, body)
 	}
 
@@ -209,14 +209,14 @@ func TestCookieSyncRefusesARebindingHostWithoutOrigin(t *testing.T) {
 			t.Fatalf("build request: %v", err)
 		}
 		req.Host = host
-		req.Header.Set("Origin", "chrome-extension://kurlotestextension")
+		req.Header.Set("Origin", "chrome-extension://pirlotestextension")
 		if status, _ := harness.do(t, req); status != http.StatusOK {
 			t.Fatalf("Host %q should be answered, got %d", host, status)
 		}
 	}
 }
 
-func TestCookieSyncPairingWaitsForApprovalInKurlo(t *testing.T) {
+func TestCookieSyncPairingWaitsForApprovalInPirlo(t *testing.T) {
 	harness := startTestCookieSync(t, "example.com")
 	harness.server.token = ""
 
@@ -232,13 +232,13 @@ func TestCookieSyncPairingWaitsForApprovalInKurlo(t *testing.T) {
 
 	pendingStatus := harness.server.status()
 	if pendingStatus.Pending.ID != requestID || pendingStatus.Pending.Code != code {
-		t.Fatalf("Kurlo should be showing the same request and code, got %+v", pendingStatus.Pending)
+		t.Fatalf("Pirlo should be showing the same request and code, got %+v", pendingStatus.Pending)
 	}
 	if pendingStatus.Pending.Browser != "Chrome" {
 		t.Fatalf("the prompt should name the browser, got %+v", pendingStatus.Pending)
 	}
 
-	_, waiting := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://kurlotestextension")
+	_, waiting := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://pirlotestextension")
 	if waiting["status"] != "pending" {
 		t.Fatalf("the extension should keep waiting until the user acts, got %v", waiting)
 	}
@@ -247,7 +247,7 @@ func TestCookieSyncPairingWaitsForApprovalInKurlo(t *testing.T) {
 	}
 
 	harness.server.approvePairing(requestID)
-	_, approved := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://kurlotestextension")
+	_, approved := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://pirlotestextension")
 	if approved["status"] != "approved" {
 		t.Fatalf("expected approval, got %v", approved)
 	}
@@ -256,7 +256,7 @@ func TestCookieSyncPairingWaitsForApprovalInKurlo(t *testing.T) {
 		t.Fatalf("approval should hand over the token, got %q", token)
 	}
 	if after := harness.server.status(); !after.Paired || after.Pending.ID != "" {
-		t.Fatalf("Kurlo should record the pairing and clear the prompt, got %+v", after)
+		t.Fatalf("Pirlo should record the pairing and clear the prompt, got %+v", after)
 	}
 }
 
@@ -267,7 +267,7 @@ func TestCookieSyncPairingCanBeDeniedAndThenCoolsDown(t *testing.T) {
 	requestID, _ := body["requestId"].(string)
 	harness.server.denyPairing(requestID)
 
-	_, denied := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://kurlotestextension")
+	_, denied := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://pirlotestextension")
 	if denied["status"] != "denied" {
 		t.Fatalf("expected a denial, got %v", denied)
 	}
@@ -293,7 +293,7 @@ func TestCookieSyncPairingNeverHandsOutAWaitingRequestAgain(t *testing.T) {
 	if status != http.StatusConflict || second["requestId"] != nil {
 		t.Fatalf("repeating the extension id must not reveal the waiting request, got %d %v", status, second)
 	}
-	if _, guessed := harness.get(t, "/pair?requestId=pair-1", "chrome-extension://kurlotestextension"); guessed["status"] != "expired" {
+	if _, guessed := harness.get(t, "/pair?requestId=pair-1", "chrome-extension://pirlotestextension"); guessed["status"] != "expired" {
 		t.Fatalf("a guessed request id should read as expired, got %v", guessed)
 	}
 
@@ -308,7 +308,7 @@ func TestCookieSyncSocketRefusesAWrongToken(t *testing.T) {
 
 	url := fmt.Sprintf("ws://127.0.0.1:%d/ws?token=not-the-token", harness.port)
 	headers := http.Header{}
-	headers.Set("Origin", "chrome-extension://kurlotestextension")
+	headers.Set("Origin", "chrome-extension://pirlotestextension")
 	conn, resp, err := websocket.DefaultDialer.Dial(url, headers)
 	if err == nil {
 		_ = conn.Close()
@@ -498,7 +498,7 @@ func TestCookieSyncRevokeDropsTheBrowser(t *testing.T) {
 
 	url := fmt.Sprintf("ws://127.0.0.1:%d/ws?token=%s", harness.port, harness.token)
 	headers := http.Header{}
-	headers.Set("Origin", "chrome-extension://kurlotestextension")
+	headers.Set("Origin", "chrome-extension://pirlotestextension")
 	if stale, _, err := websocket.DefaultDialer.Dial(url, headers); err == nil {
 		_ = stale.Close()
 		t.Fatal("the old token still opens a socket")
@@ -602,7 +602,7 @@ func TestCookieSyncCannotApproveAnExpiredRequest(t *testing.T) {
 	harness.server.mu.Unlock()
 
 	harness.server.approvePairing(requestID)
-	_, answer := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://kurlotestextension")
+	_, answer := harness.get(t, "/pair?requestId="+requestID, "chrome-extension://pirlotestextension")
 	if answer["status"] != "expired" {
 		t.Fatalf("an expired request must not hand over a token, got %v", answer)
 	}

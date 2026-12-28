@@ -16,7 +16,7 @@ import (
 
 func workspaceSchemaPathForTest(t *testing.T) string {
 	t.Helper()
-	path, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "schemas", "kurlo-workspace-yaml-v1.schema.json"))
+	path, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "schemas", "pirlo-workspace-yaml-v1.schema.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,10 +45,10 @@ func compileWorkspaceSchemaForTest(t *testing.T) *jsonschema.Schema {
 	}
 	compiler := jsonschema.NewCompiler()
 	compiler.DefaultDraft(jsonschema.Draft7)
-	if err := compiler.AddResource("kurlo.schema.json", document); err != nil {
+	if err := compiler.AddResource("pirlo.schema.json", document); err != nil {
 		t.Fatal(err)
 	}
-	schema, err := compiler.Compile("kurlo.schema.json")
+	schema, err := compiler.Compile("pirlo.schema.json")
 	if err != nil {
 		t.Fatalf("schema does not compile: %v", err)
 	}
@@ -108,7 +108,7 @@ func TestPassworkWorkspaceSchemaContract(t *testing.T) {
 
 func richWorkspacePayloadForTest(t *testing.T) string {
 	t.Helper()
-	store, err := decodeJSONMap(kurloSaveFlowPayload("https://api.example.test/users", "token-a", []string{"req-main"}, "session"))
+	store, err := decodeJSONMap(pirloSaveFlowPayload("https://api.example.test/users", "token-a", []string{"req-main"}, "session"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,7 +161,7 @@ func richWorkspacePayloadForTest(t *testing.T) string {
 		variant("tools", "mcp", "POST", map[string]any{"url": "https://mcp.example.test", "mcpMethod": "tools/call", "mcpName": "search", "mcpArguments": "{}"}),
 		variant("local-tools", "mcp", "POST", map[string]any{"url": "", "mcpTransport": "stdio", "mcpCommand": "npx -y @modelcontextprotocol/server-everything", "mcpEnv": []any{row(10, "DEBUG", "1")}, "mcpMethod": "tools/list"}),
 	}
-	for _, provider := range []string{"kurlo", "custom-provider"} {
+	for _, provider := range []string{"pirlo", "custom-provider"} {
 		requests = append(requests, variant("ai-"+provider, "ai", "POST", map[string]any{"aiProvider": provider}))
 	}
 	store["requests"] = requests
@@ -188,12 +188,12 @@ func richWorkspacePayloadForTest(t *testing.T) string {
 	return string(payload)
 }
 
-func TestEveryFileKurloWritesMatchesThePublishedSchema(t *testing.T) {
+func TestEveryFilePirloWritesMatchesThePublishedSchema(t *testing.T) {
 	t.Parallel()
 	schema := compileWorkspaceSchemaForTest(t)
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
-	if err := saveKurloStorePayload(filepath.Join(dir, "requests.json"), root, richWorkspacePayloadForTest(t)); err != nil {
+	if err := savePirloStorePayload(filepath.Join(dir, "requests.json"), root, richWorkspacePayloadForTest(t)); err != nil {
 		t.Fatal(err)
 	}
 	checked := map[string]int{}
@@ -367,7 +367,7 @@ func TestStdioMCPRequestSurvivesASaveAndLoad(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, string(payload)); err != nil {
+	if err := savePirloStorePayload(local, root, string(payload)); err != nil {
 		t.Fatal(err)
 	}
 	var file string
@@ -391,7 +391,7 @@ func TestStdioMCPRequestSurvivesASaveAndLoad(t *testing.T) {
 		}
 	}
 
-	loaded, err := loadKurloStorePayload(local, root)
+	loaded, err := loadPirloStorePayload(local, root)
 	if err != nil {
 		t.Fatal(err)
 	}

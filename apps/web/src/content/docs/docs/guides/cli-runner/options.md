@@ -1,15 +1,15 @@
 ---
 title: "Flags and exit codes"
-description: "Every kurlo run flag, how to select collections and folders, and what each exit code means."
+description: "Every pirlo run flag, how to select collections and folders, and what each exit code means."
 ---
 
-Every flag of `kurlo run`, and the exit codes a CI job can act on.
+Every flag of `pirlo run`, and the exit codes a CI job can act on.
 
 ## Selecting what to run
 
 ```bash
-kurlo run . --env CI --collection "Billing"          # one collection, by name
-kurlo run . --env CI --folder "Billing/Refunds"      # a folder subtree
+pirlo run . --env CI --collection "Billing"          # one collection, by name
+pirlo run . --env CI --folder "Billing/Refunds"      # a folder subtree
 ```
 
 ## All flags

@@ -68,7 +68,7 @@ func (c *canvas) scope() {
 func (c *canvas) settings(m model) {
 	text, fieldWidth := "Install location", 417
 	if m.uninstall {
-		text, fieldWidth = "This will remove Kurlo and its shortcuts.", 514
+		text, fieldWidth = "This will remove Pirlo and its shortcuts.", 514
 	}
 	c.label(26, 225, heading, text, c.text)
 	c.box(26, 238, fieldWidth, 36, 8, c.divider)
@@ -132,7 +132,7 @@ func (c *canvas) complete(m model) {
 	c.label(56, 248, regular, c.fit(m.path, 484), c.secondary)
 	what, where := "Shortcut created", "Start menu"
 	if m.uninstall {
-		what, where = "Workspaces and settings kept", "They’ll be available if you reinstall Kurlo."
+		what, where = "Workspaces and settings kept", "They’ll be available if you reinstall Pirlo."
 	} else if m.desktop {
 		what, where = "Shortcuts created", "Start menu and desktop"
 	}

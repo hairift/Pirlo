@@ -45,7 +45,7 @@
     try {
       const result = await gitPullRequestUrl();
       if (result.url) openExternalURL(result.url);
-      else pullRequestError = result.error || 'Kurlo could not build a pull request link.';
+      else pullRequestError = result.error || 'Pirlo could not build a pull request link.';
     } finally {
       pullRequestBusy = false;
     }
@@ -135,7 +135,7 @@
     }
     const connection = connections.find(item => item.id === (agentStore.activeChat?.connectionId || agentStore.connectionId)) ?? aiConnectionsStore.defaultConnection;
     const chosen = (agentStore.activeChat?.id === agentStore.activeChatId ? agentStore.activeChat?.model : '') || agentStore.model || connection?.model;
-    return connection ? `${connection.label} · ${chosen || 'default model'}` : 'Kurlo agent';
+    return connection ? `${connection.label} · ${chosen || 'default model'}` : 'Pirlo agent';
   });
   const environmentColor = $derived(agentStore.selectedEnvironment?.color);
   const collectionLabel = $derived(agentStore.selectedCollection?.label ?? 'Any collection');
@@ -420,7 +420,7 @@
 
   function openConnectionSettings(intent: '' | 'key' | 'local' | AiSignInKind) {
     aiConnectionsStore.intent = intent;
-    aiConnectionsStore.reveal = intent ? 'kurlo' : 'codex';
+    aiConnectionsStore.reveal = intent ? 'pirlo' : 'codex';
     vm.openSettings('ai');
   }
 
@@ -633,7 +633,7 @@
         </button>
         <button class="option-card agent-onboarding-card" type="button" onclick={() => openConnectionSettings('')}>
           <strong>Codex on this computer</strong>
-          <span>Use the Codex CLI with your ChatGPT plan. Kurlo connects it to this workspace.</span>
+          <span>Use the Codex CLI with your ChatGPT plan. Pirlo connects it to this workspace.</span>
         </button>
       </div>
     </div>
@@ -912,7 +912,7 @@
                     {#if templatesOpen}
                       <div class="menu agent-templates-menu" role="menu" tabindex="-1" aria-label="Templates" bind:this={templatesMenu} onkeydown={onTemplatesKeydown}>
                         {#if workspaceTemplates.length}
-                          <div class="menu-section-label agent-template-group" role="presentation">From kurlo-agent.md</div>
+                          <div class="menu-section-label agent-template-group" role="presentation">From pirlo-agent.md</div>
                           {#each workspaceTemplates as template (template.id)}
                             <button class="menu-item agent-template" type="button" role="menuitem" onclick={() => void useTemplate(template)}>
                               <span class="agent-template-title">{template.title}</span>
@@ -928,7 +928,7 @@
                           </button>
                         {/each}
                         <div class="menu-separator" role="separator"></div>
-                        <button class="menu-item" type="button" role="menuitem" onclick={editNotes}><MenuIcon name="rename" />{notesExist ? 'Edit kurlo-agent.md…' : 'Create kurlo-agent.md…'}</button>
+                        <button class="menu-item" type="button" role="menuitem" onclick={editNotes}><MenuIcon name="rename" />{notesExist ? 'Edit pirlo-agent.md…' : 'Create pirlo-agent.md…'}</button>
                       </div>
                     {/if}
                   </div>
@@ -989,7 +989,7 @@
             <div class="agent-kv"><span>Collection</span><span>{agentStore.selectedCollection?.label ?? 'Any'}</span></div>
             <div class="agent-kv"><span>Environment</span><span>{#if environmentColor}<span class="env-color-dot" style:--env-color={environmentColor} aria-hidden="true"></span>{/if}{agentStore.selectedEnvironment?.label ?? 'None'}{#if agentStore.selectedEnvironment?.protected}<svg class="agent-kv-lock" width="0.6875rem" height="0.6875rem" viewBox="0 0 16 16" fill="none" aria-label="Protected" role="img"><rect x="3.5" y="7" width="9" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4"/></svg>{/if}</span></div>
             <div class="agent-kv"><span>Agent</span><span>{headerAgent}</span></div>
-            <div class="agent-kv"><span>Team notes</span><span><button class="btn-link agent-notes-link" type="button" onclick={() => void agentNotesEditor.show()} disabled={workspaceBlocked}>kurlo-agent.md</button></span></div>
+            <div class="agent-kv"><span>Team notes</span><span><button class="btn-link agent-notes-link" type="button" onclick={() => void agentNotesEditor.show()} disabled={workspaceBlocked}>pirlo-agent.md</button></span></div>
             {#if agentStore.driver}<div class="agent-kv"><span>Effort</span><span>{agentEffortLabel(agentStore.effort || selectedCodexDefaultEffort)}</span></div>{/if}
           </Disclosure>
 

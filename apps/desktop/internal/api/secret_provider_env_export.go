@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 

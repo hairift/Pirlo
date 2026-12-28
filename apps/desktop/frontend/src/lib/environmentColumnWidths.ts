@@ -1,7 +1,7 @@
 import { rem } from './uiScale';
 
 const minimum = [104, 78, 120, 104];
-const storageKey = (workspaceId: string) => `kurlo.environmentColumnWidths.v1:${workspaceId}`;
+const storageKey = (workspaceId: string) => `pirlo.environmentColumnWidths.v1:${workspaceId}`;
 
 export function resizeEnvironmentColumns(widths: number[], boundary: number, delta: number) {
   const result = [...widths];

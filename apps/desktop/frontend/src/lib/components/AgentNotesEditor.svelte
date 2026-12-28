@@ -72,7 +72,7 @@
       {#if notes.loading}
         <BirdLoader label={`Loading ${AGENT_NOTES_FILE}`} />
       {:else if notes.tooLarge}
-        <div class="yaml-editor-loading">{AGENT_NOTES_FILE} is over 32 KB, so Kurlo does not edit it here. Shorten it in another editor.</div>
+        <div class="yaml-editor-loading">{AGENT_NOTES_FILE} is over 32 KB, so Pirlo does not edit it here. Shorten it in another editor.</div>
       {:else if notes.preview}
         <div class="agent-notes-preview" aria-label="Preview">
           {#if notes.content.trim()}<Markdown source={notes.content} />{:else}<p class="agent-notes-empty">Nothing to preview yet.</p>{/if}

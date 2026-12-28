@@ -62,7 +62,7 @@ func applyAppIcon(id string, _ bool) string {
 	notifyIconChange.Call(updateItem, pathW, uintptr(unsafe.Pointer(file)), 0)
 	window := appIconWindow()
 	if window == 0 {
-		return "Could not find the Kurlo window."
+		return "Could not find the Pirlo window."
 	}
 	for i, metric := range []uintptr{smCXSmallIcon, smCXIcon} {
 		size, _, _ := iconMetrics.Call(metric)

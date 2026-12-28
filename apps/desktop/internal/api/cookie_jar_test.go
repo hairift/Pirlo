@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func findCookie(cookies []model.Cookie, name string) (model.Cookie, bool) {
@@ -298,7 +298,7 @@ func TestCookieJarNeverSendsAnUnresolvedSecretPlaceholder(t *testing.T) {
 	jar := newCookieJarRegistry().jar("ws")
 	u := mustURL("https://httpbin.org/get")
 	jar.SetCookies(u, []*http.Cookie{
-		{Name: "name", Value: "{{kurloSecret:workspace.ws.cookies.name.2ff83fa72e.value}}", Path: "/"},
+		{Name: "name", Value: "{{pirloSecret:workspace.ws.cookies.name.2ff83fa72e.value}}", Path: "/"},
 		{Name: "theme", Value: "dark", Path: "/"},
 	})
 	got := jar.Cookies(u)

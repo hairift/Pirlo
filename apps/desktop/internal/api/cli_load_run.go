@@ -10,13 +10,13 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/loadtest"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/loadtest"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func runCLILoadTest(ctx context.Context, opts loadCLIOptions, plan loadtest.Plan, export model.K6ExportResult, stdout, stderr io.Writer) int {
 	fail := func(err error) int {
-		fmt.Fprintln(stderr, "kurlo load run:", err)
+		fmt.Fprintln(stderr, "pirlo load run:", err)
 		return 1
 	}
 	if ctx.Err() != nil {
@@ -39,7 +39,7 @@ func runCLILoadTest(ctx context.Context, opts loadCLIOptions, plan loadtest.Plan
 	if ctx.Err() != nil {
 		return 130
 	}
-	dir, err := os.MkdirTemp("", "kurlo-load-cli-*")
+	dir, err := os.MkdirTemp("", "pirlo-load-cli-*")
 	if err != nil {
 		return fail(err)
 	}
@@ -124,7 +124,7 @@ func runCLILoadTest(ctx context.Context, opts loadCLIOptions, plan loadtest.Plan
 	printCLILoadResult(stdout, display)
 	if result.Status == "stopped" {
 		if artifactError != nil {
-			fmt.Fprintln(stderr, "kurlo load run:", artifactError)
+			fmt.Fprintln(stderr, "pirlo load run:", artifactError)
 		}
 		return 130
 	}

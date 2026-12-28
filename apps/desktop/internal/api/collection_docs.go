@@ -18,8 +18,8 @@ import (
 	"strings"
 
 	"github.com/pkg/browser"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/util"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/util"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -29,10 +29,10 @@ import (
 	"golang.org/x/net/http/httpguts"
 )
 
-//go:embed docsassets/kurlo.png
+//go:embed docsassets/pirlo.png
 var docsIcon []byte
 
-//go:embed docsassets/kurlo-mark.png
+//go:embed docsassets/pirlo-mark.png
 var docsMark []byte
 
 //go:embed docsassets/index.html
@@ -194,8 +194,8 @@ func aiReference(req cliSavedRequest) *docsAI {
 		provider = "OpenAI"
 	case "anthropic":
 		provider = "Anthropic"
-	case "kurlo":
-		provider = "Kurlo"
+	case "pirlo":
+		provider = "Pirlo"
 	}
 	ai := &docsAI{Provider: provider, Model: req.AiModel, Prompt: req.AiPrompt, System: req.AiSystem}
 	for _, setting := range []docsProperty{
@@ -555,7 +555,7 @@ func docsSensitive(key string) bool {
 }
 
 func docsMaskedValue(value string) string {
-	if pureVariableReferenceRe.MatchString(value) && !strings.Contains(value, "{{kurloSecret:") {
+	if pureVariableReferenceRe.MatchString(value) && !strings.Contains(value, "{{pirloSecret:") {
 		return value
 	}
 	return "••••"
@@ -906,7 +906,7 @@ func collectDocsVariables(names map[string]bool, values ...string) {
 	for _, text := range values {
 		for _, match := range templatePattern.FindAllStringSubmatch(text, -1) {
 			name := model.TemplateVariableKey(match[1])
-			if name != "" && !strings.HasPrefix(name, "kurloSecret:") {
+			if name != "" && !strings.HasPrefix(name, "pirloSecret:") {
 				names[name] = true
 			}
 		}

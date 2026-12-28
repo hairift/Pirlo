@@ -44,7 +44,7 @@ describe('autosave delay setting', () => {
 
   it('loads an explicit autosave preference', () => {
     vi.stubGlobal('localStorage', memoryStorage());
-    localStorage.setItem('kurlo.autosave.v1', 'true');
+    localStorage.setItem('pirlo.autosave.v1', 'true');
     const host = { autosave: false };
     preferencesFeature.loadAutosaveSettings.call(host as never);
     expect(host.autosave).toBe(true);

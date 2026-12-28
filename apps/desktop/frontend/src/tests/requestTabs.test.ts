@@ -158,7 +158,7 @@ describe('request preview tabs', () => {
       proxyConfig: DEFAULT_PROXY_CONFIG,
     };
     host.setPreviewTabs(true);
-    const backup = dataBackupFeature.kurloBackupPayload.call(host as never, {} as never);
+    const backup = dataBackupFeature.pirloBackupPayload.call(host as never, {} as never);
     expect(backup.preferences.previewTabs).toBe(true);
     host.setPreviewTabs(false);
     dataBackupFeature.applyImportedPreferences.call(host as never, { previewTabs: backup.preferences.previewTabs });

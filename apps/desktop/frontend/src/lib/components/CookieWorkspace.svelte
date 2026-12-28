@@ -35,7 +35,7 @@
   import { cookieView, selectCookieDomain, selectCookieSync, syncCookieViewWorkspace } from '../stores/cookieView.svelte';
 
   const now = useClock();
-  const COOKIE_SYNC_GUIDE_URL = 'https://kurlo.dev/docs/guides/cookies/connect-browser/';
+  const COOKIE_SYNC_GUIDE_URL = 'https://github.com/hairift/Pirlo/tree/main/apps/web/src/content/docs/docs/guides/cookies';
   const COOKIE_ROW_PAGE_SIZE = 50;
   const SAME_SITE_OPTIONS = [
     { value: '', label: 'Not set' },
@@ -403,8 +403,8 @@
         {#if extensionOutdated}
           <section class="cookie-sync-approval cookie-sync-outdated" role="status">
             <div class="cookie-sync-approval-copy">
-              <strong>The extension is older than Kurlo</strong>
-              <span>{sync.browser || 'The browser'} runs extension {sync.extensionVersion}, Kurlo is {appVersion}. Refresh its files, then press Reload on Kurlo Cookie Sync in the browser's extensions page.</span>
+              <strong>The extension is older than Pirlo</strong>
+              <span>{sync.browser || 'The browser'} runs extension {sync.extensionVersion}, Pirlo is {appVersion}. Refresh its files, then press Reload on Pirlo Cookie Sync in the browser's extensions page.</span>
             </div>
             <div class="cookie-sync-approval-actions">
               <button class="btn btn-secondary" type="button" onclick={() => setUpExtension(sync.browser?.toLowerCase().includes('firefox') ? 'firefox' : 'chromium')} disabled={extensionBusy}>Refresh files</button>
@@ -466,7 +466,7 @@
               <div class="settings-row">
                 <div class="settings-row-text">
                   <span class="settings-row-title">Install the extension</span>
-                  <span class="settings-row-desc">Kurlo ships it. Pick a browser and it puts the files in a folder you can load.</span>
+                  <span class="settings-row-desc">Pirlo ships it. Pick a browser and it puts the files in a folder you can load.</span>
                 </div>
                 <div class="settings-row-control">
                   <button class="btn btn-secondary" class:btn-primary={extensionSetup?.browser === 'chromium' && !extensionSetup.error} type="button" onclick={() => setUpExtension('chromium')} disabled={extensionBusy}>Chrome, Edge, Brave</button>
@@ -481,14 +481,14 @@
                       <button class="btn-link cookie-sync-link" type="button" onclick={copyExtensionPage}>{extensionPageCopied ? 'Copied' : 'Copy'}</button>
                     </li>
                     {#if extensionSetup.browser === 'firefox'}
-                      <li>Press <strong>Load Temporary Add-on</strong> and pick <code>manifest.json</code> in the folder Kurlo just opened.</li>
+                      <li>Press <strong>Load Temporary Add-on</strong> and pick <code>manifest.json</code> in the folder Pirlo just opened.</li>
                     {:else}
-                      <li>Turn on <strong>Developer mode</strong>, press <strong>Load unpacked</strong> and pick the folder Kurlo just opened.</li>
+                      <li>Turn on <strong>Developer mode</strong>, press <strong>Load unpacked</strong> and pick the folder Pirlo just opened.</li>
                     {/if}
                     <li>Open the extension and press <strong>Connect</strong>.</li>
                   </ol>
                   <p class="cookie-sync-hint">
-                    Version {extensionSetup.version} in <code class="cookie-sync-path">{extensionSetup.path}</code>. Kurlo keeps this folder in step with the app, so after an update the browser picks up the new version the next time it starts, or when you press Reload.
+                    Version {extensionSetup.version} in <code class="cookie-sync-path">{extensionSetup.path}</code>. Pirlo keeps this folder in step with the app, so after an update the browser picks up the new version the next time it starts, or when you press Reload.
                   </p>
                 </div>
               {/if}
@@ -514,7 +514,7 @@
               <div class="settings-row">
                 <div class="settings-row-text">
                   <span class="settings-row-title">Pair manually</span>
-                  <span class="settings-row-desc">Only needed when the extension cannot find Kurlo by itself — a non-default port, say. The code carries the port and a secret, so treat it like a password.</span>
+                  <span class="settings-row-desc">Only needed when the extension cannot find Pirlo by itself — a non-default port, say. The code carries the port and a secret, so treat it like a password.</span>
                 </div>
                 <div class="settings-row-control">
                   {#if pairingCodeShown}
@@ -573,7 +573,7 @@
     {:else if loading && jarEmpty}
       <BirdLoader label="Loading cookies" />
     {:else if jarEmpty || !currentGroup}
-      <PageHeader title="Cookies" subtitle="Kurlo keeps cookies per workspace and sends them with matching requests." />
+      <PageHeader title="Cookies" subtitle="Pirlo keeps cookies per workspace and sends them with matching requests." />
       <EmptyState icon="bird" title="No cookies yet" text="They appear here after a response sets one. You can also add one by hand or pull them in from your browser." className="cookie-empty-state">
         {#if visibleError}
           <Notice>{visibleError}</Notice>
@@ -679,7 +679,7 @@
           </div>
 
           {#if selectedCookie && cookieValueIsMissingSecret(selectedCookie.value)}
-            <p class="cookie-missing-note" role="status">The value of this cookie is kept on the computer that created it, so Kurlo does not send it from here. Type the value and save to use the cookie on this computer.</p>
+            <p class="cookie-missing-note" role="status">The value of this cookie is kept on the computer that created it, so Pirlo does not send it from here. Type the value and save to use the cookie on this computer.</p>
           {/if}
 
           {#if editorMode === 'raw'}

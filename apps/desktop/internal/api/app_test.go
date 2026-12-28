@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestSendRequestDoesNotAutoSendEmptyRawBody(t *testing.T) {
@@ -106,7 +106,7 @@ func TestSendRequestDoesNotRedactJSONBodySecrets(t *testing.T) {
 	}
 }
 
-func TestSendRequestUsesKurloUserAgentByDefault(t *testing.T) {
+func TestSendRequestUsesPirloUserAgentByDefault(t *testing.T) {
 	var gotUserAgent string
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -130,8 +130,8 @@ func TestSendRequestUsesKurloUserAgentByDefault(t *testing.T) {
 	if resp.Error != "" {
 		t.Fatalf("unexpected response error: %s", resp.Error)
 	}
-	if gotUserAgent != "Kurlo/"+appVersion {
-		t.Fatalf("expected Kurlo user agent, got %q", gotUserAgent)
+	if gotUserAgent != "Pirlo/"+appVersion {
+		t.Fatalf("expected Pirlo user agent, got %q", gotUserAgent)
 	}
 }
 
@@ -239,11 +239,11 @@ func TestSendGraphQLRequestAppliesAuthModes(t *testing.T) {
 		},
 		{
 			name: "basic",
-			auth: model.AuthConfig{Type: "basic", Username: "kurlo", Password: "secret"},
+			auth: model.AuthConfig{Type: "basic", Username: "pirlo", Password: "secret"},
 			check: func(t *testing.T, r *http.Request, _ string) {
 				user, pass, ok := r.BasicAuth()
-				if !ok || user != "kurlo" || pass != "secret" {
-					t.Fatalf("expected basic auth kurlo/secret, got ok=%v user=%q pass=%q", ok, user, pass)
+				if !ok || user != "pirlo" || pass != "secret" {
+					t.Fatalf("expected basic auth pirlo/secret, got ok=%v user=%q pass=%q", ok, user, pass)
 				}
 			},
 		},
@@ -337,12 +337,12 @@ func TestSendGraphQLRequestUsesDigestAuth(t *testing.T) {
 			t.Fatalf("expected replayed GraphQL body %s, got %s", graphqlBody, string(body))
 		}
 		if attempts == 1 {
-			w.Header().Set("WWW-Authenticate", `Digest realm="kurlo", nonce="nonce-1", qop="auth"`)
+			w.Header().Set("WWW-Authenticate", `Digest realm="pirlo", nonce="nonce-1", qop="auth"`)
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 		authHeader := r.Header.Get("Authorization")
-		if !strings.HasPrefix(authHeader, "Digest ") || !strings.Contains(authHeader, `username="kurlo"`) {
+		if !strings.HasPrefix(authHeader, "Digest ") || !strings.Contains(authHeader, `username="pirlo"`) {
 			t.Fatalf("expected digest authorization on retry, got %q", authHeader)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -354,7 +354,7 @@ func TestSendGraphQLRequestUsesDigestAuth(t *testing.T) {
 	resp := NewApp().SendRequest(model.HttpRequest{
 		Method:                http.MethodPost,
 		URL:                   server.URL,
-		Auth:                  model.AuthConfig{Type: "digest", Username: "kurlo", Password: "secret"},
+		Auth:                  model.AuthConfig{Type: "digest", Username: "pirlo", Password: "secret"},
 		BodyType:              "graphql",
 		Body:                  graphqlBody,
 		FollowRedirects:       true,
@@ -1409,11 +1409,11 @@ func TestSaveRequestStoreRecoversUnreadableLocalMetadataForYAMLWorkspace(t *test
 	setTestRequestStoreKey := func(key []byte) { seedRequestStoreTestKey(t, key) }
 
 	setTestRequestStoreKey(oldKey)
-	if err := saveKurloStorePayload(requestStorePath(), defaultFileWorkspaceStorePath(), kurloSaveFlowPayload("/old", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save initial kurlo store: %v", err)
+	if err := savePirloStorePayload(requestStorePath(), defaultFileWorkspaceStorePath(), pirloSaveFlowPayload("/old", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save initial pirlo store: %v", err)
 	}
 	setTestRequestStoreKey(newKey)
-	result := NewApp().SaveRequestStoreWithError(kurloSaveFlowPayload("/new", "token-b", []string{"req-main"}, ""))
+	result := NewApp().SaveRequestStoreWithError(pirloSaveFlowPayload("/new", "token-b", []string{"req-main"}, ""))
 	if !result.Ok {
 		t.Fatalf("expected recovery save to succeed, got %q", result.Error)
 	}
@@ -1424,9 +1424,9 @@ func TestSaveRequestStoreRecoversUnreadableLocalMetadataForYAMLWorkspace(t *test
 	if len(backups) != 1 {
 		t.Fatalf("expected one recovery backup, got %d (%v)", len(backups), backups)
 	}
-	loaded, err := loadKurloStorePayload(requestStorePath(), defaultFileWorkspaceStorePath())
+	loaded, err := loadPirloStorePayload(requestStorePath(), defaultFileWorkspaceStorePath())
 	if err != nil {
-		t.Fatalf("load recovered kurlo store: %v", err)
+		t.Fatalf("load recovered pirlo store: %v", err)
 	}
 	if !strings.Contains(loaded, "/new") {
 		t.Fatalf("recovered store did not contain new payload:\n%s", loaded)
@@ -1470,7 +1470,7 @@ func TestRequestStoreKeychainDisabledEnvValues(t *testing.T) {
 	}
 }
 
-func TestKurloStoreSplitsRequestsIntoWorkspaceYAMLAndLocalEncryptedState(t *testing.T) {
+func TestPirloStoreSplitsRequestsIntoWorkspaceYAMLAndLocalEncryptedState(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -1501,8 +1501,8 @@ func TestKurloStoreSplitsRequestsIntoWorkspaceYAMLAndLocalEncryptedState(t *test
   "workspaceCookies": {"workspace-main":[{"name":"scoped","value":"workspace-cookie-secret","domain":"example.test","path":"/","hostOnly":true,"session":true}]}
 }`
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 
 	workspaceText := readAllText(t, workspaceRoot)
@@ -1514,25 +1514,25 @@ func TestKurloStoreSplitsRequestsIntoWorkspaceYAMLAndLocalEncryptedState(t *test
 			t.Fatalf("workspace YAML leaked secret %q:\n%s", secret, workspaceText)
 		}
 	}
-	if !strings.Contains(workspaceText, "{{kurloSecret:request.req-login-user.auth.bearerToken}}") {
+	if !strings.Contains(workspaceText, "{{pirloSecret:request.req-login-user.auth.bearerToken}}") {
 		t.Fatalf("expected bearer token placeholder in workspace YAML:\n%s", workspaceText)
 	}
-	if !strings.Contains(workspaceText, "{{kurloSecret:environment.environment-local.row.1.value}}") {
+	if !strings.Contains(workspaceText, "{{pirloSecret:environment.environment-local.row.1.value}}") {
 		t.Fatalf("expected environment secret placeholder in workspace YAML:\n%s", workspaceText)
 	}
-	if !strings.Contains(workspaceText, "{{kurloSecret:request.req-login-user.headers.row.11.value}}") {
+	if !strings.Contains(workspaceText, "{{pirloSecret:request.req-login-user.headers.row.11.value}}") {
 		t.Fatalf("expected request row secret placeholder in workspace YAML:\n%s", workspaceText)
 	}
-	if !strings.Contains(workspaceText, "{{kurloSecret:collection.collection-main.auth.apiKeyValue}}") {
+	if !strings.Contains(workspaceText, "{{pirloSecret:collection.collection-main.auth.apiKeyValue}}") {
 		t.Fatalf("expected collection auth secret placeholder in workspace YAML:\n%s", workspaceText)
 	}
-	if !strings.Contains(workspaceText, "{{kurloSecret:collection.collection-main.headers.row.21.value}}") {
+	if !strings.Contains(workspaceText, "{{pirloSecret:collection.collection-main.headers.row.21.value}}") {
 		t.Fatalf("expected collection header secret placeholder in workspace YAML:\n%s", workspaceText)
 	}
-	if !strings.Contains(workspaceText, "{{kurloSecret:collection.collection-main.variables.row.22.value}}") {
+	if !strings.Contains(workspaceText, "{{pirloSecret:collection.collection-main.variables.row.22.value}}") {
 		t.Fatalf("expected collection variable secret placeholder in workspace YAML:\n%s", workspaceText)
 	}
-	if !strings.Contains(workspaceText, "cookies:") || !strings.Contains(workspaceText, "{{kurloSecret:workspace.workspace-main.cookies.scoped.") {
+	if !strings.Contains(workspaceText, "cookies:") || !strings.Contains(workspaceText, "{{pirloSecret:workspace.workspace-main.cookies.scoped.") {
 		t.Fatalf("expected workspace cookie placeholder in workspace YAML:\n%s", workspaceText)
 	}
 
@@ -1564,9 +1564,9 @@ func TestKurloStoreSplitsRequestsIntoWorkspaceYAMLAndLocalEncryptedState(t *test
 		}
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	for _, expected := range []string{"user-token", "admin-password", "header-secret", "env-secret-token", "collection-header-secret", "collection-var-secret", "collection-api-secret", "workspace-cookie-secret"} {
 		if !strings.Contains(loaded, expected) {
@@ -1578,7 +1578,7 @@ func TestKurloStoreSplitsRequestsIntoWorkspaceYAMLAndLocalEncryptedState(t *test
 	}
 }
 
-func TestKurloStorePreservesMissingSecretPlaceholdersAfterCloneLoad(t *testing.T) {
+func TestPirloStorePreservesMissingSecretPlaceholdersAfterCloneLoad(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	sourceLocalPath := filepath.Join(dir, "source-requests.json")
@@ -1594,29 +1594,29 @@ func TestKurloStorePreservesMissingSecretPlaceholdersAfterCloneLoad(t *testing.T
   ],
   "environments": []
 }`
-	if err := saveKurloStorePayload(sourceLocalPath, workspaceRoot, payload); err != nil {
+	if err := savePirloStorePayload(sourceLocalPath, workspaceRoot, payload); err != nil {
 		t.Fatalf("save source workspace: %v", err)
 	}
 
-	loadedWithoutSecrets, err := loadKurloStorePayload(clonedLocalPath, workspaceRoot)
+	loadedWithoutSecrets, err := loadPirloStorePayload(clonedLocalPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load cloned workspace without local secrets: %v", err)
 	}
 	for _, placeholder := range []string{
-		"{{kurloSecret:request.req-main.auth.bearerToken}}",
-		"{{kurloSecret:request.req-main.headers.row.7.value}}",
+		"{{pirloSecret:request.req-main.auth.bearerToken}}",
+		"{{pirloSecret:request.req-main.headers.row.7.value}}",
 	} {
 		if !strings.Contains(loadedWithoutSecrets, placeholder) {
 			t.Fatalf("expected missing secret placeholder %q to remain in loaded payload:\n%s", placeholder, loadedWithoutSecrets)
 		}
 	}
-	if err := saveKurloStorePayload(clonedLocalPath, workspaceRoot, loadedWithoutSecrets); err != nil {
+	if err := savePirloStorePayload(clonedLocalPath, workspaceRoot, loadedWithoutSecrets); err != nil {
 		t.Fatalf("save cloned workspace without local secrets: %v", err)
 	}
 	workspaceText := readAllText(t, workspaceRoot)
 	for _, placeholder := range []string{
-		"{{kurloSecret:request.req-main.auth.bearerToken}}",
-		"{{kurloSecret:request.req-main.headers.row.7.value}}",
+		"{{pirloSecret:request.req-main.auth.bearerToken}}",
+		"{{pirloSecret:request.req-main.headers.row.7.value}}",
 	} {
 		if !strings.Contains(workspaceText, placeholder) {
 			t.Fatalf("workspace YAML lost missing secret placeholder %q:\n%s", placeholder, workspaceText)
@@ -1624,7 +1624,7 @@ func TestKurloStorePreservesMissingSecretPlaceholdersAfterCloneLoad(t *testing.T
 	}
 }
 
-func TestKurloStorePersistsCollectionFolderPathsInWorkspaceYAML(t *testing.T) {
+func TestPirloStorePersistsCollectionFolderPathsInWorkspaceYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -1651,8 +1651,8 @@ func TestKurloStorePersistsCollectionFolderPathsInWorkspaceYAML(t *testing.T) {
   "environments": []
 }`
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 
 	collectionPath := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core", "collection.yml")
@@ -1666,9 +1666,9 @@ func TestKurloStorePersistsCollectionFolderPathsInWorkspaceYAML(t *testing.T) {
 		}
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	for _, expected := range []string{
 		`"folderPaths":`,
@@ -1683,7 +1683,7 @@ func TestKurloStorePersistsCollectionFolderPathsInWorkspaceYAML(t *testing.T) {
 	}
 }
 
-func TestKurloStoreUsesFilesystemNamesForDuplicateRequestNames(t *testing.T) {
+func TestPirloStoreUsesFilesystemNamesForDuplicateRequestNames(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -1698,8 +1698,8 @@ func TestKurloStoreUsesFilesystemNamesForDuplicateRequestNames(t *testing.T) {
   ]
 }`
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 
 	var files []string
@@ -1721,29 +1721,29 @@ func TestKurloStoreUsesFilesystemNamesForDuplicateRequestNames(t *testing.T) {
 		t.Fatalf("expected duplicate request names to produce unique filesystem names %v, got %v", want, files)
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	if strings.Count(loaded, `"name": "Login"`) != 2 {
 		t.Fatalf("expected both duplicate request names after load:\n%s", loaded)
 	}
 }
 
-func TestKurloStorePreservesEmptyFilesystemStoreAsArrays(t *testing.T) {
+func TestPirloStorePreservesEmptyFilesystemStoreAsArrays(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
 	payload := `{"version":2,"workspaces":[],"collections":[],"requests":[],"environments":[]}`
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	for _, field := range []string{"workspaces", "collections", "requests", "environments"} {
 		if !strings.Contains(loaded, `"`+field+`": []`) {
@@ -1752,53 +1752,53 @@ func TestKurloStorePreservesEmptyFilesystemStoreAsArrays(t *testing.T) {
 	}
 }
 
-func TestKurloStoreLocalOnlySaveDoesNotRewriteWorkspaceYAML(t *testing.T) {
+func TestPirloStoreLocalOnlySaveDoesNotRewriteWorkspaceYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save initial kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save initial pirlo store: %v", err)
 	}
 	before := readAllText(t, workspaceRoot)
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main", "req-transient"}, "")); err != nil {
-		t.Fatalf("save local-only kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main", "req-transient"}, "")); err != nil {
+		t.Fatalf("save local-only pirlo store: %v", err)
 	}
 	after := readAllText(t, workspaceRoot)
 	if after != before {
 		t.Fatalf("local-only save rewrote workspace YAML\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	if !strings.Contains(loaded, `"req-transient"`) {
 		t.Fatalf("local-only state was not preserved:\n%s", loaded)
 	}
 }
 
-func TestKurloStoreManualAndAutosaveUpdatesReachWorkspaceYAML(t *testing.T) {
+func TestPirloStoreManualAndAutosaveUpdatesReachWorkspaceYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save initial kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save initial pirlo store: %v", err)
 	}
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/manual-save", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save manual kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/manual-save", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save manual pirlo store: %v", err)
 	}
 	manualText := readAllText(t, workspaceRoot)
 	if !strings.Contains(manualText, "/manual-save") || strings.Contains(manualText, "/saved") {
 		t.Fatalf("manual save did not update workspace YAML:\n%s", manualText)
 	}
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/autosave", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save autosave kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/autosave", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save autosave pirlo store: %v", err)
 	}
 	autosaveText := readAllText(t, workspaceRoot)
 	if !strings.Contains(autosaveText, "/autosave") || strings.Contains(autosaveText, "/manual-save") {
@@ -1806,7 +1806,7 @@ func TestKurloStoreManualAndAutosaveUpdatesReachWorkspaceYAML(t *testing.T) {
 	}
 }
 
-func TestKurloStoreDerivesFilesystemNameFromPathWhenAbsentInBody(t *testing.T) {
+func TestPirloStoreDerivesFilesystemNameFromPathWhenAbsentInBody(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -1817,12 +1817,12 @@ func TestKurloStoreDerivesFilesystemNameFromPathWhenAbsentInBody(t *testing.T) {
 	if err := os.MkdirAll(requestsDir, 0755); err != nil {
 		t.Fatalf("create workspace layout: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(workspaceRoot, "kurlo.yml"), []byte(`version: 1
-format: kurlo.workspace.yaml.v1
+	if err := os.WriteFile(filepath.Join(workspaceRoot, "pirlo.yml"), []byte(`version: 1
+format: pirlo.workspace.yaml.v1
 workspaceOrder:
   - workspace-main
 `), 0644); err != nil {
-		t.Fatalf("write kurlo index: %v", err)
+		t.Fatalf("write pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(workspaceDir, "workspace.yml"), []byte(`version: 1
 workspace:
@@ -1855,7 +1855,7 @@ request:
 		t.Fatalf("write request: %v", err)
 	}
 
-	payload, err := loadKurloStorePayload(localPath, workspaceRoot)
+	payload, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load store: %v", err)
 	}
@@ -1870,20 +1870,20 @@ request:
 	}
 }
 
-func TestKurloStoreLoadsValidDataWithDiagnosticsForInvalidRequestYAML(t *testing.T) {
+func TestPirloStoreLoadsValidDataWithDiagnosticsForInvalidRequestYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 	brokenPath := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core", "requests", "Broken.yml")
 	if err := os.WriteFile(brokenPath, []byte("version: 1\nrequest:\n  id: req-broken\n  name: \"Broken\n"), 0644); err != nil {
 		t.Fatalf("write broken request: %v", err)
 	}
 
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load with diagnostics: %v", err)
 	}
@@ -1900,25 +1900,25 @@ func TestKurloStoreLoadsValidDataWithDiagnosticsForInvalidRequestYAML(t *testing
 	if !strings.Contains(got.Path, "Broken.yml") || got.Line == 0 || !strings.Contains(got.Message, "unclosed quote") {
 		t.Fatalf("diagnostic did not point at broken YAML: %#v", got)
 	}
-	if _, err := loadKurloStorePayload(localPath, workspaceRoot); err == nil {
+	if _, err := loadPirloStorePayload(localPath, workspaceRoot); err == nil {
 		t.Fatalf("strict load should fail while diagnostics are present")
 	}
 }
 
-func TestKurloStoreKeepsDiagnosticsWhenWorkspaceYAMLIsInvalid(t *testing.T) {
+func TestPirloStoreKeepsDiagnosticsWhenWorkspaceYAMLIsInvalid(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 	workspacePath := filepath.Join(workspaceRoot, "workspaces", "Main", "workspace.yml")
 	if err := os.WriteFile(workspacePath, []byte("version: 1\nworkspace:\n  id: workspace-main\n  name: \"Main\n"), 0644); err != nil {
 		t.Fatalf("write broken workspace: %v", err)
 	}
 
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load with diagnostics: %v", err)
 	}
@@ -1932,25 +1932,25 @@ func TestKurloStoreKeepsDiagnosticsWhenWorkspaceYAMLIsInvalid(t *testing.T) {
 	if got.Scope != "workspace" || !got.Blocking || got.WorkspaceID == "" || !strings.Contains(got.Path, "workspace.yml") {
 		t.Fatalf("unexpected workspace diagnostic: %#v", got)
 	}
-	if _, err := loadKurloStorePayload(localPath, workspaceRoot); err == nil {
+	if _, err := loadPirloStorePayload(localPath, workspaceRoot); err == nil {
 		t.Fatalf("strict load should fail while blocking diagnostics are present")
 	}
 }
 
-func TestKurloStoreSavePreservesInvalidWorkspaceDirectory(t *testing.T) {
+func TestPirloStoreSavePreservesInvalidWorkspaceDirectory(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 	workspacePath := filepath.Join(workspaceRoot, "workspaces", "Main", "workspace.yml")
 	collectionPath := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core", "collection.yml")
 	if err := os.WriteFile(workspacePath, []byte("version: 1\nworkspace:\n  id: workspace-main\n  name: \"Main\n"), 0644); err != nil {
 		t.Fatalf("write broken workspace: %v", err)
 	}
-	_, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	_, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load with diagnostics: %v", err)
 	}
@@ -1967,7 +1967,7 @@ func TestKurloStoreSavePreservesInvalidWorkspaceDirectory(t *testing.T) {
   "requests": [],
   "history": []
 }`
-	if err := saveKurloStorePayloadPreserving(localPath, workspaceRoot, recoveryPayload, diagnosticPreserveDirs(workspaceRoot, diagnostics)); err != nil {
+	if err := savePirloStorePayloadPreserving(localPath, workspaceRoot, recoveryPayload, diagnosticPreserveDirs(workspaceRoot, diagnostics)); err != nil {
 		t.Fatalf("save recovery workspace: %v", err)
 	}
 	for _, path := range []string{
@@ -1979,7 +1979,7 @@ func TestKurloStoreSavePreservesInvalidWorkspaceDirectory(t *testing.T) {
 			t.Fatalf("expected %s to remain after save: %v", path, err)
 		}
 	}
-	rootIndex, err := os.ReadFile(filepath.Join(workspaceRoot, "kurlo.yml"))
+	rootIndex, err := os.ReadFile(filepath.Join(workspaceRoot, "pirlo.yml"))
 	if err != nil {
 		t.Fatalf("read root index: %v", err)
 	}
@@ -1990,12 +1990,12 @@ func TestKurloStoreSavePreservesInvalidWorkspaceDirectory(t *testing.T) {
 	}
 }
 
-func TestKurloStoreSaveKeepsOnlyTheBrokenFile(t *testing.T) {
+func TestPirloStoreSaveKeepsOnlyTheBrokenFile(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
-	store, err := decodeJSONMap(kurloSaveFlowPayload("/saved", "", []string{"req-main"}, ""))
+	store, err := decodeJSONMap(pirloSaveFlowPayload("/saved", "", []string{"req-main"}, ""))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2007,7 +2007,7 @@ func TestKurloStoreSaveKeepsOnlyTheBrokenFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(localPath, workspaceRoot, string(initial)); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, string(initial)); err != nil {
 		t.Fatal(err)
 	}
 	requestsDir := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core", "requests")
@@ -2015,7 +2015,7 @@ func TestKurloStoreSaveKeepsOnlyTheBrokenFile(t *testing.T) {
 	if err := os.WriteFile(brokenPath, []byte("version: 1\nrequest: [\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil || len(diagnostics) != 1 {
 		t.Fatalf("expected one diagnostic: %v %#v", err, diagnostics)
 	}
@@ -2034,7 +2034,7 @@ func TestKurloStoreSaveKeepsOnlyTheBrokenFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayloadPreserving(localPath, workspaceRoot, string(edited), diagnosticPreserveDirs(workspaceRoot, diagnostics)); err != nil {
+	if err := savePirloStorePayloadPreserving(localPath, workspaceRoot, string(edited), diagnosticPreserveDirs(workspaceRoot, diagnostics)); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(brokenPath); err != nil {
@@ -2049,8 +2049,8 @@ func TestWorkspaceYAMLEditorRepairsBlockingDiagnostic(t *testing.T) {
 	configDir := t.TempDir()
 	useTempConfigDir(t, configDir)
 	workspaceRoot := filepath.Join(t.TempDir(), "workspace")
-	if err := saveKurloStorePayload(requestStorePath(), workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(requestStorePath(), workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 	app := NewApp()
 	if result := app.openWorkspaceRoot(workspaceRoot); !result.Ok {
@@ -2081,13 +2081,13 @@ func TestWorkspaceYAMLEditorRepairsBlockingDiagnostic(t *testing.T) {
 	}
 }
 
-func TestKurloStoreIgnoresDanglingOrderEntries(t *testing.T) {
+func TestPirloStoreIgnoresDanglingOrderEntries(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 	collectionPath := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core", "collection.yml")
 	workspacePath := filepath.Join(workspaceRoot, "workspaces", "Main", "workspace.yml")
@@ -2105,7 +2105,7 @@ func TestKurloStoreIgnoresDanglingOrderEntries(t *testing.T) {
 		}
 	}
 
-	_, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localPath, workspaceRoot)
+	_, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load with diagnostics: %v", err)
 	}
@@ -2114,7 +2114,7 @@ func TestKurloStoreIgnoresDanglingOrderEntries(t *testing.T) {
 	}
 }
 
-func TestKurloStoreRejectsSymlinkedYAMLFiles(t *testing.T) {
+func TestPirloStoreRejectsSymlinkedYAMLFiles(t *testing.T) {
 	t.Parallel()
 	requireSymlinks(t)
 	dir := t.TempDir()
@@ -2126,12 +2126,12 @@ func TestKurloStoreRejectsSymlinkedYAMLFiles(t *testing.T) {
 	if err := os.MkdirAll(requestsDir, 0755); err != nil {
 		t.Fatalf("create workspace layout: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(workspaceRoot, "kurlo.yml"), []byte(`version: 1
-format: kurlo.workspace.yaml.v1
+	if err := os.WriteFile(filepath.Join(workspaceRoot, "pirlo.yml"), []byte(`version: 1
+format: pirlo.workspace.yaml.v1
 workspaceOrder:
   - workspace-main
 `), 0644); err != nil {
-		t.Fatalf("write kurlo index: %v", err)
+		t.Fatalf("write pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(workspaceDir, "workspace.yml"), []byte(`version: 1
 workspace:
@@ -2172,13 +2172,13 @@ request:
 		t.Skipf("symlinks are not available: %v", err)
 	}
 
-	_, err := loadKurloStorePayload(localPath, workspaceRoot)
+	_, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err == nil || !strings.Contains(err.Error(), "refusing to read symlink") {
 		t.Fatalf("expected symlinked YAML file to be rejected, got %v", err)
 	}
 }
 
-func TestKurloStoreRejectsSymlinkedManagedDirectory(t *testing.T) {
+func TestPirloStoreRejectsSymlinkedManagedDirectory(t *testing.T) {
 	t.Parallel()
 	requireSymlinks(t)
 	dir := t.TempDir()
@@ -2195,7 +2195,7 @@ func TestKurloStoreRejectsSymlinkedManagedDirectory(t *testing.T) {
 		t.Skipf("symlinks are not available: %v", err)
 	}
 
-	err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, ""))
+	err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, ""))
 	if err == nil || !strings.Contains(err.Error(), "refusing to use symlink directory") {
 		t.Fatalf("expected symlinked managed directory to be rejected, got %v", err)
 	}
@@ -2252,35 +2252,35 @@ func TestFilesystemSegmentsUseNamesAndDisambiguateDuplicates(t *testing.T) {
 	}
 }
 
-func TestKurloStoreSecretOnlySaveUpdatesEncryptedLocalStateWithoutRewritingWorkspaceYAML(t *testing.T) {
+func TestPirloStoreSecretOnlySaveUpdatesEncryptedLocalStateWithoutRewritingWorkspaceYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspaces")
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save initial kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save initial pirlo store: %v", err)
 	}
 	before := readAllText(t, workspaceRoot)
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload("/saved", "token-b", []string{"req-main"}, "")); err != nil {
-		t.Fatalf("save secret-only kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload("/saved", "token-b", []string{"req-main"}, "")); err != nil {
+		t.Fatalf("save secret-only pirlo store: %v", err)
 	}
 	after := readAllText(t, workspaceRoot)
 	if after != before {
 		t.Fatalf("secret-only save should not rewrite workspace YAML\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	if !strings.Contains(loaded, "token-b") || strings.Contains(loaded, "token-a") {
 		t.Fatalf("secret-only save did not update encrypted local state:\n%s", loaded)
 	}
 }
 
-func TestKurloStoreImportedCollectionWritesAllRequestsToWorkspaceYAML(t *testing.T) {
+func TestPirloStoreImportedCollectionWritesAllRequestsToWorkspaceYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -2300,13 +2300,13 @@ func TestKurloStoreImportedCollectionWritesAllRequestsToWorkspaceYAML(t *testing
   "history": []
 }`
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
 		t.Fatalf("save imported collection payload: %v", err)
 	}
 
 	workspaceText := readAllText(t, workspaceRoot)
 	for _, expected := range []string{
-		"kurlo.workspace.yaml.v1",
+		"pirlo.workspace.yaml.v1",
 		"Postman-Import/collection.yml",
 		"First-request.yml",
 		"Second-request.yml",
@@ -2318,7 +2318,7 @@ func TestKurloStoreImportedCollectionWritesAllRequestsToWorkspaceYAML(t *testing
 		}
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load imported collection payload: %v", err)
 	}
@@ -2327,7 +2327,7 @@ func TestKurloStoreImportedCollectionWritesAllRequestsToWorkspaceYAML(t *testing
 	}
 }
 
-func TestKurloStoreConcurrentSavesUseIsolatedTemporaryDirectories(t *testing.T) {
+func TestPirloStoreConcurrentSavesUseIsolatedTemporaryDirectories(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -2340,7 +2340,7 @@ func TestKurloStoreConcurrentSavesUseIsolatedTemporaryDirectories(t *testing.T) 
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			errs <- saveKurloStorePayload(localPath, workspaceRoot, kurloSaveFlowPayload(fmt.Sprintf("/concurrent-%02d", i), fmt.Sprintf("token-%02d", i), []string{"req-main"}, ""))
+			errs <- savePirloStorePayload(localPath, workspaceRoot, pirloSaveFlowPayload(fmt.Sprintf("/concurrent-%02d", i), fmt.Sprintf("token-%02d", i), []string{"req-main"}, ""))
 		}()
 	}
 	wg.Wait()
@@ -2351,7 +2351,7 @@ func TestKurloStoreConcurrentSavesUseIsolatedTemporaryDirectories(t *testing.T) 
 		}
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
 		t.Fatalf("load after concurrent saves: %v", err)
 	}
@@ -2536,10 +2536,10 @@ func TestRequestBodyBytesUsesGetBodyWithoutConsumingRequestBody(t *testing.T) {
 	}
 }
 
-func TestKurloYAMLFormatPublicContractFiles(t *testing.T) {
+func TestPirloYAMLFormatPublicContractFiles(t *testing.T) {
 	repoRoot := filepath.Clean(filepath.Join("..", "..", "..", ".."))
-	schemaPath := filepath.Join(repoRoot, "schemas", "kurlo-workspace-yaml-v1.schema.json")
-	docPath := filepath.Join(repoRoot, "apps", "web", "src", "content", "docs", "docs", "reference", "kurlo-yaml-format")
+	schemaPath := filepath.Join(repoRoot, "schemas", "pirlo-workspace-yaml-v1.schema.json")
+	docPath := filepath.Join(repoRoot, "apps", "web", "src", "content", "docs", "docs", "reference", "pirlo-yaml-format")
 
 	schemaBytes, err := os.ReadFile(schemaPath)
 	if err != nil {
@@ -2549,14 +2549,14 @@ func TestKurloYAMLFormatPublicContractFiles(t *testing.T) {
 	if err := json.Unmarshal(schemaBytes, &schema); err != nil {
 		t.Fatalf("schema must be valid JSON: %v", err)
 	}
-	if schema["x-kurlo-format"] != workspaceStoreFormat {
-		t.Fatalf("schema format = %q, want %q", schema["x-kurlo-format"], workspaceStoreFormat)
+	if schema["x-pirlo-format"] != workspaceStoreFormat {
+		t.Fatalf("schema format = %q, want %q", schema["x-pirlo-format"], workspaceStoreFormat)
 	}
-	if schema["x-kurlo-path-layout"] != workspacePathLayout {
-		t.Fatalf("schema path layout = %q, want %q", schema["x-kurlo-path-layout"], workspacePathLayout)
+	if schema["x-pirlo-path-layout"] != workspacePathLayout {
+		t.Fatalf("schema path layout = %q, want %q", schema["x-pirlo-path-layout"], workspacePathLayout)
 	}
-	if schema["x-kurlo-storage-kind"] != workspaceStoreKind {
-		t.Fatalf("schema storage kind = %q, want %q", schema["x-kurlo-storage-kind"], workspaceStoreKind)
+	if schema["x-pirlo-storage-kind"] != workspaceStoreKind {
+		t.Fatalf("schema storage kind = %q, want %q", schema["x-pirlo-storage-kind"], workspaceStoreKind)
 	}
 	schemaText := string(schemaBytes)
 	for _, token := range []string{
@@ -2567,7 +2567,7 @@ func TestKurloYAMLFormatPublicContractFiles(t *testing.T) {
 		`"environmentFile"`,
 		`"exampleFile"`,
 		`"filesystemName"`,
-		`"kurlo.workspace.yaml.v1"`,
+		`"pirlo.workspace.yaml.v1"`,
 	} {
 		if !strings.Contains(schemaText, token) {
 			t.Fatalf("schema is missing %s", token)
@@ -2633,7 +2633,7 @@ func readAllText(t *testing.T, root string) string {
 	return builder.String()
 }
 
-func kurloSaveFlowPayload(url string, bearerToken string, openIDs []string, cookieValue string) string {
+func pirloSaveFlowPayload(url string, bearerToken string, openIDs []string, cookieValue string) string {
 	openIDPayload, _ := json.Marshal(openIDs)
 	workspaceCookies := "{}"
 	if cookieValue != "" {

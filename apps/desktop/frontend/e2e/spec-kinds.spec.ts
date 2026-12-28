@@ -1,16 +1,16 @@
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { captureDocsScreenshot } from './support/screenshots';
 import { reviewShot } from './support/reviewShot';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const repo = 'ssh://git@git.kurlo.test/arch/contracts.git';
+const repo = 'ssh://git@git.pirlo.test/arch/contracts.git';
 const fixture = (name: string) => readFileSync(new URL(`../src/tests/fixtures/${name}.json`, import.meta.url), 'utf8');
 
 const events = (protocol: string, title: string) => JSON.stringify({
   asyncapi: '3.0.0',
   info: { title, version: '1.3.0' },
-  servers: { main: { host: 'broker.kurlo.test:9092', protocol } },
+  servers: { main: { host: 'broker.pirlo.test:9092', protocol } },
   channels: { orders: { address: 'orders.placed', title: 'Placed orders', messages: { placed: { name: 'OrderPlaced', headers: { type: 'object', properties: { trace: { type: 'string', description: 'Trace ID' } } }, payload: { $ref: '#/components/schemas/Order' } } } } },
   operations: {
     onPlaced: { action: 'send', channel: { $ref: '#/channels/orders' }, summary: 'Order placed', description: 'Sent when the customer pays.' },
@@ -20,7 +20,7 @@ const events = (protocol: string, title: string) => JSON.stringify({
 });
 
 async function installSpecs(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(({ repo, docs }) => {
     type Call = (...args: unknown[]) => Promise<unknown>;
     const win = window as unknown as { go: { api: { App: Record<string, Call> } }; __specs: { head: string; inspected: unknown[][]; discovered: Array<Record<string, unknown>>; described: unknown[][] } };
@@ -81,7 +81,7 @@ async function addAll(page: Page) {
   await expect(dialog).toBeHidden();
 }
 
-const store = (page: Page) => page.evaluate(() => window.__kurloE2E.store);
+const store = (page: Page) => page.evaluate(() => window.__pirloE2E.store);
 
 test('adds .proto and AsyncAPI specs next to OpenAPI and builds their collections', async ({ page }) => {
   await installSpecs(page);
@@ -132,15 +132,15 @@ test('reads gRPC services and events, and tries a method', async ({ page }) => {
   await reference.getByRole('navigation', { name: 'Operations' }).getByRole('button', { name: /Create/ }).click();
   await expect(reference.getByRole('table', { name: 'Request fields' }).getByText('Account to charge.')).toBeVisible();
   await reviewShot(page, { path: test.info().outputPath('spec-kinds-grpc.png') });
-  if (process.env.KURLO_DOCS_SCREENSHOT_DIR) await expect(page.getByText(/^Added 3 specs/)).toBeHidden();
+  if (process.env.PIRLO_DOCS_SCREENSHOT_DIR) await expect(page.getByText(/^Added 3 specs/)).toBeHidden();
   await captureDocsScreenshot(page, 'specs-reference-grpc');
 
   await tree.getByRole('button', { name: /orders\/asyncapi\.yaml/ }).click();
-  await expect(reference.getByText('The service sends this message. In Kurlo you consume it.')).toBeVisible();
+  await expect(reference.getByText('The service sends this message. In Pirlo you consume it.')).toBeVisible();
   await expect(reference.getByRole('table', { name: 'OrderPlaced fields' }).getByText('Order number')).toBeVisible();
   await reviewShot(page, { path: test.info().outputPath('spec-kinds-events.png') });
   await tree.getByRole('button', { name: /events\/cache\.yaml/ }).click();
-  await expect(reference.getByText('Kurlo has no redis requests, so it is here to read.')).toBeVisible();
+  await expect(reference.getByText('Pirlo has no redis requests, so it is here to read.')).toBeVisible();
   await expect(reference.getByRole('button', { name: 'Try it' })).toHaveCount(0);
 
   await tree.getByRole('button', { name: /payments\.proto/ }).click();
@@ -168,7 +168,7 @@ test('reviews a new version, adds a request for a new method and leaves the othe
   await expect(review.getByRole('region', { name: 'Changed' })).toContainText('Request: amount: string · int64 → common.v1.Money');
   await expect(review.getByRole('region', { name: 'Added' }).getByRole('checkbox', { name: 'Add a request' })).toBeChecked();
   await reviewShot(page, { path: test.info().outputPath('spec-kinds-review.png') });
-  if (process.env.KURLO_DOCS_SCREENSHOT_DIR) await expect(page.getByText(/^Added 3 specs/)).toBeHidden();
+  if (process.env.PIRLO_DOCS_SCREENSHOT_DIR) await expect(page.getByText(/^Added 3 specs/)).toBeHidden();
   await captureDocsScreenshot(page, 'specs-review');
   const before = (await store(page)).requests.filter(request => request.requestType === 'grpc');
   await review.getByRole('button', { name: 'Move to a07e55b' }).click();

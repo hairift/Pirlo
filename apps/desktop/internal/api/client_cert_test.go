@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"software.sslmate.com/src/go-pkcs12"
 )
 
@@ -99,7 +99,7 @@ func TestClientCertificateIsPresentedForMutualTLS(t *testing.T) {
 	httpTransports.closeAll()
 	t.Cleanup(httpTransports.closeAll)
 
-	certPEM, keyPEM, clientCert := issueCert(t, "stormhop")
+	certPEM, keyPEM, clientCert := issueCert(t, "hairift")
 	pool := x509.NewCertPool()
 	pool.AddCert(clientCert.Leaf)
 	server := mTLSServer(t, pool)
@@ -115,7 +115,7 @@ func TestClientCertificateIsPresentedForMutualTLS(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("expected 200, got %d", resp.StatusCode)
 	}
-	if resp.Body != "client=stormhop" {
+	if resp.Body != "client=hairift" {
 		t.Fatalf("server did not see the client cert: %q", resp.Body)
 	}
 }
@@ -156,7 +156,7 @@ func TestReplacedClientCertificateFileIsPickedUpWithoutRestart(t *testing.T) {
 }
 
 func TestMutualTLSServerRejectsRequestWithoutCert(t *testing.T) {
-	_, _, clientCert := issueCert(t, "stormhop")
+	_, _, clientCert := issueCert(t, "hairift")
 	pool := x509.NewCertPool()
 	pool.AddCert(clientCert.Leaf)
 	server := mTLSServer(t, pool)

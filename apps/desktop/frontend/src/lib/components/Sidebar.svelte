@@ -79,7 +79,7 @@
   const ENVIRONMENT_NONE_ROW_HEIGHT = 46;
   const SECTION_HEAD_HEIGHT = 28;
   const COLLECTIONS_HEAD_KEY = 'collections-head';
-  const STARRED_COLLAPSED_KEY = 'kurlo.sidebar.starredCollapsed.v1';
+  const STARRED_COLLAPSED_KEY = 'pirlo.sidebar.starredCollapsed.v1';
   const COLLECTION_CHILD_DEPTH = 0;
   const VIRTUAL_OVERSCAN = 8 * ROW_HEIGHT;
 
@@ -697,7 +697,7 @@
     for (const req of folder.requests) rows.push({ type: 'request', key: `request:${req.id}`, height: REQUEST_ROW_HEIGHT, req, depth: depth + 1, menuKey: `request:${req.id}` });
   }
 
-  const LOAD_TEST_GROUPS_KEY = 'kurlo.sidebar.collapsedLoadTests.v1';
+  const LOAD_TEST_GROUPS_KEY = 'pirlo.sidebar.collapsedLoadTests.v1';
   const collapsedLoadTestGroups = new SvelteSet<string>(readCollapsedLoadTestGroups());
 
   function readCollapsedLoadTestGroups(): string[] {
@@ -959,7 +959,7 @@
     let group = [request];
     if (selectedRequestIds.has(request.id) && selectedRequests.length > 1) group = selectedRequests.filter(movableRequest);
     draggingRequests = group;
-    event.dataTransfer?.setData('application/x-kurlo-request-id', request.id);
+    event.dataTransfer?.setData('application/x-pirlo-request-id', request.id);
     event.dataTransfer?.setData('text/plain', group.map(candidate => candidate.id).join('\n'));
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
@@ -1150,7 +1150,7 @@
     }
     clearRequestDragState();
     draggingCollectionId = collectionId;
-    event.dataTransfer?.setData('application/x-kurlo-collection-id', collectionId);
+    event.dataTransfer?.setData('application/x-pirlo-collection-id', collectionId);
     event.dataTransfer?.setData('text/plain', collectionId);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
   }
@@ -1179,7 +1179,7 @@
     if (draggingRequests.length) { onFolderDrop(collectionId, [], event); return; }
     if (collectionDragDisabled()) return;
     event.preventDefault();
-    const sourceId = event.dataTransfer?.getData('application/x-kurlo-collection-id') || draggingCollectionId;
+    const sourceId = event.dataTransfer?.getData('application/x-pirlo-collection-id') || draggingCollectionId;
     if (sourceId && sourceId !== collectionId) {
       moveCollection(sourceId, collectionId, dragOverPlacement);
     }

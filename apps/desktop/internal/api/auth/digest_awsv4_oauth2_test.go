@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 func TestDigestAnswersAChallengeAmongSeveral(t *testing.T) {

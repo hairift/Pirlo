@@ -332,7 +332,7 @@ describe('OpenAPI sync persistence with manual saving', () => {
       expect(app.requestForEditing(unrelated.id)?.requestNotes).toBe('Keep this unsaved');
       expect(backend.state.savedStores.at(-1)!.requests.find(req => req.id === unrelated.id)?.requestNotes).toBe('');
       if (saveFails) {
-        expect(app.alerts).toContainEqual({ title: 'OpenAPI sync failed', message: 'Kurlo could not save the workspace.' });
+        expect(app.alerts).toContainEqual({ title: 'OpenAPI sync failed', message: 'Pirlo could not save the workspace.' });
         expect(app.isRequestDirty(request.id)).toBe(true);
         expect(app.requestForEditing(request.id)?.params).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'limit', value: '20' })]));
         expect(app.savedRequestSnapshots.get(request.id)?.params).toEqual([]);

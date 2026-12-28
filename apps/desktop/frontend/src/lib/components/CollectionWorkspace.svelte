@@ -727,7 +727,7 @@
                     disabled={workspaceBlocked}
                   ></textarea>
                   {#if markdownTooLongToPreview(description)}
-                    <p class="overview-readme-hint error" role="alert">Documentation is {markdownSizeLabel(description)}. Kurlo saves it, but only previews documentation up to 256 KB.</p>
+                    <p class="overview-readme-hint error" role="alert">Documentation is {markdownSizeLabel(description)}. Pirlo saves it, but only previews documentation up to 256 KB.</p>
                   {:else}
                     <p class="overview-readme-hint">Markdown. Saved with the collection.</p>
                   {/if}
@@ -976,7 +976,7 @@
         {:else if collectionSettingsTab === 'script'}
           <div class="script-section collection-script-section">
             <div class="script-head"><span class="script-hint">JavaScript · {isFolder ? 'runs after the collection and parent folder scripts, before each request’s own pre-request script' : 'runs before each request\'s own pre-request script'}</span><span class="script-head-actions"><BeautifyButton onbeautify={() => settingsScriptEditor?.format()} beautified={scriptFormatFlash.active} /></span></div>
-            <ScriptEditor bind:this={settingsScriptEditor} onformat={scriptFormatFlash.show} bind:value={preRequestScriptJs} {collection} viewStateKey={`settings:${settingsKey(collection)}:script`} ariaLabel="Pre-request script editor" placeholder={'pm.variables.set("traceId", "kurlo-001")'} />
+            <ScriptEditor bind:this={settingsScriptEditor} onformat={scriptFormatFlash.show} bind:value={preRequestScriptJs} {collection} viewStateKey={`settings:${settingsKey(collection)}:script`} ariaLabel="Pre-request script editor" placeholder={'pm.variables.set("traceId", "pirlo-001")'} />
           </div>
         {:else if collectionSettingsTab === 'tests'}
           <div class="script-section collection-script-section">

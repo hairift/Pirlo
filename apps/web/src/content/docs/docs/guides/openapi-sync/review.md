@@ -3,7 +3,7 @@ title: "Review OpenAPI changes"
 description: "Review new, changed and removed operations and choose which changes to apply."
 ---
 
-When the spec changes, Kurlo shows every change grouped by kind, and you choose which ones to apply.
+When the spec changes, Pirlo shows every change grouped by kind, and you choose which ones to apply.
 
 ## Reviewing changes
 
@@ -14,7 +14,7 @@ The review groups the changes:
 | Group | What it means | Ticked by default |
 |-------|---------------|-------------------|
 | **New** | Operations added to the spec. They are added to the folder of their first tag. | Yes |
-| **Changed** | Only the spec changed these fields, so Kurlo takes the spec's version. | Yes |
+| **Changed** | Only the spec changed these fields, so Pirlo takes the spec's version. | Yes |
 | **Conflicts** | You and the spec both changed the same field. **Keep mine** or **Use spec** per endpoint. | Yes, keeping yours |
 | **Removed from the spec** | Requests whose operation is gone. Ticked ones go to **Recently deleted**. | No |
 | **Collection settings** | The `baseUrl` server variable or the collection's auth scheme changed. | Yes |

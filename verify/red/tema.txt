@@ -1,0 +1,25 @@
+# made by 100x verify mutate
+# command: node --experimental-strip-types verify/tema.mjs
+# defect: apps/desktop/frontend/src/lib/pirlo.ts:3 compare: === becomes !==
+# exit: 1
+# digest: cedb97b95d3afea2
+FAIL  tema. a planted defect made the check fail at apps/desktop/frontend/src/lib/pirlo.ts:3: compare: === becomes !== (exit 1)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'light'
+    at file://<project>/verify/tema.mjs:6:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:647:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'light',
+  expected: 'light',
+  operator: 'notStrictEqual'
+}
+
+Node.js v22.18.0

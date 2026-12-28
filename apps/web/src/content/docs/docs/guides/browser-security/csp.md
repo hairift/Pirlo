@@ -5,9 +5,9 @@ description: "Check request targets and redirects against a page's Content-Secur
 
 A page's Content Security Policy can forbid the requests its own code makes. Check a request against the deployed policy before the browser refuses it.
 
-Paste the page's `Content-Security-Policy` value and enable **Enforce CSP connect-src**. Kurlo checks the target before opening the network connection and checks redirect targets as they are followed.
+Paste the page's `Content-Security-Policy` value and enable **Enforce CSP connect-src**. Pirlo checks the target before opening the network connection and checks redirect targets as they are followed.
 
-Kurlo uses `connect-src` when present and otherwise falls back to `default-src`. If neither directive exists, this check does not block the request.
+Pirlo uses `connect-src` when present and otherwise falls back to `default-src`. If neither directive exists, this check does not block the request.
 
 Supported source matching includes:
 

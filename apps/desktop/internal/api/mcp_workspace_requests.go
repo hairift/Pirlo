@@ -49,7 +49,7 @@ func validateMCPWorkspaceInput(value any) error {
 			}
 		}
 	case string:
-		if strings.Contains(value, "{{kurloSecret:") {
+		if strings.Contains(value, "{{pirloSecret:") {
 			return fmt.Errorf("use {{variable}} references instead of internal vault placeholders")
 		}
 	}
@@ -130,7 +130,7 @@ func (st *mcpStore) editRequestDocument(args mcpSaveRequestArgs) (func() any, er
 func (st *mcpStore) patchRequestDocument(request, fields map[string]any) (func() any, error) {
 	for _, key := range []string{"filesystemName", "examples", "isDraft"} {
 		if _, exists := fields[key]; exists {
-			return nil, fmt.Errorf("%s is managed by Kurlo and cannot be edited here", key)
+			return nil, fmt.Errorf("%s is managed by Pirlo and cannot be edited here", key)
 		}
 	}
 	mcpMergePatch(request, fields)
@@ -210,13 +210,13 @@ func maskMCPWorkspaceValue(value any, secrets []string) {
 	case map[string]any:
 		key := strings.ToLower(strings.TrimSpace(stringValue(value, "key")))
 		if boolValue(value["secret"]) || mcpSensitiveHeaders[key] || key == "x-api-key" {
-			if text := stringValue(value, "value"); secretFieldNeedsVault(text) || strings.Contains(text, "{{kurloSecret:") {
+			if text := stringValue(value, "value"); secretFieldNeedsVault(text) || strings.Contains(text, "{{pirloSecret:") {
 				delete(value, "value")
 			}
 		}
 		for key, child := range value {
 			if text, ok := child.(string); ok {
-				if strings.Contains(text, "{{kurloSecret:") || (secretFieldNeedsVault(text) && (slices.Contains(requestAuthSecretFields, key) || slices.Contains(requestSettingSecretFields, key))) {
+				if strings.Contains(text, "{{pirloSecret:") || (secretFieldNeedsVault(text) && (slices.Contains(requestAuthSecretFields, key) || slices.Contains(requestSettingSecretFields, key))) {
 					delete(value, key)
 					continue
 				}
@@ -228,7 +228,7 @@ func maskMCPWorkspaceValue(value any, secrets []string) {
 	case []any:
 		for i, child := range value {
 			if text, ok := child.(string); ok {
-				if strings.Contains(text, "{{kurloSecret:") {
+				if strings.Contains(text, "{{pirloSecret:") {
 					value[i] = "[secret]"
 				} else {
 					value[i] = redactSecrets(text, secrets)

@@ -5,7 +5,7 @@ description: Reproduce browser-like Origin headers, credentials mode, CORS prefl
 
 import DocsTopicIndex from "../../../../components/DocsTopicIndex.astro";
 
-Kurlo normally behaves like an API client, so it is not restricted by browser CORS or CSP rules. Browser security settings let you reproduce the result that frontend code would see without moving the request into a browser.
+Pirlo normally behaves like an API client, so it is not restricted by browser CORS or CSP rules. Browser security settings let you reproduce the result that frontend code would see without moving the request into a browser.
 
 Configure them in a request's **Settings** tab or as [collection defaults](/docs/guides/collection-defaults/).
 
@@ -17,7 +17,7 @@ Configure them in a request's **Settings** tab or as [collection defaults](/docs
 4. To check the deployed page's policy, paste its `Content-Security-Policy` and turn on **Enforce CSP connect-src**.
 5. Turn on **Include browser credentials** only if the frontend sends cookies across origins on purpose.
 
-Keep the settings on the requests your frontend makes: [`kurlo run`](/docs/guides/cli-runner/) then fails in CI when a CORS change would break the page.
+Keep the settings on the requests your frontend makes: [`pirlo run`](/docs/guides/cli-runner/) then fails in CI when a CORS change would break the page.
 
 ![Browser security controls in the request Settings tab](../../../../assets/screenshots/browser-security.png)
 

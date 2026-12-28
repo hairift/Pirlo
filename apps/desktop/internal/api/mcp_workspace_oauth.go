@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func (s *mcpServer) toolAuthorizeOAuth2(ctx context.Context, arguments json.RawMessage) (any, error) {

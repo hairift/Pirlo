@@ -51,7 +51,7 @@ func testControls(t *testing.T, uninstall bool) {
 }
 
 func TestInstallerProgress(t *testing.T) {
-	temp := filepath.Join(t.TempDir(), "Kurlo.exe")
+	temp := filepath.Join(t.TempDir(), "Pirlo.exe")
 	job := job{size: 1000, staging: temp, start: time.Now()}
 	m := model{page: running}
 	for _, step := range []struct {
@@ -99,10 +99,10 @@ func TestAnimation(t *testing.T) {
 
 func TestFolderChoice(t *testing.T) {
 	for in, want := range map[string]string{
-		"C:\\":              "C:\\Kurlo",
-		"D:\\Apps\\Kurlo":   "D:\\Apps\\Kurlo",
-		"D:\\Apps\\KURLO\\": "D:\\Apps\\KURLO",
-		"D:\\Рабочая папка": "D:\\Рабочая папка\\Kurlo",
+		"C:\\":              "C:\\Pirlo",
+		"D:\\Apps\\Pirlo":   "D:\\Apps\\Pirlo",
+		"D:\\Apps\\PIRLO\\": "D:\\Apps\\PIRLO",
+		"D:\\Рабочая папка": "D:\\Рабочая папка\\Pirlo",
 	} {
 		if got := destination(in); got != want {
 			t.Errorf("%q => %q, want %q", in, got, want)
@@ -111,16 +111,16 @@ func TestFolderChoice(t *testing.T) {
 }
 
 func TestPanorama(t *testing.T) {
-	folder := os.Getenv("KURLO_SETUP_SHOTS")
+	folder := os.Getenv("PIRLO_SETUP_SHOTS")
 	scene, err := os.ReadFile("../../../../frontend/src/lib/assets/about-night.webp")
 	if err != nil || !bytes.Equal(scene, asset("night.webp")) {
 		t.Fatal("regenerate setup artwork with node scripts/gen-installer-assets.mjs --panorama", err)
 	}
 	for _, dpi := range []int{96, 120, 144, 192} {
 		c := newCanvas(dpi)
-		path := "C:\\Users\\Александр\\" + strings.Repeat("Long directory\\", 8) + "Kurlo"
+		path := "C:\\Users\\Александр\\" + strings.Repeat("Long directory\\", 8) + "Pirlo"
 		shown := c.fit(path, 368)
-		if !strings.HasSuffix(shown, "Kurlo") || !strings.Contains(shown, "…") || c.measure(regular, shown).Ceil() > c.px(368) {
+		if !strings.HasSuffix(shown, "Pirlo") || !strings.Contains(shown, "…") || c.measure(regular, shown).Ceil() > c.px(368) {
 			t.Fatal(shown)
 		}
 		for _, night := range []bool{false, true} {
@@ -129,7 +129,7 @@ func TestPanorama(t *testing.T) {
 				mode = "dark"
 			}
 			for _, page := range []screen{setup, running, ready, failed} {
-				m := model{page: page, dark: night, desktop: true, version: "3.3.3", arch: "x64", path: "C:\\Users\\Alex\\AppData\\Local\\Programs\\Kurlo", step: copying, percent: 64, issue: failure(11)}
+				m := model{page: page, dark: night, desktop: true, version: "3.3.3", arch: "x64", path: "C:\\Users\\Alex\\AppData\\Local\\Programs\\Pirlo", step: copying, percent: 64, issue: failure(11)}
 				c.paint(m)
 				x, y := c.px(460), c.px(370)
 				if c.RGBAAt(x, y) != ink(c.accent).C && page != running {

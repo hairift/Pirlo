@@ -161,7 +161,7 @@ paths:
 });
 
 describe('buildOpenApiDocument', () => {
-  it('exports Kurlo requests as OpenAPI paths, parameters, JSON bodies, and auth', () => {
+  it('exports Pirlo requests as OpenAPI paths, parameters, JSON bodies, and auth', () => {
     const doc = buildOpenApiDocument('Shop API', 'Generated spec', [
       testRequest({
         id: 'req-users-get',
@@ -369,7 +369,7 @@ describe('buildSwaggerDocument', () => {
     ], strip);
 
     expect(doc.swagger).toBe('2.0');
-    expect(doc['x-kurlo-server']).toBe('{baseUrl}');
+    expect(doc['x-pirlo-server']).toBe('{baseUrl}');
     const login = operation(doc, '/login', 'post');
     expect(login.consumes).toEqual(['application/x-www-form-urlencoded']);
     expect(login.parameters).toEqual(expect.arrayContaining([

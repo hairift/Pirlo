@@ -24,7 +24,7 @@ import { nextRequestAmbiguityMessage, nextRequestCopyPlan, remapCopiedCollection
 import type { TopView } from '../ui';
 
 const FOLDER_MAP_SEPARATOR = '\u001f';
-const REQUEST_SORT_MODE_KEY = 'kurlo.sidebar.requestSortMode.v1';
+const REQUEST_SORT_MODE_KEY = 'pirlo.sidebar.requestSortMode.v1';
 const requestNameCollator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
 export function readRequestSortMode(): RequestSortMode {
@@ -331,7 +331,7 @@ export const collectionFeature = {
     if (!this.guardWorkspaceWritable('Deleting collections')) return;
     const collection = this.collections.find(candidate => candidate.id === collectionId);
     if (!collection) return;
-    const confirmed = await this.openConfirmDialog('Delete collection', `Delete “${collection.name}” and all requests inside it? You can restore it from Recently deleted until you quit Kurlo.`, 'Delete', true);
+    const confirmed = await this.openConfirmDialog('Delete collection', `Delete “${collection.name}” and all requests inside it? You can restore it from Recently deleted until you quit Pirlo.`, 'Delete', true);
     if (!confirmed) return;
     const requestIds = this.requests.filter(request => request.collectionId === collectionId).map(request => request.id);
     if (this.requestFiles && !await this.requestFiles.review(requestIds)) return;

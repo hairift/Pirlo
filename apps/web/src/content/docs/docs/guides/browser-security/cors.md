@@ -3,19 +3,19 @@ title: "Enforce CORS"
 description: "Send preflights and validate CORS responses the way a browser does, before your frontend hits the same error."
 ---
 
-With **Enforce CORS** on, Kurlo checks a cross-origin HTTP request the way a browser would: it sends the preflight when one is needed, checks every redirect, and fails the request when the browser would block it. The response says which rule failed.
+With **Enforce CORS** on, Pirlo checks a cross-origin HTTP request the way a browser would: it sends the preflight when one is needed, checks every redirect, and fails the request when the browser would block it. The response says which rule failed.
 
 ## Common failures
 
 - Missing or duplicate `Access-Control-Allow-Origin`.
-- A different allowed origin than the one configured in Kurlo.
+- A different allowed origin than the one configured in Pirlo.
 - Wildcard origin on a credentialed request.
 - Missing method or header permission in the preflight response.
 - `Authorization` covered only by a wildcard header rule; it must be named explicitly.
 
 ## Preflight requests
 
-For standard HTTP requests, Kurlo sends an `OPTIONS` preflight when the method or request headers are not CORS-safelisted. Safelisting looks at the value as well as the name, as the Fetch standard does:
+For standard HTTP requests, Pirlo sends an `OPTIONS` preflight when the method or request headers are not CORS-safelisted. Safelisting looks at the value as well as the name, as the Fetch standard does:
 
 - `Accept`, `Accept-Language`, `Content-Language`, `Content-Type` and `Range` are the only safelisted names, and each value must be 128 bytes or shorter.
 - No value may contain `"`, `(`, `)`, `:`, `<`, `>`, `?`, `@`, `[`, `\`, `]`, `{`, `}` or a control character.
@@ -37,9 +37,9 @@ The actual response must also pass the origin and credential checks. Same-origin
 
 ## Redirects
 
-Kurlo follows redirects the way a browser does in `cors` mode, checking every hop:
+Pirlo follows redirects the way a browser does in `cors` mode, checking every hop:
 
-- A redirect response from a cross-origin server must pass the same origin and credential checks before Kurlo follows it.
+- A redirect response from a cross-origin server must pass the same origin and credential checks before Pirlo follows it.
 - A request that starts same-origin becomes a CORS request as soon as a redirect leaves the page's origin, and stays one for the rest of the chain.
 - A non-simple request is preflighted again at each new cross-origin target.
 - When the chain moves from one cross origin to another, the `Origin` header becomes `null`, and the target must allow `null` or `*`.
@@ -57,7 +57,7 @@ With **Enforce CORS** on, the response's Headers tab marks every other header *h
 
 ## SameSite cookies
 
-When browser or CORS emulation is active and cookies are eligible (same-origin, or cross-origin with **Include browser credentials**), Kurlo applies schemeful same-site cookie rules to the cookie jar and incoming `Set-Cookie` headers:
+When browser or CORS emulation is active and cookies are eligible (same-origin, or cross-origin with **Include browser credentials**), Pirlo applies schemeful same-site cookie rules to the cookie jar and incoming `Set-Cookie` headers:
 
 - Same-site requires the same scheme (`http`/`ws` or `https`/`wss`) and the same registrable site (eTLD+1, or exact host for `localhost` and IP addresses). Different ports on the same host and scheme stay same-site; `http://localhost` and `http://127.0.0.1` are cross-site.
 - On a cross-site request or redirect chain, cookies with `SameSite=Strict`, `SameSite=Lax`, or no `SameSite` attribute (which browsers default to `Lax`) are withheld from the `Cookie` header and ignored from `Set-Cookie`.
@@ -72,4 +72,4 @@ SSE validates the actual cross-origin response and follows the redirect rules ab
 
 - [Browser origin and credentials](/docs/guides/browser-security/configure/)
 - [Mixed content and local networks](/docs/guides/browser-security/mixed-content/)
-- [Run a collection with kurlo run](/docs/guides/cli-runner/run/)
+- [Run a collection with pirlo run](/docs/guides/cli-runner/run/)

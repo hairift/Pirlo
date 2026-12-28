@@ -71,7 +71,7 @@ export async function setSelectionAsVariable(host: VariableHost, target: TextTar
   const unchanged = existing && sameScope && existing.value === value;
   if (existing && sameScope && !unchanged && !await host.openConfirmDialog('Replace the variable', `{{${name}}} already has another value in ${source.name}. Other requests that use it get the new value too.`, 'Replace')) return false;
   if (!unchanged && !await host.setVariableValue(name, value, source)) {
-    await host.openAlertDialog('Variable not saved', `Kurlo could not save {{${name}}} to ${source.name}. The text was not changed.`);
+    await host.openAlertDialog('Variable not saved', `Pirlo could not save {{${name}}} to ${source.name}. The text was not changed.`);
     return false;
   }
   const replaced = replaceTextRange(target, range, state.selection, variableTemplate(name));

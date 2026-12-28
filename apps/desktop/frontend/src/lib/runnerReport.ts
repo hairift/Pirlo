@@ -112,7 +112,7 @@ export function buildCollectionRunnerReportHtml(input: CollectionRunnerReportInp
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(input.title)} - Kurlo runner report</title>
+  <title>${escapeHtml(input.title)} - Pirlo runner report</title>
   <style>
     :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #202124; background: #f7f8fb; }
     body { margin: 0; padding: 32px; }
@@ -157,7 +157,7 @@ export function buildCollectionRunnerReportHtml(input: CollectionRunnerReportInp
     <header>
       <div>
         <h1>${escapeHtml(input.title)}</h1>
-        <p>Kurlo collection runner report generated ${escapeHtml(formatDate(generatedAt))}</p>
+        <p>Pirlo collection runner report generated ${escapeHtml(formatDate(generatedAt))}</p>
       </div>
       <span class="badge ${input.summary.failed > 0 ? 'failed' : ''}">${escapeHtml(runStatus(input.summary))}</span>
     </header>
@@ -170,7 +170,7 @@ export function buildCollectionRunnerReportHtml(input: CollectionRunnerReportInp
       <div class="card"><small>Duration</small><strong>${escapeHtml(input.summary.duration)} ms</strong></div>
     </section>
     <h2>Run Settings</h2>
-    ${input.settingsKnown === false ? '<p class="muted">This run was saved before Kurlo recorded its settings.</p>' : `<section class="settings">
+    ${input.settingsKnown === false ? '<p class="muted">This run was saved before Pirlo recorded its settings.</p>' : `<section class="settings">
       <div class="setting"><small>Iterations</small><span>${escapeHtml(input.iterations)}</span></div>
       <div class="setting"><small>Mode</small><span>${input.parallel ? `Parallel (max ${escapeHtml(clampConcurrency(input.concurrency))} concurrent)` : 'Sequential'}</span></div>
       <div class="setting"><small>Delay</small><span>${escapeHtml(input.delayMs)} ms</span></div>

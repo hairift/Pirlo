@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate latest.json for the Kurlo auto-updater.
+"""Generate latest.json for the Pirlo auto-updater.
 
 Reads binary artifacts from a release directory, computes SHA256, and writes
 the manifest used by the in-app updater. When minisign signature files
@@ -10,7 +10,7 @@ Usage:
     make-latest-json.py \
         --release-dir release \
         --tag v0.1.5 \
-        --repo stormhop/kurlo \
+        --repo hairift/Pirlo \
         --notes-file release-notes.md \
         [--platforms darwin-universal,darwin-universal-app,windows-amd64,windows-arm64,linux-amd64,linux-amd64-appimage]
 
@@ -27,12 +27,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_ASSETS = {
-    "darwin-universal": "kurlo-darwin-universal",
-    "darwin-universal-app": "kurlo-darwin-universal.app.zip",
-    "windows-amd64": "kurlo-{version}-windows-amd64-portable.exe",
-    "windows-arm64": "kurlo-{version}-windows-arm64-portable.exe",
-    "linux-amd64": "kurlo-linux-amd64",
-    "linux-amd64-appimage": "kurlo-{version}-linux-amd64.AppImage",
+    "darwin-universal": "pirlo-darwin-universal",
+    "darwin-universal-app": "pirlo-darwin-universal.app.zip",
+    "windows-amd64": "pirlo-{version}-windows-amd64-portable.exe",
+    "windows-arm64": "pirlo-{version}-windows-arm64-portable.exe",
+    "linux-amd64": "pirlo-linux-amd64",
+    "linux-amd64-appimage": "pirlo-{version}-linux-amd64.AppImage",
 }
 
 

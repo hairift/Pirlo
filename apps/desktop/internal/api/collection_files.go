@@ -104,7 +104,7 @@ func readCollectionTextFilesForRoot(root string) ([]CollectionTextFile, error) {
 		}
 		name := entry.Name()
 		if entry.IsDir() {
-			if name == ".git" || name == "node_modules" || name == ".kurlo-local" {
+			if name == ".git" || name == "node_modules" || name == ".pirlo-local" {
 				return filepath.SkipDir
 			}
 			return nil

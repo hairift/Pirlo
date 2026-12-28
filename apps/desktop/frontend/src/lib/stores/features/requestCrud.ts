@@ -261,7 +261,7 @@ export const requestCrudFeature = {
     const active = host.activeRequest;
     if (!active || host.requestIsRunning(host.activeRequestId)) return false;
     if (active.isDraft) return true;
-    return !host.url.trim() && !(host.requestType === 'ai' && host.aiProvider === 'kurlo');
+    return !host.url.trim() && !(host.requestType === 'ai' && host.aiProvider === 'pirlo');
   },
 
   get pinnedRequests(): SavedRequest[] {
@@ -726,7 +726,7 @@ export const requestCrudFeature = {
       if (!(await this.persistRequestStore())) {
         const quitAnyway = await this.openConfirmDialog(
           'Quit without saving?',
-          'Kurlo could not save your latest changes. Quit anyway and lose them, or stay and fix the problem first.',
+          'Pirlo could not save your latest changes. Quit anyway and lose them, or stay and fix the problem first.',
           'Quit without saving',
           true,
         );
@@ -1116,7 +1116,7 @@ export const requestCrudFeature = {
     const req = this.requestsById.get(id);
     if (!req) return;
     this.openRequestMenuId = '';
-    const confirmed = await this.openConfirmDialog('Delete request', `Delete “${requestTabLabel(req)}”? You can restore it from Recently deleted until you quit Kurlo.`, 'Delete', true);
+    const confirmed = await this.openConfirmDialog('Delete request', `Delete “${requestTabLabel(req)}”? You can restore it from Recently deleted until you quit Pirlo.`, 'Delete', true);
     if (!confirmed) return;
     await requestCrudFeature.removeRequests.call(this, [req]);
   },
@@ -1129,7 +1129,7 @@ export const requestCrudFeature = {
     }
     if (!this.guardWorkspaceWritable('Deleting requests')) return;
     this.openRequestMenuId = '';
-    const confirmed = await this.openConfirmDialog('Delete requests', `Delete ${reqs.length} requests? You can restore them from Recently deleted until you quit Kurlo.`, `Delete ${reqs.length}`, true);
+    const confirmed = await this.openConfirmDialog('Delete requests', `Delete ${reqs.length} requests? You can restore them from Recently deleted until you quit Pirlo.`, `Delete ${reqs.length}`, true);
     if (!confirmed) return;
     await requestCrudFeature.removeRequests.call(this, reqs);
   },

@@ -15,7 +15,7 @@ Every response the mock serves is a saved [example](/docs/guides/examples/). Get
 - **From a spec.** [Import an OpenAPI spec](/docs/guides/import-export/openapi/): the responses it declares become examples straight away.
 - **From history.** Open a row's **•••** menu in [request history](/docs/guides/history/) and choose **Save as example**. This is the way to keep a response you can no longer reproduce.
 
-Do the same for `GET {{baseUrl}}/orders/8123`. Kurlo saves it with the path template `/orders/:id`, so it answers for any order ID.
+Do the same for `GET {{baseUrl}}/orders/8123`. Pirlo saves it with the path template `/orders/:id`, so it answers for any order ID.
 
 ## 2. Add the cases your UI needs
 
@@ -58,7 +58,7 @@ To try a different response, edit the example's body or status in the request's 
 
 - The mock listens only on `127.0.0.1`, so it is not reachable from other machines.
 - It serves recorded responses as they are: no templating, no HTTPS, no matching on the request body, and no fall-through to the real API.
-- It stops when Kurlo quits.
+- It stops when Pirlo quits.
 
 See [Mock server scope and limits](/docs/guides/mock-server/limits/) for the details.
 

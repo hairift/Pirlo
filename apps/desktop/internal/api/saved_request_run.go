@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
-	"github.com/stormhop/kurlo/apps/desktop/internal/util"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/util"
 )
 
 const maxSavedRequestDepth = 5

@@ -7,7 +7,7 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import KurloBird from './KurloBird.svelte';
+  import PirloBird from './PirloBird.svelte';
   import Keycaps from './Keycaps.svelte';
   import MenuIconGlyph from './MenuIcon.svelte';
   import { editorVm } from '../stores/editorVm';
@@ -48,7 +48,7 @@
 {:else}
   <div class={['empty-state', `empty-state-${size}`, className]} role={role === 'none' ? undefined : role} data-testid={testId}>
     {#if icon === 'bird'}
-      <KurloBird size={birdSize} />
+      <PirloBird size={birdSize} />
     {:else if typeof icon === 'string'}
       <span class="empty-state-icon"><MenuIconGlyph name={icon} /></span>
     {:else if icon}

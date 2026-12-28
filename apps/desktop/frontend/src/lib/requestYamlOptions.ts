@@ -1,4 +1,4 @@
-import schema from '../../../../../schemas/kurlo-workspace-yaml-v1.schema.json';
+import schema from '../../../../../schemas/pirlo-workspace-yaml-v1.schema.json';
 
 export type RequestYamlOption = {
   label: string;

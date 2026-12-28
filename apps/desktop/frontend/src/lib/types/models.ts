@@ -375,7 +375,7 @@ export type SavedRequest = {
   aiThinking?: string;
   aiStream?: boolean;
   aiToolRequestIds?: string[];
-  aiKurloTools?: boolean;
+  aiPirloTools?: boolean;
   aiConnectionId?: string;
   examples?: RequestExample[];
   exampleCount?: number;

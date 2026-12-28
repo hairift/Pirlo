@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/filelock"
+	"github.com/hairift/Pirlo/apps/desktop/internal/filelock"
 )
 
-var ErrUnsupported = errors.New("Kurlo cannot change the system proxy on this system. Copy the PAC URL into your network or browser settings")
+var ErrUnsupported = errors.New("Pirlo cannot change the system proxy on this system. Copy the PAC URL into your network or browser settings")
 
 type Runner func(ctx context.Context, name string, args ...string) (string, error)
 

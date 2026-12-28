@@ -5,9 +5,9 @@ import { defineConfig } from 'vite';
 import { latestReleaseNotes } from './src/lib/whatsNew.ts';
 
 const CHANGELOG_PATH = resolve(import.meta.dirname, '../../../CHANGELOG.md');
-const CHANGELOG_ID = 'virtual:kurlo-changelog';
+const CHANGELOG_ID = 'virtual:pirlo-changelog';
 const CHANGELOG_RESOLVED_ID = '\0' + CHANGELOG_ID;
-const CHANGELOG_META_ID = 'virtual:kurlo-changelog-meta';
+const CHANGELOG_META_ID = 'virtual:pirlo-changelog-meta';
 const CHANGELOG_META_RESOLVED_ID = '\0' + CHANGELOG_META_ID;
 
 function readChangelog(): string {
@@ -22,7 +22,7 @@ export default defineConfig({
   plugins: [
     svelte(),
     {
-      name: 'kurlo-changelog',
+      name: 'pirlo-changelog',
       resolveId(id) {
         if (id === CHANGELOG_ID) return CHANGELOG_RESOLVED_ID;
         if (id === CHANGELOG_META_ID) return CHANGELOG_META_RESOLVED_ID;

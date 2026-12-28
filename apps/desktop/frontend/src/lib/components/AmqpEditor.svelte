@@ -116,7 +116,7 @@
     <div class="settings-header">
       <div>
         <span class="settings-title">Connection</span>
-        <span class="settings-subtitle">How Kurlo connects to RabbitMQ for this request.</span>
+        <span class="settings-subtitle">How Pirlo connects to RabbitMQ for this request.</span>
       </div>
     </div>
     <div class="settings-list">
@@ -130,7 +130,7 @@
         <Switch bind:checked={vm.enableSSLVerification} onchange={() => vm.markRequestSettingOverride('enableSSLVerification')} />
       </SettingRow>
       <ClientCertSetting description="Present a client certificate when the broker requires mutual TLS or signs you in with it." />
-      <SettingRow title="Temporary queue prefix" description="Name prefix of the queue Kurlo creates to watch an exchange, when the account may use only certain names.">
+      <SettingRow title="Temporary queue prefix" description="Name prefix of the queue Pirlo creates to watch an exchange, when the account may use only certain names.">
         <span class="queue-prefix"><VariableInput ariaLabel="Temporary queue prefix" className="field field-md" bind:value={vm.amqp.queuePrefix} suggestions={vm.variableSuggestions} placeholder="Named by the broker" /></span>
       </SettingRow>
     </div>

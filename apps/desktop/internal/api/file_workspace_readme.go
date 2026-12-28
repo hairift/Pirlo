@@ -53,19 +53,19 @@ func workspaceReadmeIssue(path string, data []byte) string {
 	name := filepath.Base(path)
 	info, err := os.Lstat(path)
 	if err != nil {
-		return fmt.Sprintf("Kurlo could not read %s: %v", name, err)
+		return fmt.Sprintf("Pirlo could not read %s: %v", name, err)
 	}
 	if info.Mode()&os.ModeSymlink != 0 {
-		return fmt.Sprintf("%s is a link to another file, so Kurlo shows nothing here and never changes it. Edit it in another editor.", name)
+		return fmt.Sprintf("%s is a link to another file, so Pirlo shows nothing here and never changes it. Edit it in another editor.", name)
 	}
 	if !info.Mode().IsRegular() {
-		return fmt.Sprintf("%s is not a regular file, so Kurlo leaves it alone.", name)
+		return fmt.Sprintf("%s is not a regular file, so Pirlo leaves it alone.", name)
 	}
 	if info.Size() > workspaceReadmeMaxBytes {
-		return fmt.Sprintf("%s is over %d KB, so Kurlo does not show or edit it. Shorten it in another editor.", name, workspaceReadmeMaxBytes>>10)
+		return fmt.Sprintf("%s is over %d KB, so Pirlo does not show or edit it. Shorten it in another editor.", name, workspaceReadmeMaxBytes>>10)
 	}
 	if data != nil && (!utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0) {
-		return fmt.Sprintf("%s is not plain UTF-8 text, so Kurlo does not show or edit it.", name)
+		return fmt.Sprintf("%s is not plain UTF-8 text, so Pirlo does not show or edit it.", name)
 	}
 	return ""
 }
@@ -80,7 +80,7 @@ func readWorkspaceReadme(workspaceDir string) (text string, issue string, exists
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "", fmt.Sprintf("Kurlo could not read %s: %v", filepath.Base(path), err), true
+		return "", fmt.Sprintf("Pirlo could not read %s: %v", filepath.Base(path), err), true
 	}
 	if issue := workspaceReadmeIssue(path, data); issue != "" {
 		return "", issue, true

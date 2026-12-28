@@ -42,7 +42,7 @@ func TestUninstallConfirmation(t *testing.T) {
 }
 
 func TestWorkerCommandLines(t *testing.T) {
-	const dir = "D:\\Тест Kurlo\\Рабочая папка\\Kurlo"
+	const dir = "D:\\Тест Pirlo\\Рабочая папка\\Pirlo"
 	m := model{path: dir, desktop: true}
 	if got := m.workerOptions(false); got != " /S /PANORAMA /D="+dir {
 		t.Fatal(got)
@@ -77,21 +77,21 @@ func TestUninstallProgress(t *testing.T) {
 
 func TestUninstallCompletion(t *testing.T) {
 	m := model{path: t.TempDir()}
-	for _, name := range []string{"Kurlo.exe", "uninstall.exe", "other.txt"} {
+	for _, name := range []string{"Pirlo.exe", "uninstall.exe", "other.txt"} {
 		if err := os.WriteFile(filepath.Join(m.path, name), []byte("test"), 0600); err != nil {
 			t.Fatal(err)
 		}
 	}
 	check := func(want int) {
 		t.Helper()
-		if got := m.verifyFiles("Kurlo.exe", 4); got != want {
+		if got := m.verifyFiles("Pirlo.exe", 4); got != want {
 			t.Fatalf("verification code %d, want %d", got, want)
 		}
 	}
 	check(0)
 	m.uninstall = true
 	check(21)
-	if err := os.Remove(filepath.Join(m.path, "Kurlo.exe")); err != nil {
+	if err := os.Remove(filepath.Join(m.path, "Pirlo.exe")); err != nil {
 		t.Fatal(err)
 	}
 	check(22)

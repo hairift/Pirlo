@@ -1,7 +1,7 @@
 import { chooseRequestSection, clickTabClose, collectionRow, folderRow, openCollectionImport } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 
 import { captureDocsScreenshot } from './support/screenshots';
 
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 test.describe('Import destination and save errors', () => {
-  const specUrl = 'https://spec.kurlo.test/catalogue.json';
+  const specUrl = 'https://spec.pirlo.test/catalogue.json';
   const spec = {
     openapi: '3.0.3',
     info: { title: 'Catalogue import', version: '1' },
@@ -34,7 +34,7 @@ test.describe('Import destination and save errors', () => {
     const prompt = page.getByRole('dialog', { name: 'Import from URL' });
     await prompt.getByRole('textbox').fill(specUrl);
     await prompt.getByRole('button', { name: 'Import', exact: true }).click();
-    await page.waitForFunction(() => window.__kurloE2E.responseGate?.ready);
+    await page.waitForFunction(() => window.__pirloE2E.responseGate?.ready);
   }
 
   async function delaySpec(page: Page) {
@@ -43,14 +43,14 @@ test.describe('Import destination and save errors', () => {
       const send = app.SendRequest;
       app.SendRequest = async (...args) => {
         if (args[0].url !== specUrl) return send(...args);
-        await new Promise<void>(release => { window.__kurloE2E.responseGate = { ready: true, release }; });
+        await new Promise<void>(release => { window.__pirloE2E.responseGate = { ready: true, release }; });
         return { statusCode: 200, status: '200 OK', body: JSON.stringify(spec) };
       };
     }, { specUrl, spec });
   }
 
   test('cancels a delayed OpenAPI import if another workspace is active', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       activeWorkspaceId: 'workspace-a',
       workspaces: [{ id: 'workspace-a', name: 'Workspace A' }, { id: 'workspace-b', name: 'Workspace B' }],
     });
@@ -61,26 +61,26 @@ test.describe('Import destination and save errors', () => {
     await switcher.click();
     await page.getByRole('button', { name: /^Workspace B / }).click();
     await expect(switcher).toContainText('Workspace B');
-    await page.evaluate(() => window.__kurloE2E.responseGate!.release());
+    await page.evaluate(() => window.__pirloE2E.responseGate!.release());
     const error = page.getByRole('dialog', { name: 'Import from URL failed' });
     await expect(error).toContainText('The workspace changed during import.');
     await error.getByRole('button', { name: 'OK' }).click();
     await expect(switcher).toContainText('Workspace B');
     await expect(page.getByRole('button', { name: 'Catalogue import', exact: true })).toHaveCount(0);
-    expect(await page.evaluate(() => window.__kurloE2E.savedStores.flatMap(store => store.collections).filter(collection => collection.name === 'Catalogue import'))).toEqual([]);
+    expect(await page.evaluate(() => window.__pirloE2E.savedStores.flatMap(store => store.collections).filter(collection => collection.name === 'Catalogue import'))).toEqual([]);
     await expect(page.getByText('Imported 1 request', { exact: true })).toHaveCount(0);
   });
 
   for (const source of ['OpenAPI', 'Postman']) {
     test(`reports a save failure instead of success when importing ${source}`, async ({ page }) => {
-      await installKurloBridge(page);
-      await page.addInitScript(() => { window.__kurloE2E.failSaves = true; });
+      await installPirloBridge(page);
+      await page.addInitScript(() => { window.__pirloE2E.failSaves = true; });
       if (source === 'OpenAPI') {
         await delaySpec(page);
         await startOpenApiImport(page);
-        await page.evaluate(() => window.__kurloE2E.responseGate!.release());
+        await page.evaluate(() => window.__pirloE2E.responseGate!.release());
         const error = page.getByRole('dialog', { name: 'Import from URL failed' });
-        await expect(error).toContainText('Kurlo could not save the workspace.');
+        await expect(error).toContainText('Pirlo could not save the workspace.');
         await error.getByRole('button', { name: 'OK' }).click();
       } else {
         await prepareImport(page, 'Postman collection');
@@ -89,46 +89,46 @@ test.describe('Import destination and save errors', () => {
           mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify({
             info: { name: 'Catalogue import', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json' },
-            item: [{ name: 'listItems', request: { method: 'GET', url: 'https://api.kurlo.test/items' } }],
+            item: [{ name: 'listItems', request: { method: 'GET', url: 'https://api.pirlo.test/items' } }],
           })),
         });
         const report = page.getByRole('dialog', { name: 'Postman import report' });
         await expect(report).toContainText('Import interrupted');
-        await expect(report).toContainText('Kurlo could not save the workspace.');
+        await expect(report).toContainText('Pirlo could not save the workspace.');
         await report.getByRole('button', { name: 'Done' }).click();
       }
       await expect(page.getByText('Imported 1 request', { exact: true })).toHaveCount(0);
-      expect(await page.evaluate(() => window.__kurloE2E.store.collections.some(collection => collection.name === 'Catalogue import'))).toBe(false);
+      expect(await page.evaluate(() => window.__pirloE2E.store.collections.some(collection => collection.name === 'Catalogue import'))).toBe(false);
       const save = page.getByRole('button', { name: 'Save', exact: true });
       await expect(save).toBeEnabled();
-      await page.evaluate(() => { window.__kurloE2E.failSaves = false; });
+      await page.evaluate(() => { window.__pirloE2E.failSaves = false; });
       await save.click();
-      await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.collections.filter(collection => collection.name === 'Catalogue import').length)).toBe(1);
+      await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.collections.filter(collection => collection.name === 'Catalogue import').length)).toBe(1);
       await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
     });
   }
 
   test('reports when OpenAPI saves the collection but fails to save the sync snapshot', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await delaySpec(page);
     await page.addInitScript(() => {
       (window as unknown as E2EWindow).go.api.App.WriteOpenAPIBaseSpec = async () => 'Disk full';
     });
     await startOpenApiImport(page);
-    await page.evaluate(() => window.__kurloE2E.responseGate!.release());
+    await page.evaluate(() => window.__pirloE2E.responseGate!.release());
     const error = page.getByRole('dialog', { name: 'Import from URL failed' });
-    await expect(error).toContainText('Kurlo could not save its OpenAPI sync settings or spec snapshot.');
+    await expect(error).toContainText('Pirlo could not save its OpenAPI sync settings or spec snapshot.');
     await expect(page.getByText('Imported 1 request', { exact: true })).toHaveCount(0);
-    expect(await page.evaluate(() => window.__kurloE2E.store.collections.some(collection => collection.name === 'Catalogue import'))).toBe(true);
+    expect(await page.evaluate(() => window.__pirloE2E.store.collections.some(collection => collection.name === 'Catalogue import'))).toBe(true);
   });
 });
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('imports a Postman collection into the sidebar', { tag: '@smoke' }, async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const saved = sessionStorage.getItem('import-collapse-store');
-      if (saved) window.__kurloE2E.store = JSON.parse(saved);
+      if (saved) window.__pirloE2E.store = JSON.parse(saved);
     });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
@@ -172,8 +172,8 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(collectionRow(page, 'Billing API').getByLabel('Expand collection')).toBeVisible();
     await expect(page.getByRole('button', { name: 'GET List invoices' })).toBeHidden();
     await expect(folderRow(page, 'Invoices')).toBeHidden();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-import-collapsed.png'), animations: 'disabled' });
-    await page.evaluate(() => sessionStorage.setItem('import-collapse-store', JSON.stringify(window.__kurloE2E.store)));
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-import-collapsed.png'), animations: 'disabled' });
+    await page.evaluate(() => sessionStorage.setItem('import-collapse-store', JSON.stringify(window.__pirloE2E.store)));
     await page.reload();
     await expect(collectionRow(page, 'Billing API').getByLabel('Expand collection')).toBeVisible();
     await collectionRow(page, 'Billing API').getByLabel('Expand collection').click();
@@ -187,17 +187,17 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: 'GET List invoices' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'POST Create invoice' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => {
-      const store = window.__kurloE2E.store as { collections: Array<{ id: string; name: string; collapsed: boolean }>; folderCollapsed: Record<string, boolean> };
+      const store = window.__pirloE2E.store as { collections: Array<{ id: string; name: string; collapsed: boolean }>; folderCollapsed: Record<string, boolean> };
       const collection = store.collections.find(entry => entry.name === 'Billing API')!;
       return [collection.collapsed, store.folderCollapsed[`${collection.id}:Invoices`], store.folderCollapsed[`${collection.id}:Invoices/Archived`]];
     })).toEqual([false, false, false]);
-    await page.evaluate(() => sessionStorage.setItem('import-collapse-store', JSON.stringify(window.__kurloE2E.store)));
+    await page.evaluate(() => sessionStorage.setItem('import-collapse-store', JSON.stringify(window.__pirloE2E.store)));
     await page.reload();
     await expect(page.getByRole('button', { name: 'POST Create invoice' })).toBeVisible();
     await expect(folderRow(page, 'Empty folder').getByLabel('Expand folder')).toBeVisible();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-import-expanded-restored.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-import-expanded-restored.png'), animations: 'disabled' });
 
-    const store = await page.evaluate(() => window.__kurloE2E.store as {
+    const store = await page.evaluate(() => window.__pirloE2E.store as {
       collections: Array<{ id: string; name: string }>;
       requests: Array<{ name: string; method: string; url: string; testScriptJs?: string }>;
     });
@@ -211,7 +211,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('keeps imported Postman request and collection scripts', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Collections' }).click();
     await openCollectionImport(page);
@@ -235,7 +235,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     });
     await collectionRow(page, 'Imported scripts API').getByLabel('Expand collection').click();
     await expect(page.getByRole('button', { name: 'GET Ping' })).toBeVisible();
-    const store = await page.evaluate(() => window.__kurloE2E.store as {
+    const store = await page.evaluate(() => window.__pirloE2E.store as {
       collections: Array<{ name: string; defaults?: { preRequestScriptJs?: string } }>;
       requests: Array<{ name: string; testScriptJs?: string }>;
     });
@@ -253,21 +253,21 @@ for (const source of ['file', 'URL']) {
       info: { title: 'Server variables API', version: '1' },
       paths: {
         '/ping': { get: { summary: 'Server ping', servers: [
-          { url: 'https://production.kurlo.test/api/', description: 'Production' },
-          { url: 'https://sandbox.kurlo.test/secured/', description: 'Sandbox' },
+          { url: 'https://production.pirlo.test/api/', description: 'Production' },
+          { url: 'https://sandbox.pirlo.test/secured/', description: 'Sandbox' },
         ] } },
-        '/upload': { post: { summary: 'Server upload', servers: [{ url: 'https://files.kurlo.test' }] } },
+        '/upload': { post: { summary: 'Server upload', servers: [{ url: 'https://files.pirlo.test' }] } },
       },
     };
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(({ spec }) => {
       const saved = sessionStorage.getItem('openapi-server-store');
-      if (saved) window.__kurloE2E.store = JSON.parse(saved);
+      if (saved) window.__pirloE2E.store = JSON.parse(saved);
       const app = (window as unknown as { go: { api: { App: Record<string, (...args: unknown[]) => Promise<unknown>> } } }).go.api.App;
       const send = app.SendRequest;
       app.SendRequest = async (...args) => {
         const request = args[0] as { url: string };
-        if (request.url === 'https://spec.kurlo.test/openapi.json') {
+        if (request.url === 'https://spec.pirlo.test/openapi.json') {
           return { statusCode: 200, status: '200 OK', body: JSON.stringify(spec), headers: [{ key: 'Content-Type', value: 'application/json' }] };
         }
         return send(...args);
@@ -286,7 +286,7 @@ for (const source of ['file', 'URL']) {
     } else {
       const prompt = page.getByRole('dialog', { name: 'Import from URL' });
       await prompt.getByRole('checkbox', { name: 'Keep in sync with this URL' }).uncheck();
-      await prompt.getByRole('textbox').fill('https://spec.kurlo.test/openapi.json');
+      await prompt.getByRole('textbox').fill('https://spec.pirlo.test/openapi.json');
       await prompt.getByRole('button', { name: 'Import', exact: true }).click();
     }
     const collection = collectionRow(page, 'Server variables API');
@@ -295,34 +295,34 @@ for (const source of ['file', 'URL']) {
     await page.getByRole('button', { name: 'GET Server ping', exact: true }).click();
     await expect(page.getByLabel('Request URL')).toHaveValue('{{baseUrl}}/ping');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.url)).toBe('https://production.kurlo.test/api/ping');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.url)).toBe('https://production.pirlo.test/api/ping');
     await chooseRequestSection(page, 'Vars');
     const servers = page.locator('.request-vars-table').first().locator('.kv-row');
     await expect(servers).toHaveCount(3);
     await expect(servers.nth(0).getByPlaceholder('Name', { exact: true })).toHaveValue('baseUrl');
-    await expect(servers.nth(0).getByRole('textbox', { name: 'Value' })).toHaveValue('https://production.kurlo.test/api');
+    await expect(servers.nth(0).getByRole('textbox', { name: 'Value' })).toHaveValue('https://production.pirlo.test/api');
     await expect(servers.nth(0).getByPlaceholder('Description')).toHaveValue('Production server from the spec');
-    await expect(servers.nth(1).getByRole('textbox', { name: 'Value' })).toHaveValue('https://sandbox.kurlo.test/secured');
+    await expect(servers.nth(1).getByRole('textbox', { name: 'Value' })).toHaveValue('https://sandbox.pirlo.test/secured');
     await expect(servers.nth(0).getByRole('checkbox')).toBeChecked();
     await expect(servers.nth(1).getByRole('checkbox')).not.toBeChecked();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-openapi-server-variables-${source}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-openapi-server-variables-${source}.png`), animations: 'disabled' });
     await servers.nth(0).getByRole('checkbox').uncheck();
     await servers.nth(1).getByRole('checkbox').check();
     const saveRequest = page.getByRole('button', { name: 'Save', exact: true });
     if (await saveRequest.isEnabled()) await saveRequest.click();
     await expect.poll(() => page.evaluate(() => {
-      const store = window.__kurloE2E.store as { requests: Array<{ name: string; vars?: Array<{ value: string; enabled: boolean }> }> };
+      const store = window.__pirloE2E.store as { requests: Array<{ name: string; vars?: Array<{ value: string; enabled: boolean }> }> };
       return store.requests.find(entry => entry.name === 'Server ping')?.vars?.filter(row => row.enabled).map(row => row.value);
-    })).toEqual(['https://sandbox.kurlo.test/secured']);
-    await page.evaluate(() => sessionStorage.setItem('openapi-server-store', JSON.stringify(window.__kurloE2E.store)));
+    })).toEqual(['https://sandbox.pirlo.test/secured']);
+    await page.evaluate(() => sessionStorage.setItem('openapi-server-store', JSON.stringify(window.__pirloE2E.store)));
     await page.reload();
     await page.getByRole('button', { name: 'GET Server ping', exact: true }).click();
     await expect(page.getByLabel('Request URL')).toHaveValue('{{baseUrl}}/ping');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.url)).toBe('https://sandbox.kurlo.test/secured/ping');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.url)).toBe('https://sandbox.pirlo.test/secured/ping');
     await page.getByRole('button', { name: 'POST Server upload', exact: true }).click();
     await page.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.url)).toBe('https://files.kurlo.test/upload');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.url)).toBe('https://files.pirlo.test/upload');
   });
 }
 
@@ -331,7 +331,7 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
   const first = {
     openapi: '3.0.3',
     info: { title: 'Synced Pets', version: '1' },
-    servers: [{ url: 'https://pets.kurlo.test' }],
+    servers: [{ url: 'https://pets.pirlo.test' }],
     paths: {
       '/pets/{id}': { get: getPet },
       '/pets': { post: { operationId: 'createPet', summary: 'Create pet', tags: ['Pets'] } },
@@ -344,7 +344,7 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
       '/owners': { get: { operationId: 'listOwners', summary: 'List owners', tags: ['Owners'] } },
     },
   };
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(({ first, second }) => {
     const bridge = window as unknown as { go: { api: { App: Record<string, (...args: unknown[]) => Promise<unknown>> } }; __openapi: { version: number; base: Record<string, string>; fetches: number } };
     bridge.__openapi = { version: 1, base: {}, fetches: 0 };
@@ -352,7 +352,7 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
     const send = app.SendRequest;
     app.SendRequest = async (...args) => {
       const request = args[0] as { url: string };
-      if (request.url === 'https://spec.kurlo.test/pets.json') {
+      if (request.url === 'https://spec.pirlo.test/pets.json') {
         bridge.__openapi.fetches++;
         const body = JSON.stringify(bridge.__openapi.version === 1 ? first : second);
         return { statusCode: 200, status: '200 OK', body, headers: [{ key: 'Content-Type', value: 'application/json' }] };
@@ -374,19 +374,19 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   const prompt = page.getByRole('dialog', { name: 'Import from URL' });
   await expect(prompt.getByRole('checkbox', { name: 'Keep in sync with this URL' })).toBeChecked();
-  await prompt.getByRole('textbox').fill('https://spec.kurlo.test/pets.json');
+  await prompt.getByRole('textbox').fill('https://spec.pirlo.test/pets.json');
   await prompt.getByRole('button', { name: 'Import', exact: true }).click();
   const collection = collectionRow(page, 'Synced Pets');
   await expect(collection).toBeVisible();
   await expect.poll(() => page.evaluate(() => Object.keys((window as unknown as { __openapi: { base: Record<string, string> } }).__openapi.base).length)).toBe(1);
   const stored = await page.evaluate(() => {
-    const store = window.__kurloE2E.store as { collections: Array<{ name: string; openapi?: { source: string; intervalMinutes: number } }>; requests: Array<{ name: string; openapi?: string }> };
+    const store = window.__pirloE2E.store as { collections: Array<{ name: string; openapi?: { source: string; intervalMinutes: number } }>; requests: Array<{ name: string; openapi?: string }> };
     return {
       source: store.collections.find(entry => entry.name === 'Synced Pets')?.openapi,
       keys: store.requests.map(entry => entry.openapi).filter(Boolean).sort(),
     };
   });
-  expect(stored).toEqual({ source: { source: 'https://spec.kurlo.test/pets.json', intervalMinutes: 15 }, keys: ['GET /pets/{id}', 'POST /pets'] });
+  expect(stored).toEqual({ source: { source: 'https://spec.pirlo.test/pets.json', intervalMinutes: 15 }, keys: ['GET /pets/{id}', 'POST /pets'] });
 
   await page.evaluate(() => { (window as unknown as { __openapi: { version: number } }).__openapi.version = 2; });
   await collection.getByLabel('Collection menu').click();
@@ -403,19 +403,19 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
   await expect(removed.getByRole('checkbox')).not.toBeChecked();
   await review.getByRole('button', { name: /\/pets\/\{id\}/ }).click();
   await expect(review.locator('.openapi-review-field').filter({ hasText: 'Docs' })).toContainText('Returns one pet by id.');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-openapi-sync-review.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-openapi-sync-review.png'), animations: 'disabled' });
   await captureDocsScreenshot(page, 'openapi-sync-review');
   await removed.getByRole('checkbox').check();
   await review.getByRole('button', { name: 'Apply 3', exact: true }).click();
   await expect(review).toBeHidden();
   await expect.poll(() => page.evaluate(() => {
-    const store = window.__kurloE2E.store as { requests: Array<{ name: string; openapi?: string; requestNotes?: string; folderPath?: string[] }> };
+    const store = window.__pirloE2E.store as { requests: Array<{ name: string; openapi?: string; requestNotes?: string; folderPath?: string[] }> };
     return store.requests.filter(entry => entry.openapi).map(entry => [entry.openapi, entry.requestNotes ?? '', (entry.folderPath ?? []).join('/')]).sort();
   })).toEqual([['GET /owners', '', 'Owners'], ['GET /pets/{id}', 'Returns one pet by id.', 'Pets']]);
   await expect(page.locator('.openapi-sync-status')).toContainText('In sync');
   const base = await page.evaluate(() => Object.values((window as unknown as { __openapi: { base: Record<string, string> } }).__openapi.base)[0]);
   expect(JSON.parse(base).paths['/owners']).toBeTruthy();
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-openapi-sync-panel.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-openapi-sync-panel.png'), animations: 'disabled' });
   await page.locator('.undo-toast').getByRole('button', { name: 'Dismiss' }).click();
   await expect(page.locator('.undo-toast')).toHaveCount(0);
   await captureDocsScreenshot(page, 'openapi-sync-panel');
@@ -436,7 +436,7 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
   await page.locator('.collection-request').filter({ hasText: 'Get pet' }).click();
   await chooseRequestSection(page, 'Params');
   await expect.poll(() => page.locator('.kv-row input').evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toContain('limit');
-  await page.evaluate(() => sessionStorage.setItem('openapi-sync-store', JSON.stringify(window.__kurloE2E.store)));
+  await page.evaluate(() => sessionStorage.setItem('openapi-sync-store', JSON.stringify(window.__pirloE2E.store)));
   await page.addInitScript(() => {
     const app = (window as unknown as { go: { api: { App: Record<string, (...args: unknown[]) => Promise<unknown>> } } }).go.api.App;
     app.LoadRequestStore = async () => sessionStorage.getItem('openapi-sync-store');
@@ -445,12 +445,12 @@ test('keeps an imported OpenAPI collection in sync with its URL and applies revi
   await chooseRequestSection(page, 'Params');
   await expect.poll(() => page.locator('.kv-row input').evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toContain('limit');
   await expect(page.locator('.saved-request-tab.active')).not.toHaveClass(/unsaved/);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-openapi-sync-saved-params.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-openapi-sync-saved-params.png'), animations: 'disabled' });
 });
 
 test('imports an AsyncAPI document as a Kafka collection and produces its example', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   const spec = {
     asyncapi: '3.0.0',
     info: { title: 'Order events', version: '1.0.0' },
@@ -500,7 +500,7 @@ test('imports an AsyncAPI document as a Kafka collection and produces its exampl
   await captureDocsScreenshot(page, 'import-asyncapi');
   await page.getByRole('button', { name: 'Produce', exact: true }).click();
   await expect.poll(() => page.evaluate(() => {
-    const sent = window.__kurloE2E.sentRequests.at(-1);
+    const sent = window.__pirloE2E.sentRequests.at(-1);
     return sent ? { topic: sent.kafka?.topic, key: sent.kafka?.key, headers: sent.headers?.map(h => h.key) } : null;
   })).toEqual({ topic: 'orders', key: 'order-1042', headers: ['trace-id'] });
   await page.locator('.collection-list .collection-request').filter({ hasText: 'Watch shipments' }).click();
@@ -509,7 +509,7 @@ test('imports an AsyncAPI document as a Kafka collection and produces its exampl
 
 test('imports an MQTT AsyncAPI document as one session with subscriptions and saved messages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   const spec = {
     asyncapi: '2.6.0',
     info: { title: 'Streetlights', version: '1.0.0', description: 'Control and monitor the streetlights of a city.' },
@@ -543,13 +543,13 @@ test('imports an MQTT AsyncAPI document as one session with subscriptions and sa
   await captureDocsScreenshot(page, 'import-asyncapi-mqtt');
   await page.locator('.btn-send').click();
   await expect.poll(() => page.evaluate(() => {
-    const connect = window.__kurloE2E.mqttConnects.at(-1)?.request;
+    const connect = window.__pirloE2E.mqttConnects.at(-1)?.request;
     return connect ? { version: connect.mqtt?.version, topics: connect.mqtt?.topics?.map(topic => `${topic.name} ${topic.qos}`) } : null;
   })).toEqual({ version: '3.1.1', topics: ['smartylighting/streetlights/+/lighting/measured 1'] });
 });
 
 test('shows the selected source in the import header with local format icons', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Collections', exact: true }).click();
@@ -573,7 +573,7 @@ test('shows the selected source in the import header with local format icons', a
   ]) {
     const option = options.filter({ has: page.getByText(label, { exact: true }) });
     await option.click();
-    const header = picker.getByRole('img', { name: format + ' to Kurlo' });
+    const header = picker.getByRole('img', { name: format + ' to Pirlo' });
     await expect(header).toBeVisible();
     const image = option.locator('img');
     if (await image.count()) {
@@ -583,8 +583,8 @@ test('shows the selected source in the import header with local format icons', a
     }
   }
   await page.mouse.move(5, 5);
-  await reviewShot(page, { animations: 'disabled', path: join(tmpdir(), 'kurlo-formats-light.png') });
+  await reviewShot(page, { animations: 'disabled', path: join(tmpdir(), 'pirlo-formats-light.png') });
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-  await reviewShot(page, { animations: 'disabled', path: join(tmpdir(), 'kurlo-formats-dark.png') });
+  await reviewShot(page, { animations: 'disabled', path: join(tmpdir(), 'pirlo-formats-dark.png') });
   await picker.getByRole('button', { name: 'Cancel' }).click();
 });

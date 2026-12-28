@@ -22,8 +22,8 @@
 
   $effect(() => {
     if (!codexConnectionStore.loaded || codexConnectionStore.checking) return;
-    if (agentNavigation.mode === 'external' && !codexReady && !codexAgentStore.running && !codexChatArchived) switchAgent('kurlo');
-    else if (agentNavigation.mode === 'kurlo' && aiConnectionsStore.loaded && !aiConnectionsStore.list.length && !store.activeChatId) {
+    if (agentNavigation.mode === 'external' && !codexReady && !codexAgentStore.running && !codexChatArchived) switchAgent('pirlo');
+    else if (agentNavigation.mode === 'pirlo' && aiConnectionsStore.loaded && !aiConnectionsStore.list.length && !store.activeChatId) {
       if (codexReady) switchAgent('external');
       else if (claude.usable) switchAgent('claude');
     }

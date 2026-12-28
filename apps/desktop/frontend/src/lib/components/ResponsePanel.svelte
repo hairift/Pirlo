@@ -200,7 +200,7 @@
     if (responseTab === 'cookies' && response && !cookies.length) setResponseTab('headers');
   });
 
-  const WRAP_STORAGE_KEY = 'kurlo.responseWrap.v1';
+  const WRAP_STORAGE_KEY = 'pirlo.responseWrap.v1';
   let wrapLines = $state(readWrapPreference());
 
   function readWrapPreference() {
@@ -414,7 +414,7 @@
               <span class="resp-size-row"><span>{row.label}</span><span class="resp-size-value">{row.value}</span></span>
             {/each}
             {#if response.encodedBodySize}
-              <span class="resp-info-text">Kurlo shows and saves the uncompressed body.</span>
+              <span class="resp-info-text">Pirlo shows and saves the uncompressed body.</span>
             {/if}
           </span>
         </span>

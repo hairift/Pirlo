@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func compressesRequestBody(req model.HttpRequest) bool {
@@ -44,7 +44,7 @@ func gzipRequestBody(body preparedBody) (preparedBody, error) {
 	if body.cleanup != nil {
 		defer body.cleanup()
 	}
-	file, err := os.CreateTemp("", "kurlo-gzip-*")
+	file, err := os.CreateTemp("", "pirlo-gzip-*")
 	if err != nil {
 		return noRequestBody(), fmt.Errorf("failed to compress the request body: %w", err)
 	}

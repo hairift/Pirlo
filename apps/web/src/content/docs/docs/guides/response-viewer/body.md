@@ -13,16 +13,16 @@ The body view auto-detects how to render the payload:
 
 - **JSON** — syntax-highlighted, two-space indent, line numbers in the gutter. Objects and arrays can be folded.
 - **HTML** / **XML** — indented and syntax-highlighted with line numbers. Elements can be folded.
-- **Plain text or no `Content-Type`** — if the body is valid JSON, or looks like XML or HTML, Kurlo formats it that way. Anything else is shown verbatim.
-- **Binary or `application/octet-stream`** — Kurlo shows the detected type and size. Click **Preview** for a supported format or **Save to file** to keep the body.
-- **Server-Sent Events (`text/event-stream`)** — Kurlo switches automatically to the SSE panel with streamed event rows.
+- **Plain text or no `Content-Type`** — if the body is valid JSON, or looks like XML or HTML, Pirlo formats it that way. Anything else is shown verbatim.
+- **Binary or `application/octet-stream`** — Pirlo shows the detected type and size. Click **Preview** for a supported format or **Save to file** to keep the body.
+- **Server-Sent Events (`text/event-stream`)** — Pirlo switches automatically to the SSE panel with streamed event rows.
 - **WebSocket / Socket.IO / gRPC** — realtime and RPC requests use dedicated response surfaces for frames, events, metadata, status, and logs.
 
 ## Choosing a format
 
-The format menu next to the response actions shows **Auto** and the format Kurlo detected, for example **Auto · JSON**. Choose **JSON**, **XML**, **HTML** or **Text** to override it for the current request, for example when an API returns JSON as `text/plain` or you want to see the unformatted body. Kurlo keeps the choice for that request until you close its tab or choose **Auto** again.
+The format menu next to the response actions shows **Auto** and the format Pirlo detected, for example **Auto · JSON**. Choose **JSON**, **XML**, **HTML** or **Text** to override it for the current request, for example when an API returns JSON as `text/plain` or you want to see the unformatted body. Pirlo keeps the choice for that request until you close its tab or choose **Auto** again.
 
-If the body is not valid in the chosen format, Kurlo shows it as text with a note above it. When a body is shown as JSON, you can [filter it with JSONPath](/docs/guides/response-viewer/search-and-filter/#filtering-a-json-response), and **Save to file** suggests the matching extension.
+If the body is not valid in the chosen format, Pirlo shows it as text with a note above it. When a body is shown as JSON, you can [filter it with JSONPath](/docs/guides/response-viewer/search-and-filter/#filtering-a-json-response), and **Save to file** suggests the matching extension.
 
 ## Folding
 
@@ -38,7 +38,7 @@ Press the middle mouse button over a long body and move the pointer up or down: 
 
 ## Wrapping long lines
 
-Long lines wrap to the width of the panel by default. Turn off **Wrap lines** in the response's **•••** menu to keep each line on one row and scroll sideways instead, which helps with long tokens or minified fields. Kurlo remembers the choice.
+Long lines wrap to the width of the panel by default. Turn off **Wrap lines** in the response's **•••** menu to keep each line on one row and scroll sideways instead, which helps with long tokens or minified fields. Pirlo remembers the choice.
 
 ## Use a field from the response
 
@@ -64,4 +64,4 @@ Values are decoded on your computer. This also works in **History** and in captu
 
 - **Format menu.** It is not shown for binary bodies or for responses larger than 4 MB, which are [paged](/docs/guides/response-viewer/large-responses/) as text.
 - **Folding.** Plain-text responses cannot be folded. Folds reset when a new response arrives or you change the format.
-- **Wrapping.** Very large responses that Kurlo renders on demand always keep lines on one row.
+- **Wrapping.** Very large responses that Pirlo renders on demand always keep lines on one row.

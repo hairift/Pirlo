@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type mcpTransport func(model.HttpRequest) model.HttpResponse
@@ -87,7 +87,7 @@ func (r *mcpSessionRegistry) send(req model.HttpRequest, transport mcpTransport)
 	requested := strings.TrimSpace(req.McpProtocolVersion)
 	if requested != "" && requested != model.McpDefaultProtocolVersion {
 		if !mcpIsSessionVersion(requested) {
-			return model.McpResponse{Error: fmt.Sprintf("Kurlo does not speak MCP %s; it speaks %s", requested, mcpSpokenVersions())}
+			return model.McpResponse{Error: fmt.Sprintf("Pirlo does not speak MCP %s; it speaks %s", requested, mcpSpokenVersions())}
 		}
 		out, _ := r.sendInSession(req, transport, requested)
 		return out
@@ -192,7 +192,7 @@ func (r *mcpSessionRegistry) openSession(key string, req model.HttpRequest, tran
 		"params": map[string]any{
 			"protocolVersion": offered,
 			"capabilities":    map[string]any{},
-			"clientInfo":      map[string]any{"name": "Kurlo", "version": appVersion},
+			"clientInfo":      map[string]any{"name": "Pirlo", "version": appVersion},
 		},
 	}, nil)
 	httpResponse := transport(initialize)
@@ -209,7 +209,7 @@ func (r *mcpSessionRegistry) openSession(key string, req model.HttpRequest, tran
 	}
 	_ = json.Unmarshal([]byte(out.Result), &result)
 	if !mcpIsSessionVersion(result.ProtocolVersion) {
-		out.Error = fmt.Sprintf("the server answered initialize with MCP %q, which Kurlo does not speak; it speaks %s", result.ProtocolVersion, mcpSpokenVersions())
+		out.Error = fmt.Sprintf("the server answered initialize with MCP %q, which Pirlo does not speak; it speaks %s", result.ProtocolVersion, mcpSpokenVersions())
 		return out, nil, fmt.Errorf("%s", out.Error)
 	}
 	session := &mcpSession{id: mcpHeaderValue(httpResponse.Headers, mcpSessionHeader), version: result.ProtocolVersion}
@@ -228,7 +228,7 @@ func (r *mcpSessionRegistry) openSession(key string, req model.HttpRequest, tran
 	r.remember(key, mcpEndpoint{session: session})
 	out.ProtocolVersion = session.version
 	out.SupportedVersions = []string{session.version}
-	out.Warnings = append(out.Warnings, fmt.Sprintf("This server speaks MCP %s, so Kurlo opened a session with initialize and sends later calls in it.", session.version))
+	out.Warnings = append(out.Warnings, fmt.Sprintf("This server speaks MCP %s, so Pirlo opened a session with initialize and sends later calls in it.", session.version))
 	return out, session, nil
 }
 

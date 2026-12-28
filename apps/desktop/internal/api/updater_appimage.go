@@ -60,7 +60,7 @@ func applyAppImageUpdate(downloadedPath, appImagePath string) error {
 		return err
 	}
 	defer src.Close()
-	staged, err := os.CreateTemp(filepath.Dir(appImagePath), ".kurlo-update-*.AppImage")
+	staged, err := os.CreateTemp(filepath.Dir(appImagePath), ".pirlo-update-*.AppImage")
 	if err != nil {
 		return fmt.Errorf("%w: %v", errUpdateAppImageNotWritable, err)
 	}

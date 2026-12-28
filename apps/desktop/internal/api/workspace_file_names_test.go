@@ -34,14 +34,14 @@ func saveStoreForTest(t *testing.T, local, root string, store map[string]any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(local, root, string(payload)); err != nil {
+	if err := savePirloStorePayload(local, root, string(payload)); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func loadStoreForTest(t *testing.T, local, root string) map[string]any {
 	t.Helper()
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 	if err != nil || len(diagnostics) != 0 {
 		t.Fatalf("load: %v %#v", err, diagnostics)
 	}
@@ -57,7 +57,7 @@ func TestRenamingInTheAppMovesFilesAndFolders(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, exampleStorePayload(t, createdExample)); err != nil {
+	if err := savePirloStorePayload(local, root, exampleStorePayload(t, createdExample)); err != nil {
 		t.Fatal(err)
 	}
 	store := loadStoreForTest(t, local, root)
@@ -93,7 +93,7 @@ func TestOlderPathsAndNamesEditedInYAMLAreBroughtInLineOnSave(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	replaceWorkspaceTextForTest(t, root, "workspaces/Main/collections/Core/collection.yml", "name: Core", "name: EF")
@@ -122,7 +122,7 @@ func TestDuplicateNamesKeepTheirNumberedFiles(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	store := loadStoreForTest(t, local, root)
@@ -155,7 +155,7 @@ func TestNewItemsAvoidNamesTakenOnDiskIgnoringCase(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	store := loadStoreForTest(t, local, root)
@@ -178,21 +178,21 @@ func TestFileNamesStayPutWhileAFileIsBroken(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("/x", "", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	requests := filepath.Join(root, "workspaces", "Main", "collections", "Core", "requests")
 	if err := os.WriteFile(filepath.Join(requests, "Broken.yml"), []byte("version: 1\nrequest: [\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	store, _ := decodeJSONMap(payload)
 	mapSlice(store["collections"])[0]["name"] = "Renamed"
 	edited, _ := json.Marshal(store)
-	if err := saveKurloStorePayloadPreserving(local, root, string(edited), diagnosticPreserveDirs(root, diagnostics)); err != nil {
+	if err := savePirloStorePayloadPreserving(local, root, string(edited), diagnosticPreserveDirs(root, diagnostics)); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(requests, "Broken.yml")); err != nil {

@@ -13,7 +13,7 @@ The *Diff* tab appears the second time you send the same request. It compares th
 - Long unchanged runs collapse to a `… unchanged lines` marker — *Show all lines* expands them.
 - *Clear baseline* forgets the previous response and hides the tab until the next send.
 
-Baselines are per-request and live in memory only; they are never written to the workspace and are dropped when Kurlo restarts.
+Baselines are per-request and live in memory only; they are never written to the workspace and are dropped when Pirlo restarts.
 
 You can also diff against a **saved example** instead of the previous response. That is what stops an example from going stale: an endpoint that no longer matches the contract shows up as a diff rather than passing unnoticed. If the example the baseline pointed at is deleted, it falls back to the previous response. See [Response examples](/docs/guides/examples/).
 

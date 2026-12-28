@@ -629,7 +629,7 @@ export function asyncApiImport(value: unknown, collectionId: string, collectionN
   if (major < 2 || major > 3) throw new Error(`AsyncAPI ${asText(doc.asyncapi)} is not supported; use version 2.x or 3.x`);
   const { list, other } = servers(doc);
   if (!list.length && other.length) {
-    throw new Error(`This AsyncAPI document has no Kafka, MQTT, NATS or RabbitMQ servers (it lists ${[...new Set(other)].join(', ')}); Kurlo builds Kafka, MQTT, NATS and RabbitMQ requests`);
+    throw new Error(`This AsyncAPI document has no Kafka, MQTT, NATS or RabbitMQ servers (it lists ${[...new Set(other)].join(', ')}); Pirlo builds Kafka, MQTT, NATS and RabbitMQ requests`);
   }
   const found = operations(doc);
   if (!found.length) throw new Error('No channels with operations found in the AsyncAPI document');
@@ -699,7 +699,7 @@ export function asyncApiReferenceOperations(value: unknown): { servers: string[]
       title: asText(raw.title) || asText(raw.summary) || (declared ? id : channel.title),
       description: asText(raw.description) || asText(raw.summary),
       channel: channel.title, channelDescription: channel.description, address: channel.address || channel.topic, sends,
-      note: `The service ${sends ? 'sends' : 'receives'} this message.${verb ? ` In Kurlo you ${verb} it.` : ` Kurlo has no ${[...new Set(other)].join(' or ')} requests, so it is here to read.`}`,
+      note: `The service ${sends ? 'sends' : 'receives'} this message.${verb ? ` In Pirlo you ${verb} it.` : ` Pirlo has no ${[...new Set(other)].join(' or ')} requests, so it is here to read.`}`,
       messages: sources.flatMap((item, index) => referenceMessages(doc, item, sources.length > 1 ? `Message ${index + 1}` : 'Message')),
     });
   };

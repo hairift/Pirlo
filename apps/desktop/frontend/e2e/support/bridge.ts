@@ -11,7 +11,7 @@ export type E2EAppBridge = {
 };
 export type E2EWindow = Omit<Window, 'go'> & { go: { api: { App: E2EAppBridge } } };
 type E2EStore = Partial<RequestStore> & { requests: SavedRequest[]; history: RequestHistoryEntry[]; collections: Collection[]; environments: Environment[] };
-export type KurloE2EState = {
+export type PirloE2EState = {
   store: E2EStore;
   savedStores: E2EStore[];
   savedViews: Array<{ activeId: string; activeWorkspaceId: string; openIds: string[] }>;
@@ -51,17 +51,17 @@ export type KurloE2EState = {
 
 declare global {
   interface Window {
-    __kurloE2E: KurloE2EState;
+    __pirloE2E: PirloE2EState;
   }
 }
 
-export async function installKurloBridge(page: Page, largeResponseBody = '', runtime = docsScreenshotDir ? 'darwin/e2e' : 'browser/e2e', docsMode = Boolean(docsScreenshotDir), storeOverride: Record<string, unknown> | null = null, options: { firstLaunch?: boolean; preserveStorage?: boolean } = {}) {
+export async function installPirloBridge(page: Page, largeResponseBody = '', runtime = docsScreenshotDir ? 'darwin/e2e' : 'browser/e2e', docsMode = Boolean(docsScreenshotDir), storeOverride: Record<string, unknown> | null = null, options: { firstLaunch?: boolean; preserveStorage?: boolean } = {}) {
   await page.addInitScript(({ largeResponseBody, runtime, docsMode, storeOverride, options }) => {
     if (!options.preserveStorage) localStorage.clear();
-    if (!options.firstLaunch) localStorage.setItem('kurlo:welcome-seen', '1');
-    localStorage.setItem('kurlo:agent-seen', '1');
-    localStorage.setItem('kurlo.disclosure.settings-ai-agents', '1');
-    localStorage.setItem('kurlo.disclosure.settings-ai-kurlo', '1');
+    if (!options.firstLaunch) localStorage.setItem('pirlo:welcome-seen', '1');
+    localStorage.setItem('pirlo:agent-seen', '1');
+    localStorage.setItem('pirlo.disclosure.settings-ai-agents', '1');
+    localStorage.setItem('pirlo.disclosure.settings-ai-pirlo', '1');
 
     const emptyGitStatus = {
       isRepo: false,
@@ -87,8 +87,8 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
     const docsGitStatus = {
       ...emptyGitStatus,
       isRepo: true,
-      workspaceRoot: '/Users/ada/Projects/kurlo-workspace',
-      root: '/Users/ada/Projects/kurlo-workspace',
+      workspaceRoot: '/Users/ada/Projects/pirlo-workspace',
+      root: '/Users/ada/Projects/pirlo-workspace',
       branch: 'feature/docs-refresh',
       head: '7b3f2a1',
       upstream: 'origin/feature/docs-refresh',
@@ -124,7 +124,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
       history: [],
       workspaceCookies: {},
     };
-    const state: KurloE2EState = {
+    const state: PirloE2EState = {
       store: storeOverride ? { ...initialStore, ...storeOverride } : initialStore,
       savedStores: [],
       savedViews: [],
@@ -348,7 +348,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           sentRequests: [{ method: 'GET', url: 'https://api.shop.test/v1/orders/1042', proto: 'HTTP/2.0', headers: [
             { key: 'Accept', value: 'application/json', enabled: true },
             { key: 'Authorization', value: 'Bearer [secret]', enabled: true },
-            { key: 'User-Agent', value: 'Kurlo/3', enabled: true },
+            { key: 'User-Agent', value: 'Pirlo/3', enabled: true },
           ] }],
         };
       }
@@ -401,7 +401,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
       }
       const body = isGraphQL
         ? {
-          data: { me: { id: 'user-123', name: 'Kurlo Tester' } },
+          data: { me: { id: 'user-123', name: 'Pirlo Tester' } },
           echoedOperation: parsedBody?.operationName ?? null,
         }
         : {
@@ -422,7 +422,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
         ...(req.url.includes('/login') ? { environmentUpdates: { sessionId: 'session-from-login' } } : {}),
         headers: [
           { key: 'content-type', value: 'application/json' },
-          { key: 'x-kurlo-e2e', value: 'playwright' },
+          { key: 'x-pirlo-e2e', value: 'playwright' },
         ],
         body: bodyText,
         duration: isGraphQL ? 31 : 27,
@@ -440,12 +440,12 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
 
     const app: Pick<E2EAppBridge, 'SendRequest' | 'SaveFileDialog'> & Partial<E2EAppBridge> = {
       PerformanceStatus: async () => ({ sampledAt: Date.now(), intervalMs: 1000, mainPid: 42, mainUptimeSeconds: 4951, totalCpuPercent: 0.4, totalMemoryBytes: 299892736, sensorLimited: false, processes: [
-        { pid: 42, parentPid: 1, name: 'Kurlo (main)', kind: 'main', role: 'Application', cpuPercent: 0.3, memoryBytes: 58720256, uptimeSeconds: 4951 },
+        { pid: 42, parentPid: 1, name: 'Pirlo (main)', kind: 'main', role: 'Application', cpuPercent: 0.3, memoryBytes: 58720256, uptimeSeconds: 4951 },
         { pid: 43, parentPid: 42, name: 'Webview', kind: 'webview', role: 'Webview', cpuPercent: 0.1, memoryBytes: 241172480, uptimeSeconds: 4950 },
       ] }),
       StartPerformanceStream: async () => { state.calls.push('StartPerformanceStream'); },
       StopPerformanceStream: async () => { state.calls.push('StopPerformanceStream'); },
-      AppInfo: async () => ({ name: 'Kurlo', version: 'dev', runtime, goVersion: 'e2e' }),
+      AppInfo: async () => ({ name: 'Pirlo', version: 'dev', runtime, goVersion: 'e2e' }),
       LoadWorkspaceDiagnostics: async () => [],
       LoadRequestStore: async () => {
         if (state.perfStoreUrl) return await (await fetch(state.perfStoreUrl)).text();
@@ -527,7 +527,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
         if (req.url.endsWith(':11434/v1/models')) {
           return { ...jsonResponse(req), body: '{"object":"list","data":[{"id":"llama3.2"},{"id":"qwen2.5:7b"}]}' };
         }
-        if (req.url.includes('no-models.kurlo.test')) {
+        if (req.url.includes('no-models.pirlo.test')) {
           return { ...jsonResponse(req), statusCode: 404, status: '404 Not Found', body: '{"error":{"message":"Not Found"}}' };
         }
         return jsonResponse(req);
@@ -565,7 +565,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           status: '200 OK',
           headers: [
             { key: 'content-type', value: 'text/event-stream' },
-            { key: 'x-kurlo-e2e', value: 'sse' },
+            { key: 'x-pirlo-e2e', value: 'sse' },
           ],
           duration: 18,
           timestamp,
@@ -582,7 +582,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
             {
               id: 'evt-2',
               event: 'message',
-              data: JSON.stringify({ text: 'Kurlo stream is live' }),
+              data: JSON.stringify({ text: 'Pirlo stream is live' }),
               timestamp: timestamp + 2,
             },
           ],
@@ -686,7 +686,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
             protocolVersion: '2025-06-18',
             supportedVersions: ['2025-06-18'],
             capabilities: ['tools'],
-            warnings: ['This server speaks MCP 2025-06-18, so Kurlo opened a session with initialize and sends later calls in it.'],
+            warnings: ['This server speaks MCP 2025-06-18, so Pirlo opened a session with initialize and sends later calls in it.'],
           };
         }
         if (req.mcpMethod === 'server/discover') {
@@ -800,7 +800,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           status: 'OK',
           headers: [
             { key: 'content-type', value: 'application/grpc+json' },
-            { key: 'x-kurlo-e2e', value: 'grpc' },
+            { key: 'x-pirlo-e2e', value: 'grpc' },
           ],
           trailers: [
             { key: 'grpc-status', value: '0' },
@@ -826,7 +826,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           sessionId,
           url: req.url,
           status: '101 Switching Protocols',
-          protocol: 'kurlo-e2e',
+          protocol: 'pirlo-e2e',
           requestHeaders: req.headers ?? [],
           responseHeaders: [
             { key: 'upgrade', value: 'websocket' },
@@ -860,7 +860,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
       },
       MqttConnect: async (sessionId, req) => {
         state.mqttConnects.push({ sessionId, request: clone(req) });
-        emit('mqtt:open', { sessionId, url: req.url, clientId: 'kurlo-e2e', version: req.mqtt?.version || '5', sessionPresent: false, timestamp: Date.now() });
+        emit('mqtt:open', { sessionId, url: req.url, clientId: 'pirlo-e2e', version: req.mqtt?.version || '5', sessionPresent: false, timestamp: Date.now() });
       },
       MqttDisconnect: async (sessionId) => {
         emit('mqtt:close', { sessionId, message: 'Disconnected by E2E', timestamp: Date.now() });
@@ -873,7 +873,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           url: req.url,
           namespace,
           requestHeaders: req.headers ?? [],
-          responseHeaders: [{ key: 'x-socket-io', value: 'kurlo-e2e' }],
+          responseHeaders: [{ key: 'x-socket-io', value: 'pirlo-e2e' }],
           statusCode: 101,
           statusText: '101 Switching Protocols',
           timestamp: Date.now(),
@@ -916,7 +916,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
         state.pendingCancels?.[requestId]?.();
       },
       SaveFileDialog: async (name, content) => {
-        const path = `/tmp/kurlo-e2e-${state.savedFiles.length + 1}-${name}`;
+        const path = `/tmp/pirlo-e2e-${state.savedFiles.length + 1}-${name}`;
         state.savedFiles.push({ name, content, path });
         return path;
       },
@@ -955,7 +955,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
         git: currentGitStatus(),
         commits: docsMode ? [
           { hash: '7b3f2a19f2d4', shortHash: '7b3f2a1', author: 'Ada Lovelace', date: '2026-06-16', message: 'Document OAuth workspace secrets' },
-          { hash: '4a92c81bb114', shortHash: '4a92c81', author: 'Kurlo Bot', date: '2026-06-15', message: 'Refresh generated workspace YAML' },
+          { hash: '4a92c81bb114', shortHash: '4a92c81', author: 'Pirlo Bot', date: '2026-06-15', message: 'Refresh generated workspace YAML' },
         ] : [],
         limit,
         offset,
@@ -979,9 +979,9 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
       }),
       GitDiff: async (path) => ({
         path,
-        diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@\n auth:\n   type: oauth2\n+  oauth2RefreshToken: "{{kurloSecret:request.req-login.auth.oauth2RefreshToken}}"\n settings:\n   timeoutMs: 30000\n`,
+        diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@\n auth:\n   type: oauth2\n+  oauth2RefreshToken: "{{pirloSecret:request.req-login.auth.oauth2RefreshToken}}"\n settings:\n   timeoutMs: 30000\n`,
         stagedDiff: '',
-        unstagedDiff: `+  oauth2RefreshToken: "{{kurloSecret:request.req-login.auth.oauth2RefreshToken}}"`,
+        unstagedDiff: `+  oauth2RefreshToken: "{{pirloSecret:request.req-login.auth.oauth2RefreshToken}}"`,
         binary: false,
         truncated: false,
         error: '',
@@ -1026,7 +1026,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
       CookieSyncStatus: async () => clone(state.cookieSync),
       InstallBrowserExtension: async (browser) => {
         state.calls.push(`InstallBrowserExtension:${browser}`);
-        return { browser, version: '2.5.0', path: `/Users/e2e/Library/Application Support/Kurlo/browser-extension/${browser}` };
+        return { browser, version: '2.5.0', path: `/Users/e2e/Library/Application Support/Pirlo/browser-extension/${browser}` };
       },
       StartCookieSync: async (config, workspaceId) => {
         state.cookieSyncWorkspace = workspaceId;
@@ -1036,7 +1036,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           running: true,
           port: config.port || 3199,
           url: `http://127.0.0.1:${config.port || 3199}`,
-          pairingCode: `kurlo-${config.port || 3199}-e2epairingtoken0000`,
+          pairingCode: `pirlo-${config.port || 3199}-e2epairingtoken0000`,
           domains: config.domains ?? [],
           error: '',
         };
@@ -1067,7 +1067,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
       RevokeCookieSyncPairing: async () => {
         state.cookieSync = {
           ...state.cookieSync,
-          pairingCode: `kurlo-${state.cookieSync.port}-e2erotatedtoken00000`,
+          pairingCode: `pirlo-${state.cookieSync.port}-e2erotatedtoken00000`,
           paired: false,
           connected: false,
           browser: '',
@@ -1102,7 +1102,7 @@ export async function installKurloBridge(page: Page, largeResponseBody = '', run
           ? { found: true, path: '/usr/local/bin/k6', version: 'v1.3.0' }
           : { found: false, path: '', version: '', error: 'k6 is not installed or not on the PATH.' };
       },
-      LoadTestTargets: async () => ['shop.kurlo.test'],
+      LoadTestTargets: async () => ['shop.pirlo.test'],
       StartLoadRun: async (payload: string) => {
         const parsed = JSON.parse(payload) as { collection: { id: string }; loadTest: { id: string } };
         state.calls.push(`StartLoadRun:${parsed.loadTest.id}`);
@@ -1149,12 +1149,12 @@ export const options = {
 let token;
 export default function () {
   if (!token) {
-    const login = http.post('https://shop.kurlo.test/login',
+    const login = http.post('https://shop.pirlo.test/login',
       JSON.stringify({ email: 'ada@shop.test', password: __ENV.password }),
       { headers: { 'Content-Type': 'application/json' } });
     token = login.json('access_token');
   }
-  const orders = http.get('https://shop.kurlo.test/orders',
+  const orders = http.get('https://shop.pirlo.test/orders',
     { headers: { Authorization: 'Bearer ' + token } });
   check(orders, { 'status is 200': (r) => r.status === 200 });
   sleep(0.5 + Math.random());
@@ -1165,7 +1165,7 @@ export default function () {
           };
         }
         return {
-          script: `import http from 'k6/http';\n\nexport default function () {\n  http.get('https://shop.kurlo.test/login');\n}\n`,
+          script: `import http from 'k6/http';\n\nexport default function () {\n  http.get('https://shop.pirlo.test/login');\n}\n`,
           fileName: 'login-load-test.k6.js',
           warnings: [
             { level: 'warn', step: 2, message: 'The pre-request and test scripts of List orders are not exported. Add checks to the step instead.' },
@@ -1217,7 +1217,7 @@ export default function () {
     };
 
     state.emit = emit;
-    window.__kurloE2E = state;
+    window.__pirloE2E = state;
     (window as E2EWindow).go = { api: { App: app as E2EAppBridge } };
     window.runtime = {
       EventsOn: on,

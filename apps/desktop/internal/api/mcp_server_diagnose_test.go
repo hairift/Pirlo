@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestMCPServerDiagnosesTheLastFailure(t *testing.T) {
@@ -14,7 +14,7 @@ func TestMCPServerDiagnosesTheLastFailure(t *testing.T) {
 	app := NewApp()
 
 	var store map[string]any
-	if err := json.Unmarshal([]byte(kurloSaveFlowPayload("https://api.example.test/v1/orders/1", "{{token}}", []string{"req-main"}, "")), &store); err != nil {
+	if err := json.Unmarshal([]byte(pirloSaveFlowPayload("https://api.example.test/v1/orders/1", "{{token}}", []string{"req-main"}, "")), &store); err != nil {
 		t.Fatal(err)
 	}
 	requests := store["requests"].([]any)

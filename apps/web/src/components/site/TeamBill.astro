@@ -9,13 +9,13 @@ const top = plans[0][1];
     <h2 class="k-display" id="bill-title">Do the math.</h2>
     <label for="team">A team of <output data-size>12</output></label>
     <input id="team" type="range" min="2" max="60" value="12" />
-    <p>A year at the list price with annual billing, checked on {checkedOn}. The others have free plans with limits, too. Kurlo only has the free one, with everything in it.</p>
+    <p>A year at the list price with annual billing, checked on {checkedOn}. The others have free plans with limits, too. Pirlo only has the free one, with everything in it.</p>
   </div>
   <ul>
     {plans.map(([name, price]) => (
       <li><span>{name}</span><b data-price={price}>${(price * 144).toLocaleString('en-US')}</b><i style={`--w:${(price / top) * 100}%`}></i></li>
     ))}
-    <li class="us"><span>Kurlo</span><b>$0</b><i style="--w:0%"></i></li>
+    <li class="us"><span>Pirlo</span><b>$0</b><i style="--w:0%"></i></li>
   </ul>
 </section>
 

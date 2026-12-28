@@ -3,7 +3,7 @@ title: "pm.sendRequest"
 description: "Send an HTTP request from a script, for example to fetch a token first."
 ---
 
-Makes an HTTP call from a script — for fetching a token before the send, or chaining setup. **Off by default:** turn on **Allow pm.sendRequest** in the request's Settings tab, or pass `--allow-send-request` to [`kurlo run`](/docs/guides/cli-runner/). Without it, the call throws and explains how to enable it.
+Makes an HTTP call from a script — for fetching a token before the send, or chaining setup. **Off by default:** turn on **Allow pm.sendRequest** in the request's Settings tab, or pass `--allow-send-request` to [`pirlo run`](/docs/guides/cli-runner/). Without it, the call throws and explains how to enable it.
 
 Use `await`, a promise or Postman's callback form. The request is sent, or the tests end, only after every call and [timer](/docs/reference/scripting-api/async/) has finished.
 
@@ -44,7 +44,7 @@ Options follow Postman's request format:
 | `header` (or `headers`) | An object, an array of `{ key, value, disabled }`, an array of `"Name: value"` strings, or one `"Name: value"` string with one header per line. Disabled entries are skipped. |
 | `body` | A string, or `{ mode, … }` with `raw`, `urlencoded`, `formdata` or `graphql`. A plain object is sent as JSON. |
 
-Kurlo sets `Content-Type` from the body when you do not set it yourself:
+Pirlo sets `Content-Type` from the body when you do not set it yourself:
 
 | Body | `Content-Type` |
 |---|---|
@@ -79,7 +79,7 @@ Limits and deliberate omissions:
 
 ## Script timeout
 
-A script is capped at **2000 ms** by default. Raise it per request with **Script timeout** in the Settings tab, or for a whole run with `kurlo run --script-timeout`. The ceiling is 60000 ms, so a runaway loop can never wedge a send or a CI job. The same cap bounds a [`pm.sendRequest`](/docs/reference/scripting-api/send-request/) call: a call that would run past the script deadline is canceled at that deadline.
+A script is capped at **2000 ms** by default. Raise it per request with **Script timeout** in the Settings tab, or for a whole run with `pirlo run --script-timeout`. The ceiling is 60000 ms, so a runaway loop can never wedge a send or a CI job. The same cap bounds a [`pm.sendRequest`](/docs/reference/scripting-api/send-request/) call: a call that would run past the script deadline is canceled at that deadline.
 
 Time spent only waiting for [`setTimeout` or `setInterval`](/docs/reference/scripting-api/async/) does not count toward the script timeout. A script with timers can run for up to 60 seconds in total.
 
@@ -89,7 +89,7 @@ Time spent only waiting for [`setTimeout` or `setInterval`](/docs/reference/scri
 |--------|-------------|
 | `.get(key)` | Read the current data-row value for `key` (read-only) |
 
-During a data-driven run — the [Collection Runner](/docs/guides/collection-runner/) with a data file, or [`kurlo run --data`](/docs/guides/cli-runner/data/#data-driven-runs) — `pm.iterationData` exposes the current row. It's read-only; outside a data run every key is `undefined`.
+During a data-driven run — the [Collection Runner](/docs/guides/collection-runner/) with a data file, or [`pirlo run --data`](/docs/guides/cli-runner/data/#data-driven-runs) — `pm.iterationData` exposes the current row. It's read-only; outside a data run every key is `undefined`.
 
 ```js
 pm.test("greets the row's user", () => {

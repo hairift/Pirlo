@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func readAiConnectionPreferences(t *testing.T) (string, appPreferences) {
@@ -61,12 +61,12 @@ func TestSaveAiConnectionEncryptsTheKeyAndShowsOnlyAHint(t *testing.T) {
 
 func TestSaveAiConnectionKeepsOtherPreferences(t *testing.T) {
 	isolateAppData(t)
-	if err := saveAppPreferences(appPreferences{DefaultWorkspaceLocation: "/tmp/kurlo-ws"}); err != nil {
+	if err := saveAppPreferences(appPreferences{DefaultWorkspaceLocation: "/tmp/pirlo-ws"}); err != nil {
 		t.Fatal(err)
 	}
 	NewApp().SaveAiConnection(model.AiConnectionInput{Kind: model.AiConnectionLocal, BaseURL: "http://127.0.0.1:11434/v1"})
 	_, preferences := readAiConnectionPreferences(t)
-	if preferences.DefaultWorkspaceLocation != "/tmp/kurlo-ws" {
+	if preferences.DefaultWorkspaceLocation != "/tmp/pirlo-ws" {
 		t.Fatalf("default workspace location lost: %+v", preferences)
 	}
 }
@@ -218,7 +218,7 @@ func TestTestAiConnectionChecksTheOpenRouterKeyAndMarksModelsWithoutTools(t *tes
 	isolateAppData(t)
 	var sawKeyCheck bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("HTTP-Referer") == "" || r.Header.Get("X-Title") != "Kurlo" {
+		if r.Header.Get("HTTP-Referer") == "" || r.Header.Get("X-Title") != "Pirlo" {
 			t.Errorf("missing attribution headers on %s", r.URL.Path)
 		}
 		switch r.URL.Path {
@@ -229,7 +229,7 @@ func TestTestAiConnectionChecksTheOpenRouterKeyAndMarksModelsWithoutTools(t *tes
 				_, _ = w.Write([]byte(`{"error":{"code":401,"message":"No auth credentials found"}}`))
 				return
 			}
-			_, _ = w.Write([]byte(`{"data":{"label":"kurlo"}}`))
+			_, _ = w.Write([]byte(`{"data":{"label":"pirlo"}}`))
 		case "/api/v1/models":
 			_, _ = w.Write([]byte(`{"data":[{"id":"meta/tiny","name":"Tiny","supported_parameters":["temperature"]},{"id":"anthropic/claude-sonnet-4.5","name":"Claude Sonnet","supported_parameters":["tools","temperature"]},{"id":"mistral/medium","name":"Medium","supported_parameters":["tools"]}]}`))
 		default:
@@ -394,7 +394,7 @@ func (f *fakeOpenRouter) authorize(t *testing.T, state model.AiConnectState) *ur
 		t.Fatal(err)
 	}
 	query := parsed.Query()
-	if query.Get("code_challenge_method") != "S256" || query.Get("key_label") != "Kurlo" {
+	if query.Get("code_challenge_method") != "S256" || query.Get("key_label") != "Pirlo" {
 		t.Fatalf("auth URL without S256 or key label: %s", opened)
 	}
 	f.challenge = query.Get("code_challenge")
@@ -404,7 +404,7 @@ func (f *fakeOpenRouter) authorize(t *testing.T, state model.AiConnectState) *ur
 		t.Fatalf("state %q does not carry the port", f.state)
 	}
 	f.callback = query.Get("callback_url")
-	if state.Kind == model.AiConnectionRouterAI && (parsed.Host != "routerai.ru" || parsed.Path != "/auth" || query.Get("app_name") != "Kurlo" || parsed.Scheme != "https") {
+	if state.Kind == model.AiConnectionRouterAI && (parsed.Host != "routerai.ru" || parsed.Path != "/auth" || query.Get("app_name") != "Pirlo" || parsed.Scheme != "https") {
 		t.Fatalf("wrong RouterAI authorization URL: %s", opened)
 	}
 	if f.bridgeUp && state.Kind == model.AiConnectionOpenRouter {
@@ -466,13 +466,13 @@ func TestOpenRouterConnectExchangesTheCodeAndSavesTheKey(t *testing.T) {
 	}
 }
 
-func TestOpenRouterConnectUsesTheKurloBridgeWhenItIsUp(t *testing.T) {
+func TestOpenRouterConnectUsesThePirloBridgeWhenItIsUp(t *testing.T) {
 	fake := startFakeOpenRouter(t, true)
 	app := NewApp()
 
 	callback := fake.authorize(t, app.StartAiConnect(model.AiConnectionOpenRouter))
 	if fake.bridgeHits == 0 {
-		t.Fatal("Kurlo did not check the bridge")
+		t.Fatal("Pirlo did not check the bridge")
 	}
 	status, _ := getCallback(t, callback, "good-code", fake.state)
 	if status != http.StatusOK || app.AiConnectStatus().Status != model.AiConnectConnected {
@@ -486,7 +486,7 @@ func TestOpenRouterConnectIgnoresACallbackWithAnotherState(t *testing.T) {
 
 	callback := fake.authorize(t, app.StartAiConnect(model.AiConnectionOpenRouter))
 	status, page := getCallback(t, callback, "good-code", "1234.not-this-sign-in-state")
-	if status != http.StatusBadRequest || !strings.Contains(page, "not for this Kurlo window") {
+	if status != http.StatusBadRequest || !strings.Contains(page, "not for this Pirlo window") {
 		t.Fatalf("foreign state page %d: %s", status, page)
 	}
 	if state := app.AiConnectStatus(); state.Status != model.AiConnectWaiting {
@@ -654,23 +654,23 @@ func TestRouterAIConnectCanDeclineOrCancelAndRejectsLateResults(t *testing.T) {
 	}
 }
 
-func TestKurloAiRequestNeedsAConnection(t *testing.T) {
+func TestPirloAiRequestNeedsAConnection(t *testing.T) {
 	isolateAppData(t)
-	out := NewApp().SendAiRequest(model.AiRequest{Provider: model.AiProviderKurlo, HTTP: model.HttpRequest{RequestID: "ai-k"}})
+	out := NewApp().SendAiRequest(model.AiRequest{Provider: model.AiProviderPirlo, HTTP: model.HttpRequest{RequestID: "ai-k"}})
 	if !strings.Contains(out.Error, "Settings → AI") {
 		t.Fatalf("error = %q", out.Error)
 	}
 }
 
-func TestResolveKurloAiRequestUsesTheDefaultConnection(t *testing.T) {
+func TestResolvePirloAiRequestUsesTheDefaultConnection(t *testing.T) {
 	isolateAppData(t)
 	app := NewApp()
 	app.SaveAiConnection(model.AiConnectionInput{Kind: model.AiConnectionOpenAI, Key: "sk-other-0000000000"})
 	state := app.SaveAiConnection(model.AiConnectionInput{Kind: model.AiConnectionAnthropic, Key: "sk-ant-conn-secret-123", Model: "claude-sonnet-4-5"})
 	app.SetDefaultAiConnection(state.Connections[1].ID)
 
-	req, _, err := resolveKurloAiRequest(model.AiRequest{
-		Provider: model.AiProviderKurlo,
+	req, _, err := resolvePirloAiRequest(model.AiRequest{
+		Provider: model.AiProviderPirlo,
 		HTTP: model.HttpRequest{Headers: []model.KeyValue{
 			{Key: "Authorization", Value: "Bearer stale", Enabled: true},
 			{Key: "X-Trace", Value: "1", Enabled: true},
@@ -693,13 +693,13 @@ func TestResolveKurloAiRequestUsesTheDefaultConnection(t *testing.T) {
 		t.Fatalf("the key is not redacted: %v", req.HTTP.SecretEnvironmentValues)
 	}
 
-	keep, _, err := resolveKurloAiRequest(model.AiRequest{Provider: model.AiProviderKurlo, Model: "claude-opus-5"})
+	keep, _, err := resolvePirloAiRequest(model.AiRequest{Provider: model.AiProviderPirlo, Model: "claude-opus-5"})
 	if err != nil || keep.Model != "claude-opus-5" {
 		t.Fatalf("request model was replaced: %+v %v", keep, err)
 	}
 }
 
-func TestKurloAiRequestSendsWithTheConnectionKey(t *testing.T) {
+func TestPirloAiRequestSendsWithTheConnectionKey(t *testing.T) {
 	isolateAppData(t)
 	server := newAiTestServer(t, sseScript{events: []string{
 		openAIChunkEvent(`{"model":"gpt-test","choices":[{"index":0,"delta":{"content":"ok"},"finish_reason":"stop"}]}`),
@@ -708,7 +708,7 @@ func TestKurloAiRequestSendsWithTheConnectionKey(t *testing.T) {
 	app := NewApp()
 	app.SaveAiConnection(model.AiConnectionInput{Kind: model.AiConnectionCompatible, BaseURL: server.URL + "/v1", Key: "sk-compat-secret-42", Model: "gpt-test"})
 
-	req := aiTestRequest(model.AiProviderKurlo, "")
+	req := aiTestRequest(model.AiProviderPirlo, "")
 	req.Model = ""
 	req.HTTP.Auth = model.AuthConfig{Type: "none"}
 	out := app.SendAiRequest(req)
@@ -761,7 +761,7 @@ func TestTestAiConnectionHidesTheKeyInProviderErrors(t *testing.T) {
 	}
 }
 
-func TestKurloAiRequestHidesTheKeyInProviderErrors(t *testing.T) {
+func TestPirloAiRequestHidesTheKeyInProviderErrors(t *testing.T) {
 	isolateAppData(t)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		key := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -773,7 +773,7 @@ func TestKurloAiRequestHidesTheKeyInProviderErrors(t *testing.T) {
 	app := NewApp()
 	app.SaveAiConnection(model.AiConnectionInput{Kind: model.AiConnectionCompatible, BaseURL: server.URL + "/v1", Key: "sk-leaky-secret-77", Model: "m"})
 
-	req := aiTestRequest(model.AiProviderKurlo, "")
+	req := aiTestRequest(model.AiProviderPirlo, "")
 	req.Settings.Stream = false
 	out := app.SendAiRequest(req)
 	encoded, _ := json.Marshal(out)

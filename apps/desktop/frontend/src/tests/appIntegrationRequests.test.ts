@@ -24,7 +24,7 @@ describe('creating a request', () => {
       expect(app.requestsById.get(app.activeRequestId)?.settings).toMatchObject(clean);
       expect(app.currentRequestSettings()).toMatchObject(clean);
 
-      store.set('kurlo.request.settings.v1', JSON.stringify({ timeoutMs: 1234 }));
+      store.set('pirlo.request.settings.v1', JSON.stringify({ timeoutMs: 1234 }));
       app.applyRequestSettings({ ...app.currentRequestSettings(), enableSSLVerification: false });
       await app.createNewRequest(app.collections[0].id);
       expect(app.requestsById.get(app.activeRequestId)?.settings).toMatchObject({ ...clean, timeoutMs: 1234 });
@@ -161,7 +161,7 @@ describe('creating a request', () => {
     app.inFlightRequestIds.delete(id);
   });
 
-  it('fixes the protocol of a saved request that uses a Kurlo AI connection', async () => {
+  it('fixes the protocol of a saved request that uses a Pirlo AI connection', async () => {
     backend.state.savedStores = [];
     const app = new TestApp() as TestApp & Record<string, any>;
 
@@ -169,7 +169,7 @@ describe('creating a request', () => {
     await app.createCollection();
     await app.createNewRequest(app.collections[0].id);
     app.selectRequestType('ai');
-    app.aiProvider = 'kurlo';
+    app.aiProvider = 'pirlo';
     app.url = '';
     await app.saveActiveRequest();
     const id = app.activeRequestId;
@@ -177,7 +177,7 @@ describe('creating a request', () => {
     app.selectRequestType('http');
     app.selectRequestType('grpc');
     expect(app.requestType).toBe('ai');
-    expect(app.requestsById.get(id)).toMatchObject({ requestType: 'ai', aiProvider: 'kurlo' });
+    expect(app.requestsById.get(id)).toMatchObject({ requestType: 'ai', aiProvider: 'pirlo' });
 
     app.aiProvider = 'openai';
     expect(app.requestTypeEditable).toBe(true);

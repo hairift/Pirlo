@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 type cliSecretTarget struct {

@@ -1,18 +1,18 @@
 import { expectResizeHandle, zoomToMaximum } from './support/layout';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { captureDocsScreenshot } from './support/screenshots';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const repo = 'ssh://git@bitbucket.kurlo.test/arch/contracts.git';
+const repo = 'ssh://git@bitbucket.pirlo.test/arch/contracts.git';
 
 function billing(version: string, extra: Record<string, unknown> = {}) {
   return {
     openapi: '3.1.0',
     info: { title: 'Billing API', version },
-    servers: [{ url: 'https://billing.kurlo.test/v1' }],
+    servers: [{ url: 'https://billing.pirlo.test/v1' }],
     tags: [{ name: 'Invoices' }],
     paths: {
       '/invoices': {
@@ -41,18 +41,18 @@ function bigSpec() {
       post: { tags: [`Area ${i % 30}`], summary: `Create resource ${i}`, responses: { 201: { description: 'ok' } } },
     };
   }
-  return { openapi: '3.0.3', info: { title: 'Big API', version: '9.0.0' }, servers: [{ url: 'https://big.kurlo.test' }], paths, components: { schemas } };
+  return { openapi: '3.0.3', info: { title: 'Big API', version: '9.0.0' }, servers: [{ url: 'https://big.pirlo.test' }], paths, components: { schemas } };
 }
 
 const orders = {
   openapi: '3.0.3',
   info: { title: 'Orders API', version: '2.4.0' },
-  servers: [{ url: 'https://orders.kurlo.test' }],
+  servers: [{ url: 'https://orders.pirlo.test' }],
   paths: { '/orders': { get: { summary: 'List orders', responses: { 200: { description: 'ok' } } } } },
 };
 
 async function installApiSpecBridge(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(({ repo, specs }) => {
     type Call = (...args: unknown[]) => Promise<unknown>;
     const win = window as unknown as { go: { api: { App: Record<string, Call> } }; __apiSpecs: { head: string; silent: number; fetches: number; reads: Array<Record<string, string>>; inspected: string[]; big: unknown } };
@@ -125,7 +125,7 @@ test('adds specs from a Git repository, links collections and reads the referenc
   await dialog.getByRole('button', { name: 'Add 2 specs' }).click();
   await expect(dialog).toBeHidden();
 
-  const store = () => page.evaluate(() => window.__kurloE2E.store);
+  const store = () => page.evaluate(() => window.__pirloE2E.store);
   await expect.poll(async () => (await store()).workspaces?.[0]?.apiSpecs?.specs?.map(spec => [spec.id, spec.path, spec.version])).toEqual([
     ['billing', 'billing/openapi.yaml', '1.4.0'],
     ['orders', 'orders/openapi.yaml', '2.4.0'],
@@ -178,7 +178,7 @@ test('pins a newer info.version and warns about a silent contract change', async
   await captureDocsScreenshot(page, 'api-specs-source');
 
   await source.getByRole('button', { name: 'Review 1.5.0' }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.workspaces?.[0]?.apiSpecs?.specs?.[0]?.version)).toBe('1.5.0');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.workspaces?.[0]?.apiSpecs?.specs?.[0]?.version)).toBe('1.5.0');
   await expect(source.getByText('1.5.0 available')).toBeHidden();
 
   await page.locator('.apispec-sidebar').getByRole('button', { name: /billing\/openapi\.yaml/ }).click();
@@ -205,7 +205,7 @@ test('keeps status codes and field types whole in the smallest window at the lar
   const status = reference.locator('.apiref-status').first();
   await expect(status).toHaveText('200');
   expect(await status.evaluate(node => node.getClientRects().length === 1 && node.clientHeight < 2 * parseFloat(getComputedStyle(node).fontSize))).toBe(true);
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'kurlo-overflow-api.png') });
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'pirlo-overflow-api.png') });
   const main = await reference.locator('.apiref-main').boundingBox();
   for (const type of await reference.locator('.apiref-main .apiref-type').all()) {
     const box = await type.evaluate(node => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect().right; });
@@ -219,7 +219,7 @@ test('reports a repository that cannot be read', async ({ page }) => {
   await openSpecs(page);
   await page.getByRole('button', { name: 'Add specs', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add specs' });
-  await dialog.getByPlaceholder('ssh://git@bitbucket.example.com/team/contracts.git').fill('ssh://git@bitbucket.kurlo.test/arch/missing.git');
+  await dialog.getByPlaceholder('ssh://git@bitbucket.example.com/team/contracts.git').fill('ssh://git@bitbucket.pirlo.test/arch/missing.git');
   await dialog.getByRole('button', { name: 'Find specs' }).click();
   await expect(dialog.getByRole('alert')).toHaveText('The repository was not found, or your account cannot read it.');
   await expect(dialog.getByRole('button', { name: /Add .*spec/ })).toBeDisabled();
@@ -253,7 +253,7 @@ test('warns about a silent change on the branch head while an older version is p
   await expect(sidebar.getByRole('button', { name: /billing\/openapi\.yaml/ })).toBeHidden();
   await expect(sidebar.getByRole('button', { name: /^contracts.*1 spec/ })).toBeVisible();
   await reviewShot(sidebar, { path: test.info().outputPath('api-specs-sidebar-collapsed.png') });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kurlo.apiSpecs.sidebar.v1') ?? '{}'))).toEqual({ sources: ['contracts'] });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pirlo.apiSpecs.sidebar.v1') ?? '{}'))).toEqual({ sources: ['contracts'] });
   const specList = page.getByRole('button', { name: 'Spec list' });
   await expect(specList.getByRole('img', { name: 'Some specs need attention' })).toHaveCount(0);
   await specList.click();
@@ -287,7 +287,7 @@ test('keeps the error of a broken spec still while it is read again and recovers
   await expect(alert).toContainText('Could not read the spec');
   await expect(alert).toContainText('yaml: line 8');
   await expect(reference.getByRole('tablist', { name: 'Reference view' })).toHaveCount(0);
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'kurlo-spec-error.png') });
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'pirlo-spec-error.png') });
 
   const reads = await page.evaluate(() => {
     const win = window as unknown as { __specReads: number; __specFlashes: number };
@@ -399,7 +399,7 @@ test('resizes the operations list and keeps coverage dots off the names', async 
   await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2, { steps: 4 });
   await page.mouse.up();
   await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThan(before + 100);
-  const stored = Number(await page.evaluate(() => localStorage.getItem('kurlo.apiReference.navWidth.v1')));
+  const stored = Number(await page.evaluate(() => localStorage.getItem('pirlo.apiReference.navWidth.v1')));
   expect(stored).toBeGreaterThan(18);
 
   await handle.focus();
@@ -422,7 +422,7 @@ test('resizes the operations list and keeps coverage dots off the names', async 
   await page.mouse.move(asideHandleBox.x + asideHandleBox.width / 2 - 80, asideHandleBox.y + 40, { steps: 4 });
   await page.mouse.up();
   await expect.poll(async () => (await aside.boundingBox())!.width).toBeGreaterThan(asideBefore + 60);
-  expect(Number(await page.evaluate(() => localStorage.getItem('kurlo.apiReference.asideWidth.v1')))).toBeGreaterThan(19);
+  expect(Number(await page.evaluate(() => localStorage.getItem('pirlo.apiReference.asideWidth.v1')))).toBeGreaterThan(19);
   await reviewShot(page, { path: test.info().outputPath('api-specs-nav-resize.png') });
 
   await reference.getByRole('tab', { name: 'Schemas' }).click();
@@ -433,11 +433,11 @@ test('resizes the operations list and keeps coverage dots off the names', async 
 });
 
 test('lists 150 specs under the collections in one scroll and keeps their header in reach', async ({ page }) => {
-  const sources = ['contracts', 'payments-specs', 'platform-api'].map((name, i) => ({ id: `src${i}`, name, git: `ssh://git@bitbucket.kurlo.test/arch/repo${i}.git`, follow: 'version' }));
+  const sources = ['contracts', 'payments-specs', 'platform-api'].map((name, i) => ({ id: `src${i}`, name, git: `ssh://git@bitbucket.pirlo.test/arch/repo${i}.git`, follow: 'version' }));
   const specs = Array.from({ length: 150 }, (_, i) => ({ id: `spec${i}`, name: `Service ${i}`, source: `src${i % 3}`, path: `services/service-${i}/openapi.yaml`, version: `1.${i}.0` }));
   const collections = Array.from({ length: 60 }, (_, i) => ({ id: `col${i}`, workspaceId: 'workspace-e2e', name: `Collection ${i}`, filesystemName: `Collection-${i}`, description: '', collapsed: i !== 0, defaults: {}, ...(i === 50 ? { openapi: { source: '', spec: 'spec140' } } : {}) }));
-  const requests = Array.from({ length: 12 }, (_, i) => ({ id: `req${i}`, collectionId: 'col0', name: `Request ${i}`, method: 'GET', url: `https://api.kurlo.test/r${i}` }));
-  await installKurloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs: { sources, specs } }], collections, requests });
+  const requests = Array.from({ length: 12 }, (_, i) => ({ id: `req${i}`, collectionId: 'col0', name: `Request ${i}`, method: 'GET', url: `https://api.pirlo.test/r${i}` }));
+  await installPirloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs: { sources, specs } }], collections, requests });
   await page.goto('/');
   const tree = page.locator('.collection-list');
   const section = page.locator('.apispec-sidebar');
@@ -482,7 +482,7 @@ test('lists 150 specs under the collections in one scroll and keeps their header
   await expect(collectionList).toHaveAttribute('aria-expanded', 'false');
   await expect(collectionList).toContainText('60');
   await expect(tree.locator('.collection-folder')).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kurlo.sidebar.collapsedSections.v1') ?? '[]'))).toEqual(['specs', 'collections']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pirlo.sidebar.collapsedSections.v1') ?? '[]'))).toEqual(['specs', 'collections']);
   await specList.click();
   await expect(section.locator('[data-spec-id="spec0"]')).toBeInViewport();
   await collectionList.click();
@@ -518,9 +518,9 @@ test('lists 150 specs under the collections in one scroll and keeps their header
 });
 
 test('keeps the menus of both section headers above the rows and selects requests under the sticky header', async ({ page }) => {
-  const requests = Array.from({ length: 60 }, (_, i) => ({ id: `req${i}`, collectionId: 'col0', name: `Request ${i}`, method: 'GET', url: `https://api.kurlo.test/r${i}`, ...(i < 2 ? { pinned: true } : {}) }));
+  const requests = Array.from({ length: 60 }, (_, i) => ({ id: `req${i}`, collectionId: 'col0', name: `Request ${i}`, method: 'GET', url: `https://api.pirlo.test/r${i}`, ...(i < 2 ? { pinned: true } : {}) }));
   const apiSpecs = { sources: [{ id: 'contracts', name: 'contracts', git: repo, follow: 'version' }], specs: [{ id: 'billing', name: 'Billing API', source: 'contracts', path: 'billing/openapi.yaml', version: '1.4.0' }] };
-  await installKurloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs }], collections: [{ id: 'col0', workspaceId: 'workspace-e2e', name: 'Orders', filesystemName: 'Orders', description: '', collapsed: false, defaults: {} }], requests });
+  await installPirloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs }], collections: [{ id: 'col0', workspaceId: 'workspace-e2e', name: 'Orders', filesystemName: 'Orders', description: '', collapsed: false, defaults: {} }], requests });
   await page.goto('/');
   const tree = page.locator('.collection-list');
   await tree.evaluate(element => { element.scrollTop = 500; });
@@ -545,11 +545,11 @@ test('keeps the menus of both section headers above the rows and selects request
 test('holds the Specs header still to the end of the list and opens the group in view', async ({ page }) => {
   const collections = Array.from({ length: 40 }, (_, i) => ({ id: `col${i}`, workspaceId: 'workspace-e2e', name: `Collection ${i}`, filesystemName: `Collection-${i}`, description: '', collapsed: true, defaults: {} }));
   const apiSpecs = { sources: [{ id: 'contracts', name: 'contracts', git: repo, follow: 'version' }], specs: [{ id: 'billing', name: 'Billing API', source: 'contracts', path: 'billing/openapi.yaml', version: '1.4.0' }] };
-  await installKurloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs }], collections, requests: [] });
+  await installPirloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs }], collections, requests: [] });
   await page.addInitScript(() => {
-    localStorage.setItem('kurlo.sidebar.collapsedSections.v1', '["specs"]');
+    localStorage.setItem('pirlo.sidebar.collapsedSections.v1', '["specs"]');
     const scale = new URLSearchParams(location.search).get('scale');
-    if (scale) localStorage.setItem('kurlo.uiScale.v1', scale);
+    if (scale) localStorage.setItem('pirlo.uiScale.v1', scale);
   });
   const specList = page.getByRole('button', { name: 'Spec list' });
   const tree = page.locator('.collection-list');
@@ -598,7 +598,7 @@ test('offers source and spec actions from the row menus and the tree menu', asyn
   await reviewShot(page, { path: test.info().outputPath('specs-row-menu.png') });
   await menu.getByRole('button', { name: 'Create collection' }).click();
   await expect(menu).toHaveCount(0);
-  const store = () => page.evaluate(() => window.__kurloE2E.store);
+  const store = () => page.evaluate(() => window.__pirloE2E.store);
   await expect.poll(async () => (await store()).collections.filter(collection => collection.openapi?.spec === 'billing').length).toBe(1);
 
   await billingRow.hover();
@@ -634,16 +634,16 @@ test('offers source and spec actions from the row menus and the tree menu', asyn
 test('lists API specs on the workspace overview and scrolls long lists inside their own area', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const sources = [
-    { id: 'contracts', name: 'contracts', git: 'ssh://git@bitbucket.kurlo.test/arch/contracts.git', follow: 'version' },
-    { id: 'petstore', name: 'petstore', url: 'https://petstore.kurlo.test/v3/openapi.json' },
+    { id: 'contracts', name: 'contracts', git: 'ssh://git@bitbucket.pirlo.test/arch/contracts.git', follow: 'version' },
+    { id: 'petstore', name: 'petstore', url: 'https://petstore.pirlo.test/v3/openapi.json' },
   ];
   const specs = [
     { id: 'pets', name: 'Swagger Petstore', source: 'petstore', version: '1.0.27' },
     ...Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, name: `Service ${i} API`, source: 'contracts', path: `services/service-${i}/openapi.yaml`, version: `1.${i}.0` })),
   ];
   const collections = Array.from({ length: 30 }, (_, i) => ({ id: `col${i}`, workspaceId: 'workspace-e2e', name: `Collection ${i}`, filesystemName: `Collection-${i}`, description: '', collapsed: true, defaults: {} }));
-  const requests = [{ id: 'req0', collectionId: 'col0', name: 'Request 0', method: 'GET', url: 'https://api.kurlo.test/r0' }];
-  await installKurloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs: { sources, specs } }], collections, requests });
+  const requests = [{ id: 'req0', collectionId: 'col0', name: 'Request 0', method: 'GET', url: 'https://api.pirlo.test/r0' }];
+  await installPirloBridge(page, '', 'browser/e2e', false, { workspaces: [{ id: 'workspace-e2e', name: 'E2E Workspace', filesystemName: 'E2E-Workspace', description: '', apiSpecs: { sources, specs } }], collections, requests });
   await page.goto('/');
   await page.getByRole('tab', { name: 'Overview' }).click();
   const overview = page.locator('.workspace-overview');
@@ -675,7 +675,7 @@ test('lists API specs on the workspace overview and scrolls long lists inside th
 });
 
 test('offers to add API specs on an overview that has none', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'col0', workspaceId: 'workspace-e2e', name: 'Billing', filesystemName: 'Billing', description: '', collapsed: true, defaults: {} }], requests: [{ id: 'req0', collectionId: 'col0', name: 'List', method: 'GET', url: 'https://api.kurlo.test' }] });
+  await installPirloBridge(page, '', 'browser/e2e', false, { collections: [{ id: 'col0', workspaceId: 'workspace-e2e', name: 'Billing', filesystemName: 'Billing', description: '', collapsed: true, defaults: {} }], requests: [{ id: 'req0', collectionId: 'col0', name: 'List', method: 'GET', url: 'https://api.pirlo.test' }] });
   await page.goto('/');
   await page.getByRole('tab', { name: 'Overview' }).click();
   const overview = page.locator('.workspace-overview');
@@ -688,7 +688,7 @@ test('saves a spec file inside the repository as a relative path and shows where
   await page.addInitScript(({ orders }) => {
     type Call = (...args: unknown[]) => Promise<unknown>;
     const app = (window as unknown as { go: { api: { App: Record<string, Call> } } }).go.api.App;
-    const root = '/Users/dev/services/tools/kurlo';
+    const root = '/Users/dev/services/tools/pirlo';
     const spec = '/Users/dev/services/profile/api/profile-specification.yaml';
     app.ResolveAPISpecFilePath = async (source) => {
       const value = source as string;
@@ -714,7 +714,7 @@ test('saves a spec file inside the repository as a relative path and shows where
   await reviewShot(dialog, { path: test.info().outputPath('api-specs-add-file.png') });
   await dialog.getByRole('button', { name: /^Add/ }).click();
   await expect(dialog).toBeHidden();
-  await expect.poll(async () => (await page.evaluate(() => window.__kurloE2E.store)).workspaces?.[0]?.apiSpecs?.sources).toEqual([
+  await expect.poll(async () => (await page.evaluate(() => window.__pirloE2E.store)).workspaces?.[0]?.apiSpecs?.sources).toEqual([
     { id: 'profile-api', name: 'Profile API', file: '../../profile/api/profile-specification.yaml' },
   ]);
 });
@@ -760,7 +760,7 @@ test('names specs by info.title, groups files without operations and ignores tem
   await dialog.getByRole('button', { name: 'Add 3 specs' }).click();
   await expect(dialog).toBeHidden();
 
-  const store = () => page.evaluate(() => window.__kurloE2E.store);
+  const store = () => page.evaluate(() => window.__pirloE2E.store);
   await expect.poll(async () => (await store()).workspaces?.[0]?.apiSpecs?.specs?.map(spec => [spec.name, spec.path])).toEqual([
     ['Profile API', 'user-profile/public/api/api.yaml'],
     ['Profile API', 'orders/public/api/api.yaml'],
@@ -812,7 +812,7 @@ test('filters a long list of specs, warns about the file limit, rescans a tag an
   });
   const dialog = await addContracts(page);
   const list = dialog.getByRole('group', { name: 'Specs found' });
-  await expect(list.getByRole('status')).toHaveText('Kurlo looked at the first 400 YAML and JSON files and 5,000 .proto files only. Specs in the other files are not listed.');
+  await expect(list.getByRole('status')).toHaveText('Pirlo looked at the first 400 YAML and JSON files and 5,000 .proto files only. Specs in the other files are not listed.');
   await expect(list).toContainText('7 of 7 selected');
   await dialog.getByRole('textbox', { name: 'Filter specs' }).fill('BILLING');
   await expect(list.locator('.apispec-add-candidate-path')).toHaveText(['billing/openapi.yaml', 'billing-admin/openapi.yaml']);
@@ -893,7 +893,7 @@ test('opens the webhooks or schemas of a spec without operations and offers no c
   await sidebar.getByRole('button', { name: /^Models/ }).click();
   await expect(reference.getByRole('tab', { name: 'Schemas' })).toHaveAttribute('aria-selected', 'true');
   await expect(reference.getByRole('heading', { name: 'Order' })).toBeVisible();
-  const store = await page.evaluate(() => window.__kurloE2E.store);
+  const store = await page.evaluate(() => window.__pirloE2E.store);
   expect(store.collections.filter(collection => collection.openapi?.spec)).toEqual([]);
 });
 
@@ -903,7 +903,7 @@ async function installFileSpecBridge(page: Page) {
     type Call = (...args: unknown[]) => Promise<unknown>;
     const win = window as unknown as { go: { api: { App: Record<string, Call> } }; runtime: { OnFileDrop?: unknown }; __drop: (x: number, y: number, paths: string[]) => void };
     const app = win.go.api.App;
-    const root = '/Users/dev/services/kurlo';
+    const root = '/Users/dev/services/pirlo';
     win.runtime.OnFileDrop = (callback: (x: number, y: number, paths: string[]) => void) => { win.__drop = callback; };
     app.OpenFileDialog = async () => `${root}/contracts/orders.yaml`;
     app.ResolveAPISpecFilePath = async (source) => {
@@ -934,8 +934,8 @@ test('chooses a spec file in the dialog and fills the dialog with a spec dropped
   const dialog = page.getByRole('dialog', { name: 'Add specs' });
   await dialog.getByRole('radio', { name: 'File system' }).click();
   await dialog.getByRole('button', { name: 'Choose file…' }).click();
-  await expect(dialog.getByPlaceholder('contracts/payments.yaml')).toHaveValue('/Users/dev/services/kurlo/contracts/orders.yaml');
-  await expect(dialog.locator('.apispec-add-path')).toHaveText('Reads /Users/dev/services/kurlo/contracts/orders.yaml · saved as contracts/orders.yaml');
+  await expect(dialog.getByPlaceholder('contracts/payments.yaml')).toHaveValue('/Users/dev/services/pirlo/contracts/orders.yaml');
+  await expect(dialog.locator('.apispec-add-path')).toHaveText('Reads /Users/dev/services/pirlo/contracts/orders.yaml · saved as contracts/orders.yaml');
   await reviewShot(dialog, { path: test.info().outputPath('api-specs-choose-file.png') });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toBeHidden();
@@ -944,19 +944,19 @@ test('chooses a spec file in the dialog and fills the dialog with a spec dropped
   await section.evaluate(element => element.classList.add('wails-drop-target-active'));
   await reviewShot(page, { path: test.info().outputPath('api-specs-drop-target.png') });
   await section.evaluate(element => element.classList.remove('wails-drop-target-active'));
-  await dropFiles(page, section, ['/Users/dev/services/kurlo/contracts/orders.yaml']);
+  await dropFiles(page, section, ['/Users/dev/services/pirlo/contracts/orders.yaml']);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('radio', { name: 'File system' })).toHaveAttribute('aria-checked', 'true');
-  await expect(dialog.getByPlaceholder('contracts/payments.yaml')).toHaveValue('/Users/dev/services/kurlo/contracts/orders.yaml');
+  await expect(dialog.getByPlaceholder('contracts/payments.yaml')).toHaveValue('/Users/dev/services/pirlo/contracts/orders.yaml');
   await expect(dialog.getByRole('checkbox', { name: 'Create a collection for each spec' })).toBeChecked();
-  await expect(dialog.locator('.apispec-add-path')).toHaveText('Reads /Users/dev/services/kurlo/contracts/orders.yaml · saved as contracts/orders.yaml');
+  await expect(dialog.locator('.apispec-add-path')).toHaveText('Reads /Users/dev/services/pirlo/contracts/orders.yaml · saved as contracts/orders.yaml');
   await expect(dialog.getByRole('textbox', { name: 'Name' })).toHaveAttribute('placeholder', 'Orders API');
   await reviewShot(page, { path: test.info().outputPath('api-specs-drop-dialog.png') });
   await dialog.getByRole('checkbox', { name: 'Create a collection for each spec' }).uncheck();
   await dialog.getByRole('button', { name: 'Add spec' }).click();
   await expect(dialog).toBeHidden();
 
-  const store = () => page.evaluate(() => window.__kurloE2E.store);
+  const store = () => page.evaluate(() => window.__pirloE2E.store);
   await expect.poll(async () => (await store()).workspaces?.[0]?.apiSpecs?.sources).toEqual([{ id: 'orders-api', name: 'Orders API', file: 'contracts/orders.yaml' }]);
   expect((await store()).collections.filter(collection => collection.openapi?.spec)).toEqual([]);
   await expect(page.getByLabel('API reference').getByRole('heading', { name: 'Orders API' })).toBeVisible();
@@ -967,15 +967,15 @@ test('adds a spec dropped elsewhere to API specs with a linked collection, and s
   await page.goto('/');
   await page.getByRole('button', { name: 'Collections', exact: true }).click();
   const workspace = page.locator('.main-panel, main').first();
-  await dropFiles(page, workspace, ['/Users/dev/services/kurlo/contracts/orders.yaml']);
-  const store = () => page.evaluate(() => window.__kurloE2E.store);
+  await dropFiles(page, workspace, ['/Users/dev/services/pirlo/contracts/orders.yaml']);
+  const store = () => page.evaluate(() => window.__pirloE2E.store);
   await expect.poll(async () => (await store()).workspaces?.[0]?.apiSpecs?.sources).toEqual([{ id: 'orders-api', name: 'Orders API', file: 'contracts/orders.yaml' }]);
   await expect.poll(async () => (await store()).collections.map(collection => collection.name)).toContain('Orders API');
   await expect(page.locator('.apispec-sidebar').getByRole('button', { name: 'Orders API 2.4.0' })).toBeVisible();
   await expect(page.getByLabel('API reference').getByText('1 of 1 operations have a request')).toBeVisible();
   await reviewShot(page, { path: test.info().outputPath('api-specs-dropped-elsewhere.png') });
 
-  await dropFiles(page, workspace, ['/Users/dev/services/kurlo/contracts/orders.yaml']);
+  await dropFiles(page, workspace, ['/Users/dev/services/pirlo/contracts/orders.yaml']);
   await expect(page.getByText('Orders API is already in Specs')).toBeVisible();
   expect((await store()).workspaces?.[0]?.apiSpecs?.sources).toHaveLength(1);
 
@@ -989,7 +989,7 @@ async function installFolderSpecBridge(page: Page) {
   await page.addInitScript(({ orders }) => {
     type Call = (...args: unknown[]) => Promise<unknown>;
     const app = (window as unknown as { go: { api: { App: Record<string, Call> } } }).go.api.App;
-    const root = '/Users/dev/services/kurlo';
+    const root = '/Users/dev/services/pirlo';
     const folder = `${root}/contracts`;
     const titles: Record<string, string> = { 'orders.yaml': 'Orders API', 'billing/openapi.yaml': 'Billing API' };
     app.OpenDirectoryDialog = async () => folder;
@@ -1025,8 +1025,8 @@ test('finds every spec in a chosen or dropped folder and adds the picked ones as
   const dialog = page.getByRole('dialog', { name: 'Add specs' });
   await dialog.getByRole('radio', { name: 'File system' }).click();
   await dialog.getByRole('button', { name: 'Choose folder…' }).click();
-  await expect(dialog.getByPlaceholder('contracts/payments.yaml')).toHaveValue('/Users/dev/services/kurlo/contracts');
-  await expect(dialog.getByText('Specs found in /Users/dev/services/kurlo/contracts')).toBeVisible();
+  await expect(dialog.getByPlaceholder('contracts/payments.yaml')).toHaveValue('/Users/dev/services/pirlo/contracts');
+  await expect(dialog.getByText('Specs found in /Users/dev/services/pirlo/contracts')).toBeVisible();
   await expect(dialog.getByRole('checkbox', { name: /orders\.yaml/ })).toBeChecked();
   await expect(dialog.getByRole('checkbox', { name: /billing\/openapi\.yaml/ })).toBeChecked();
   await expect(dialog.getByRole('checkbox', { name: /events\/asyncapi\.yaml/ })).not.toBeChecked();
@@ -1038,7 +1038,7 @@ test('finds every spec in a chosen or dropped folder and adds the picked ones as
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toBeHidden();
 
-  await dropFiles(page, page.locator('.sidebar-specs-head'), ['/Users/dev/services/kurlo/contracts']);
+  await dropFiles(page, page.locator('.sidebar-specs-head'), ['/Users/dev/services/pirlo/contracts']);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('radio', { name: 'File system' })).toHaveAttribute('aria-checked', 'true');
   await expect(dialog.getByRole('button', { name: 'Add 2 specs' })).toBeEnabled();
@@ -1047,7 +1047,7 @@ test('finds every spec in a chosen or dropped folder and adds the picked ones as
   await dialog.getByRole('button', { name: 'Add 1 spec' }).click();
   await expect(dialog).toBeHidden();
 
-  const store = () => page.evaluate(() => window.__kurloE2E.store);
+  const store = () => page.evaluate(() => window.__pirloE2E.store);
   await expect.poll(async () => (await store()).workspaces?.[0]?.apiSpecs?.sources).toEqual([{ id: 'orders-api', name: 'Orders API', file: 'contracts/orders.yaml' }]);
   await expect(page.getByLabel('API reference').getByRole('heading', { name: 'Orders API' })).toBeVisible();
 
@@ -1100,11 +1100,11 @@ test('keeps Specs menus above the page, sized to their options and closed by Esc
   await page.keyboard.press('Escape');
 
   await dialog.getByRole('radio', { name: 'URL' }).click();
-  await dialog.getByLabel('Spec URL').fill('https://partner.kurlo.test/openapi.json');
+  await dialog.getByLabel('Spec URL').fill('https://partner.pirlo.test/openapi.json');
   await dialog.getByRole('radio', { name: 'File system' }).click();
   await expect(dialog.getByLabel('Spec file or folder')).toHaveValue('');
   await dialog.getByRole('radio', { name: 'URL' }).click();
-  await expect(dialog.getByLabel('Spec URL')).toHaveValue('https://partner.kurlo.test/openapi.json');
+  await expect(dialog.getByLabel('Spec URL')).toHaveValue('https://partner.pirlo.test/openapi.json');
   await dialog.getByRole('radio', { name: 'Git repository' }).click();
   await dialog.getByRole('checkbox', { name: 'Create a collection for each spec' }).uncheck();
   await dialog.getByRole('button', { name: 'Add 2 specs' }).click();

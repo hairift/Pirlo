@@ -15,7 +15,7 @@ A script on a folder or the collection runs before every request in it, in the [
 
 ```js
 // Set a trace header for every request
-pm.request.headers.set("X-Trace", "kurlo-" + pm.variables.get("runId"))
+pm.request.headers.set("X-Trace", "pirlo-" + pm.variables.get("runId"))
 
 // Override the URL conditionally
 if (pm.environment.get("region") === "eu") {

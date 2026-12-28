@@ -129,7 +129,7 @@ func validateWorkspaceStoreOnDisk(root string) error {
 
 func inspectWorkspaceStoreOnDisk(root string) (map[string]string, error) {
 	if rootIndexMissingWithChildren(root) {
-		return nil, fmt.Errorf("kurlo.yml is missing but workspace files remain. Restore kurlo.yml before saving.")
+		return nil, fmt.Errorf("pirlo.yml is missing but workspace files remain. Restore pirlo.yml before saving.")
 	}
 	if !hasYAMLWorkspaceStore(root) {
 		return nil, nil

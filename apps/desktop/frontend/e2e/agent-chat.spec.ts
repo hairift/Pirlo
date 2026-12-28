@@ -5,7 +5,7 @@ import { clickTabClose, collectionRow } from './support/actions';
 
 import { agentStore, connection, installAgentBridge } from './support/agent';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -22,7 +22,7 @@ import { join } from 'node:path';
 test.describe("Agent", () => {
   test('keeps environment colors across agent controls, collection settings and k6 tests', async ({ page }, testInfo) => {
     const stagingName = 'Staging environment with a very long name for the payments integration';
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       ...agentStore,
       activeEnvironmentId: 'env-local',
       environments: [
@@ -57,9 +57,9 @@ test.describe("Agent", () => {
     await assertColor(agentEnvironment, 'danger', true);
     await page.setViewportSize({ width: 640, height: 480 });
     await assertColor(agentEnvironment, 'danger', true);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-agent-compact-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-agent-compact-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.setViewportSize({ width: 1280, height: 720 });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-agent-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-agent-${testInfo.project.name}.png`), animations: 'disabled' });
     await agentEnvironment.click();
     await page.getByRole('option', { name: stagingName, exact: true }).click();
     await assertColor(agentEnvironment, 'info', true);
@@ -84,7 +84,7 @@ test.describe("Agent", () => {
     }));
     await page.getByRole('option', { name: /Local/ }).click();
     await expect(page.getByRole('list', { name: 'Pinned environments' }).locator('.env-color-dot')).toBeVisible();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-collection-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-collection-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.getByRole('button', { name: 'Revert unsaved changes', exact: true }).click();
 
     await collectionRow(page, 'Shop API').getByLabel('Collection menu').click();
@@ -100,7 +100,7 @@ test.describe("Agent", () => {
     const shortWidth = (await loadEnvironment.boundingBox())!.width;
     const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
     expect(shortWidth).toBeCloseTo(12 * rem, 1);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-k6-environment-short-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-k6-environment-short-${testInfo.project.name}.png`), animations: 'disabled' });
     await loadEnvironment.click();
     await expect(page.getByRole('option', { name: stagingName, exact: true })).toContainText(stagingName);
     await page.getByRole('option', { name: stagingName, exact: true }).click();
@@ -110,9 +110,9 @@ test.describe("Agent", () => {
     expect(await label.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
     await expect(loadEnvironment).toHaveAccessibleName(`Environment: ${stagingName}`);
     await assertColor(loadEnvironment, 'info');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-k6-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-k6-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.emulateMedia({ colorScheme: 'dark' });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-environment-k6-dark-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-environment-k6-dark-${testInfo.project.name}.png`), animations: 'disabled' });
     await loadEnvironment.click();
     await page.getByRole('option', { name: 'Plain', exact: true }).click();
     await expect(loadEnvironment).not.toHaveClass(/env-colored/);
@@ -130,11 +130,11 @@ test.describe("Agent", () => {
   });
 
   for (const driver of ['', 'codex']) {
-    test(`keeps ${driver || 'Kurlo'} chat controls inside narrow and short windows`, async ({ page }, testInfo) => {
+    test(`keeps ${driver || 'Pirlo'} chat controls inside narrow and short windows`, async ({ page }, testInfo) => {
       const collectionName = 'Orders and payments integration with a very long collection name';
       const environmentName = 'Production staging environment with a very long name';
       const modelName = 'A very long model name with extended context and reasoning';
-      await installKurloBridge(page, '', 'browser/e2e', false, {
+      await installPirloBridge(page, '', 'browser/e2e', false, {
         ...agentStore,
         collections: [{ ...agentStore.collections[0], name: collectionName }],
         environments: [{ ...agentStore.environments[0], name: environmentName }],
@@ -210,7 +210,7 @@ test.describe("Agent", () => {
         await page.getByRole('menu', { name: 'Templates' }).getByRole('menuitem').first().click();
         await expect(composer).not.toHaveValue('');
         await composer.fill('');
-        await reviewShot(page, { path: join(tmpdir(), `kurlo-narrow-${driver || 'kurlo'}-${size.width}-${testInfo.project.name}.png`), animations: 'disabled' });
+        await reviewShot(page, { path: join(tmpdir(), `pirlo-narrow-${driver || 'pirlo'}-${size.width}-${testInfo.project.name}.png`), animations: 'disabled' });
       }
       await page.setViewportSize({ width: 900, height: 540 });
       await page.locator('.agent-chat-main').click();
@@ -230,7 +230,7 @@ test.describe("Agent", () => {
       });
       expect(docked.sideBySide).toBe(true);
       expect(docked.mainWidth).toBeGreaterThan(400);
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-docked-details-${driver || 'kurlo'}-${testInfo.project.name}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-docked-details-${driver || 'pirlo'}-${testInfo.project.name}.png`), animations: 'disabled' });
       await page.setViewportSize({ width: 900, height: 540 });
       await expect(main).toBeHidden();
       await expect(details).toBeVisible();
@@ -238,7 +238,7 @@ test.describe("Agent", () => {
       await page.getByRole('button', { name: 'Toggle chat details' }).click();
       await page.getByRole('button', { name: 'Toggle chat details' }).click();
       await expect(details.getByRole('button', { name: 'Close chat details' })).toBeFocused();
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-narrow-details-${driver || 'kurlo'}-${testInfo.project.name}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-narrow-details-${driver || 'pirlo'}-${testInfo.project.name}.png`), animations: 'disabled' });
       await page.keyboard.press('Escape');
       await expect(details).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Toggle chat details' })).toBeFocused();
@@ -253,16 +253,16 @@ test.describe("Agent", () => {
       await composer.fill('A long prompt that wraps. '.repeat(100));
       await assertFits(main, '.agent-composer-box, .agent-composer-bar button');
       await expect(composer).toHaveCSS('overflow-y', 'auto');
-      await reviewShot(page, { path: join(tmpdir(), `kurlo-narrow-zoom-${driver || 'kurlo'}-${testInfo.project.name}.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(tmpdir(), `pirlo-narrow-zoom-${driver || 'pirlo'}-${testInfo.project.name}.png`), animations: 'disabled' });
     });
   }
 
   test('runs turns in two chats at once and keeps each chat its own controls', { tag: '@smoke' }, async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
       const chats: Array<Record<string, unknown>> = [];
       const releases: Record<string, () => void> = {};
       const sent: unknown[] = [];
@@ -303,19 +303,19 @@ test.describe("Agent", () => {
     await composer.press('Enter');
     await expect(page.getByText('Working on second task')).toBeVisible();
     await expect(page.locator('.agent-chat-live')).toHaveCount(2);
-    await page.evaluate(() => (window.__kurloE2E as unknown as { release: (id: string) => void }).release('chat-1'));
+    await page.evaluate(() => (window.__pirloE2E as unknown as { release: (id: string) => void }).release('chat-1'));
     await expect(page.locator('.agent-chat-live')).toHaveCount(1);
     await expect(page.getByText('Working on second task')).toBeVisible();
-    await page.evaluate(() => (window.__kurloE2E as unknown as { release: (id: string) => void }).release('chat-2'));
+    await page.evaluate(() => (window.__pirloE2E as unknown as { release: (id: string) => void }).release('chat-2'));
     await expect(page.getByText('Done: second task')).toBeVisible();
     await page.locator('.agent-sidebar').getByRole('button', { name: /first task/ }).click();
     await expect(page.getByText('Done: first task')).toBeVisible();
-    expect(await page.evaluate(() => ((window.__kurloE2E as unknown as { parallelSent: unknown[] }).parallelSent).length)).toBe(2);
+    expect(await page.evaluate(() => ((window.__pirloE2E as unknown as { parallelSent: unknown[] }).parallelSent).length)).toBe(2);
   });
 
   test('never paints rows of a chat on top of each other while switching chats quickly', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 820 });
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
@@ -360,11 +360,11 @@ test.describe("Agent", () => {
   });
 
   test('edits an earlier message and branches a chat from it', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
       const usage = { input: 10, output: 2, cacheRead: 0, cacheWrite: 0, reasoning: 0 };
       const base = { workspaceId: 'workspace-e2e', createdAt: Date.now(), updatedAt: Date.now(), collection: '', environment: '', connectionId: 'c1', model: '', usage, allowedTools: [] };
       const chats: Array<Record<string, unknown>> = [{ ...base, id: 'chat-edit', title: 'Two questions', messages: [
@@ -410,7 +410,7 @@ test.describe("Agent", () => {
     await expect(page.getByText('answer to second question, sharper')).toBeVisible();
     await expect(page.getByText('second answer')).toHaveCount(0);
     await expect(page.locator('.agent-edit-note')).toHaveCount(0);
-    const edit = await page.evaluate(() => ((window.__kurloE2E as unknown as { editSent: Array<Record<string, unknown>> }).editSent)[0]);
+    const edit = await page.evaluate(() => ((window.__pirloE2E as unknown as { editSent: Array<Record<string, unknown>> }).editSent)[0]);
     expect(edit.editFrom).toBe(2);
     expect(edit.chatId).toBe('chat-edit');
 
@@ -419,16 +419,16 @@ test.describe("Agent", () => {
     await first.getByRole('button', { name: 'Branch from here' }).click();
     await expect(composer).toHaveValue('first question');
     await expect(page.locator('.agent-sidebar')).toContainText('Two questions (branch)');
-    expect(await page.evaluate(() => (window.__kurloE2E as unknown as { branched: unknown }).branched)).toEqual({ id: 'chat-edit', before: 0 });
+    expect(await page.evaluate(() => (window.__pirloE2E as unknown as { branched: unknown }).branched)).toEqual({ id: 'chat-edit', before: 0 });
     await expect(page.getByText('first answer')).toHaveCount(0);
   });
 
   test('compacts a long chat from Chat details', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
       const usage = { input: 10, output: 2, cacheRead: 0, cacheWrite: 0, reasoning: 0 };
       const chat: Record<string, unknown> = { workspaceId: 'workspace-e2e', createdAt: Date.now(), updatedAt: Date.now(), collection: '', environment: '', connectionId: 'c1', model: '', usage, allowedTools: [], id: 'chat-long', title: 'Orders API', messages: [
         { role: 'user', blocks: [{ type: 'text', text: 'Create a request that lists orders' }] },
@@ -466,12 +466,12 @@ test.describe("Agent", () => {
     if ((await history.getByRole('button', { name: /^History/ }).getAttribute('aria-expanded')) !== 'true') await history.getByRole('button', { name: /^History/ }).click();
     await history.getByRole('button', { name: 'Compact chat' }).click();
     await expect(history.getByRole('button', { name: /^History/ })).toContainText('4 compacted');
-    expect(await page.evaluate(() => (window.__kurloE2E as unknown as { compacted: unknown }).compacted)).toEqual({ id: 'chat-long', workspaceId: 'workspace-e2e' });
+    expect(await page.evaluate(() => (window.__pirloE2E as unknown as { compacted: unknown }).compacted)).toEqual({ id: 'chat-long', workspaceId: 'workspace-e2e' });
     await expect(page.locator('.agent-compact-divider')).toBeVisible();
     await expect(history.getByRole('button', { name: 'Compact chat' })).toBeDisabled();
     await history.getByRole('button', { name: 'Show summary' }).click();
     await expect(history.getByRole('region', { name: 'Chat summary' })).toContainText('List orders request in Shop');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-compact-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-compact-${testInfo.project.name}.png`), animations: 'disabled' });
 
     const composer = page.getByRole('textbox', { name: 'Message the agent' });
     await composer.fill('Rename it to All orders');
@@ -482,7 +482,7 @@ test.describe("Agent", () => {
   });
 
   test('scrolls the chat right up to the composer box', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
@@ -514,14 +514,14 @@ test.describe("Agent", () => {
     expect(atEnd.chatBottom).toBeGreaterThanOrEqual(atEnd.boxTop - 1);
     expect(atEnd.lastBottom).toBeLessThanOrEqual(atEnd.boxTop - 8);
     await chat.evaluate(element => { element.scrollTop = element.scrollHeight - element.clientHeight - 105; });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-composer-edge-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-composer-edge-${testInfo.project.name}.png`), animations: 'disabled' });
   });
 
   test('keeps the approval mode clear of the composer buttons at every width', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [{ ...connection, model: 'deepseek-v4-pro' }]);
     await page.addInitScript(() => {
-      (window.__kurloE2E as unknown as { gitStatusOverride: Record<string, unknown> }).gitStatusOverride = { isRepo: true, workspaceRoot: '/e2e', root: '/e2e', branch: 'main2', clean: true, files: [], remotes: [], stashes: [] };
+      (window.__pirloE2E as unknown as { gitStatusOverride: Record<string, unknown> }).gitStatusOverride = { isRepo: true, workspaceRoot: '/e2e', root: '/e2e', branch: 'main2', clean: true, files: [], remotes: [], stashes: [] };
     });
     await page.goto('/');
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
@@ -539,7 +539,7 @@ test.describe("Agent", () => {
         const rows = new Set([...left, ...right].map(rect => Math.round(rect.top + rect.height / 2))).size;
         return { overlap, clipped, rows: window.innerWidth >= 760 ? rows : 1 };
       }), { message: `width ${width}`, timeout: 3000 }).toEqual({ overlap: false, clipped: false, rows: 1 });
-      if (width === 840 || width === 760) await reviewShot(page.locator('.agent-composer'), { path: join(tmpdir(), `kurlo-composer-${width}-${testInfo.project.name}.png`) });
+      if (width === 840 || width === 760) await reviewShot(page.locator('.agent-composer'), { path: join(tmpdir(), `pirlo-composer-${width}-${testInfo.project.name}.png`) });
     }
     await page.setViewportSize({ width: 1280, height: 700 });
     const context = main.locator('.agent-composer-context');
@@ -548,12 +548,12 @@ test.describe("Agent", () => {
     await expect(context.getByRole('button', { name: 'Approvals: Ask for changes' })).toBeVisible();
     await expect(context.locator('.app-select-chevron')).toHaveCount(0);
     await page.setViewportSize({ width: 900, height: 700 });
-    await reviewShot(page.locator('.agent-composer'), { path: join(tmpdir(), `kurlo-composer-mode-${testInfo.project.name}.png`) });
+    await reviewShot(page.locator('.agent-composer'), { path: join(tmpdir(), `pirlo-composer-mode-${testInfo.project.name}.png`) });
   });
 
   test('slides chat details without squeezing content in docked and narrow layouts', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.goto('/');
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
@@ -563,7 +563,7 @@ test.describe("Agent", () => {
     const panel = page.locator('.agent-details-shell');
     const selectors = { toggle: '[aria-label="Toggle chat details"]', panel: '.agent-details-shell', content: '.agent-context-panel', main: '.agent-main-slot' };
     expectPanelSlide(await samplePanelSlide(page, selectors), true);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-details-slide-open-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-details-slide-open-${testInfo.project.name}.png`), animations: 'disabled' });
     expectPanelSlide(await samplePanelSlide(page, selectors), false);
     await expect(panel).toBeHidden();
     await expect(panel).toHaveAttribute('inert');
@@ -580,7 +580,7 @@ test.describe("Agent", () => {
     expectPanelSlide(await samplePanelSlide(page, selectors), true);
     await expect(page.locator('.agent-main-slot')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Close chat details' })).toBeFocused();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-details-slide-narrow-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-details-slide-narrow-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
     await expect(toggle).toBeFocused();
@@ -594,9 +594,9 @@ test.describe("Agent", () => {
   });
 
   test('keeps the chat beside docked chat details when the sidebar is widened', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
-    await page.addInitScript(() => localStorage.setItem('kurlo.agentDetails.v1', '1'));
+    await page.addInitScript(() => localStorage.setItem('pirlo.agentDetails.v1', '1'));
     await page.setViewportSize({ width: 1120, height: 700 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
@@ -621,7 +621,7 @@ test.describe("Agent", () => {
     expect(layout.sideBySide).toBe(true);
     expect(layout.mainWidth).toBeGreaterThan(400);
     expect(layout.panelRight).toBeLessThanOrEqual(1121);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-docked-sidebar-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-docked-sidebar-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.getByRole('button', { name: 'Close chat details' }).click();
     const moved = (await divider.boundingBox())!;
     await page.mouse.move(moved.x + moved.width / 2, moved.y + 200);
@@ -632,8 +632,8 @@ test.describe("Agent", () => {
   });
 
   for (const driver of ['', 'codex']) {
-    test(`scopes ${driver || 'Kurlo'} chats, drafts and late replies to the selected workspace`, async ({ page }) => {
-      await installKurloBridge(page, '', 'browser/e2e', false, {
+    test(`scopes ${driver || 'Pirlo'} chats, drafts and late replies to the selected workspace`, async ({ page }) => {
+      await installPirloBridge(page, '', 'browser/e2e', false, {
         ...agentStore,
         workspaces: [{ id: 'workspace-e2e', name: 'Shop workspace' }, { id: 'workspace-other', name: 'Other workspace' }],
         collections: [...agentStore.collections, { id: 'col-other', workspaceId: 'workspace-other', name: 'Other API' }],
@@ -641,7 +641,7 @@ test.describe("Agent", () => {
       await installAgentBridge(page, driver ? [] : [connection]);
       await page.addInitScript(driver => {
         const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-        const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
+        const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
         const usage = { input: 1, output: 1, cacheRead: 0, cacheWrite: 0, reasoning: 0 };
         const chats = [
           { id: 'chat-shop', title: 'Shop chat', workspaceId: 'workspace-e2e' },
@@ -684,11 +684,11 @@ test.describe("Agent", () => {
         await page.getByRole('button', { name: 'Agent', exact: true }).click();
       };
       await expect(sidebar.locator('.agent-chat-title')).toHaveText(['Shop chat']);
-      await page.evaluate(() => { (window.__kurloE2E as unknown as Record<string, unknown>).delayChatLoad = true; });
+      await page.evaluate(() => { (window.__pirloE2E as unknown as Record<string, unknown>).delayChatLoad = true; });
       await sidebar.getByRole('button', { name: /Shop chat/ }).click();
-      await expect.poll(() => page.evaluate(() => typeof (window.__kurloE2E as unknown as Record<string, unknown>).releaseChatLoad)).toBe('function');
+      await expect.poll(() => page.evaluate(() => typeof (window.__pirloE2E as unknown as Record<string, unknown>).releaseChatLoad)).toBe('function');
       await composer.fill('Shop draft');
-      await page.evaluate(() => { (window.__kurloE2E as unknown as Record<string, unknown>).delayChatList = true; });
+      await page.evaluate(() => { (window.__pirloE2E as unknown as Record<string, unknown>).delayChatList = true; });
       await page.locator('.status-search-btn').click();
       await page.getByRole('combobox', { name: 'Search requests, chats and commands' }).fill('chat');
       await expect(page.locator('[data-chat-id]')).toHaveAttribute('data-chat-id', 'chat-shop');
@@ -696,8 +696,8 @@ test.describe("Agent", () => {
       await switchWorkspace('Other workspace');
       await expect(sidebar.locator('.agent-chat-title')).toHaveText(['Other chat']);
       await expect(composer).toHaveValue('');
-      await page.evaluate(() => ((window.__kurloE2E as unknown as Record<string, unknown>).releaseChatList as () => void)());
-      await page.evaluate(() => ((window.__kurloE2E as unknown as Record<string, unknown>).releaseChatLoad as () => void)());
+      await page.evaluate(() => ((window.__pirloE2E as unknown as Record<string, unknown>).releaseChatList as () => void)());
+      await page.evaluate(() => ((window.__pirloE2E as unknown as Record<string, unknown>).releaseChatLoad as () => void)());
       await expect(sidebar.locator('.agent-chat-title')).toHaveText(['Other chat']);
       await expect(page.locator('.agent-text')).toHaveCount(0);
       await sidebar.getByRole('button', { name: /Other chat/ }).click();
@@ -718,10 +718,10 @@ test.describe("Agent", () => {
       await sidebar.getByRole('button', { name: 'New chat', exact: true }).click();
       await composer.fill('Work in Shop');
       await composer.press('Enter');
-      await expect.poll(() => page.evaluate(() => (window.__kurloE2E as unknown as { scopedSend?: Record<string, string> }).scopedSend?.workspaceId)).toBe('workspace-e2e');
+      await expect.poll(() => page.evaluate(() => (window.__pirloE2E as unknown as { scopedSend?: Record<string, string> }).scopedSend?.workspaceId)).toBe('workspace-e2e');
       await switchWorkspace('Other workspace');
       await expect(composer).toHaveValue('Other draft');
-      await page.evaluate(() => ((window.__kurloE2E as unknown as Record<string, unknown>).finishScopedTurn as () => void)());
+      await page.evaluate(() => ((window.__pirloE2E as unknown as Record<string, unknown>).finishScopedTurn as () => void)());
       await expect(page.locator('.agent-text')).toHaveText('Other chat answer');
       await expect(composer).toHaveValue('Other draft');
       await expect(page.getByRole('textbox', { name: 'Chat name' })).toHaveValue('Other chat');
@@ -734,7 +734,7 @@ test.describe("Agent", () => {
   }
 
   test('picks duplicate names in the agent composer and clears mouse highlights', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       ...agentStore,
       collections: [
         ...agentStore.collections,
@@ -753,13 +753,13 @@ test.describe("Agent", () => {
     const environment = box.getByRole('button', { name: /^Environment:/ });
     const approvals = box.getByRole('button', { name: /^Approvals:/ });
     await applyTheme(page, 'dark', 'nord');
-    await reviewShot(page.locator('.agent-composer'), { path: join(tmpdir(), `kurlo-agent-compact-${testInfo.project.name}.png`) });
+    await reviewShot(page.locator('.agent-composer'), { path: join(tmpdir(), `pirlo-agent-compact-${testInfo.project.name}.png`) });
     const border = await box.evaluate(node => getComputedStyle(node).borderColor);
     const checkHint = async (button: Locator) => {
       await button.hover();
       await expect(button.getByRole('tooltip')).toBeVisible();
       await expect(button.getByRole('tooltip')).toHaveText((await button.getAttribute('aria-label'))!);
-      if (button === collection) await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-compact-hover-${testInfo.project.name}.png`) });
+      if (button === collection) await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-compact-hover-${testInfo.project.name}.png`) });
       await page.mouse.move(10, 10);
       await expect(button.getByRole('tooltip')).toBeHidden();
       await expect(button).toHaveCSS('box-shadow', 'none');
@@ -772,7 +772,7 @@ test.describe("Agent", () => {
     await expect(box.getByRole('option')).toHaveCount(13);
     await box.getByRole('searchbox').fill('Shop API');
     await expect(box.getByRole('option')).toHaveCount(2);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-collections-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-collections-${testInfo.project.name}.png`), animations: 'disabled' });
     await box.getByRole('option', { name: 'Shop API (2)' }).click();
     await expect(collection).toHaveAccessibleName('Collection: Shop API (2)');
     await checkHint(collection);
@@ -782,7 +782,7 @@ test.describe("Agent", () => {
     await checkHint(environment);
     await approvals.click();
     await expect(box.getByRole('option', { name: 'Ask for changes' })).toHaveAttribute('aria-selected', 'true');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-compact-approvals-${testInfo.project.name}.png`) });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-compact-approvals-${testInfo.project.name}.png`) });
     await box.getByRole('option', { name: 'Ask always' }).click();
     await checkHint(approvals);
     await expect(input).toHaveValue('Check my shop');
@@ -814,12 +814,12 @@ test.describe("Agent", () => {
     await expect(box.getByRole('listbox')).toHaveCount(0);
     await input.press('Enter');
     await expect(page.locator('.agent-approval')).toBeVisible();
-    const sent = await page.evaluate(() => (window.__kurloE2E as unknown as { agentSent: unknown[] }).agentSent);
+    const sent = await page.evaluate(() => (window.__pirloE2E as unknown as { agentSent: unknown[] }).agentSent);
     expect(sent[0]).toMatchObject({ collection: 'col-copy', environment: 'env-copy', mode: 'ask' });
   });
 
   test('keeps agent collection and environment choices inside their workspace', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       ...agentStore,
       workspaces: [{ id: 'workspace-e2e', name: 'Shop workspace' }, { id: 'workspace-other', name: 'Other workspace' }],
       collections: [...agentStore.collections, { id: 'col-other', workspaceId: 'workspace-other', name: 'Other API' }],
@@ -845,7 +845,7 @@ test.describe("Agent", () => {
     await page.getByRole('option', { name: 'Staging', exact: true }).click();
     await collection.click();
     await page.getByRole('option', { name: 'Other API', exact: true }).click();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-workspace-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-workspace-${testInfo.project.name}.png`), animations: 'disabled' });
     await page.getByRole('button', { name: 'Workspace switcher' }).click();
     await page.locator('.workspace-menu-select').filter({ hasText: 'Shop workspace' }).click();
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
@@ -855,14 +855,14 @@ test.describe("Agent", () => {
 
   for (const [runtime, shortcut] of [['darwin/e2e', 'Meta+w'], ['windows/e2e', 'Control+w'], ['linux/e2e', 'Control+w']]) {
     test(`closes the agent tab with ${shortcut} on ${runtime}`, async ({ page }) => {
-      await installKurloBridge(page, '', runtime, false, agentStore);
+      await installPirloBridge(page, '', runtime, false, agentStore);
       await installAgentBridge(page, [connection]);
       await page.addInitScript(() => {
         const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
         app.CodexStatus = async () => ({ installed: true, connected: true, authenticated: true, path: '/test/codex', version: 'codex-cli test', account: 'Test account', authType: 'chatgpt', model: 'test-model', models: [{ id: 'test-model', name: 'Test model', recommended: true, weakTools: false }], authUrl: '', waiting: false });
       });
       await page.goto('/');
-      for (const mode of ['Kurlo agent', 'Codex']) {
+      for (const mode of ['Pirlo agent', 'Codex']) {
         await page.getByRole('button', { name: 'Agent', exact: true }).click();
         const composer = page.getByRole('textbox', { name: 'Message the agent' });
         if (mode === 'Codex') {
@@ -874,7 +874,7 @@ test.describe("Agent", () => {
           await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName(/^Agent: Codex · Test model/);
           await pickerPanel.getByRole('radiogroup', { name: 'Codex model' }).getByRole('radio', { name: /Test model/ }).click();
           await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName(/^Agent: Codex · Test model/);
-          await expect(composer).toHaveValue('Draft for Kurlo agent');
+          await expect(composer).toHaveValue('Draft for Pirlo agent');
         }
         await composer.fill(`Draft for ${mode}`);
         await composer.press(shortcut);
@@ -889,7 +889,7 @@ test.describe("Agent", () => {
   }
 
   test('keeps a separate agent draft for each chat across closing the tab and restarting', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, [connection]);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go.api.App;
@@ -900,7 +900,7 @@ test.describe("Agent", () => {
         return result;
       };
       const drafts = sessionStorage.getItem('e2e-agent-drafts');
-      if (drafts) localStorage.setItem('kurlo.agentDrafts.v1', drafts);
+      if (drafts) localStorage.setItem('pirlo.agentDrafts.v1', drafts);
       const saved = sessionStorage.getItem('e2e-agent-chat');
       if (!saved) return;
       const chat = JSON.parse(saved);
@@ -912,7 +912,7 @@ test.describe("Agent", () => {
     const composer = page.getByRole('textbox', { name: 'Message the agent' });
     const sidebarChat = page.locator('.agent-sidebar').getByText('Review batch changes').first();
     const restart = async () => {
-      await page.evaluate(() => sessionStorage.setItem('e2e-agent-drafts', localStorage.getItem('kurlo.agentDrafts.v1') ?? '{}'));
+      await page.evaluate(() => sessionStorage.setItem('e2e-agent-drafts', localStorage.getItem('pirlo.agentDrafts.v1') ?? '{}'));
       await page.reload();
       await page.getByRole('button', { name: 'Agent', exact: true }).click();
     };
@@ -949,14 +949,14 @@ test.describe("Agent", () => {
 
   for (const [runtime, mod] of [['darwin/e2e', 'Meta'], ['windows/e2e', 'Control'], ['linux/e2e', 'Control']]) {
     test(`keeps request shortcuts away from the hidden request in the agent tab on ${runtime}`, async ({ page, browserName }) => {
-      await installKurloBridge(page, '', runtime, false, agentStore);
+      await installPirloBridge(page, '', runtime, false, agentStore);
       await installAgentBridge(page, [connection]);
       await page.goto('/');
       await page.getByText('List orders').first().click();
       await expect(page.getByLabel('Request URL')).toBeVisible();
       const workspace = page.locator('.agent-mode-workspace');
       const chatRow = page.locator('.agent-sidebar').getByText('Review batch changes').first();
-      const sentRequests = () => page.evaluate(() => window.__kurloE2E.sentRequests.length);
+      const sentRequests = () => page.evaluate(() => window.__pirloE2E.sentRequests.length);
 
       await page.keyboard.press(`Alt+${mod}+4`);
       await expect(workspace).toBeVisible();
@@ -965,7 +965,7 @@ test.describe("Agent", () => {
       await composer.press(`${mod}+Enter`);
       await page.getByRole('group', { name: 'Apply these changes?' }).getByRole('button', { name: 'Apply', exact: true }).click();
       await expect(chatRow).toBeVisible();
-      await expect.poll(() => page.evaluate(() => ((window.__kurloE2E as unknown as Record<string, unknown[]>).agentSent ?? []).length)).toBe(1);
+      await expect.poll(() => page.evaluate(() => ((window.__pirloE2E as unknown as Record<string, unknown[]>).agentSent ?? []).length)).toBe(1);
       expect(await sentRequests()).toBe(0);
 
       for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'Alt+ArrowLeft', ...(browserName === 'webkit' ? [] : ['Backspace']), `${mod}+E`, `${mod}+D`, `${mod}+V`, `Shift+${mod}+C`, `Shift+${mod}+F`]) {
@@ -976,7 +976,7 @@ test.describe("Agent", () => {
       }
       await composer.fill('Review batch changes');
       await composer.press(`${mod}+Enter`);
-      await expect.poll(() => page.evaluate(() => ((window.__kurloE2E as unknown as Record<string, unknown[]>).agentSent ?? []).length)).toBe(2);
+      await expect.poll(() => page.evaluate(() => ((window.__pirloE2E as unknown as Record<string, unknown[]>).agentSent ?? []).length)).toBe(2);
       expect(await sentRequests()).toBe(0);
       await page.getByRole('group', { name: 'Apply these changes?' }).getByRole('button', { name: 'Apply', exact: true }).click();
 
@@ -994,7 +994,7 @@ test.describe("Agent", () => {
 
   test('keeps every model connection reachable at maximum zoom', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1120, height: 680 });
-    await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+    await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
     await installAgentBridge(page, []);
     await page.goto('/');
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
@@ -1017,7 +1017,7 @@ test.describe("Agent", () => {
 
   test('offers five ways to connect a model when there is none', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page, '', undefined, false, agentStore);
+    await installPirloBridge(page, '', undefined, false, agentStore);
     await installAgentBridge(page, []);
     await page.goto('/');
 
@@ -1036,10 +1036,10 @@ test.describe("Agent", () => {
 
 for (const connected of [true, false]) {
   test(`shows the agent welcome before connection checks finish (${connected ? 'API model' : 'no connection'})`, async ({ page }, testInfo) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(connected => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
       const connections = connected ? [{ id: 'instant-model', kind: 'openai', label: 'My API', baseUrl: 'https://example.test/v1', model: 'test-model', hasKey: true, default: true, provider: 'openai' }] : [];
       app.AiConnections = async () => {
         await new Promise<void>(resolve => { e2e.finishConnectionCheck = resolve; });
@@ -1059,16 +1059,16 @@ for (const connected of [true, false]) {
     const input = page.getByRole('textbox', { name: 'Message the agent' });
     await input.fill('Draft while connections are checked');
     await expect.poll(() => page.evaluate(() => {
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
       return Boolean(e2e.finishConnectionCheck && e2e.finishCodexCheck);
     })).toBe(true);
-    if (connected) await reviewShot(page, { path: join(tmpdir(), `kurlo-agent-instant-welcome-${testInfo.project.name}.png`), animations: 'disabled' });
-    await page.evaluate(() => { (window.__kurloE2E as unknown as { finishConnectionCheck: () => void }).finishConnectionCheck(); });
+    if (connected) await reviewShot(page, { path: join(tmpdir(), `pirlo-agent-instant-welcome-${testInfo.project.name}.png`), animations: 'disabled' });
+    await page.evaluate(() => { (window.__pirloE2E as unknown as { finishConnectionCheck: () => void }).finishConnectionCheck(); });
     await expect(page.getByRole('heading', { name: 'What should we check?' })).toBeVisible();
     await expect(input).toHaveValue('Draft while connections are checked');
-    await page.evaluate(() => { (window.__kurloE2E as unknown as { finishCodexCheck: () => void }).finishCodexCheck(); });
+    await page.evaluate(() => { (window.__pirloE2E as unknown as { finishCodexCheck: () => void }).finishCodexCheck(); });
     if (connected) {
-      await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName('Agent: Kurlo agent · test-model');
+      await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName('Agent: Pirlo agent · test-model');
       await expect(page.getByRole('heading', { name: 'What should we check?' })).toBeVisible();
       await expect(input).toHaveValue('Draft while connections are checked');
     } else {
@@ -1080,10 +1080,10 @@ for (const connected of [true, false]) {
 
 for (const driver of ['', 'codex']) {
   test(`stops ${driver || 'API'} before the first chat ID arrives and keeps event subscriptions stable`, async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(driver => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
       const connections = [{ id: 'c1', label: 'Test API', kind: 'openai', provider: 'openai', model: 'test-model', hasKey: true, default: true }];
       app.AiConnections = async () => ({ connections: driver ? [] : connections });
       app.CodexStatus = async () => ({ installed: true, connected: driver === 'codex', authenticated: driver === 'codex', path: '/test/codex', models: [{ id: 'test-model', name: 'Test model' }], model: 'test-model' });
@@ -1107,8 +1107,8 @@ for (const driver of ['', 'codex']) {
     }, driver);
     await page.goto('/');
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName(driver ? 'Agent: Codex · Test model' : 'Agent: Kurlo agent · test-model');
-    const counts = () => page.evaluate(() => window.__kurloE2E.calls.filter(call => /^event:(ai:|agent:|codex:)/.test(call)));
+    await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName(driver ? 'Agent: Codex · Test model' : 'Agent: Pirlo agent · test-model');
+    const counts = () => page.evaluate(() => window.__pirloE2E.calls.filter(call => /^event:(ai:|agent:|codex:)/.test(call)));
     const original = await counts();
     for (let i = 0; i < 12; i++) {
       await page.getByRole('tab', { name: /New Request/ }).last().click();
@@ -1120,14 +1120,14 @@ for (const driver of ['', 'codex']) {
     await composer.press('Enter');
     await expect(page.getByRole('button', { name: 'Stop the agent' })).toBeVisible();
     await page.getByRole('button', { name: 'Stop the agent' }).click();
-    await expect.poll(() => page.evaluate(() => (window.__kurloE2E as unknown as { stoppedTurns: string[] }).stoppedTurns.length)).toBe(1);
-    await page.evaluate(() => { (window.__kurloE2E as unknown as { registerLifecycleTurn: () => void }).registerLifecycleTurn(); });
+    await expect.poll(() => page.evaluate(() => (window.__pirloE2E as unknown as { stoppedTurns: string[] }).stoppedTurns.length)).toBe(1);
+    await page.evaluate(() => { (window.__pirloE2E as unknown as { registerLifecycleTurn: () => void }).registerLifecycleTurn(); });
     await expect(page.getByRole('button', { name: 'Stop the agent' })).toHaveCount(0);
-    const stopped = await page.evaluate(() => (window.__kurloE2E as unknown as { stoppedTurns: string[] }).stoppedTurns);
+    const stopped = await page.evaluate(() => (window.__pirloE2E as unknown as { stoppedTurns: string[] }).stoppedTurns);
     expect(stopped).toHaveLength(2);
     expect(stopped[0]).toBe(stopped[1]);
     await page.evaluate(() => {
-      const e2e = window.__kurloE2E as unknown as { emit: (name: string, payload: unknown) => void; lifecycleInput: { turnId: string } };
+      const e2e = window.__pirloE2E as unknown as { emit: (name: string, payload: unknown) => void; lifecycleInput: { turnId: string } };
       e2e.emit('agent:approval', { id: 'late', chatId: 'lifecycle-chat', turnId: e2e.lifecycleInput.turnId, tool: 'save_request', kind: 'write', arguments: '{}', reason: '', changes: [] });
       e2e.emit('agent:compaction', { chatId: 'lifecycle-chat', turnId: e2e.lifecycleInput.turnId, active: true });
     });
@@ -1138,10 +1138,10 @@ for (const driver of ['', 'codex']) {
 }
 
 test('keeps streaming chat history and restores failed drafts only in their original chat', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-    const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+    const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
     const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, reasoning: 0, cost: 0 };
     const base = { workspaceId: 'workspace-e2e', model: 'test-model', connectionId: 'c1', collection: '', environment: '', createdAt: Date.now(), updatedAt: Date.now(), usage, allowedTools: [] };
     const user = (text: string): { role: string; blocks: Array<Record<string, string>> } => ({ role: 'user', blocks: [{ type: 'text', text }] });
@@ -1169,7 +1169,7 @@ test('keeps streaming chat history and restores failed drafts only in their orig
     };
   });
   const finish = (outcome: string) => page.evaluate(value => {
-    (window.__kurloE2E as unknown as { finishAgentSend: (result: string) => void }).finishAgentSend(value);
+    (window.__pirloE2E as unknown as { finishAgentSend: (result: string) => void }).finishAgentSend(value);
   }, outcome);
 
   await page.goto('/');
@@ -1225,7 +1225,7 @@ test('keeps streaming chat history and restores failed drafts only in their orig
 });
 
 test('shows a failed chat deletion in the agent sidebar', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
     const chat = { id: 'locked-chat', workspaceId: 'workspace-e2e', title: 'Locked chat', createdAt: Date.now(), updatedAt: Date.now(), model: 'test-model', connectionId: 'c1', messages: [] };
@@ -1247,7 +1247,7 @@ test('shows a failed chat deletion in the agent sidebar', async ({ page }) => {
   await expect(menu.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
   await page.keyboard.press('End');
   await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeFocused();
-  await reviewShot(sidebar, { path: join(tmpdir(), 'kurlo-agent-sidebar-menu.png'), animations: 'disabled' });
+  await reviewShot(sidebar, { path: join(tmpdir(), 'pirlo-agent-sidebar-menu.png'), animations: 'disabled' });
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -1255,13 +1255,13 @@ test('shows a failed chat deletion in the agent sidebar', async ({ page }) => {
   await menu.getByRole('menuitem', { name: 'Delete' }).click();
   await expect(sidebar.getByRole('alert')).toHaveText('Chat storage is read-only.');
   await expect(row).toBeVisible();
-  await reviewShot(sidebar, { path: join(tmpdir(), 'kurlo-agent-delete-error.png'), animations: 'disabled' });
+  await reviewShot(sidebar, { path: join(tmpdir(), 'pirlo-agent-delete-error.png'), animations: 'disabled' });
   await row.getByRole('button', { name: /Locked chat/ }).click();
   await expect(page.locator('.agent-header').getByRole('button', { name: 'Chat actions' })).toHaveCount(0);
 });
 
 test('restores the selected agent when reopening a workspace', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false);
+  await installPirloBridge(page, '', 'browser/e2e', false);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
     app.AiConnections = async () => ({ connections: [{ id: 'c1', label: 'Test API', kind: 'openai', provider: 'openai', model: 'test-model', hasKey: true, default: true }] });
@@ -1296,7 +1296,7 @@ test('restores the selected agent when reopening a workspace', async ({ page }) 
   await picker.click();
   await page.getByRole('radio', { name: /^Test API/ }).click();
   await page.keyboard.press('Escape');
-  await expect(picker).toHaveAccessibleName('Agent: Kurlo agent · test-model');
+  await expect(picker).toHaveAccessibleName('Agent: Pirlo agent · test-model');
 
   await openWorkspace();
   await expect(picker).toHaveAccessibleName('Agent: Codex · Codex test');

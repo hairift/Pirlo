@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
 )
 
 func TestSuppliedCaptureMetadata(t *testing.T) {
@@ -117,7 +117,7 @@ func TestCompressedCaptureExport(t *testing.T) {
 
 func TestAgentReadsLiveCaptureWithBodies(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
-	if err := saveLocalKurloStore(requestStorePath(), map[string]any{"secrets": map[string]string{"stripe": "sk_live_capture42"}}); err != nil {
+	if err := saveLocalPirloStore(requestStorePath(), map[string]any{"secrets": map[string]string{"stripe": "sk_live_capture42"}}); err != nil {
 		t.Fatal(err)
 	}
 	var encoded bytes.Buffer

@@ -47,7 +47,7 @@ export function isVariableReferenceOnly(value: string | undefined) {
 }
 
 export function isWorkspaceSecretReference(value: string | undefined): boolean {
-  return !!value && /^\{\{kurloSecret:[^{}]+\}\}$/.test(value);
+  return !!value && /^\{\{pirloSecret:[^{}]+\}\}$/.test(value);
 }
 
 export const VAULT_TEMPLATE_PREFIX = 'vault:';

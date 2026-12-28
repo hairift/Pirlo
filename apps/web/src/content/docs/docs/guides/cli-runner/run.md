@@ -1,14 +1,14 @@
 ---
-title: "Run a collection with kurlo run"
-description: "Run a workspace's collections from the terminal and read the summary kurlo run prints."
+title: "Run a collection with pirlo run"
+description: "Run a workspace's collections from the terminal and read the summary pirlo run prints."
 ---
 
-`kurlo run` sends the requests of a workspace from the terminal, runs their scripts and assertions, and exits with an error code when anything fails. It reads the same files as the app, so what passes in the app passes in CI.
+`pirlo run` sends the requests of a workspace from the terminal, runs their scripts and assertions, and exits with an error code when anything fails. It reads the same files as the app, so what passes in the app passes in CI.
 
 ## Quick start
 
 ```bash
-kurlo run ./my-workspace --env Staging
+pirlo run ./my-workspace --env Staging
 ```
 
 ```
@@ -18,7 +18,7 @@ kurlo run ./my-workspace --env Staging
 2 requests, 2 passed, 0 failed · 3/3 assertions · 131ms
 ```
 
-The first argument is the workspace directory (the folder that contains `kurlo.yml`); it defaults to the current directory, so inside a workspace you can just run `kurlo run --env Staging`.
+The first argument is the workspace directory (the folder that contains `pirlo.yml`); it defaults to the current directory, so inside a workspace you can just run `pirlo run --env Staging`.
 
 ## What it runs
 
@@ -29,9 +29,9 @@ The first argument is the workspace directory (the folder that contains `kurlo.y
 - **Variable chaining**: a value a test writes with `pm.environment.set(...)` is visible to later requests in the same run, so a login step can hand a token to the requests after it.
 - **Browser checks**: a request with [browser emulation](/docs/guides/browser-security/) turned on, by itself or through its collection, is sent the way the browser would send it, and a CORS or CSP refusal fails the run. Keep it on for the requests your frontend makes, and CI catches a CORS change before the frontend ships.
 
-`kurlo run` runs the JavaScript pre-request and test scripts saved on the request and inherited from its folder and collection.
+`pirlo run` runs the JavaScript pre-request and test scripts saved on the request and inherited from its folder and collection.
 
-`kurlo run` skips SSE, WebSocket, Socket.IO, gRPC, MCP, and AI requests. Use the [desktop Collection Runner](/docs/guides/collection-runner/) for gRPC. A request whose pre-request script calls `pm.execution.skipRequest()` is reported as skipped and does not fail the run.
+`pirlo run` skips SSE, WebSocket, Socket.IO, gRPC, MCP, and AI requests. Use the [desktop Collection Runner](/docs/guides/collection-runner/) for gRPC. A request whose pre-request script calls `pm.execution.skipRequest()` is reported as skipped and does not fail the run.
 
 ### Error statuses
 

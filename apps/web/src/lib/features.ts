@@ -11,5 +11,5 @@ export const more = [
   { name: 'CLI and CI', text: 'Run the same requests and tests in your pipeline.', link: 'docs/guides/cli-runner/' },
   { name: 'AI requests', text: 'Prompt OpenAI, Anthropic or Ollama and test the answer.', link: 'docs/guides/request-types/ai/#ai' },
   { name: 'Agent mode', text: 'An optional agent runs requests and explains failures. You approve every change.', link: 'agent/' },
-  { name: 'Kurlo MCP', text: 'Claude Code, Codex and Cursor can run your saved requests without seeing your tokens.', link: 'mcp/' },
+  { name: 'Pirlo MCP', text: 'Claude Code, Codex and Cursor can run your saved requests without seeing your tokens.', link: 'mcp/' },
 ];

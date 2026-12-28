@@ -3,10 +3,11 @@ package main
 import (
 	"embed"
 	"fmt"
+	"io"
 	"os"
 	"runtime"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/menu/keys"
@@ -24,6 +25,13 @@ func main() {
 	os.Args, previousInstance = api.TakeRelaunchWait(os.Args)
 	if len(os.Args) >= 2 {
 		switch os.Args[1] {
+		case "--atur-ptero":
+			kunci, err := io.ReadAll(io.LimitReader(os.Stdin, 4096))
+			if err != nil || api.SimpanPtero(string(kunci)) != nil {
+				fmt.Fprintln(os.Stderr, "Gagal menyimpan kunci Ptero.")
+				os.Exit(1)
+			}
+			return
 		case "--version", "-version", "version":
 			fmt.Println(api.VersionLine())
 			os.Exit(0)
@@ -54,7 +62,7 @@ func main() {
 	api.WaitForPreviousInstance(previousInstance)
 
 	if path, err := api.InstallLogFile(); err != nil {
-		fmt.Fprintf(os.Stderr, "kurlo: could not open the log file at %s: %v\n", path, err)
+		fmt.Fprintf(os.Stderr, "pirlo: could not open the log file at %s: %v\n", path, err)
 	}
 
 	app := api.NewApp()
@@ -64,7 +72,7 @@ func main() {
 	}
 }
 
-const kurloSingleInstanceID = "dev.kurlo.app"
+const pirloSingleInstanceID = "dev.pirlo.app"
 
 func hideWindowOnClose(goos string) bool {
 	return goos == "darwin"
@@ -78,7 +86,7 @@ func buildAppOptions(app *api.App, frontendAssets embed.FS) *options.App {
 	bgR, bgG, bgB, bgA := api.InitialWindowBackgroundRGBA()
 
 	return &options.App{
-		Title:             "Kurlo",
+		Title:             "Pirlo",
 		Width:             1280,
 		Height:            820,
 		MinWidth:          1120,
@@ -120,7 +128,7 @@ func newSingleInstanceLock(showExistingWindow func()) *options.SingleInstanceLoc
 		showExistingWindow = func() {}
 	}
 	return &options.SingleInstanceLock{
-		UniqueId: kurloSingleInstanceID,
+		UniqueId: pirloSingleInstanceID,
 		OnSecondInstanceLaunch: func(_ options.SecondInstanceData) {
 			showExistingWindow()
 		},
@@ -178,8 +186,8 @@ func buildMenuFor(app *api.App, goos string) *menu.Menu {
 
 	appMenu := menu.NewMenu()
 
-	kurlo := appMenu.AddSubmenu("Kurlo")
-	kurlo.AddText("Quit", keys.CmdOrCtrl("q"), func(_ *menu.CallbackData) { app.Quit() })
+	pirlo := appMenu.AddSubmenu("Pirlo")
+	pirlo.AddText("Quit", keys.CmdOrCtrl("q"), func(_ *menu.CallbackData) { app.Quit() })
 	appMenu.Append(viewMenu(app))
 
 	return appMenu

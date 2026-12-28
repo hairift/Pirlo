@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"golang.org/x/net/publicsuffix"
 )
 
@@ -106,7 +106,7 @@ func (j *trackedCookieJar) Cookies(u *url.URL) []*http.Cookie {
 	cookies := j.jar.Cookies(u)
 	sendable := cookies[:0]
 	for _, cookie := range cookies {
-		if _, unresolved := kurloSecretKeyFromPlaceholder(cookie.Value); unresolved {
+		if _, unresolved := pirloSecretKeyFromPlaceholder(cookie.Value); unresolved {
 			continue
 		}
 		sendable = append(sendable, cookie)
@@ -132,7 +132,7 @@ func (j *trackedCookieJar) CookiesWithMeta(u *url.URL) []model.Cookie {
 	}
 	out := make([]model.Cookie, 0, len(j.cookies))
 	for _, cookie := range j.cookies {
-		if _, unresolved := kurloSecretKeyFromPlaceholder(cookie.Value); unresolved {
+		if _, unresolved := pirloSecretKeyFromPlaceholder(cookie.Value); unresolved {
 			continue
 		}
 		domain := strings.Trim(strings.ToLower(cookie.Domain), ".")

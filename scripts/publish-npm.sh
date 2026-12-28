@@ -32,7 +32,7 @@ publish() {
   return 1
 }
 
-for dir in "$root"/@kurlo/*-* "$root"/@kurlo/cli; do
+for dir in "$root"/@pirlo/*-* "$root"/@pirlo/cli; do
   name="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).name' "$dir/package.json")"
   if published "$name"; then
     echo "$name@$version is already on npm"

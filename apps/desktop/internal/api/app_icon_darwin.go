@@ -2,7 +2,7 @@ package api
 
 // #cgo LDFLAGS: -framework AppKit
 // #include <stdlib.h>
-// int kurloSetAppIcon(const void *, size_t, const char *, int);
+// int pirloSetAppIcon(const void *, size_t, const char *, int);
 import "C"
 
 import (
@@ -28,7 +28,7 @@ func applyAppIcon(id string, startup bool) string {
 	if startup {
 		restore = 1
 	}
-	switch C.kurloSetAppIcon(unsafe.Pointer(unsafe.SliceData(image)), C.size_t(len(image)), path, restore) {
+	switch C.pirloSetAppIcon(unsafe.Pointer(unsafe.SliceData(image)), C.size_t(len(image)), path, restore) {
 	case -1:
 		return "Could not load the app icon."
 	case 0:

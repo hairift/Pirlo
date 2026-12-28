@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -95,7 +95,7 @@ func sealAgentMcpPairs(input []model.AgentMcpPair, existing []savedAgentMcpPair)
 		case pair.Value != "":
 			sealed, err := encryptRequestStorePayload([]byte(pair.Value))
 			if err != nil {
-				return nil, fmt.Errorf("Kurlo could not encrypt %s, so nothing was saved: %v", key, err)
+				return nil, fmt.Errorf("Pirlo could not encrypt %s, so nothing was saved: %v", key, err)
 			}
 			saved.ValueEncrypted = string(sealed)
 		case pair.Set:
@@ -129,7 +129,7 @@ func validateAgentMcpServer(server *savedAgentMcpServer) error {
 		return errors.New("Enter a name for the MCP server.")
 	}
 	if strings.EqualFold(server.Name, agentToolServer) {
-		return errors.New("Kurlo is the name of the built-in tools; choose another name.")
+		return errors.New("Pirlo is the name of the built-in tools; choose another name.")
 	}
 	switch server.Kind {
 	case agentMcpKindHTTP:
@@ -215,7 +215,7 @@ func (a *App) SaveAgentMcpServer(input model.AgentMcpServer) model.AgentMcpServe
 		existing = preferences.AgentMcpServers[index]
 	} else {
 		if len(preferences.AgentMcpServers) >= agentMcpMaxServers {
-			return agentMcpServersState(preferences, fmt.Errorf("Kurlo keeps at most %d MCP servers for the agent.", agentMcpMaxServers))
+			return agentMcpServersState(preferences, fmt.Errorf("Pirlo keeps at most %d MCP servers for the agent.", agentMcpMaxServers))
 		}
 		existing.ID = uuid.NewString()
 	}
@@ -572,7 +572,7 @@ func (t agentExternalTool) key() string {
 func (rt *agentRuntime) externalTools(ctx context.Context) (map[string]agentExternalTool, []aiTool, []string) {
 	preferences, err := loadAppPreferences()
 	if err != nil {
-		return nil, nil, []string{"Kurlo could not read the agent's MCP servers: " + err.Error()}
+		return nil, nil, []string{"Pirlo could not read the agent's MCP servers: " + err.Error()}
 	}
 	byName := map[string]agentExternalTool{}
 	var defs []aiTool
@@ -634,7 +634,7 @@ func (b *agentToolBridge) callExternal(ctx context.Context, tool agentExternalTo
 	key := tool.key()
 	record := &mcpCallRecord{}
 	if !b.isAllowed(key) && !b.planCovers(key, arguments) {
-		err := b.ask(ctx, model.AgentApproval{ToolUseID: toolUseID, Tool: key, Kind: model.AgentToolExternal, Arguments: string(arguments), Reason: fmt.Sprintf("Calls %s on the MCP server %s. Kurlo cannot tell what it changes there.", tool.name, tool.server), External: true})
+		err := b.ask(ctx, model.AgentApproval{ToolUseID: toolUseID, Tool: key, Kind: model.AgentToolExternal, Arguments: string(arguments), Reason: fmt.Sprintf("Calls %s on the MCP server %s. Pirlo cannot tell what it changes there.", tool.name, tool.server), External: true})
 		if err != nil {
 			b.server.logCall(key, arguments, record, nil, err)
 			if ctx.Err() != nil {

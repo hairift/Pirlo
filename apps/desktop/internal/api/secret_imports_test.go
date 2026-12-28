@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 func TestSecretSourcesRoundTripThroughWorkspaceYAML(t *testing.T) {
@@ -31,7 +31,7 @@ func TestSecretSourcesRoundTripThroughWorkspaceYAML(t *testing.T) {
   "environments": [{"id":"env-prod","workspaceId":"workspace-main","name":"Prod","filesystemName":"Prod","values":[],
     "secretSources":[{"provider":"vault-prod","path":"secret/data/app","prefix":"db_","keys":["user","password"]}]}]
 }`
-	if err := saveKurloStorePayload(filepath.Join(dir, "requests.json"), root, payload); err != nil {
+	if err := savePirloStorePayload(filepath.Join(dir, "requests.json"), root, payload); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(filepath.Join(root, "workspaces", "Main", "environments", "Prod.yml"))
@@ -190,10 +190,10 @@ func TestSecretSourceDiagnostics(t *testing.T) {
 }
 
 func TestCLIExpandsSecretSources(t *testing.T) {
-	t.Setenv("KURLO_TEST_DB_JSON", `{"user":"svc","pass":"`+cliLinkedCanary+`"}`)
+	t.Setenv("PIRLO_TEST_DB_JSON", `{"user":"svc","pass":"`+cliLinkedCanary+`"}`)
 	root := writeLinkedCLIWorkspace(t, "http://127.0.0.1:1")
 	envs := []cliEnvironment{{WorkspaceID: "ws-demo", Name: "Local", Values: []cliKV{{Key: "db_user", Value: "explicit", Enabled: true}}, Sources: []any{
-		map[string]any{"provider": "ci-env", "path": "KURLO_TEST_DB_JSON", "prefix": "db_"},
+		map[string]any{"provider": "ci-env", "path": "PIRLO_TEST_DB_JSON", "prefix": "db_"},
 	}}}
 	target := &cliSavedRequest{URL: "https://api.test/?u={{db_user}}&p={{db_pass}}"}
 	values, secrets, err := resolveCLIValuesForWorkspace(cliOptions{env: "Local", linked: newCLILinkedSecrets(root, 0, false).onlyFor(target)}, envs, "ws-demo")
@@ -206,17 +206,17 @@ func TestCLIExpandsSecretSources(t *testing.T) {
 	if len(secrets) != 1 || secrets[0] != cliLinkedCanary {
 		t.Fatalf("secrets = %v", secrets)
 	}
-	t.Setenv("KURLO_TEST_DB_JSON", "")
-	os.Unsetenv("KURLO_TEST_DB_JSON")
+	t.Setenv("PIRLO_TEST_DB_JSON", "")
+	os.Unsetenv("PIRLO_TEST_DB_JSON")
 	values, _, err = resolveCLIValuesForWorkspace(cliOptions{env: "Local", linked: newCLILinkedSecrets(root, 0, false).onlyFor(&cliSavedRequest{URL: "https://api.test/{{other}}"})}, envs, "ws-demo")
 	if err != nil || values["db_pass"] != "" {
 		t.Fatalf("a source no request uses was read: %v %v", values, err)
 	}
-	if _, _, err := resolveCLIValuesForWorkspace(cliOptions{env: "Local", linked: newCLILinkedSecrets(root, 0, false).onlyFor(target)}, envs, "ws-demo"); err == nil || !strings.Contains(err.Error(), "cannot list the keys of ci-env:KURLO_TEST_DB_JSON") {
+	if _, _, err := resolveCLIValuesForWorkspace(cliOptions{env: "Local", linked: newCLILinkedSecrets(root, 0, false).onlyFor(target)}, envs, "ws-demo"); err == nil || !strings.Contains(err.Error(), "cannot list the keys of ci-env:PIRLO_TEST_DB_JSON") {
 		t.Fatalf("err = %v", err)
 	}
 	filtered := []cliEnvironment{{WorkspaceID: "ws-demo", Name: "Local", Sources: []any{
-		map[string]any{"provider": "ci-env", "path": "KURLO_TEST_DB_JSON", "prefix": "db_", "keys": []any{"pass"}},
+		map[string]any{"provider": "ci-env", "path": "PIRLO_TEST_DB_JSON", "prefix": "db_", "keys": []any{"pass"}},
 	}}}
 	if _, _, err := resolveCLIValuesForWorkspace(cliOptions{env: "Local", vars: map[string]string{"db_pass": "from-ci"}, linked: newCLILinkedSecrets(root, 0, false).onlyFor(target)}, filtered, "ws-demo"); err != nil {
 		t.Fatalf("--var did not override an imported key: %v", err)
@@ -224,10 +224,10 @@ func TestCLIExpandsSecretSources(t *testing.T) {
 }
 
 func TestCLIWholeSourceInScript(t *testing.T) {
-	t.Setenv("KURLO_TEST_DB_JSON", `{"token":"value"}`)
+	t.Setenv("PIRLO_TEST_DB_JSON", `{"token":"value"}`)
 	root := writeLinkedCLIWorkspace(t, "http://127.0.0.1:1")
 	envs := []cliEnvironment{{WorkspaceID: "ws-demo", Name: "Local", Sources: []any{
-		map[string]any{"provider": "ci-env", "path": "KURLO_TEST_DB_JSON", "prefix": "db_"},
+		map[string]any{"provider": "ci-env", "path": "PIRLO_TEST_DB_JSON", "prefix": "db_"},
 	}}}
 	target := &cliSavedRequest{TestScriptJs: `pm.environment.get('db_token')`}
 	opts := cliOptions{env: "Local", linked: newCLILinkedSecrets(root, 0, false).onlyFor(target)}

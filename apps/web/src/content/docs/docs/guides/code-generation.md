@@ -11,7 +11,7 @@ When space is tight, opening **Code snippet** temporarily hides the left sidebar
 
 ## Supported targets
 
-Kurlo currently exposes 14 choices:
+Pirlo currently exposes 14 choices:
 
 | Family | Targets |
 |--------|---------|
@@ -27,20 +27,20 @@ Snippets are generated from the currently open HTTP, GraphQL or AI request:
 - Non-secret variables are expanded from the active environment and collection variables.
 - Secret variables stay as `{{name}}` placeholders so copying a snippet does not silently disclose them.
 - URL params, enabled headers, and supported bodies are represented.
-- Bearer, API key, Basic, and OAuth 2.0 auth are emitted in every language. Basic becomes an `Authorization: Basic …` header; an OAuth 2.0 request carries the access token Kurlo currently holds, and the snippet says so, because that token expires.
+- Bearer, API key, Basic, and OAuth 2.0 auth are emitted in every language. Basic becomes an `Authorization: Basic …` header; an OAuth 2.0 request carries the access token Pirlo currently holds, and the snippet says so, because that token expires.
 - cURL goes further where curl itself can: `-u` for Basic, `--digest` for Digest, and `--aws-sigv4` with the access key for AWS Signature v4, so the copied command signs itself rather than carrying a signature that is already stale.
 - OAuth 1.0 is signed per request over a fresh timestamp and nonce, so a snippet cannot carry a signature that still works. It leaves the header out and says to use an OAuth 1.0 signing library.
 
 ## AI requests
 
-An [AI request](/docs/guides/request-types/ai/#ai) becomes the HTTP call Kurlo makes for the first message: a `POST` to the full address shown under the base URL, such as `https://openrouter.ai/api/v1/chat/completions` or `https://api.anthropic.com/v1/messages`, with a JSON body that holds the model, the system prompt, the prompt and the settings you set (temperature, Top P, max tokens, streaming, and thinking for Anthropic). Anthropic snippets also carry the `anthropic-version` header. API keys follow the same rules as other requests: a secret `{{openaiApiKey}}` stays a placeholder.
+An [AI request](/docs/guides/request-types/ai/#ai) becomes the HTTP call Pirlo makes for the first message: a `POST` to the full address shown under the base URL, such as `https://openrouter.ai/api/v1/chat/completions` or `https://api.anthropic.com/v1/messages`, with a JSON body that holds the model, the system prompt, the prompt and the settings you set (temperature, Top P, max tokens, streaming, and thinking for Anthropic). Anthropic snippets also carry the `anthropic-version` header. API keys follow the same rules as other requests: a secret `{{openaiApiKey}}` stays a placeholder.
 
 Replies in the chat and MCP tools from the Tools tab are not part of the snippet: tools are listed from their servers when you send, and each step depends on the model's answer.
 
 ## What's omitted
 
 - Pre-request scripts. Snippets show the wire-level request, not the steps that produced it. If your auth depends on a token fetched in a script, copy that call separately.
-- Test scripts — they're a Kurlo concept, not a client concept.
+- Test scripts — they're a Pirlo concept, not a client concept.
 - Digest and AWS Signature v4 outside cURL. Neither can be written as a fixed header — Digest answers a challenge, SigV4 signs each request — so the snippet opens with a comment saying which scheme it is and what to reach for in that language, rather than looking complete and returning 401.
 - Binary and multipart file handling varies by target; cURL has the most complete file-body output.
 

@@ -1,6 +1,6 @@
 import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { expect, test } from '@playwright/test';
 
@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 test('offers sign-in when a connected Claude Code CLI is signed out', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
     let signedIn = false;
@@ -27,7 +27,7 @@ test('offers sign-in when a connected Claude Code CLI is signed out', async ({ p
   await expect(connection.getByRole('status')).toHaveText('Signed out');
   await expect(connection).toContainText('Signed out. Sign in to use your Claude subscription again.');
   await expect(connection.getByLabel('Claude plan limits')).toHaveCount(0);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-claude-signed-out-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-claude-signed-out-${testInfo.project.name}.png`), animations: 'disabled' });
   await connection.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(connection.getByRole('status')).toHaveText('Connected');
   await expect(connection).toContainText('Signed in: dev@example.com · max');
@@ -37,7 +37,7 @@ test('offers sign-in when a connected Claude Code CLI is signed out', async ({ p
 });
 
 test('connects Claude Code like Codex and sends a workspace chat', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
     app.AiConnections = async () => ({ connections: [{ id: 'c1', label: 'Test API', kind: 'openai', provider: 'openai', model: 'test-model', hasKey: true, default: true }] });
@@ -62,7 +62,7 @@ test('connects Claude Code like Codex and sends a workspace chat', async ({ page
       signedIn = true;
       return { ok: true };
     };
-    const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+    const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
     e2e.finishClaudeSignIn = () => finishSignIn();
     const chats: Record<string, unknown>[] = [];
     app.AgentChats = async () => chats;
@@ -87,10 +87,10 @@ test('connects Claude Code like Codex and sends a workspace chat', async ({ page
   await expect(connection.getByRole('status')).toHaveText('CLI detected');
   await expect(connection).toContainText('Claude Code CLI detected · 2.1.0 (Claude Code)');
   await expect(connection.getByRole('button', { name: 'Use this account' })).toHaveCount(0);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-claude-sign-in-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-claude-sign-in-${testInfo.project.name}.png`), animations: 'disabled' });
   await connection.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(connection.getByRole('status')).toHaveText('Signing in…');
-  await page.evaluate(() => (window.__kurloE2E as unknown as { finishClaudeSignIn: () => void }).finishClaudeSignIn());
+  await page.evaluate(() => (window.__pirloE2E as unknown as { finishClaudeSignIn: () => void }).finishClaudeSignIn());
   await expect(connection.getByRole('status')).toHaveText('Signed in');
   await expect(connection).toContainText('Signed in: dev@example.com · pro');
   await expect(connection.getByRole('button', { name: 'Reconnect' })).toBeVisible();
@@ -101,7 +101,7 @@ test('connects Claude Code like Codex and sends a workspace chat', async ({ page
   await expect(connection.getByRole('button', { name: 'Claude Code model: Opus 5.5' })).toBeVisible();
   await expect(connection.getByLabel('Claude plan limits')).toContainText('77% left');
   await expect(connection.locator('.claude-glyph .agent-brand-glyph')).toHaveCount(1);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-claude-settings-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-claude-settings-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.getByRole('button', { name: 'Close settings' }).click();
   await picker.click();
   await page.getByRole('radio', { name: /Claude Code/ }).click();
@@ -119,7 +119,7 @@ test('connects Claude Code like Codex and sends a workspace chat', async ({ page
   await composer.fill('Check collection');
   await composer.press('Enter');
   await expect(page.locator('.agent-text')).toContainText('Claude checked the collection.');
-  expect(await page.evaluate(() => (window.__kurloE2E as unknown as { claudeInput: Record<string, string> }).claudeInput)).toMatchObject({ driver: 'claude-code', model: 'claude-sonnet-5-5', effort: 'max' });
+  expect(await page.evaluate(() => (window.__pirloE2E as unknown as { claudeInput: Record<string, string> }).claudeInput)).toMatchObject({ driver: 'claude-code', model: 'claude-sonnet-5-5', effort: 'max' });
   await expect(page.locator('.agent-sidebar').getByRole('button', { name: /Claude Code.*Check collection/ })).toBeVisible();
   await expect(page.locator('.agent-composer .agent-usage')).toContainText('25.0k in');
   await expect(page.locator('.agent-plan-mini')).toHaveText('Plan 39% left');
@@ -134,7 +134,7 @@ test('connects Claude Code like Codex and sends a workspace chat', async ({ page
   await expect(details.locator('.agent-limits')).toContainText('77% left');
   await expect(details.locator('.agent-limits')).toContainText('39% left');
   await expect(details).toContainText('Shared with your other Claude Code sessions.');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-claude-chat-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-claude-chat-${testInfo.project.name}.png`), animations: 'disabled' });
   await picker.click();
   await page.getByRole('button', { name: 'Manage connections', exact: true }).click();
   await connection.getByRole('button', { name: 'Remove connection', exact: true }).click();
@@ -144,10 +144,10 @@ test('connects Claude Code like Codex and sends a workspace chat', async ({ page
 });
 
 test('uses discovered Claude Code models and their own effort levels', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-    const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+    const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
     app.ClaudeCodeStatus = async () => ({
       installed: true, connected: true, authenticated: true, path: '/test/claude', version: '2.1.308 (Claude Code)',
       account: 'dev@example.com · max', authMethod: 'subscription', model: 'custom-fast', defaultModel: 'custom-fast',
@@ -183,10 +183,10 @@ test('uses discovered Claude Code models and their own effort levels', async ({ 
   await picker.click();
   await page.getByRole('radio', { name: /^Future 42/ }).click();
   await expect(effortPicker).toHaveAccessibleName('Effort: Max');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-claude-discovered-models-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-claude-discovered-models-${testInfo.project.name}.png`), animations: 'disabled' });
   const composer = page.getByRole('textbox', { name: 'Message the agent' });
   await composer.fill('Check models');
   await composer.press('Enter');
   await expect(page.locator('.agent-text')).toContainText('Future model replied.');
-  expect(await page.evaluate(() => (window.__kurloE2E as unknown as { claudeInput: Record<string, string> }).claudeInput)).toMatchObject({ driver: 'claude-code', model: 'claude-future-42[1m]', effort: 'max' });
+  expect(await page.evaluate(() => (window.__pirloE2E as unknown as { claudeInput: Record<string, string> }).claudeInput)).toMatchObject({ driver: 'claude-code', model: 'claude-future-42[1m]', effort: 'max' });
 });

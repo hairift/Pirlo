@@ -11,8 +11,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 	"golang.org/x/net/proxy"
 )
 
@@ -91,7 +91,7 @@ func dialMqttHTTPProxy(ctx context.Context, req model.HttpRequest, proxyURL *url
 		}
 		conn = tlsConn
 	}
-	connect := &http.Request{Method: http.MethodConnect, URL: &url.URL{Opaque: addr}, Host: addr, Header: http.Header{"User-Agent": []string{"Kurlo/" + appVersion}}}
+	connect := &http.Request{Method: http.MethodConnect, URL: &url.URL{Opaque: addr}, Host: addr, Header: http.Header{"User-Agent": []string{"Pirlo/" + appVersion}}}
 	if proxyURL.User != nil {
 		password, _ := proxyURL.User.Password()
 		connect.Header.Set("Proxy-Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(proxyURL.User.Username()+":"+password)))

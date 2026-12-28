@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { chooseRequestSection, collectionRow, folderRow } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 
@@ -7,7 +7,7 @@ type TokenCall = { method: string; grant: string; url: string; username: string;
 type TokenWindow = E2EWindow & { tokenCalls: TokenCall[]; releaseToken?: () => void };
 
 async function openShop(page: Page, options: { auth?: Record<string, unknown>; autosave?: boolean } = {}) {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [{ id: 'dev', workspaceId: 'workspace-e2e', name: 'dev', values: [
       { id: 1, key: 'oauth_url', value: 'https://auth.test/token', enabled: true },
       { id: 2, key: 'admin_username', value: 'alice', enabled: true },
@@ -24,13 +24,13 @@ async function openShop(page: Page, options: { auth?: Record<string, unknown>; a
     activeId: '', openIds: [],
   });
   await page.addInitScript(autosave => {
-    localStorage.setItem('kurlo.autosave.v1', String(autosave));
+    localStorage.setItem('pirlo.autosave.v1', String(autosave));
     const target = window as unknown as TokenWindow;
     target.tokenCalls = [];
     const answer = (method: string) => async (cfg: { oauth2GrantType: string; oauth2TokenURL: string; oauth2Username: string; oauth2ClientAuth: string; oauth2RefreshToken: string }) => {
       target.tokenCalls.push({ method, grant: cfg.oauth2GrantType, url: cfg.oauth2TokenURL, username: cfg.oauth2Username, clientAuth: cfg.oauth2ClientAuth, refreshToken: cfg.oauth2RefreshToken });
       if (method === 'device') {
-        window.__kurloE2E.emit('oauth2:device-prompt', { userCode: 'ABCD-1234', verificationUri: 'https://auth.test/device', expiresIn: 600, interval: 5 });
+        window.__pirloE2E.emit('oauth2:device-prompt', { userCode: 'ABCD-1234', verificationUri: 'https://auth.test/device', expiresIn: 600, interval: 5 });
         await new Promise<void>(done => { target.releaseToken = done; });
       }
       return { access_token: cfg.oauth2TokenURL.includes('prod') ? 'prod-token' : `${method}-token`, refresh_token: `${method}-refresh`, expires_in: 3600, token_type: 'Bearer', scope: '', error: '', error_description: '' };
@@ -58,10 +58,10 @@ async function choose(page: Page, label: string, option: string) {
 
 async function sendAndReadToken(page: Page, name: string) {
   await page.locator('.collection-list .collection-request').filter({ hasText: name }).click();
-  const before = await page.evaluate(() => window.__kurloE2E.sentRequests.length);
+  const before = await page.evaluate(() => window.__pirloE2E.sentRequests.length);
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBeGreaterThan(before);
-  return page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.auth);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBeGreaterThan(before);
+  return page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.auth);
 }
 
 const tokenCalls = (page: Page) => page.evaluate(() => (window as unknown as TokenWindow).tokenCalls);
@@ -82,7 +82,7 @@ test('gets a password-grant token on a collection and sends it with inherited re
   await expect(shell.getByRole('button', { name: 'Refresh token' })).toBeVisible();
   await reviewShot(page, { path: testInfo.outputPath('collection-oauth.png') });
   expect(await tokenCalls(page)).toEqual([{ method: 'fetch', grant: 'password', url: 'https://auth.test/token', username: 'alice', clientAuth: 'body', refreshToken: '' }]);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.collections[0].defaults.auth?.oauth2Token)).toBe('fetch-token');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.collections[0].defaults.auth?.oauth2Token)).toBe('fetch-token');
   expect(await sendAndReadToken(page, 'Orders')).toMatchObject({ type: 'oauth2', token: 'fetch-token' });
 });
 
@@ -102,7 +102,7 @@ test('finishes a folder device sign-in after leaving its settings', async ({ pag
   await openAuth(page);
   await expect(page.getByText('ABCD-1234')).toHaveCount(0);
   await page.evaluate(() => (window as unknown as TokenWindow).releaseToken?.());
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.collections[0].folderDefaults?.[0]?.auth.oauth2Token)).toBe('device-token');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.collections[0].folderDefaults?.[0]?.auth.oauth2Token)).toBe('device-token');
   expect(await sendAndReadToken(page, 'Users')).toMatchObject({ type: 'oauth2', token: 'device-token' });
 });
 
@@ -119,7 +119,7 @@ test('keeps unsaved collection edits when a send refreshes the inherited token',
   await openAuth(page);
   await expect(page.locator('#collection-oauth2-scope')).toHaveValue('orders:read');
   await page.locator('.collection-workspace-head').getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.collections[0].defaults.auth))
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.collections[0].defaults.auth))
     .toMatchObject({ oauth2Scope: 'orders:read', oauth2Token: 'refresh-token', oauth2RefreshToken: 'refresh-refresh' });
 });
 
@@ -145,7 +145,7 @@ test('shares a profile between a collection and a request with a token for each 
 
   expect(await sendAndReadToken(page, 'Orders')).toMatchObject({ type: 'oauth2', token: 'fetch-token' });
   const stored = await page.evaluate(() => {
-    const store = window.__kurloE2E.store;
+    const store = window.__pirloE2E.store;
     return { profile: store.workspaces?.[0].oauth2Profiles?.[0], auth: store.collections[0].defaults.auth, tokens: store.oauth2Tokens };
   });
   expect(stored.profile).toMatchObject({ name: 'Admin', auth: { oauth2Username: '{{admin_username}}', oauth2Token: '' } });
@@ -169,7 +169,7 @@ test('shares a profile between a collection and a request with a token for each 
   await page.locator('#oauth2-profile-scope').fill('orders:read');
   await reviewShot(page, { path: testInfo.outputPath('oauth-profile-edit.png') });
   await page.getByRole('button', { name: 'Save profile' }).click();
-  await expect(page.getByText('Token for prod: Kurlo gets it on the next send.')).toBeVisible();
+  await expect(page.getByText('Token for prod: Pirlo gets it on the next send.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Profile actions' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -177,10 +177,10 @@ test('shares a profile between a collection and a request with a token for each 
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'This profile was deleted' })).toBeVisible();
   await reviewShot(page, { path: testInfo.outputPath('oauth-profile-deleted.png') });
-  const sent = await page.evaluate(() => window.__kurloE2E.sentRequests.length);
+  const sent = await page.evaluate(() => window.__pirloE2E.sentRequests.length);
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('The OAuth 2.0 profile of this request was deleted.').first()).toBeVisible();
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(sent);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(sent);
 });
 
 test('picks auth options with the keyboard after opening the list with the mouse', async ({ page }) => {

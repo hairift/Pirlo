@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func agentGitWorkspace(t *testing.T) (string, string) {
@@ -130,7 +130,7 @@ func TestAgentOwnBranchCommitsEveryApprovedChange(t *testing.T) {
 	bridge.setChat(model.AgentChat{ID: "chat-1", Title: "Cover orders", OwnBranch: true}, func(branch string) { saved = append(saved, branch) })
 
 	text, isError := agentBridgeCall(t, bridge, "save_request", map[string]any{"collection": "Smoke", "name": "Create order", "method": "POST", "url": "{{baseUrl}}/orders"})
-	if isError || !strings.Contains(text, "on branch kurlo-agent/cover-orders-chat1") {
+	if isError || !strings.Contains(text, "on branch pirlo-agent/cover-orders-chat1") {
 		t.Fatalf("save_request = %v %s", isError, text)
 	}
 	if text, isError = agentBridgeCall(t, bridge, "set_variable", map[string]any{"environment": "Local", "key": "token", "value": "{{token}}"}); isError {
@@ -141,7 +141,7 @@ func TestAgentOwnBranchCommitsEveryApprovedChange(t *testing.T) {
 	}
 
 	status := gitStatusForWorkspace(root)
-	if status.Branch != "kurlo-agent/cover-orders-chat1" || !status.Clean {
+	if status.Branch != "pirlo-agent/cover-orders-chat1" || !status.Clean {
 		t.Fatalf("status = branch %q clean %v files %+v", status.Branch, status.Clean, status.Files)
 	}
 	subjects := gitLogSubjects(t, root, "HEAD")
@@ -151,11 +151,11 @@ func TestAgentOwnBranchCommitsEveryApprovedChange(t *testing.T) {
 	if main := gitLogSubjects(t, root, "main"); len(main) != 1 {
 		t.Fatalf("main must stay untouched: %v", main)
 	}
-	if len(saved) != 1 || saved[0] != "kurlo-agent/cover-orders-chat1" {
+	if len(saved) != 1 || saved[0] != "pirlo-agent/cover-orders-chat1" {
 		t.Fatalf("branch saved to the chat = %v", saved)
 	}
 	entries, err := listAgentActivity(model.AgentActivityFilter{Tool: "save_request"})
-	if err != nil || len(entries) != 1 || entries[0].Commit == "" || entries[0].Branch != "kurlo-agent/cover-orders-chat1" {
+	if err != nil || len(entries) != 1 || entries[0].Commit == "" || entries[0].Branch != "pirlo-agent/cover-orders-chat1" {
 		t.Fatalf("activity = %+v %v", entries, err)
 	}
 
@@ -166,7 +166,7 @@ func TestAgentOwnBranchCommitsEveryApprovedChange(t *testing.T) {
 	if approvals.count() != 4 {
 		t.Fatalf("approvals = %d", approvals.count())
 	}
-	if pushed := gitLogSubjects(t, remote, "kurlo-agent/cover-orders-chat1"); len(pushed) != 3 {
+	if pushed := gitLogSubjects(t, remote, "pirlo-agent/cover-orders-chat1"); len(pushed) != 3 {
 		t.Fatalf("remote branch = %v", pushed)
 	}
 	var push struct {
@@ -177,7 +177,7 @@ func TestAgentOwnBranchCommitsEveryApprovedChange(t *testing.T) {
 	}
 }
 
-func TestKurloCommitsTheTeamNotesWithTheWorkspace(t *testing.T) {
+func TestPirloCommitsTheTeamNotesWithTheWorkspace(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	root, _ := agentGitWorkspace(t)
 	if result := saveAgentWorkspaceNotes(root, "# Team notes\n\nUse the Local environment.\n", "", false); !result.Ok {
@@ -199,11 +199,11 @@ func TestKurloCommitsTheTeamNotesWithTheWorkspace(t *testing.T) {
 	bridge, _ := newTestAgentBridge(t, root, model.AgentApprovalAllow)
 	bridge.setChat(model.AgentChat{ID: "chat-1", Title: "Notes", OwnBranch: true}, func(string) {})
 	text, isError := agentBridgeCall(t, bridge, agentNotesTool, map[string]any{"content": "# Team notes\n\nUse the Local environment.\nTag smoke requests.\n"})
-	if isError || !strings.Contains(text, "on branch kurlo-agent/notes-") {
+	if isError || !strings.Contains(text, "on branch pirlo-agent/notes-") {
 		t.Fatalf("update notes = %v %s", isError, text)
 	}
 	status := gitStatusForWorkspace(root)
-	if !strings.HasPrefix(status.Branch, "kurlo-agent/notes-") || !status.Clean {
+	if !strings.HasPrefix(status.Branch, "pirlo-agent/notes-") || !status.Clean {
 		t.Fatalf("status = branch %q clean %v files %+v", status.Branch, status.Clean, status.Files)
 	}
 	if subjects := gitLogSubjects(t, root, "HEAD"); !strings.Contains(subjects[0], agentNotesTool) {
@@ -242,13 +242,13 @@ func TestReadOnlyMCPServerOffersOnlyReadingGitTools(t *testing.T) {
 
 func TestPullRequestURLForHostedRemotes(t *testing.T) {
 	cases := []struct{ remote, want string }{
-		{"git@github.com:stormhop/kurlo.git", "https://github.com/stormhop/kurlo/compare/main...kurlo-agent/cover-orders?expand=1"},
-		{"https://github.com/stormhop/kurlo", "https://github.com/stormhop/kurlo/compare/main...kurlo-agent/cover-orders?expand=1"},
-		{"ssh://git@gitlab.example.com:2222/team/api/kurlo.git", "https://gitlab.example.com/team/api/kurlo/-/merge_requests/new?merge_request%5Bsource_branch%5D=kurlo-agent%2Fcover-orders&merge_request%5Btarget_branch%5D=main"},
-		{"https://user@bitbucket.org/team/kurlo.git", "https://bitbucket.org/team/kurlo/pull-requests/new?dest=main&source=kurlo-agent%2Fcover-orders"},
+		{"git@github.com:hairift/Pirlo.git", "https://github.com/hairift/Pirlo/compare/main...pirlo-agent/cover-orders?expand=1"},
+		{"https://github.com/hairift/Pirlo", "https://github.com/hairift/Pirlo/compare/main...pirlo-agent/cover-orders?expand=1"},
+		{"ssh://git@gitlab.example.com:2222/team/api/pirlo.git", "https://gitlab.example.com/team/api/pirlo/-/merge_requests/new?merge_request%5Bsource_branch%5D=pirlo-agent%2Fcover-orders&merge_request%5Btarget_branch%5D=main"},
+		{"https://user@bitbucket.org/team/pirlo.git", "https://bitbucket.org/team/pirlo/pull-requests/new?dest=main&source=pirlo-agent%2Fcover-orders"},
 	}
 	for _, tc := range cases {
-		got, err := pullRequestURL(tc.remote, "kurlo-agent/cover-orders", "main")
+		got, err := pullRequestURL(tc.remote, "pirlo-agent/cover-orders", "main")
 		if err != nil || got != tc.want {
 			t.Errorf("%s = %q, %v; want %q", tc.remote, got, err, tc.want)
 		}
@@ -262,10 +262,10 @@ func TestPullRequestURLForHostedRemotes(t *testing.T) {
 }
 
 func TestAgentBranchNameIsSafe(t *testing.T) {
-	if got := agentBranchName("ab-cd-ef-12", "Cover POST /orders & tests!"); got != "kurlo-agent/cover-post-orders-tests-abcdef" {
+	if got := agentBranchName("ab-cd-ef-12", "Cover POST /orders & tests!"); got != "pirlo-agent/cover-post-orders-tests-abcdef" {
 		t.Fatalf("branch = %q", got)
 	}
-	if got := agentBranchName("abcdef123", ""); got != "kurlo-agent/abcdef" {
+	if got := agentBranchName("abcdef123", ""); got != "pirlo-agent/abcdef" {
 		t.Fatalf("branch = %q", got)
 	}
 	if _, err := cleanGitBranchName(agentBranchName("x", strings.Repeat("long title ", 10))); err != nil {

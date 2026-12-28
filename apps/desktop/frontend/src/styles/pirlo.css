@@ -1,0 +1,51 @@
+/* Warna dasar hanya berlaku pada varian bawaan Pirlo. */
+:root[data-theme-variant="light"], [data-theme-preview="light"] {
+  --bg:#fffaf3; --surface:#f5ebdf; --elevated:#f2e4d6; --hover:#ebd9c6;
+  --border:#d9c5af; --border-subtle:#ecdfd0; --text:#32211d; --text-2:#654c40; --text-3:#765f50;
+  --accent:#99421f; --accent-text:#893914; --accent-hover:#803216; --accent-fill-hover:#722c16;
+  --accent-dim:#aa4d181a; --on-accent:#fff; --modal-bg:#fffaf3; --modal-border:#d9c5af;
+  --syn-key:#954617; --syn-str:#176557; --syn-num:#6e479d; --syn-kw:#8f3d20;
+}
+:root[data-theme-variant="dark"], [data-theme-preview="dark"] {
+  --bg:#211b19; --surface:#191412; --elevated:#302522; --hover:#40312a;
+  --border:#514038; --border-subtle:#382c27; --text:#fff1dd; --text-2:#d8c0ad; --text-3:#b99f8f;
+  --accent:#f4a56c; --accent-text:#ffb981; --accent-hover:#ffc398; --accent-fill-hover:#fabe8d;
+  --accent-dim:#f9a15d22; --on-accent:#351909; --modal-bg:#271e1b; --modal-border:#514038;
+  --syn-key:#f5a771; --syn-str:#a9d5c5; --syn-num:#dfadfc; --syn-kw:#f7ad79;
+}
+:root .shell {--rail-w:3.7rem}
+:root .shell .activity-rail{background:#39231f;color:#ffe6ce;gap:5px;border-right:0}
+:root .shell .activity-rail-titlebar{display:grid;place-items:center;min-height:42px}
+:root .shell .activity-rail-btn{display:grid;place-items:center;width:2.25rem;height:2.25rem;border:0;background:transparent;cursor:pointer;color:#e1c4b4;border-radius:11px}
+:root .shell .activity-rail-btn:is(.active,:hover,:focus-visible){background:#f6b17d;color:#3b1c12}
+:root .shell .activity-rail-btn.active::before{display:none}
+:root .shell .activity-rail-separator{background:#745547}
+:root .shell .sidebar{background:var(--surface)}
+:root .shell .btn-primary{border-radius:9px;font-weight:650}
+:root .shell .welcome-workspace{background:radial-gradient(var(--border-subtle) .8px,transparent 1px) 0 0/18px 18px,var(--bg)}
+:root .shell .welcome-content{background:var(--bg);padding:clamp(18px,3vw,44px);border:1px solid var(--border);border-radius:24px;box-shadow:0 18px 55px #39180b0d}
+:root .shell .welcome-heading h1{font-size:clamp(24px,3vw,40px);font-weight:750;letter-spacing:-.05em}
+:root .shell .welcome-action{padding:14px;border-radius:12px}
+:root .shell .welcome-action-icon{color:var(--accent-text);background:var(--accent-dim);border-radius:10px}
+:root .shell .welcome-send-input{border-radius:9px}
+:root .shell .welcome-illustration{transform:rotate(7deg)}
+:root[data-kontras="true"]{--text-2:var(--text);--text-3:var(--text);--border:var(--text);--border-subtle:var(--text)}
+:root[data-kontras="true"][data-theme="dark"]{--bg:#000;--surface:#111;--text:#fff}
+:root[data-kontras="true"][data-theme="light"]{--bg:#fff;--surface:#fafafa;--text:#000}
+:root[data-warna="true"][data-theme="light"]{--get:#005aab;--success:#005aab;--delete:#9e4000;--danger:#9e4000;--post:#674693;--warning:#805600}
+:root[data-warna="true"][data-theme="dark"]{--get:#79ccff;--success:#79ccff;--delete:#ffac5f;--danger:#ffac5f;--post:#dfb2ff;--warning:#ffdb75}
+:root .shell :focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+:root .shell .activity-rail :focus-visible{outline-color:#fff}
+:root[data-tenang="true"] *, :root[data-tenang="true"] *::before, :root[data-tenang="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
+::view-transition-old(root),::view-transition-new(root){animation:diam 1.12s linear both;mix-blend-mode:normal}
+::view-transition-new(root){mask-image:var(--tinta,linear-gradient(transparent,transparent));mask-size:100% 100%}
+@keyframes diam{from{opacity:1}to{opacity:1}}
+@media(max-height:650px){:root .shell .activity-rail{gap:0;overflow-y:auto}:root .shell .activity-rail-btn{height:30px;min-height:30px}}
+
+:root .shell .request-composer{padding-block:14px;background:var(--bg)}
+:root .shell .request-composer .btn-primary{padding-inline:18px}
+:root .shell .activity-rail .activity-rail-btn.panel-open{color:#ffd9b9}
+:root .shell .activity-rail .activity-rail-btn.active{background:#f6b17d;color:#321910}
+:root .shell .activity-rail-titlebar{font-weight:800;font-size:15px;color:#ffbf8b;letter-spacing:-1px}
+:root .shell .activity-rail::after{display:none}
+:root .shell .activity-rail .activity-rail-btn{flex-shrink:0}

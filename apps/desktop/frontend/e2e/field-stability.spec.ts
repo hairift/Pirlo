@@ -1,5 +1,5 @@
 import { chooseRequestType } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { installSecretProviderBridge } from './support/secretProviders';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -10,7 +10,7 @@ async function box(locator: Locator) {
 }
 
 async function openNewVault(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await installSecretProviderBridge(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Environments', exact: true }).click();
@@ -51,8 +51,8 @@ async function offsetInRow(field: Locator, row: string) {
 
 test('AI request settings stay in place while errors come and go', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await installKurloBridge(page);
-  await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'bottom'));
+  await installPirloBridge(page);
+  await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'bottom'));
   await page.goto('/');
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'AI Request');

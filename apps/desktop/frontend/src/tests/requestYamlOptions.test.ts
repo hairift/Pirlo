@@ -59,7 +59,7 @@ describe('request YAML completions', () => {
     expect(labels(['request', 'method'], 'value', new Map(), 'http')).toContain('SSE');
   });
 
-  it('does not offer values for fields managed by Kurlo or paths outside request files', () => {
+  it('does not offer values for fields managed by Pirlo or paths outside request files', () => {
     expect(labels(['request', 'requestType'], 'value')).toEqual(['http', 'graphql', 'ws', 'socketio', 'grpc', 'kafka', 'mqtt', 'nats', 'amqp', 'mcp', 'ai']);
     expect(labels(['request', 'requestTab'], 'value')).toEqual([]);
     expect(labels(['environment'], 'key')).toEqual([]);

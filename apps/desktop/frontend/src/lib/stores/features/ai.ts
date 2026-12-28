@@ -5,12 +5,12 @@ import type { AuthType, RequestTab, RequestType, SavedRequest } from '../../type
 import { newRequestId } from '../../utils';
 import { listenRuntime } from '../../runtimeEvents';
 
-export type AiPresetId = 'kurlo' | 'openai' | 'anthropic' | 'openrouter' | 'routerai' | 'groq' | 'ollama' | 'lmstudio' | 'custom';
+export type AiPresetId = 'pirlo' | 'openai' | 'anthropic' | 'openrouter' | 'routerai' | 'groq' | 'ollama' | 'lmstudio' | 'custom';
 
 export type AiPreset = {
   id: AiPresetId;
   label: string;
-  provider: 'openai' | 'anthropic' | 'kurlo';
+  provider: 'openai' | 'anthropic' | 'pirlo';
   url: string;
   auth: { type: AuthType; variable?: string };
   modelExample: string;
@@ -25,13 +25,13 @@ export const AI_PRESETS: AiPreset[] = [
   { id: 'ollama', label: 'Ollama', provider: 'openai', url: 'http://localhost:11434/v1', auth: { type: 'none' }, modelExample: 'llama3.2' },
   { id: 'lmstudio', label: 'LM Studio', provider: 'openai', url: 'http://localhost:1234/v1', auth: { type: 'none' }, modelExample: 'qwen2.5-7b-instruct' },
   { id: 'custom', label: 'Custom URL', provider: 'openai', url: '', auth: { type: 'bearer', variable: 'apiKey' }, modelExample: 'the model name your server expects' },
-  { id: 'kurlo', label: 'Kurlo connection', provider: 'kurlo', url: '', auth: { type: 'none' }, modelExample: 'the model chosen in Settings → AI' },
+  { id: 'pirlo', label: 'Pirlo connection', provider: 'pirlo', url: '', auth: { type: 'none' }, modelExample: 'the model chosen in Settings → AI' },
 ];
 
 export const AI_DEFAULT_PRESET = AI_PRESETS[0];
 
 export function aiPresetFor(url: string, provider: string): AiPreset {
-  if (provider === 'kurlo') return AI_PRESETS.find(preset => preset.id === 'kurlo')!;
+  if (provider === 'pirlo') return AI_PRESETS.find(preset => preset.id === 'pirlo')!;
   const clean = url.trim().replace(/\/+$/, '').toLowerCase();
   const match = AI_PRESETS.find(preset => preset.url && clean === preset.url.toLowerCase());
   if (match) return match;
@@ -397,7 +397,7 @@ export const aiFeature = {
       if (followUp === undefined) this.requestTab = 'body';
       return false;
     }
-    if (!(snapshot.aiModel ?? '').trim() && snapshot.aiProvider !== 'kurlo') {
+    if (!(snapshot.aiModel ?? '').trim() && snapshot.aiProvider !== 'pirlo') {
       this.requestError = 'Choose a model before sending.';
       return false;
     }
@@ -425,7 +425,7 @@ export const aiFeature = {
       const runnable = this.savedRequestToRunnableAiRequest(
         snapshot, messages, envValues, this.activeSecretEnvironmentValues(), this.activeSecretEnvironmentKeys(), requestId,
       );
-      const keyProblem = snapshot.aiProvider === 'kurlo' ? '' : aiUnresolvedKey(runnable.http);
+      const keyProblem = snapshot.aiProvider === 'pirlo' ? '' : aiUnresolvedKey(runnable.http);
       if (keyProblem) throw new Error(keyProblem);
       const response = await sendAiRequest({ ...runnable, turnId: turn.id });
       try { await this.applyEnvironmentChangesFromResponse(response.http, environmentId); } catch {  }
@@ -621,7 +621,7 @@ export function aiModelsProblem(outcome:
 ): AiModelsProblem {
   switch (outcome.kind) {
     case 'no-url':
-      return { title: 'Enter the base URL first', status: '', detail: '', hint: 'Kurlo reads the model list from the base URL.' };
+      return { title: 'Enter the base URL first', status: '', detail: '', hint: 'Pirlo reads the model list from the base URL.' };
     case 'no-key':
       return { title: 'The API key is not set', status: '', detail: '', hint: outcome.message };
     case 'network':
@@ -652,7 +652,7 @@ export function aiUnresolvedKey(req: Pick<HttpRequest, 'auth' | 'headers'>): str
   const value = req.auth?.type === 'bearer' ? req.auth.token : req.auth?.type === 'apikey' ? req.auth.keyValue : '';
   const match = /\{\{\s*([^{}\s]+)\s*\}\}/.exec(value ?? '');
   if (!match) return '';
-  if (match[1].startsWith('kurloSecret:')) return 'The API key saved in the Auth tab is not on this computer. Enter it in the Auth tab again.';
+  if (match[1].startsWith('pirloSecret:')) return 'The API key saved in the Auth tab is not on this computer. Enter it in the Auth tab again.';
   return `The API key comes from {{${match[1]}}}, which the active environment does not set. Add ${match[1]} to an environment (mark it secret), or put the key in the Auth tab.`;
 }
 

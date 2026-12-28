@@ -63,7 +63,7 @@ func scaleWorkspaceStore(requestCount int) map[string]any {
 func timeScalePhase(t *testing.T, name string, runs int, fn func()) {
 	t.Helper()
 	samples := make([]time.Duration, 0, runs)
-	if os.Getenv("KURLO_SCALE_MARKERS") != "" {
+	if os.Getenv("PIRLO_SCALE_MARKERS") != "" {
 		fmt.Fprintf(os.Stderr, "@@phase %d %s\n", runs, strings.TrimSpace(name))
 	}
 	for i := 0; i < runs; i++ {
@@ -76,11 +76,11 @@ func timeScalePhase(t *testing.T, name string, runs int, fn func()) {
 }
 
 func TestWorkspaceScaleTimings(t *testing.T) {
-	if os.Getenv("KURLO_SCALE") == "" {
-		t.Skip("set KURLO_SCALE=1 to measure a large workspace")
+	if os.Getenv("PIRLO_SCALE") == "" {
+		t.Skip("set PIRLO_SCALE=1 to measure a large workspace")
 	}
 	requestCount := 1300
-	if n, err := strconv.Atoi(os.Getenv("KURLO_SCALE_REQUESTS")); err == nil && n > 0 {
+	if n, err := strconv.Atoi(os.Getenv("PIRLO_SCALE_REQUESTS")); err == nil && n > 0 {
 		requestCount = n
 	}
 	app, _ := appWorkspaceForTest(t)
@@ -182,13 +182,13 @@ func TestWorkspaceScaleTimings(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	timeScalePhase(t, "  loadKurloStoreWithDiagnostics", 5, func() {
-		if _, _, err := loadKurloStoreWithDiagnostics(local, root); err != nil {
+	timeScalePhase(t, "  loadPirloStoreWithDiagnostics", 5, func() {
+		if _, _, err := loadPirloStoreWithDiagnostics(local, root); err != nil {
 			t.Fatal(err)
 		}
 	})
-	timeScalePhase(t, "  saveKurloStorePayloadPreserving", 5, func() {
-		if err := saveKurloStorePayloadPreserving(local, root, loaded, nil); err != nil {
+	timeScalePhase(t, "  savePirloStorePayloadPreserving", 5, func() {
+		if err := savePirloStorePayloadPreserving(local, root, loaded, nil); err != nil {
 			t.Fatal(err)
 		}
 	})

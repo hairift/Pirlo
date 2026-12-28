@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func (s *mcpServer) toolCodeSnippet(_ context.Context, arguments json.RawMessage) (any, error) {
@@ -89,7 +89,7 @@ func buildMCPCodeSnippet(lang string, req model.HttpRequest, secrets []string) (
 		headers = append(headers, snippetField{row.Key, value})
 	}
 	maskAuth := func(value, key string) string {
-		if strings.Contains(value, "{{kurloSecret:") || secretFieldNeedsVault(value) {
+		if strings.Contains(value, "{{pirloSecret:") || secretFieldNeedsVault(value) {
 			return importPlaceholder(key)
 		}
 		return value
@@ -123,7 +123,7 @@ func buildMCPCodeSnippet(lang string, req model.HttpRequest, secrets []string) (
 		} else {
 			headers = append(headers, snippetField{"Authorization", defaultString(strings.TrimSpace(auth.JWTHeaderPrefix), "Bearer") + " {{jwtToken}}"})
 		}
-		warnings = append(warnings, "Kurlo signs the JWT on every send; set jwtToken to a signed token.")
+		warnings = append(warnings, "Pirlo signs the JWT on every send; set jwtToken to a signed token.")
 	case "digest", "ntlm", "oauth1", "aws":
 		if lang != "curl" || (auth.Type != "digest" && auth.Type != "ntlm") {
 			warnings = append(warnings, "Configure "+auth.Type+" authentication in the selected HTTP library.")
@@ -155,7 +155,7 @@ func buildMCPCodeSnippet(lang string, req model.HttpRequest, secrets []string) (
 		}
 		body, media = values.Encode(), "application/x-www-form-urlencoded"
 	}
-	if strings.Contains(body, "{{kurloSecret:") {
+	if strings.Contains(body, "{{pirloSecret:") {
 		body = "{{body}}"
 	}
 	var special []string
@@ -164,7 +164,7 @@ func buildMCPCodeSnippet(lang string, req model.HttpRequest, secrets []string) (
 		body = ""
 		var buffer strings.Builder
 		writer := multipart.NewWriter(&buffer)
-		_ = writer.SetBoundary("kurlo-snippet-boundary")
+		_ = writer.SetBoundary("pirlo-snippet-boundary")
 		for _, row := range req.FormData {
 			value := scrub(row.Value)
 			if importSensitiveName(row.Key) && secretFieldNeedsVault(value) {

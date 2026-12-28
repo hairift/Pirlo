@@ -3,11 +3,11 @@ title: "Browser emulation and privacy"
 description: "How browser emulation treats cookies, and how cookies are backed up and kept private."
 ---
 
-Cookies often hold live sessions, so Kurlo keeps them on your computer, encrypted, and out of anything you share.
+Cookies often hold live sessions, so Pirlo keeps them on your computer, encrypted, and out of anything you share.
 
 ## Browser emulation and CORS
 
-Browser request emulation can apply Origin, user-agent, CORS, and CSP checks, but it does not move cookies into a browser. Cookies remain in Kurlo's local jar and follow Kurlo's request settings.
+Browser request emulation can apply Origin, user-agent, CORS, and CSP checks, but it does not move cookies into a browser. Cookies remain in Pirlo's local jar and follow Pirlo's request settings.
 
 If **Browser request emulation** and **Use the cookie jar** are both on, the request preview shows which headers come from emulation and which cookie header comes from the jar.
 

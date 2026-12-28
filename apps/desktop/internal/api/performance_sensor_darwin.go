@@ -7,11 +7,11 @@ package api
 #include <stdlib.h>
 #include <sys/proc_info.h>
 
-#define KURLO_PROC_PIDCOALITIONINFO 20
+#define PIRLO_PROC_PIDCOALITIONINFO 20
 
-static uint64_t kurloPerformanceCoalition(int pid) {
+static uint64_t pirloPerformanceCoalition(int pid) {
  uint64_t info[5] = {0};
- if (proc_pidinfo(pid, KURLO_PROC_PIDCOALITIONINFO, 0, info, sizeof(info)) != sizeof(info)) return 0;
+ if (proc_pidinfo(pid, PIRLO_PROC_PIDCOALITIONINFO, 0, info, sizeof(info)) != sizeof(info)) return 0;
  return info[1];
 }
 */
@@ -37,7 +37,7 @@ func nativePerformanceProcesses() ([]perfRawProcess, bool) {
 		count = C.int(len(pids))
 	}
 	processes := make([]perfRawProcess, 0, int(count))
-	coalition := C.kurloPerformanceCoalition(C.int(os.Getpid()))
+	coalition := C.pirloPerformanceCoalition(C.int(os.Getpid()))
 	for _, pid := range pids[:int(count)] {
 		if pid <= 0 {
 			continue
@@ -52,7 +52,7 @@ func nativePerformanceProcesses() ([]perfRawProcess, bool) {
 			process.name = C.GoString(&path[0])
 		}
 		if coalition != 0 && perfWebview(process.name) {
-			process.related = C.kurloPerformanceCoalition(pid) == coalition
+			process.related = C.pirloPerformanceCoalition(pid) == coalition
 		}
 		var task C.struct_proc_taskinfo
 		if C.proc_pidinfo(pid, C.PROC_PIDTASKINFO, 0, unsafe.Pointer(&task), C.int(unsafe.Sizeof(task))) == C.int(unsafe.Sizeof(task)) {

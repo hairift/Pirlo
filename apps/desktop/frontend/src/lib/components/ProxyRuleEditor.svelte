@@ -109,7 +109,7 @@
   </div>
 {/snippet}
 
-<ProxyDialog {title} subtitle={rule.kind === 'local' ? 'Kurlo answers matching requests itself. Nothing is sent to the server.' : 'Kurlo changes matching requests before sending them, and their responses before returning them.'} submitLabel={isNew ? 'Add rule' : 'Save rule'} {busy} wide onSubmit={submit} {onDismiss}>
+<ProxyDialog {title} subtitle={rule.kind === 'local' ? 'Pirlo answers matching requests itself. Nothing is sent to the server.' : 'Pirlo changes matching requests before sending them, and their responses before returning them.'} submitLabel={isNew ? 'Add rule' : 'Save rule'} {busy} wide onSubmit={submit} {onDismiss}>
   {#if isNew}
     <div class="segmented capture-rule-type" role="radiogroup" aria-label="Rule type">
       <button class="segmented-item" type="button" role="radio" aria-checked={rule.kind === 'local'} onclick={() => (rule.kind = 'local')}>Map local</button>
@@ -154,9 +154,9 @@
     {/if}
     <div class="capture-dialog-field">
       <span class="capture-dialog-label-row">Body <button class="btn btn-ghost btn-xs" type="button" onclick={loadFile}>Load file…</button></span>
-      <div class="capture-code"><CodeEditor bind:value={rule.local.body} language={bodyLanguage} minHeight="9rem" maxHeight="18rem" ariaLabel="Local response body" placeholder="The response body Kurlo sends." /></div>
+      <div class="capture-code"><CodeEditor bind:value={rule.local.body} language={bodyLanguage} minHeight="9rem" maxHeight="18rem" ariaLabel="Local response body" placeholder="The response body Pirlo sends." /></div>
     </div>
-    <Disclosure title="Network conditions" summary={rule.local.delayMs || rule.local.rateKiB || rule.local.errorPercent || rule.local.pause ? 'On' : 'Off'} storageKey="kurlo.proxy.ruleNetwork">
+    <Disclosure title="Network conditions" summary={rule.local.delayMs || rule.local.rateKiB || rule.local.errorPercent || rule.local.pause ? 'On' : 'Off'} storageKey="pirlo.proxy.ruleNetwork">
       <div class="capture-dialog-grid">
         <label class="capture-dialog-field"><span>Delay, ms</span><input type="number" class="field field-mono field-md" min="0" max="30000" required bind:value={rule.local.delayMs}></label>
         <label class="capture-dialog-field"><span>Speed, KiB/s (0 = unlimited)</span><input type="number" class="field field-mono field-md" min="0" max="16384" required bind:value={rule.local.rateKiB}></label>
@@ -164,7 +164,7 @@
       </div>
       <label class="capture-option"><input class="check" type="checkbox" bind:checked={rule.local.pause}><span><span class="capture-option-title">Pause before sending</span><span class="capture-option-note">Edit the response and release it within 60 seconds.</span></span></label>
     </Disclosure>
-    <Disclosure title="JavaScript hooks" summary={rule.local.script.trim() ? 'On' : 'Off'} storageKey="kurlo.proxy.ruleHooks">
+    <Disclosure title="JavaScript hooks" summary={rule.local.script.trim() ? 'On' : 'Off'} storageKey="pirlo.proxy.ruleHooks">
       <div class="capture-code"><CodeEditor bind:value={rule.local.script} language="javascript" minHeight="7.5rem" maxHeight="18rem" ariaLabel="Local response hooks" placeholder={'function onResponse(request, response) { response.status = 202; }'} /></div>
     </Disclosure>
   {:else}

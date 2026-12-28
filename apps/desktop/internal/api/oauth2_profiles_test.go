@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func profileFixtureStore(apiURL, tokenURL string, profileAuth map[string]any) map[string]any {
@@ -109,7 +109,7 @@ func TestOAuth2ProfileKeepsSecretsAndTokensOutOfYAML(t *testing.T) {
 			t.Errorf("workspace YAML contains %q", secret)
 		}
 	}
-	for _, want := range []string{"{{kurloSecret:workspace.ws.oauth2Profile.admin.auth.oauth2Password}}", "{{clientSecret}}", "oauth2ProfileId: admin"} {
+	for _, want := range []string{"{{pirloSecret:workspace.ws.oauth2Profile.admin.auth.oauth2Password}}", "{{clientSecret}}", "oauth2ProfileId: admin"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("workspace YAML misses %q:\n%s", want, text)
 		}
@@ -119,7 +119,7 @@ func TestOAuth2ProfileKeepsSecretsAndTokensOutOfYAML(t *testing.T) {
 		t.Fatalf("the local profile is readable: %v", err)
 	}
 
-	store, diagnostics, err := loadKurloStoreWithDiagnostics(requestStorePath(), root)
+	store, diagnostics, err := loadPirloStoreWithDiagnostics(requestStorePath(), root)
 	if err != nil || len(diagnostics) > 0 {
 		t.Fatalf("load: %v %v", err, diagnostics)
 	}

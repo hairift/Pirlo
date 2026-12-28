@@ -7,7 +7,7 @@ Import an OpenAPI or Swagger spec to get a collection you can send straight away
 
 ## From OpenAPI / Swagger
 
-Select **OpenAPI / Swagger** in **Import collection**, click **Import**, and choose a JSON or YAML spec. A spec file dropped onto the window goes to [API specs](/docs/guides/openapi-sync/api-specs/#specs-from-a-url-or-a-file) instead, with a collection linked to it. Kurlo builds one request per operation, grouped into folders by the operation's first tag, with the summary as the request name and the description as its Docs tab. The YAML that spec generators such as Jackson and springdoc write is read as is, including lists at the same indent as their key, quoted strings that continue over several lines and `[...]` or `{...}` collections split over several lines. A YAML file with several documents separated by `---` is rejected with a message rather than merged.
+Select **OpenAPI / Swagger** in **Import collection**, click **Import**, and choose a JSON or YAML spec. A spec file dropped onto the window goes to [API specs](/docs/guides/openapi-sync/api-specs/#specs-from-a-url-or-a-file) instead, with a collection linked to it. Pirlo builds one request per operation, grouped into folders by the operation's first tag, with the summary as the request name and the description as its Docs tab. The YAML that spec generators such as Jackson and springdoc write is read as is, including lists at the same indent as their key, quoted strings that continue over several lines and `[...]` or `{...}` collections split over several lines. A YAML file with several documents separated by `---` is rejected with a message rather than merged.
 
 The point is a collection you can send straight away, so three things land on the collection rather than being baked into each request:
 
@@ -21,14 +21,14 @@ Declared `responses` come across as [examples](/docs/guides/examples/), includin
 
 ### From a URL
 
-Select **OpenAPI / Swagger from URL** in **Import collection** and click **Import**. Paste the link in **Import from URL** and click **Import** again. A spec URL is what teams actually pass around, because it is the one that stays current, and Kurlo builds exactly the collection the file import would.
+Select **OpenAPI / Swagger from URL** in **Import collection** and click **Import**. Paste the link in **Import from URL** and click **Import** again. A spec URL is what teams actually pass around, because it is the one that stays current, and Pirlo builds exactly the collection the file import would.
 
-The document is fetched by Kurlo itself rather than by the embedded browser, so a spec host that sends no CORS headers still works, redirects are followed, and your [proxy](/docs/guides/proxy/) and TLS settings apply. A link with no scheme is read as `https`, and no cookies are sent.
+The document is fetched by Pirlo itself rather than by the embedded browser, so a spec host that sends no CORS headers still works, redirects are followed, and your [proxy](/docs/guides/proxy/) and TLS settings apply. A link with no scheme is read as `https`, and no cookies are sent.
 
-If the server uses a self-signed, internal or expired certificate, tick **Skip TLS certificate check** in the same dialog. Kurlo then fetches the spec without verifying the certificate, so anyone between you and the server could change what you import: use it only for a server you trust. The box applies to that one import and is unticked every time the dialog opens; when a certificate is rejected, the error message points to it.
+If the server uses a self-signed, internal or expired certificate, tick **Skip TLS certificate check** in the same dialog. Pirlo then fetches the spec without verifying the certificate, so anyone between you and the server could change what you import: use it only for a server you trust. The box applies to that one import and is unticked every time the dialog opens; when a certificate is rejected, the error message points to it.
 
-**Keep in sync with this URL** is ticked by default. Kurlo then remembers the URL, checks it for changes and shows them for review before anything changes. See [OpenAPI sync](/docs/guides/openapi-sync/).
+**Keep in sync with this URL** is ticked by default. Pirlo then remembers the URL, checks it for changes and shows them for review before anything changes. See [OpenAPI sync](/docs/guides/openapi-sync/).
 
-The collection is named from the spec's `info.title`. When the spec has none, Kurlo falls back to the host rather than to a path segment like `/v3/api-docs`, which names the format instead of the API.
+The collection is named from the spec's `info.title`. When the spec has none, Pirlo falls back to the host rather than to a path segment like `/v3/api-docs`, which names the format instead of the API.
 
-One mistake is common enough to name: **linking to the Swagger UI page rather than the document it renders**. The page is HTML, and Kurlo says so and points at where the document usually lives — `/swagger.json`, `/openapi.json` or `/v3/api-docs` — instead of reporting a parse failure.
+One mistake is common enough to name: **linking to the Swagger UI page rather than the document it renders**. The page is HTML, and Pirlo says so and points at where the document usually lives — `/swagger.json`, `/openapi.json` or `/v3/api-docs` — instead of reporting a parse failure.

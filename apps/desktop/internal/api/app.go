@@ -17,11 +17,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
-	"github.com/stormhop/kurlo/apps/desktop/internal/systemproxy"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/systemproxy"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -112,7 +112,7 @@ func (a *App) Startup(ctx context.Context) {
 	go refreshInstalledBrowserExtensions()
 	go func() {
 		if err := restoreSystemProxy(newSystemProxy()); err != nil {
-			log.Printf("kurlo: restore system proxy: %v", err)
+			log.Printf("pirlo: restore system proxy: %v", err)
 		}
 	}()
 }
@@ -139,7 +139,7 @@ func (a *App) OpenLogFolder() string {
 func (a *App) Shutdown(_ context.Context) {
 	a.captureLifecycle.Lock()
 	if err := restoreSystemProxy(a.systemProxyManager()); err != nil {
-		log.Printf("kurlo: restore system proxy: %v", err)
+		log.Printf("pirlo: restore system proxy: %v", err)
 	}
 	a.capture.Close()
 	a.captureLifecycle.Unlock()
@@ -182,7 +182,7 @@ func (a *App) BeforeClose(ctx context.Context) bool {
 func (a *App) AppInfo() model.AppInfo {
 	policy := currentAppPolicy()
 	info := model.AppInfo{
-		Name:                  "Kurlo",
+		Name:                  "Pirlo",
 		Version:               appVersion,
 		Runtime:               goruntime.GOOS + "/" + goruntime.GOARCH,
 		GoVersion:             goruntime.Version(),
@@ -210,7 +210,7 @@ func (a *App) MenuZoom(action string) {
 	}
 	switch action {
 	case "in", "out", "reset":
-		runtime.EventsEmit(a.ctx, "kurlo:zoom", action)
+		runtime.EventsEmit(a.ctx, "pirlo:zoom", action)
 	}
 }
 
@@ -221,7 +221,7 @@ func (a *App) emitWorkspaceChanged(reason string) {
 	if root := workspaceDisk.trackedRoot(); root != "" {
 		workspaceDisk.markAnnounced(root)
 	}
-	runtime.EventsEmit(a.ctx, "kurlo:workspace-changed", reason)
+	runtime.EventsEmit(a.ctx, "pirlo:workspace-changed", reason)
 }
 
 func (a *App) Quit() {
@@ -335,11 +335,11 @@ func (a *App) LoadWorkspace() WorkspaceLoadResult {
 }
 
 func (a *App) loadWorkspaceLocked(root string) WorkspaceLoadResult {
-	payload, diagnostics, revision, err := loadKurloStoreRemembering(requestStorePath(), root, func() { a.emitWorkspaceChanged(workspaceExternalChangeNote) })
+	payload, diagnostics, revision, err := loadPirloStoreRemembering(requestStorePath(), root, func() { a.emitWorkspaceChanged(workspaceExternalChangeNote) })
 	if diagnostics == nil {
 		diagnostics = []WorkspaceDiagnostic{}
 	}
-	if errors.Is(err, os.ErrNotExist) || errors.Is(err, errNoKurloWorkspace) {
+	if errors.Is(err, os.ErrNotExist) || errors.Is(err, errNoPirloWorkspace) {
 		failedStoreLoads.note(root, nil)
 	} else {
 		failedStoreLoads.note(root, err)
@@ -355,7 +355,7 @@ func (a *App) loadWorkspaceLocked(root string) WorkspaceLoadResult {
 func (a *App) LoadWorkspaceDiagnostics() []WorkspaceDiagnostic {
 	gitOperationMu.RLock()
 	defer gitOperationMu.RUnlock()
-	_, diagnostics, _ := loadKurloStorePayloadLocked(requestStorePath(), fileWorkspaceStorePath())
+	_, diagnostics, _ := loadPirloStorePayloadLocked(requestStorePath(), fileWorkspaceStorePath())
 	if diagnostics == nil {
 		return []WorkspaceDiagnostic{}
 	}
@@ -409,7 +409,7 @@ func (a *App) saveRequestStorePayload(payload string, replaceAll bool) (int64, e
 		}
 	}
 	if !replaceAll && failedStoreLoads.failed(root) {
-		return 0, fmt.Errorf("Kurlo could not read this workspace when it opened, so it will not save over it. Reload the workspace and try again")
+		return 0, fmt.Errorf("Pirlo could not read this workspace when it opened, so it will not save over it. Reload the workspace and try again")
 	}
 	if seen := a.globalsRevision.Load(); seen != nil && *seen != currentProfileGlobalsRevision() {
 		return 0, fmt.Errorf("global variables changed outside the editor; reload the workspace before saving")
@@ -491,7 +491,7 @@ func requestExamplesForRoot(root string) (map[string]json.RawMessage, error) {
 	if !hasYAMLWorkspaceStore(root) {
 		return map[string]json.RawMessage{}, nil
 	}
-	store, _, err := loadKurloStoreWithDiagnostics(requestStorePath(), root)
+	store, _, err := loadPirloStoreWithDiagnostics(requestStorePath(), root)
 	if err != nil {
 		return nil, err
 	}
@@ -536,28 +536,28 @@ func (a *App) writeRequestStorePayload(root string, store map[string]any, hints 
 			if _, backupErr := backupRequestStoreForRecovery(requestStorePath()); backupErr != nil {
 				return fmt.Errorf("request store could not be decrypted and backup failed: %w", backupErr)
 			}
-			return saveKurloStoreWithHints(requestStorePath(), root, store, nil, nil)
+			return savePirloStoreWithHints(requestStorePath(), root, store, nil, nil)
 		}
 		if hints.cachedDisk() != nil {
 			hints.healthy = true
-			return saveKurloStoreWithHints(requestStorePath(), root, store, nil, hints)
+			return savePirloStoreWithHints(requestStorePath(), root, store, nil, hints)
 		}
-		_, diagnostics, err := loadKurloStoreWithDiagnostics(requestStorePath(), root)
+		_, diagnostics, err := loadPirloStoreWithDiagnostics(requestStorePath(), root)
 		if err != nil {
 			if isRequestStoreAuthenticationError(err) {
 				if _, backupErr := backupRequestStoreForRecovery(requestStorePath()); backupErr != nil {
 					return fmt.Errorf("request store could not be decrypted and backup failed: %w", backupErr)
 				}
-				return saveKurloStoreWithHints(requestStorePath(), root, store, nil, nil)
+				return savePirloStoreWithHints(requestStorePath(), root, store, nil, nil)
 			}
 			return err
 		}
 		if hints != nil {
 			hints.healthy = len(diagnostics) == 0
 		}
-		return saveKurloStoreWithHints(requestStorePath(), root, store, diagnosticPreserveDirs(root, diagnostics), hints)
+		return savePirloStoreWithHints(requestStorePath(), root, store, diagnosticPreserveDirs(root, diagnostics), hints)
 	}
-	return saveKurloStoreWithHints(requestStorePath(), root, store, nil, nil)
+	return savePirloStoreWithHints(requestStorePath(), root, store, nil, nil)
 }
 
 func (a *App) GetVariables() map[string]string         { return a.state.GetVariables() }
@@ -774,7 +774,7 @@ type DownloadResult struct {
 
 func newResponseDownloadSink(path string, onCommit func()) (*responseBodySink, error) {
 	dir := filepath.Dir(path)
-	tmp, err := os.CreateTemp(dir, ".kurlo-download-*.tmp")
+	tmp, err := os.CreateTemp(dir, ".pirlo-download-*.tmp")
 	if err != nil {
 		return nil, err
 	}
@@ -838,7 +838,7 @@ func (a *App) SendRequestToFile(req model.HttpRequest, defaultName string) Downl
 		if a.ctx == nil {
 			return nil
 		}
-		tmp, err := os.CreateTemp("", "kurlo-download-*")
+		tmp, err := os.CreateTemp("", "pirlo-download-*")
 		if err != nil {
 			stageErr = err
 			return nil

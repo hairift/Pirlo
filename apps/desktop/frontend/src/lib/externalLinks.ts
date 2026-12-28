@@ -6,17 +6,17 @@ export function openExternalURL(url: string) {
   }
 }
 
-export const KURLO_DOCS_URL = 'https://kurlo.dev/docs/';
+export const PIRLO_DOCS_URL = 'https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.md';
 
-export const KURLO_BOOSTY_URL = 'https://boosty.to/kurlo';
+export const PIRLO_BOOSTY_URL = 'https://github.com/hairift/Pirlo';
 
-export const KURLO_BUG_REPORT_URL = 'https://github.com/stormhop/kurlo/issues/new?template=bug_report.yml';
+export const PIRLO_BUG_REPORT_URL = 'https://github.com/hairift/Pirlo/issues/new?template=bug_report.yml';
 
-export const KURLO_DISCUSSIONS_URL = 'https://github.com/stormhop/kurlo/discussions';
+export const PIRLO_DISCUSSIONS_URL = 'https://github.com/hairift/Pirlo/discussions';
 
-export const KURLO_TIP_URL = 'https://www.donationalerts.com/r/evgeny_storm';
+export const PIRLO_TIP_URL = PIRLO_DOCS_URL;
 
-export function kurloDocsURL(query = '') {
+export function pirloDocsURL(query = '') {
   const text = query.trim();
-  return text ? `${KURLO_DOCS_URL}?q=${encodeURIComponent(text)}` : KURLO_DOCS_URL;
+  return text ? `${PIRLO_DOCS_URL}?q=${encodeURIComponent(text)}` : PIRLO_DOCS_URL;
 }

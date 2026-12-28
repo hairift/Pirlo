@@ -87,7 +87,7 @@ func crashAfterImport() crashFixture {
 
 func loadedRequestsByID(t testing.TB, local, root string) (map[string]map[string]any, []WorkspaceDiagnostic) {
 	t.Helper()
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 	if err != nil {
 		t.Fatalf("load failed: %v", err)
 	}
@@ -164,7 +164,7 @@ func TestInterruptedImportOverExistingWorkspaceKeepsEveryRequest(t *testing.T) {
 		dir := t.TempDir()
 		root := filepath.Join(dir, "workspace")
 		local := filepath.Join(dir, "requests.json")
-		if err := saveKurloStorePayload(local, root, before.payload(t)); err != nil {
+		if err := savePirloStorePayload(local, root, before.payload(t)); err != nil {
 			t.Fatal(err)
 		}
 		writes := 0
@@ -175,7 +175,7 @@ func TestInterruptedImportOverExistingWorkspaceKeepsEveryRequest(t *testing.T) {
 			}
 			return nil
 		}
-		err := saveKurloStorePayload(local, root, after.payload(t))
+		err := savePirloStorePayload(local, root, after.payload(t))
 		beforeYAMLWrite = nil
 		assertCrashState(t, fmt.Sprintf("cut after %d files", cut), local, root, before, after)
 		if err == nil {
@@ -189,7 +189,7 @@ func TestSaveCutBeforeTheLocalStoreKeepsNewSecrets(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, before.payload(t)); err != nil {
+	if err := savePirloStorePayload(local, root, before.payload(t)); err != nil {
 		t.Fatal(err)
 	}
 	var atLastYAMLWrite []byte
@@ -202,7 +202,7 @@ func TestSaveCutBeforeTheLocalStoreKeepsNewSecrets(t *testing.T) {
 		atLastYAMLWrite = data
 		return nil
 	}
-	err := saveKurloStorePayload(local, root, after.payload(t))
+	err := savePirloStorePayload(local, root, after.payload(t))
 	beforeYAMLWrite = nil
 	if err != nil {
 		t.Fatal(err)
@@ -213,7 +213,7 @@ func TestSaveCutBeforeTheLocalStoreKeepsNewSecrets(t *testing.T) {
 	assertCrashState(t, "yaml written, local store not", local, root, before, after)
 }
 
-const crashHelperEnv = "KURLO_CRASH_HELPER_DIR"
+const crashHelperEnv = "PIRLO_CRASH_HELPER_DIR"
 
 func TestCrashHelperProcess(t *testing.T) {
 	dir := os.Getenv(crashHelperEnv)
@@ -227,7 +227,7 @@ func TestCrashHelperProcess(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; ; i++ {
-		if err := saveKurloStorePayload(local, root, payloads[i%2]); err != nil {
+		if err := savePirloStorePayload(local, root, payloads[i%2]); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -250,7 +250,7 @@ func TestKillDuringSaveLeavesALoadableWorkspace(t *testing.T) {
 		}
 		root := filepath.Join(dir, "workspace")
 		local := filepath.Join(dir, "requests.json")
-		if err := saveKurloStorePayload(local, root, before.payload(t)); err != nil {
+		if err := savePirloStorePayload(local, root, before.payload(t)); err != nil {
 			t.Fatal(err)
 		}
 		cmd := exec.Command(os.Args[0], "-test.run=^TestCrashHelperProcess$")

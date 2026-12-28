@@ -18,10 +18,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 const mcpServerLatestHandshakeVersion = "2025-11-25"
@@ -116,23 +116,23 @@ func RunMCPServer(args []string) int {
 		if err == flag.ErrHelp {
 			return 0
 		}
-		fmt.Fprintln(os.Stderr, "kurlo mcp:", err)
+		fmt.Fprintln(os.Stderr, "pirlo mcp:", err)
 		return 2
 	}
 	if !hasYAMLWorkspaceStore(opts.workspace) {
-		fmt.Fprintf(os.Stderr, "kurlo mcp: %q is not a Kurlo YAML workspace (no kurlo.yml found)\n", opts.workspace)
+		fmt.Fprintf(os.Stderr, "pirlo mcp: %q is not a Pirlo YAML workspace (no pirlo.yml found)\n", opts.workspace)
 		return 2
 	}
 	defer httpTransports.closeAll()
 	if err := newMCPServer(opts, os.Stdout).serve(os.Stdin); err != nil {
-		fmt.Fprintln(os.Stderr, "kurlo mcp:", err)
+		fmt.Fprintln(os.Stderr, "pirlo mcp:", err)
 		return 1
 	}
 	return 0
 }
 
 func parseMCPServerArgs(args []string, stderr io.Writer) (mcpServerOptions, error) {
-	fs := flag.NewFlagSet("kurlo mcp", flag.ContinueOnError)
+	fs := flag.NewFlagSet("pirlo mcp", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var opts mcpServerOptions
 	fs.StringVar(&opts.captureHAR, "capture-har", "", "share captured URLs, headers, bodies and stream messages from this local HAR file")
@@ -144,8 +144,8 @@ func parseMCPServerArgs(args []string, stderr io.Writer) (mcpServerOptions, erro
 	fs.BoolVar(&opts.allowSendRequest, "allow-send-request", false, "allow pm.sendRequest to make HTTP calls from scripts")
 	fs.BoolVar(&opts.readOnly, "read-only", false, "only offer the tools that read and run; never change the workspace files")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: kurlo mcp [workspace] [flags]")
-		fmt.Fprint(stderr, "\nServe a Kurlo workspace to AI assistants as a Model Context Protocol server over stdio.\nWithout a workspace argument it serves the workspace the app has open.\nA relative workspace path is resolved against CLAUDE_PROJECT_DIR when it is set.\n\nTo add Kurlo to Claude Code, Cursor, Codex and other clients: kurlo mcp install --help\n\n")
+		fmt.Fprintln(stderr, "Usage: pirlo mcp [workspace] [flags]")
+		fmt.Fprint(stderr, "\nServe a Pirlo workspace to AI assistants as a Model Context Protocol server over stdio.\nWithout a workspace argument it serves the workspace the app has open.\nA relative workspace path is resolved against CLAUDE_PROJECT_DIR when it is set.\n\nTo add Pirlo to Claude Code, Cursor, Codex and other clients: pirlo mcp install --help\n\n")
 		fs.PrintDefaults()
 	}
 
@@ -368,24 +368,24 @@ func mcpServerStateless(params json.RawMessage) bool {
 }
 
 func (s *mcpServer) serverInfo() map[string]any {
-	return map[string]any{"name": "kurlo", "title": "Kurlo", "version": appVersion}
+	return map[string]any{"name": "pirlo", "title": "Pirlo", "version": appVersion}
 }
 
 func (s *mcpServer) instructions() string {
 	lines := []string{
-		"Kurlo is an API client. These tools work on the Kurlo workspace at " + s.opts.workspace + ": its saved requests, collections and environments.",
+		"Pirlo is an API client. These tools work on the Pirlo workspace at " + s.opts.workspace + ": its saved requests, collections and environments.",
 		"- list_requests, get_request and list_environments show what is saved. run_request sends a saved request with its auth, scripts and tests, run_collection runs a collection or folder, and send_request sends a one-off call that can use {{variables}}.",
-		"- When the user mentions a request they just sent or a response they saw in Kurlo, call get_history_entry: with no arguments it returns the last request sent from the app. list_history finds older ones. When one failed, diagnose_last_failure says why.",
+		"- When the user mentions a request they just sent or a response they saw in Pirlo, call get_history_entry: with no arguments it returns the last request sent from the app. list_history finds older ones. When one failed, diagnose_last_failure says why.",
 		"- Values scripts set carry over to later calls. unresolvedVariables names missing {{variables}}.",
 		"- import_preview shows the YAML diff. Use --project-root to enable read-only source tools.",
 		"- browserOrigin on run_request or send_request checks CORS the way a browser on that origin would.",
-		"- Secrets are sent but shown as [secret]. Protected environments cannot be used here: ask the user to run those requests in Kurlo.",
+		"- Secrets are sent but shown as [secret]. Protected environments cannot be used here: ask the user to run those requests in Pirlo.",
 	}
 	if s.opts.captureHAR != "" {
 		lines = append(lines, "- list_captured searches recorded exchanges in the supplied HAR. get_captured reads their headers, bodies and stream messages. check_captured_openapi compares observed operations to the collection spec.")
 	}
 	if !s.opts.readOnly {
-		lines = append(lines, "- create_collection, save_request, patch_request, apply_changes, delete_request, save_example and set_variable edit the workspace's YAML files, usually kept in Git; the open app picks the changes up. Write tests in JavaScript with pm.*, or let generate_tests write them from a response. Never write a secret: use a {{variable}} and ask the user to add the value in Kurlo.")
+		lines = append(lines, "- create_collection, save_request, patch_request, apply_changes, delete_request, save_example and set_variable edit the workspace's YAML files, usually kept in Git; the open app picks the changes up. Write tests in JavaScript with pm.*, or let generate_tests write them from a response. Never write a secret: use a {{variable}} and ask the user to add the value in Pirlo.")
 		lines = append(lines, "- Apply imports with import_apply after reviewing the diff.")
 		lines = append(lines, "- git_status and git_diff show uncommitted workspace changes; git_commit commits only workspace files. Call git_push only when the user asked to push, then offer pull_request_url.")
 	}
@@ -475,7 +475,7 @@ func mcpServerTools(readOnly bool) []map[string]any {
 		{
 			"name":        "list_globals",
 			"title":       "List local profile globals",
-			"description": "Read global variables from the active Kurlo profile. Secret values are hidden.",
+			"description": "Read global variables from the active Pirlo profile. Secret values are hidden.",
 			"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
 			"annotations": readOnlyTool,
 		},
@@ -489,7 +489,7 @@ func mcpServerTools(readOnly bool) []map[string]any {
 		{
 			"name":        "check_openapi_sync",
 			"title":       "Check a collection against its OpenAPI spec",
-			"description": "For a collection connected to an OpenAPI source, download the current spec and list operations added, changed, moved or removed since the last sync applied in Kurlo. Changes are applied in the app.",
+			"description": "For a collection connected to an OpenAPI source, download the current spec and list operations added, changed, moved or removed since the last sync applied in Pirlo. Changes are applied in the app.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -1248,7 +1248,7 @@ func (s *mcpServer) prepareRun(ws mcpWorkspace, envName string, overrides map[st
 	}
 	if envName != "" {
 		if env, err := findEnvironmentForWorkspace(ws.environments, envName, workspaceID); err == nil && env.Protected {
-			return nil, fmt.Errorf("environment %s is protected: Kurlo does not send requests with it for AI agents; ask the user to run this in the app, or use another environment", env.Name)
+			return nil, fmt.Errorf("environment %s is protected: Pirlo does not send requests with it for AI agents; ask the user to run this in the app, or use another environment", env.Name)
 		}
 	}
 	globals, globalSecrets := mcpGlobalValues(s.opts.workspace, s.opts.loadAppSecrets)
@@ -1337,7 +1337,7 @@ func (s *mcpServer) linkedSecrets(workspaceID string) *cliLinkedSecrets {
 	if s.opts.loadAppSecrets {
 		return newAppLinkedSecrets(workspaceID)
 	}
-	return disabledLinkedSecrets("kurlo mcp reads secret managers only for the workspace open in the Kurlo app, where you trust each provider", "variables")
+	return disabledLinkedSecrets("pirlo mcp reads secret managers only for the workspace open in the Pirlo app, where you trust each provider", "variables")
 }
 
 func (s *mcpServer) runOptions() cliOptions {
@@ -1485,7 +1485,7 @@ func mcpUnresolvedVariables(req cliSavedRequest, run *mcpRunContext) []string {
 	for _, text := range texts {
 		for _, match := range mcpVariableRe.FindAllStringSubmatch(text, -1) {
 			name := model.TemplateVariableKey(match[1])
-			if strings.HasPrefix(name, "kurloSecret:") || known[name] || seen[name] {
+			if strings.HasPrefix(name, "pirloSecret:") || known[name] || seen[name] {
 				continue
 			}
 			seen[name] = true

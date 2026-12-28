@@ -5,18 +5,18 @@ description: "Download the DMG and handle the first-launch prompt."
 
 import { Steps } from '@astrojs/starlight/components';
 
-**Requirements:** macOS 15 Sequoia or later. Kurlo draws its window with the system WebKit and is tested on the version macOS 15 ships with; it may start on older macOS, but that is not tested. Apple Silicon and Intel are both supported.
+**Requirements:** macOS 15 Sequoia or later. Pirlo draws its window with the system WebKit and is tested on the version macOS 15 ships with; it may start on older macOS, but that is not tested. Apple Silicon and Intel are both supported.
 
 <Steps>
 
-1. Download `kurlo-<version>-darwin-universal.dmg`.
+1. Download `pirlo-<version>-darwin-universal.dmg`.
 
-2. Open the disk image and drag **Kurlo.app** to `/Applications`.
+2. Open the disk image and drag **Pirlo.app** to `/Applications`.
 
-3. Launch Kurlo from Spotlight or the Applications folder.
+3. Launch Pirlo from Spotlight or the Applications folder.
 
 </Steps>
 
-macOS may ask you to confirm the first launch. If you see a warning that Apple cannot verify Kurlo, follow the [troubleshooting guide](/docs/troubleshooting/installation/#macos-kurlo-not-opened-or-apple-could-not-verify-kurlo).
+macOS may ask you to confirm the first launch. If you see a warning that Apple cannot verify Pirlo, follow the [troubleshooting guide](/docs/troubleshooting/installation/#macos-pirlo-not-opened-or-apple-could-not-verify-pirlo).
 
 Releases after 3.3.3 include a Developer ID signature and an Apple notarization ticket on both the app and the disk image. The ticket also travels with the app in automatic updates, so macOS can check it offline.

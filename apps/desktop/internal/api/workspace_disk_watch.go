@@ -19,8 +19,8 @@ import (
 
 const (
 	workspaceDiskPollInterval   = time.Second
-	workspaceExternalChangeNote = "files changed outside Kurlo"
-	workspaceAgentChangeNote    = "changed by the Kurlo agent"
+	workspaceExternalChangeNote = "files changed outside Pirlo"
+	workspaceAgentChangeNote    = "changed by the Pirlo agent"
 	workspaceAgentDeletedMark   = "-"
 )
 

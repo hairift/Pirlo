@@ -172,7 +172,7 @@ export class RequestFileDraft {
     if (type !== 'ws' && /^wss?:\/\//i.test(url)) changes.url = url.replace(/^ws/i, 'http');
     if (type === 'graphql') changes.bodyType = 'graphql';
     else if (fields?.bodyType === 'graphql') changes.bodyType = 'json';
-    if (type === 'ai' && !url && fields?.aiProvider !== 'kurlo') changes.url = AI_DEFAULT_PRESET.url;
+    if (type === 'ai' && !url && fields?.aiProvider !== 'pirlo') changes.url = AI_DEFAULT_PRESET.url;
     this.editBar(changes);
   }
 

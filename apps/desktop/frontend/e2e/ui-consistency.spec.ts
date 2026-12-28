@@ -1,5 +1,5 @@
 import { chooseRequestType } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { expect, test, type Page } from '@playwright/test';
 
 const TAB_ORDER = ['Docs', 'Body', 'Query', 'Message', 'Arguments', 'Prompt', 'Topics', 'Events', 'Schema', 'Service definition', 'Tools', 'Properties', 'Last Will', 'Params', 'Auth', 'Headers', 'Metadata', 'Vars', 'Scripts', 'Examples', 'File', 'Settings'];
@@ -49,7 +49,7 @@ async function emptyHeadings(page: Page) {
 test.describe('UI consistency', () => {
   test('orders the request tabs of every protocol by one table', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     for (const { protocol, order, tabs, kafkaConsume } of PROTOCOL_TABS) {
       await page.getByLabel('New unsaved request').click();
@@ -67,7 +67,7 @@ test.describe('UI consistency', () => {
 
   test('draws every empty state title alike and never leaves a heading empty', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     const seen: string[] = [];
     const check = async (screen: string, root: string, heading?: string | RegExp) => {

@@ -23,7 +23,7 @@ func newBrokerMatch(field, want string) (*brokerMatch, error) {
 	field, want = strings.TrimSpace(field), strings.TrimSpace(want)
 	for _, text := range []string{field, want} {
 		if name := templatePattern.FindString(text); name != "" {
-			return nil, fmt.Errorf("%s has no value, so Kurlo cannot tell which message to wait for", name)
+			return nil, fmt.Errorf("%s has no value, so Pirlo cannot tell which message to wait for", name)
 		}
 	}
 	if want == "" {

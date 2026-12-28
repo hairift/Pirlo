@@ -9,14 +9,14 @@ You will need an OpenAPI or Swagger spec for the API, a server to test against (
 
 ## 1. Create a workspace in a folder
 
-`kurlo run` reads a workspace from files, so the workspace has to live in a folder rather than in Kurlo's own storage.
+`pirlo run` reads a workspace from files, so the workspace has to live in a folder rather than in Pirlo's own storage.
 
 1. Click **Local storage** in the status bar.
 2. Choose **New folder workspace…** and name the folder, for example `api-tests`.
 3. Select **Create empty workspace**, click **Create** and pick where the folder goes.
 4. Choose **Init Git here**.
 
-The folder now holds `kurlo.yml` and the workspace's YAML files. See [Open or clone a workspace](/docs/guides/git-workspaces/open/) for the other ways to start.
+The folder now holds `pirlo.yml` and the workspace's YAML files. See [Open or clone a workspace](/docs/guides/git-workspaces/open/) for the other ways to start.
 
 ## 2. Import the spec
 
@@ -24,7 +24,7 @@ The folder now holds `kurlo.yml` and the workspace's YAML files. See [Open or cl
 2. Select **OpenAPI / Swagger from URL** and click **Import**. For a file, select **OpenAPI / Swagger** instead.
 3. Paste the spec's URL and click **Import** again.
 
-Kurlo creates one request per operation, grouped into folders by tag. Every URL starts with `{{baseUrl}}`, and the spec's security scheme becomes collection auth that reads a variable such as `{{bearerToken}}`. Leave **Keep in sync with this URL** ticked to [review spec changes](/docs/guides/openapi-sync/) later.
+Pirlo creates one request per operation, grouped into folders by tag. Every URL starts with `{{baseUrl}}`, and the spec's security scheme becomes collection auth that reads a variable such as `{{bearerToken}}`. Leave **Keep in sync with this URL** ticked to [review spec changes](/docs/guides/openapi-sync/) later.
 
 ## 3. Point it at your server
 
@@ -34,7 +34,7 @@ Kurlo creates one request per operation, grouped into folders by tag. Every URL 
 
 An environment value wins over the collection's `baseUrl`, so the same requests can go to a local server in a `Local` environment.
 
-Do not put the token in the environment. CI passes it in, so it never lands in Git. For now, fill in `bearerToken` in the collection's **Vars** tab and mark it secret: Kurlo keeps its value on this computer and writes only a placeholder to the YAML.
+Do not put the token in the environment. CI passes it in, so it never lands in Git. For now, fill in `bearerToken` in the collection's **Vars** tab and mark it secret: Pirlo keeps its value on this computer and writes only a placeholder to the YAML.
 
 ## 4. Add checks
 
@@ -53,7 +53,7 @@ Assertions need no code. For checks they cannot express, write a [test script](/
 Click the collection name in the sidebar and press **Run** to see every request and assertion pass in the [Collection Runner](/docs/guides/collection-runner/). Then run it the way CI will, from the workspace folder:
 
 ```bash
-npx -y @kurlo/cli run . --env CI --var bearerToken="$API_TOKEN"
+npx -y @pirlo/cli run . --env CI --var bearerToken="$API_TOKEN"
 ```
 
 ```
@@ -69,7 +69,7 @@ npx -y @kurlo/cli run . --env CI --var bearerToken="$API_TOKEN"
 
 1. Click the branch at the left of the status bar to open the Git screen.
 2. Under **Connect this repository to a remote**, add your GitHub repository and check it.
-3. Stage all Kurlo files, write a commit message, commit and **Push**.
+3. Stage all Pirlo files, write a commit message, commit and **Push**.
 
 ## 7. Run it on every push
 
@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: stormhop/kurlo-action@v1
+      - uses: hairift/Pirlo-action@v1
         with:
           environment: CI
           secrets: |
@@ -99,7 +99,7 @@ Open the run in the **Actions** tab. The log shows the same lines as your termin
 ## Next steps
 
 - [Post the result to the pull request](/docs/guides/cli-runner/ci/#comment-on-pull-requests).
-- [Fail the build when the spec changes](/docs/guides/cli-runner/openapi/) with `kurlo openapi check`.
+- [Fail the build when the spec changes](/docs/guides/cli-runner/openapi/) with `pirlo openapi check`.
 - [Run each request once per row](/docs/guides/cli-runner/data/#data-driven-runs) of a CSV or JSON file.
 - [Read the token from Vault, AWS or 1Password](/docs/guides/environments/secret-managers/ci-and-automation/#in-the-cli-and-ci) instead of a repository secret.
 - See every [flag and exit code](/docs/guides/cli-runner/options/).

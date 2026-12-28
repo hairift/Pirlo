@@ -123,7 +123,7 @@
     try {
       const result = await testAgentMcpServer(draft());
       if (result.ok) tested = testedText(result.tools.length, Boolean(result.resources), Boolean(result.prompts));
-      else formError = result.error || 'Kurlo could not reach the server.';
+      else formError = result.error || 'Pirlo could not reach the server.';
     } finally {
       busy = false;
     }
@@ -201,7 +201,7 @@
             <label class="agent-mcp-label" for="agent-mcp-client">Client ID</label>
             <input id="agent-mcp-client" class="field agent-mcp-input agent-mcp-mono" type="text" spellcheck="false" autocomplete="off" placeholder="Optional" bind:value={clientId} autocorrect="off" autocapitalize="none" />
           </div>
-          <p class="agent-mcp-note">Save, then choose Sign in. Kurlo finds the server's sign-in page and registers itself there; enter a client ID only if the server asks for one you created.</p>
+          <p class="agent-mcp-note">Save, then choose Sign in. Pirlo finds the server's sign-in page and registers itself there; enter a client ID only if the server asks for one you created.</p>
         {/if}
         <div class="agent-mcp-row agent-mcp-top">
           <label class="agent-mcp-label" for="agent-mcp-pairs">Headers</label>

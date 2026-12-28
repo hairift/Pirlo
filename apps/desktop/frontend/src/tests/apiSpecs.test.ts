@@ -129,8 +129,8 @@ describe('versions', () => {
 describe('filterApiSpecs', () => {
   const apiSpecs = {
     sources: [
-      { id: 'contracts', name: 'contracts', git: 'ssh://git@bitbucket.kurlo.test/arch/contracts.git' },
-      { id: 'petstore', name: 'petstore', url: 'https://petstore.kurlo.test/v3/openapi.json' },
+      { id: 'contracts', name: 'contracts', git: 'ssh://git@bitbucket.pirlo.test/arch/contracts.git' },
+      { id: 'petstore', name: 'petstore', url: 'https://petstore.pirlo.test/v3/openapi.json' },
     ],
     specs: [
       { id: 'billing', name: 'Billing API', source: 'contracts', path: 'billing/openapi.yaml', version: '1.4.0' },

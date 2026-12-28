@@ -1,6 +1,6 @@
 ---
 title: "Browser origin and credentials"
-description: "Set the page origin and credentials mode Kurlo uses to check a request as a browser would."
+description: "Set the page origin and credentials mode Pirlo uses to check a request as a browser would."
 ---
 
 These settings describe the page your frontend runs on: its origin, whether requests look like they come from a browser, and whether they carry cookies.
@@ -14,7 +14,7 @@ http://localhost:5173
 https://app.example.com
 ```
 
-Kurlo accepts `http://`, `https://`, or the special CORS origin `null`. It normalizes host casing and removes default ports. CORS and CSP checks require an origin even if **Browser request emulation** itself is off.
+Pirlo accepts `http://`, `https://`, or the special CORS origin `null`. It normalizes host casing and removes default ports. CORS and CSP checks require an origin even if **Browser request emulation** itself is off.
 
 For CSP checks, use an HTTP or HTTPS origin; `null` cannot act as the protected page origin.
 
@@ -32,7 +32,7 @@ Enabling CORS or CSP checks also activates the browser-like user agent and origi
 
 **Include browser credentials** controls cross-origin cookie behavior and CORS validation:
 
-- Off: Kurlo suppresses cookie-jar cookies on an active cross-origin browser-security request.
+- Off: Pirlo suppresses cookie-jar cookies on an active cross-origin browser-security request.
 - On: cookies may be sent according to the normal cookie-jar rules, and CORS requires `Access-Control-Allow-Credentials: true`.
 
 With credentials enabled, `Access-Control-Allow-Origin: *` is rejected; the server must return the exact emulated origin.

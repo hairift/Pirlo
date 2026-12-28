@@ -3,7 +3,7 @@ title: "Log in once, reuse the token"
 description: "Save the token a login request returns and send it with every other request in the collection."
 ---
 
-Many APIs hand out an access token from a login endpoint and expect it on every later call. In this tutorial you send the login request once, Kurlo stores the token, and every other request in the collection picks it up on its own. It takes about ten minutes.
+Many APIs hand out an access token from a login endpoint and expect it on every later call. In this tutorial you send the login request once, Pirlo stores the token, and every other request in the collection picks it up on its own. It takes about ten minutes.
 
 The examples use an API with `POST /login`, which returns `{"access_token": "…"}`, and a protected `GET /orders`. Replace the paths and field names with your API's.
 
@@ -61,7 +61,7 @@ To check where a value comes from, hover `{{authToken}}` in the collection's Aut
 
 Put `Log in` first in the collection, then click the collection name and press **Run**. The [Collection Runner](/docs/guides/collection-runner/) sends `Log in`, the script stores a fresh token, and every later request uses it. Keep the run sequential: in a parallel run, requests do not wait for the login.
 
-`kurlo run` works the same way, so the collection also runs in CI. Pass the password from the CI environment with `--var password="$API_PASSWORD"`; see [Test an API in CI](/docs/getting-started/tutorials/test-in-ci/).
+`pirlo run` works the same way, so the collection also runs in CI. Pass the password from the CI environment with `--var password="$API_PASSWORD"`; see [Test an API in CI](/docs/getting-started/tutorials/test-in-ci/).
 
 ## When the token expires
 

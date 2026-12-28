@@ -240,20 +240,20 @@ func saveWorkspaceAuth(root string, cfg gitWorkspaceAuth) error {
 	return os.WriteFile(gitAuthConfigPath(), payload, 0600)
 }
 
-var kurloExePathOnce sync.Once
-var kurloExePath string
+var pirloExePathOnce sync.Once
+var pirloExePath string
 
-func kurloExecutablePath() string {
-	kurloExePathOnce.Do(func() {
+func pirloExecutablePath() string {
+	pirloExePathOnce.Do(func() {
 		if exe, err := os.Executable(); err == nil {
-			kurloExePath = exe
+			pirloExePath = exe
 		}
 	})
-	return kurloExePath
+	return pirloExePath
 }
 
 func gitAuthGlobalArgs() []string {
-	exe := kurloExecutablePath()
+	exe := pirloExecutablePath()
 	if strings.TrimSpace(exe) == "" {
 		return nil
 	}
@@ -312,7 +312,7 @@ func RunGitCredentialHelper(args []string) int {
 	case "get":
 		cred, ok, err := gitCredentialLookupErr(host)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "kurlo: the saved Git token for %s could not be read (%v); save the token again in Kurlo\n", host, err)
+			fmt.Fprintf(os.Stderr, "pirlo: the saved Git token for %s could not be read (%v); save the token again in Pirlo\n", host, err)
 			return 0
 		}
 		if !ok {

@@ -36,24 +36,24 @@
 
   const AUTH_METHODS: Partial<Record<SecretProviderType, { value: string; label: string; desc: string }[]>> = {
     vault: [
-      { value: 'token', label: 'Token', desc: 'Kurlo uses a token saved on this device, then VAULT_TOKEN, then ~/.vault-token.' },
-      { value: 'approle', label: 'AppRole', desc: 'Kurlo logs in with the role ID below and a secret_id from this device or VAULT_SECRET_ID.' },
-      { value: 'kubernetes', label: 'Kubernetes', desc: 'Kurlo logs in with the service account token of the pod it runs in. For the CLI in a cluster.' },
-      { value: 'oidc', label: 'OIDC', desc: 'Kurlo opens your browser to sign in with your identity provider. The token stays in memory until Kurlo quits.' },
-      { value: 'ldap', label: 'LDAP', desc: 'Kurlo logs in with your directory user name and a password from this device or VAULT_PASSWORD.' },
-      { value: 'userpass', label: 'Userpass', desc: 'Kurlo logs in with a Vault user name and a password from this device or VAULT_PASSWORD.' },
+      { value: 'token', label: 'Token', desc: 'Pirlo uses a token saved on this device, then VAULT_TOKEN, then ~/.vault-token.' },
+      { value: 'approle', label: 'AppRole', desc: 'Pirlo logs in with the role ID below and a secret_id from this device or VAULT_SECRET_ID.' },
+      { value: 'kubernetes', label: 'Kubernetes', desc: 'Pirlo logs in with the service account token of the pod it runs in. For the CLI in a cluster.' },
+      { value: 'oidc', label: 'OIDC', desc: 'Pirlo opens your browser to sign in with your identity provider. The token stays in memory until Pirlo quits.' },
+      { value: 'ldap', label: 'LDAP', desc: 'Pirlo logs in with your directory user name and a password from this device or VAULT_PASSWORD.' },
+      { value: 'userpass', label: 'Userpass', desc: 'Pirlo logs in with a Vault user name and a password from this device or VAULT_PASSWORD.' },
     ],
     'azure-key-vault': [
-      { value: 'cli', label: 'Azure CLI', desc: 'Kurlo asks az for a token. Run az login once on this computer.' },
-      { value: 'client-secret', label: 'Client secret', desc: 'Kurlo signs in as an app registration with a secret from this device or AZURE_CLIENT_SECRET.' },
+      { value: 'cli', label: 'Azure CLI', desc: 'Pirlo asks az for a token. Run az login once on this computer.' },
+      { value: 'client-secret', label: 'Client secret', desc: 'Pirlo signs in as an app registration with a secret from this device or AZURE_CLIENT_SECRET.' },
     ],
     passwork: [
       { value: 'token-master-key', label: 'Token + master key', desc: 'For servers with client-side encryption enabled.' },
       { value: 'token', label: 'Token', desc: 'For servers without client-side encryption.' },
     ],
     infisical: [
-      { value: 'token', label: 'Token', desc: 'Kurlo uses a token saved on this device, then INFISICAL_TOKEN.' },
-      { value: 'universal', label: 'Machine identity', desc: 'Kurlo logs in with the client ID below and a client secret from this device or INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET.' },
+      { value: 'token', label: 'Token', desc: 'Pirlo uses a token saved on this device, then INFISICAL_TOKEN.' },
+      { value: 'universal', label: 'Machine identity', desc: 'Pirlo logs in with the client ID below and a client secret from this device or INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET.' },
     ],
   };
 
@@ -225,7 +225,7 @@
         }
         return [];
       case 'gcp-secret-manager':
-        return [{ name: 'serviceAccountKey', label: 'Service account key', hint: 'Optional. Paste the JSON key. Without it, Kurlo uses GOOGLE_APPLICATION_CREDENTIALS, application default credentials, then gcloud.' }];
+        return [{ name: 'serviceAccountKey', label: 'Service account key', hint: 'Optional. Paste the JSON key. Without it, Pirlo uses GOOGLE_APPLICATION_CREDENTIALS, application default credentials, then gcloud.' }];
       case 'azure-key-vault':
         return draft.authMethod === 'client-secret' ? [{ name: 'clientSecret', label: 'Client secret', hint: 'Used before AZURE_CLIENT_SECRET.' }] : [];
       case 'bitwarden':
@@ -234,7 +234,7 @@
         if (!provider?.trusted || !provider.valid) return [];
         return [
           { name: 'passworkToken', label: 'Access token', hint: 'Use an API access token with read permission.' },
-          { name: 'passworkRefreshToken', label: 'Refresh token', hint: 'Optional. Kurlo renews both tokens automatically. Use a separate pair for this connection.' },
+          { name: 'passworkRefreshToken', label: 'Refresh token', hint: 'Optional. Pirlo renews both tokens automatically. Use a separate pair for this connection.' },
           ...(draft.authMethod === 'token-master-key' ? [{ name: 'passworkMasterKey', label: 'Master key', hint: 'Use the master key provided by Passwork.' }] : []),
         ];
       case 'doppler':
@@ -248,7 +248,7 @@
       case 'aws-secrets-manager':
       case 'aws-ssm':
         return [
-          { name: 'accessKeyId', label: 'Access key ID', hint: 'Optional. Without keys, Kurlo uses the profile or AWS_* variables.' },
+          { name: 'accessKeyId', label: 'Access key ID', hint: 'Optional. Without keys, Pirlo uses the profile or AWS_* variables.' },
           { name: 'secretAccessKey', label: 'Secret access key', hint: '' },
           { name: 'sessionToken', label: 'Session token', hint: 'Only for temporary keys.' },
           ...(draft.mfaSerial.trim() ? [{ name: 'mfaCode', label: 'MFA code', hint: 'Six digits from your MFA device. Used once to start a one-hour role session and never saved.' }] : []),
@@ -345,7 +345,7 @@
     const warning = used ? ` ${used} linked ${used === 1 ? 'variable stops' : 'variables stop'} working until you link ${used === 1 ? 'it' : 'them'} to another provider.` : '';
     const confirmed = await vm.openConfirmDialog(
       `Delete “${target.name || target.id}”?`,
-      `Kurlo removes it from workspace.yml and forgets its credentials on this device. Values stay in the secret manager.${warning}`,
+      `Pirlo removes it from workspace.yml and forgets its credentials on this device. Values stay in the secret manager.${warning}`,
       'Delete provider',
       true,
     );
@@ -360,7 +360,7 @@
     const failure = statusResult;
     const retry = await vm.openConfirmDialog(
       'Check the server certificate',
-      `Kurlo could not verify the TLS certificate for ${passwork.address}. No Passwork credentials were sent. Check the host name and confirm the corporate CA certificate chain with your administrator. Test again after fixing the address or trust settings. TLS verification stays enabled.`,
+      `Pirlo could not verify the TLS certificate for ${passwork.address}. No Passwork credentials were sent. Check the host name and confirm the corporate CA certificate chain with your administrator. Test again after fixing the address or trust settings. TLS verification stays enabled.`,
       'Test again',
     );
     if (retry && secretProviders.workspaceId === workspaceId && secretProviders.statuses[id] === failure && !dirty) await checkSecretProvider(id);
@@ -478,7 +478,7 @@
     <h4 class="settings-group-label">Connection</h4>
     <div class="settings-group">
       <div class="settings-row">
-        <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-name">Name</label><span class="settings-row-desc">Shown in Kurlo only.</span></div>
+        <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-name">Name</label><span class="settings-row-desc">Shown in Pirlo only.</span></div>
         <div class="settings-row-control"><input id="secret-provider-name" class="field secret-input" placeholder={info?.name} value={draft.name} oninput={(event) => (draft.name = inputValue(event))} autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" aria-invalid={Boolean(shown('name'))} aria-describedby={shown('name') ? 'secret-provider-name-error' : undefined} onblur={() => touch('name')} />{#if shown('name')}<span id="secret-provider-name-error" class="secret-field-error" role="alert">{shown('name')}</span>{/if}</div>
       </div>
       <div class="settings-row">
@@ -552,7 +552,7 @@
           <div class="settings-row-control"><input id="secret-provider-endpoint" class="field field-mono secret-input" placeholder="https://localhost:4566" value={draft.endpoint} oninput={(event) => (draft.endpoint = inputValue(event))} autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" aria-invalid={Boolean(shown('endpoint'))} aria-describedby={shown('endpoint') ? 'secret-provider-endpoint-error' : undefined} onblur={() => touch('endpoint')} />{#if shown('endpoint')}<span id="secret-provider-endpoint-error" class="secret-field-error" role="alert">{shown('endpoint')}</span>{/if}</div>
         </div>
         <div class="settings-row">
-          <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-role-arn">Role ARN</label><span class="settings-row-desc">Optional. Kurlo assumes this role with your credentials, like AWS_ROLE_ARN.</span></div>
+          <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-role-arn">Role ARN</label><span class="settings-row-desc">Optional. Pirlo assumes this role with your credentials, like AWS_ROLE_ARN.</span></div>
           <div class="settings-row-control"><input id="secret-provider-role-arn" class="field field-mono secret-input" placeholder="arn:aws:iam::123456789012:role/name" value={draft.roleArn} oninput={(event) => (draft.roleArn = inputValue(event))} autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" aria-invalid={Boolean(shown('roleArn'))} aria-describedby={shown('roleArn') ? 'secret-provider-role-arn-error' : undefined} onblur={() => touch('roleArn')} />{#if shown('roleArn')}<span id="secret-provider-role-arn-error" class="secret-field-error" role="alert">{shown('roleArn')}</span>{/if}</div>
         </div>
         {#if draft.roleArn.trim()}
@@ -562,7 +562,7 @@
         </div>
         {/if}
         <div class="settings-row">
-          <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-mfa-serial">MFA device</label><span class="settings-row-desc">Optional. ARN or serial of your MFA device. Kurlo asks for a code under On this device.</span></div>
+          <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-mfa-serial">MFA device</label><span class="settings-row-desc">Optional. ARN or serial of your MFA device. Pirlo asks for a code under On this device.</span></div>
           <div class="settings-row-control"><input id="secret-provider-mfa-serial" class="field field-mono secret-input" placeholder="arn:aws:iam::123456789012:mfa/name" value={draft.mfaSerial} oninput={(event) => (draft.mfaSerial = inputValue(event))} autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" aria-invalid={Boolean(shown('mfaSerial'))} aria-describedby={shown('mfaSerial') ? 'secret-provider-mfa-serial-error' : undefined} onblur={() => touch('mfaSerial')} />{#if shown('mfaSerial')}<span id="secret-provider-mfa-serial-error" class="secret-field-error" role="alert">{shown('mfaSerial')}</span>{/if}</div>
         </div>
       {/if}
@@ -684,7 +684,7 @@
       </div>
       {#if customCache}
       <div class="settings-row">
-        <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-cache-ttl">Custom time</label><span class="settings-row-desc">Any duration up to 24h, like 30m or 2h. Use Session to keep values until Kurlo quits.</span></div>
+        <div class="settings-row-text"><label class="settings-row-title" for="secret-provider-cache-ttl">Custom time</label><span class="settings-row-desc">Any duration up to 24h, like 30m or 2h. Use Session to keep values until Pirlo quits.</span></div>
         <div class="settings-row-control"><input id="secret-provider-cache-ttl" class="field field-mono secret-input secret-input-sm" placeholder="30m" value={draft.cacheTtl} oninput={(event) => (draft.cacheTtl = inputValue(event))} autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" aria-invalid={Boolean(shown('cacheTtl'))} aria-describedby={shown('cacheTtl') ? 'secret-provider-cache-ttl-error' : undefined} onblur={() => touch('cacheTtl')} />{#if shown('cacheTtl')}<span id="secret-provider-cache-ttl-error" class="secret-field-error" role="alert">{shown('cacheTtl')}</span>{/if}</div>
       </div>
       {/if}
@@ -702,7 +702,7 @@
         <div class="settings-row">
           <div class="settings-row-text">
             <span class="settings-row-title">{provider.trusted ? 'Trusted on this device' : 'Not trusted on this device'}</span>
-            <span class="settings-row-desc">{provider.trusted ? type === 'passwork' ? 'Trust is tied to this server and authentication method.' : 'Changing the address, project, command, profile, role, account or auth method asks again.' : 'Until you trust it, Kurlo sends no credentials to it and linked variables stay unresolved.'}</span>
+            <span class="settings-row-desc">{provider.trusted ? type === 'passwork' ? 'Trust is tied to this server and authentication method.' : 'Changing the address, project, command, profile, role, account or auth method asks again.' : 'Until you trust it, Pirlo sends no credentials to it and linked variables stay unresolved.'}</span>
           </div>
           <div class="settings-row-control">
             {#if provider.trusted}
@@ -720,7 +720,7 @@
               <span class="settings-row-desc">
                 {provider.savedCredentials.includes(field.name) ? 'Saved on this device, encrypted.' : field.hint}
                 {#if field.name === 'passworkRefreshToken' && provider.savedCredentials.includes(field.name)}
-                  Kurlo renews both tokens when access expires.
+                  Pirlo renews both tokens when access expires.
                 {:else if field.name === 'passworkToken' && credentialDraft[field.name] && provider.savedCredentials.includes('passworkRefreshToken')}
                   Replacing this token clears the saved refresh token.
                 {/if}

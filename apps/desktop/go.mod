@@ -1,4 +1,4 @@
-module github.com/stormhop/kurlo/apps/desktop
+module github.com/hairift/Pirlo/apps/desktop
 
 go 1.26.0
 

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const maxVaultResponseBytes = 1 << 20

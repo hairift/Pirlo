@@ -38,7 +38,7 @@ const platforms: Platform[] = [
       { primary: { label: 'Universal disk image', match: '-darwin-universal.dmg' } },
     ],
     installation: 'macos',
-    note: 'Drag Kurlo to Applications. macOS may ask you to confirm the first launch.',
+    note: 'Drag Pirlo to Applications. macOS may ask you to confirm the first launch.',
   },
   {
     id: 'windows',
@@ -86,18 +86,18 @@ const fileUrl = (item: PlatformFile) => item.url ?? assetUrl(item.match);
 const installation = `${base}/docs/getting-started/installation/`;
 ---
 
-<div class="kurlo-downloads not-content">
+<div class="pirlo-downloads not-content">
   <div class="download-release">
     <p>
-      <a class="download-release-version" href={RELEASE_PAGE} data-release-link>Kurlo v{RELEASE_VERSION}</a>
+      <a class="download-release-version" href={RELEASE_PAGE} data-release-link>Pirlo v{RELEASE_VERSION}</a>
       <span class="download-release-date" data-release-date hidden></span>
     </p>
     <a class="download-installation" href={installation}><Icon name="open-book" size="1rem" /> Installation guide</a>
   </div>
 
-  <div class="kurlo-platforms">
+  <div class="pirlo-platforms">
     {platforms.map(platform => (
-      <section class="kurlo-platform" data-platform={platform.id} aria-labelledby={`platform-${platform.id}`}>
+      <section class="pirlo-platform" data-platform={platform.id} aria-labelledby={`platform-${platform.id}`}>
         <div class="platform-heading">
           <span class="platform-icon"><Icon name={platform.icon} size="1.25rem" /></span>
           <h2 id={`platform-${platform.id}`}>{platform.name}</h2>
@@ -165,7 +165,7 @@ const installation = `${base}/docs/getting-started/installation/`;
     : (/linux/i.test(platform) || /Linux|X11/i.test(ua)) && !/Android/i.test(ua) ? 'linux'
     : '';
   if (os) {
-    const card = document.querySelector(`.kurlo-platform[data-platform="${os}"]`);
+    const card = document.querySelector(`.pirlo-platform[data-platform="${os}"]`);
     const badge = card?.querySelector<HTMLElement>('[data-current-system]');
     if (badge) badge.hidden = false;
   }
@@ -182,7 +182,7 @@ const installation = `${base}/docs/getting-started/installation/`;
 
   const release = await latestRelease();
   if (release) {
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('.kurlo-platform [data-asset]')) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.pirlo-platform [data-asset]')) {
       const asset = findAsset(release, link.dataset.asset ?? '');
       if (!asset) continue;
       link.href = asset.browser_download_url;
@@ -195,7 +195,7 @@ const installation = `${base}/docs/getting-started/installation/`;
     const releaseLink = document.querySelector<HTMLAnchorElement>('[data-release-link]');
     if (releaseLink && release.tag_name && release.html_url) {
       releaseLink.href = release.html_url;
-      releaseLink.textContent = `Kurlo ${release.tag_name}`;
+      releaseLink.textContent = `Pirlo ${release.tag_name}`;
       const date = document.querySelector<HTMLElement>('[data-release-date]');
       if (date && release.published_at) {
         date.textContent = new Date(release.published_at).toLocaleDateString('en', {
@@ -208,14 +208,14 @@ const installation = `${base}/docs/getting-started/installation/`;
 </script>
 
 <style>
-  :global(html:has(.kurlo-downloads)) {
+  :global(html:has(.pirlo-downloads)) {
     --sl-content-width: 70rem;
   }
-  :global(main:has(.kurlo-downloads) .content-panel + .content-panel) {
+  :global(main:has(.pirlo-downloads) .content-panel + .content-panel) {
     padding-top: 0;
     border-top: 0;
   }
-  .kurlo-downloads {
+  .pirlo-downloads {
     color: var(--sl-color-white);
   }
   .download-release,
@@ -255,12 +255,12 @@ const installation = `${base}/docs/getting-started/installation/`;
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .kurlo-platforms {
+  .pirlo-platforms {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
   }
-  .kurlo-platform {
+  .pirlo-platform {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -268,9 +268,9 @@ const installation = `${base}/docs/getting-started/installation/`;
     padding: 1.25rem;
     border: 1px solid var(--sl-color-hairline);
     border-radius: 12px;
-    background: var(--kurlo-surface);
+    background: var(--pirlo-surface);
   }
-  .kurlo-platform:has(.platform-current:not([hidden])) {
+  .pirlo-platform:has(.platform-current:not([hidden])) {
     border-color: color-mix(in srgb, var(--sl-color-accent) 52%, var(--sl-color-hairline));
   }
   .platform-heading {
@@ -359,8 +359,8 @@ const installation = `${base}/docs/getting-started/installation/`;
   .platform-build[data-arch] {
     display: none;
   }
-  .kurlo-platform:has(input[value='x64']:checked) [data-arch='x64'],
-  .kurlo-platform:has(input[value='arm64']:checked) [data-arch='arm64'] {
+  .pirlo-platform:has(input[value='x64']:checked) [data-arch='x64'],
+  .pirlo-platform:has(input[value='arm64']:checked) [data-arch='arm64'] {
     display: block;
   }
   .platform-build :global(.platform-action) {
@@ -415,7 +415,7 @@ const installation = `${base}/docs/getting-started/installation/`;
     border-block-start: 1px solid var(--sl-color-hairline);
   }
   @media (max-width: 54rem) {
-    .kurlo-platforms {
+    .pirlo-platforms {
       grid-template-columns: 1fr;
     }
     .platform-build {

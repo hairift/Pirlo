@@ -26,7 +26,7 @@ An example that recorded **query parameters** only answers requests that carry t
 | `GET /pets` | any request to `/pets` |
 | `GET /pets` with `status=archived` | only `/pets?status=archived` |
 
-When two examples would answer the same request, only the first can ever reply. Kurlo flags this: the **Routes** header counts the examples that are never reached, and each of them names the example that answers first. Routes are grouped by request. Give them different paths or query values to make the rest reachable.
+When two examples would answer the same request, only the first can ever reply. Pirlo flags this: the **Routes** header counts the examples that are never reached, and each of them names the example that answers first. Routes are grouped by request. Give them different paths or query values to make the rest reachable.
 
 ## See also
 

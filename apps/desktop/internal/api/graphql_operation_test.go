@@ -25,7 +25,7 @@ func TestGraphQLOperationKind(t *testing.T) {
 func TestCLIRunnableSkipsMQTTAndGraphQLSubscriptions(t *testing.T) {
 	t.Parallel()
 	if cliRunnable(cliSavedRequest{RequestType: "mqtt", URL: "mqtt://localhost:1883"}) {
-		t.Fatal("MQTT requests must not run in kurlo run")
+		t.Fatal("MQTT requests must not run in pirlo run")
 	}
 	if cliRunnable(cliSavedRequest{RequestType: "graphql", Method: "POST", BodyContent: `{"query":"subscription OnTick { tick }"}`}) {
 		t.Fatal("GraphQL subscriptions must not run as HTTP requests")

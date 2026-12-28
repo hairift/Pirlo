@@ -35,7 +35,7 @@ export async function expectUnobstructed(target: Locator) {
 
 export async function zoomToMaximum(page: Page) {
   await page.evaluate(() => {
-    for (let step = 0; step < 3; step++) window.__kurloE2E.emit('kurlo:zoom', 'in');
+    for (let step = 0; step < 3; step++) window.__pirloE2E.emit('pirlo:zoom', 'in');
   });
   await expect(page.locator('html')).toHaveCSS('font-size', '24px');
   await expect.poll(() => page.locator('.shell').evaluate(shell => shell.getAnimations().length)).toBe(0);

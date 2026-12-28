@@ -22,7 +22,7 @@ Open it from:
 - The play icon in the activity rail on the left.
 - From the workspace overview, choose **Start → Run collection**.
 
-Kurlo opens the runner workspace and selects runnable requests from the current collection. Realtime sessions (`SSE`, WebSocket, Socket.IO) are skipped because they do not naturally finish. HTTP, GraphQL, gRPC, Kafka, NATS and RabbitMQ requests can run. A Kafka or RabbitMQ consumer or a NATS subscription finishes at the stop condition saved with the request. One that stops after a record or message count also finishes when nothing arrives within the request timeout.
+Pirlo opens the runner workspace and selects runnable requests from the current collection. Realtime sessions (`SSE`, WebSocket, Socket.IO) are skipped because they do not naturally finish. HTTP, GraphQL, gRPC, Kafka, NATS and RabbitMQ requests can run. A Kafka or RabbitMQ consumer or a NATS subscription finishes at the stop condition saved with the request. One that stops after a record or message count also finishes when nothing arrives within the request timeout.
 
 ## Selecting requests
 
@@ -39,4 +39,4 @@ Tags are inferred from folder path, transport label, and request type. For examp
 
 - [Timing and iterations](/docs/guides/collection-runner/execution/)
 - [Data-driven runs](/docs/guides/collection-runner/data/)
-- [Run a collection with kurlo run](/docs/guides/cli-runner/run/)
+- [Run a collection with pirlo run](/docs/guides/cli-runner/run/)

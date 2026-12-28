@@ -12,7 +12,7 @@ func TestMCPServerReadsWhatTheAppSent(t *testing.T) {
 	app := NewApp()
 
 	var store map[string]any
-	if err := json.Unmarshal([]byte(kurloSaveFlowPayload("https://api.example.test/v1", "main-bearer-token", []string{"req-main"}, "")), &store); err != nil {
+	if err := json.Unmarshal([]byte(pirloSaveFlowPayload("https://api.example.test/v1", "main-bearer-token", []string{"req-main"}, "")), &store); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Now().UnixMilli()

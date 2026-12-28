@@ -19,8 +19,8 @@ const (
 	fsEventKernelDropped   = 0x00000004
 )
 
-//export kurloWorkspaceFSEvents
-func kurloWorkspaceFSEvents(handle C.uintptr_t, count C.size_t, paths **C.char, flags *C.uint32_t) {
+//export pirloWorkspaceFSEvents
+func pirloWorkspaceFSEvents(handle C.uintptr_t, count C.size_t, paths **C.char, flags *C.uint32_t) {
 	watch, ok := cgo.Handle(handle).Value().(*darwinWorkspaceWatch)
 	if !ok || count == 0 {
 		return

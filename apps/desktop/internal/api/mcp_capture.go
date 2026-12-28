@@ -16,8 +16,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
 )
 
 type captureObservation struct {
@@ -44,7 +44,7 @@ func loadCaptureObservations(file string) ([]captureObservation, error) {
 
 func loadCaptureRecorder(file string) (*proxycapture.Recorder, error) {
 	if file == "" {
-		return nil, errors.New("start kurlo mcp with --capture-har to share a capture")
+		return nil, errors.New("start pirlo mcp with --capture-har to share a capture")
 	}
 	data, err := readCaptureFile(file)
 	if err != nil {
@@ -82,7 +82,7 @@ func (s *mcpServer) captureSource() (*proxycapture.Recorder, error) {
 		return s.capture, nil
 	}
 	if s.opts.captureHAR == "" {
-		return nil, errors.New("start kurlo mcp with --capture-har to share a capture")
+		return nil, errors.New("start pirlo mcp with --capture-har to share a capture")
 	}
 	info, err := os.Stat(s.opts.captureHAR)
 	if err != nil {

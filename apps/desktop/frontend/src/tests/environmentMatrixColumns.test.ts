@@ -59,13 +59,13 @@ describe('environment matrix columns', () => {
     writeMatrixColumns('ws', null);
     expect(readMatrixColumns('ws')).toBeNull();
     expect(readMatrixColumns('other')).toEqual(['env-02']);
-    localStorage.setItem('kurlo.environmentMatrixColumns.v1', 'not json');
+    localStorage.setItem('pirlo.environmentMatrixColumns.v1', 'not json');
     expect(readMatrixColumns('other')).toBeNull();
   });
 
   it('opens environments one at a time unless the matrix was chosen', () => {
     expect(readEnvironmentView()).toBe('single');
-    localStorage.setItem('kurlo.environmentView.v1', 'matrix');
+    localStorage.setItem('pirlo.environmentView.v1', 'matrix');
     expect(readEnvironmentView()).toBe('matrix');
   });
 });

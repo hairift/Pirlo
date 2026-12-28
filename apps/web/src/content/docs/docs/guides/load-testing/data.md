@@ -5,7 +5,7 @@ description: "Give each virtual user its own row of test data from a CSV or JSON
 
 Give each virtual user different data, such as its own account, by loading a CSV or JSON file.
 
-Put a data file inside the workspace folder and open **Data & options**. Click **Choose file…**, or enter a path such as `data/users.csv`. Kurlo stores a path relative to the workspace root and previews the first five rows.
+Put a data file inside the workspace folder and open **Data & options**. Click **Choose file…**, or enter a path such as `data/users.csv`. Pirlo stores a path relative to the workspace root and previews the first five rows.
 
 ```csv
 email,name
@@ -36,4 +36,4 @@ The same tab has a timeout per request and **Skip TLS certificate checks**. Leav
 
 - [Build a flow](/docs/guides/load-testing/flow/)
 - [Data-driven runs](/docs/guides/collection-runner/data/)
-- [Load test file](/docs/reference/kurlo-yaml-format/load-test/)
+- [Load test file](/docs/reference/pirlo-yaml-format/load-test/)

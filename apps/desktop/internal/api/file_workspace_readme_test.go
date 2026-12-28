@@ -64,7 +64,7 @@ func TestWorkspaceDescriptionIsStoredAsReadme(t *testing.T) {
 	}
 }
 
-func TestReadmeEditedOutsideKurloIsLoaded(t *testing.T) {
+func TestReadmeEditedOutsidePirloIsLoaded(t *testing.T) {
 	root := t.TempDir()
 	if err := writeYAMLWorkspaceStore(root, readmeTestWorkspaces("old"), readmeTestCollections(), nil, nil, nil, nil); err != nil {
 		t.Fatalf("write: %v", err)
@@ -299,7 +299,7 @@ func TestRenamingWorkspaceMovesAnUnusableReadme(t *testing.T) {
 	}
 }
 
-func TestWorkspaceReadmeIsAKurloGitFile(t *testing.T) {
+func TestWorkspaceReadmeIsAPirloGitFile(t *testing.T) {
 	for path, want := range map[string]bool{
 		"workspaces/Team-API/README.md":               true,
 		"workspaces/Team-API/readme.md":               true,

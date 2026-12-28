@@ -21,8 +21,8 @@ import (
 
 	"github.com/andybalholm/brotli"
 	"github.com/klauspost/compress/zstd"
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type sseSession struct {
@@ -59,7 +59,7 @@ func (m *sseManager) connect(appCtx context.Context, sessionID string, req model
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				log.Printf("kurlo: SSE session %s panicked: %v", sessionID, r)
+				log.Printf("pirlo: SSE session %s panicked: %v", sessionID, r)
 			}
 			m.mu.Lock()
 			if sess, ok := m.sessions[sessionID]; ok && sess.id == seq {
@@ -280,7 +280,7 @@ func (m *sseManager) runStreamAttempt(
 	if browserSecurityActive(req) {
 		httpReq.Header.Set("User-Agent", browserLikeUserAgent)
 	} else {
-		httpReq.Header.Set("User-Agent", "Kurlo/"+appVersion)
+		httpReq.Header.Set("User-Agent", "Pirlo/"+appVersion)
 	}
 
 	_, _ = applyUserHeaders(httpReq.Header, req.Headers)

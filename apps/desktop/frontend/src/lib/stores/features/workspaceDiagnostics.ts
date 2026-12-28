@@ -298,7 +298,7 @@ export const workspaceDiagnosticsFeature = {
   initWorkspaceListeners(this: WorkspaceDiagnosticsHost) {
     if (!window.runtime?.EventsOn) return;
     let pending: ReturnType<typeof setTimeout> | null = null;
-    listenRuntime('kurlo:workspace-changed', (reason: string) => {
+    listenRuntime('pirlo:workspace-changed', (reason: string) => {
       if (pending) clearTimeout(pending);
       pending = setTimeout(() => {
         pending = null;

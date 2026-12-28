@@ -42,14 +42,14 @@ export const DOCS_SECTIONS = [
     label: 'Getting started',
     link: '/docs/getting-started/',
     icon: 'rocket',
-    description: 'Install Kurlo, send your first request, bring over collections from Postman, Insomnia, or Bruno, and follow step-by-step tutorials.',
+    description: 'Install Pirlo, send your first request, bring over collections from Postman, Insomnia, or Bruno, and follow step-by-step tutorials.',
     groups: [
       {
-        label: 'Start using Kurlo',
+        label: 'Start using Pirlo',
         items: [
           start('Installation', 'installation', true),
           start('Your first request', 'first-request'),
-          start('Migrating to Kurlo', 'migrating'),
+          start('Migrating to Pirlo', 'migrating'),
           start('Tutorials', 'tutorials', true),
         ],
       },
@@ -136,7 +136,7 @@ export const DOCS_SECTIONS = [
       {
         label: 'CLI & load testing',
         items: [
-          guide('CLI (kurlo)', 'cli-runner', true),
+          guide('CLI (pirlo)', 'cli-runner', true),
           guide('Load testing with k6', 'load-testing'),
         ],
       },
@@ -152,7 +152,7 @@ export const DOCS_SECTIONS = [
         label: 'Connect & configure',
         items: [
           guide('Agent mode', 'agent', true),
-          guide('MCP server (kurlo mcp)', 'mcp-server', true),
+          guide('MCP server (pirlo mcp)', 'mcp-server', true),
         ],
       },
     ],
@@ -171,7 +171,7 @@ export const DOCS_SECTIONS = [
           reference('Environment variables', 'environment-variables'),
           guide('Code snippets', 'code-generation'),
           reference('Scripting API', 'scripting-api', true),
-          reference('Kurlo YAML format', 'kurlo-yaml-format', true),
+          reference('Pirlo YAML format', 'pirlo-yaml-format', true),
         ],
       },
       {
@@ -196,11 +196,11 @@ export const DOCS_SECTIONS = [
         items: [
           { label: 'Troubleshooting', link: '/docs/troubleshooting/', expanded: true },
           { label: 'FAQ', link: '/docs/faq/' },
-          { label: 'Support Kurlo', link: '/docs/support/' },
+          { label: 'Support Pirlo', link: '/docs/support/' },
         ],
       },
       {
-        label: 'About Kurlo',
+        label: 'About Pirlo',
         items: [
           { label: 'Privacy & security', link: '/privacy/' },
           { label: 'Changelog', link: '/changelog/' },

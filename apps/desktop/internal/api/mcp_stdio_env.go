@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const loginShellPathMarker = "__KURLO_PATH__"
+const loginShellPathMarker = "__PIRLO_PATH__"
 
 var loginShellPath struct {
 	once  sync.Once

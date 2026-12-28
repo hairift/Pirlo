@@ -14,7 +14,7 @@ func TestResolveAPISpecFilePathSuggestsAPathInsideTheRepository(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(repo, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	root := filepath.Join(repo, "tools", "kurlo")
+	root := filepath.Join(repo, "tools", "pirlo")
 	spec := filepath.Join(repo, "profile", "api", "profile-specification.yaml")
 	for _, dir := range []string{root, filepath.Dir(spec)} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -52,7 +52,7 @@ func TestResolveAPISpecFilePathSuggestsAPathInsideTheRepository(t *testing.T) {
 func TestResolveAPISpecFilePathWithoutGitStaysInsideTheWorkspaceFolder(t *testing.T) {
 	t.Parallel()
 	parent := t.TempDir()
-	root := filepath.Join(parent, "kurlo")
+	root := filepath.Join(parent, "pirlo")
 	if err := os.MkdirAll(filepath.Join(root, "contracts"), 0o755); err != nil {
 		t.Fatal(err)
 	}

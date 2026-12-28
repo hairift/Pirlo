@@ -1,17 +1,17 @@
 ---
 title: "Filesystem backup"
-description: "Copy Kurlo's data directory for an exact backup, and keep the encrypted profile and its key together."
+description: "Copy Pirlo's data directory for an exact backup, and keep the encrypted profile and its key together."
 ---
 
-For an exact copy of everything Kurlo stores, back up its data directory with the app closed.
+For an exact copy of everything Pirlo stores, back up its data directory with the app closed.
 
-Quit Kurlo before copying its data directory:
+Quit Pirlo before copying its data directory:
 
 | Platform | Default location |
 |----------|------------------|
-| macOS | `~/Library/Application Support/Kurlo/` |
-| Windows | `%APPDATA%\Kurlo\` |
-| Linux | `~/.config/Kurlo/` or `$XDG_CONFIG_HOME/Kurlo/` |
+| macOS | `~/Library/Application Support/Pirlo/` |
+| Windows | `%APPDATA%\Pirlo\` |
+| Linux | `~/.config/Pirlo/` or `$XDG_CONFIG_HOME/Pirlo/` |
 
 Keep at least these files together:
 

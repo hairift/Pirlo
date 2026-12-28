@@ -157,13 +157,13 @@ func (r *Recorder) HARDecoded(ids []int64, decode func(http.Header, string, int)
 		}
 		item := map[string]any{"startedDateTime": e.Started, "time": e.Duration, "request": req, "response": resp, "cache": map[string]any{}, "timings": timings}
 		if ext := (harExtension{Stream: e.Stream, Process: e.Process, Error: e.Error, Rule: e.Rule, Rewritten: e.Rewritten, Local: e.Local, Frames: x.Frames, Timings: x.Timings}); ext.Stream != "" || ext.Process != "" || ext.Error != "" || ext.Rule != "" || ext.Rewritten != "" || ext.Local || len(ext.Frames) > 0 || ext.Timings != nil {
-			item["_kurlo"] = ext
+			item["_pirlo"] = ext
 		}
 		entries = append(entries, item)
 	}
 	if len(selected) > 0 {
 		return "", errors.New("some selected entries have expired; refresh the capture")
 	}
-	b, err := json.Marshal(map[string]any{"log": map[string]any{"version": "1.2", "creator": map[string]string{"name": "Kurlo", "version": "1"}, "entries": entries}})
+	b, err := json.Marshal(map[string]any{"log": map[string]any{"version": "1.2", "creator": map[string]string{"name": "Pirlo", "version": "1"}, "entries": entries}})
 	return string(b), err
 }

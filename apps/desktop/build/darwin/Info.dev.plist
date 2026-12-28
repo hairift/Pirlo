@@ -8,7 +8,7 @@
         <key>CFBundleExecutable</key>
         <string>{{.OutputFilename}}</string>
         <key>CFBundleIdentifier</key>
-        <string>dev.kurlo.app</string>
+        <string>dev.pirlo.app</string>
         <key>CFBundleVersion</key>
         <string>{{.Info.ProductVersion}}</string>
         <key>CFBundleGetInfoString</key>
@@ -17,7 +17,7 @@
         <string>{{.Info.ProductVersion}}</string>
         <key>CFBundleIconFile</key>
         <string>iconfile</string>
-        <key>KurloRestoreDevIcon</key>
+        <key>PirloRestoreDevIcon</key>
         <true/>
         <key>LSMinimumSystemVersion</key>
         <string>12.0</string>

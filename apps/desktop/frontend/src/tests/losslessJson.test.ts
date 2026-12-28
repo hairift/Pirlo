@@ -5,7 +5,7 @@ import { JsonNumber, parseLosslessJson, stringifyLosslessJson } from '../lib/los
 import { makeCollection, normalizeSavedRequest } from '../lib/normalizers';
 import { buildOpenApiExport } from '../lib/openapi';
 import { openCollectionBundleFromFiles } from '../lib/opencollection';
-import { postmanBodyFromKurlo } from '../lib/postman';
+import { postmanBodyFromPirlo } from '../lib/postman';
 import { parseRunnerDataFile } from '../lib/runnerData';
 
 const BIG = '12345678901234567890';
@@ -50,12 +50,12 @@ describe('large numbers in requests', () => {
   });
 
   it('stay exact in a Postman export, with secrets still removed', () => {
-    const raw = postmanBodyFromKurlo(json, keep)?.raw ?? '';
+    const raw = postmanBodyFromPirlo(json, keep)?.raw ?? '';
     expect(raw).toContain(`"id": ${BIG}`);
     expect(raw).toContain('"price": 1.10');
     expect(raw).not.toContain('hunter2');
-    expect(postmanBodyFromKurlo(json, keep, true)?.raw).toContain(`"id": ${BIG}`);
-    expect(postmanBodyFromKurlo(graphql, keep)?.graphql?.variables).toContain(BIG);
+    expect(postmanBodyFromPirlo(json, keep, true)?.raw).toContain(`"id": ${BIG}`);
+    expect(postmanBodyFromPirlo(graphql, keep)?.graphql?.variables).toContain(BIG);
   });
 
   it('stay exact in Insomnia and OpenAPI exports', () => {

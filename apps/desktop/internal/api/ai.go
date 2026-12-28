@@ -12,9 +12,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -56,8 +56,8 @@ func (a *App) SendAiRequest(req model.AiRequest) model.AiResponse {
 		baseCtx = a.ctx
 	}
 	connectionKey := ""
-	if strings.EqualFold(strings.TrimSpace(req.Provider), model.AiProviderKurlo) {
-		resolved, key, err := resolveKurloAiRequest(req)
+	if strings.EqualFold(strings.TrimSpace(req.Provider), model.AiProviderPirlo) {
+		resolved, key, err := resolvePirloAiRequest(req)
 		if err != nil {
 			return model.NormalizeAiResponse(model.AiResponse{Error: err.Error()})
 		}
@@ -87,8 +87,8 @@ func (a *App) SendAiRequest(req model.AiRequest) model.AiResponse {
 		},
 		now: time.Now,
 	}
-	if req.KurloTools {
-		runner.local = a.aiRequestKurloTools(req)
+	if req.PirloTools {
+		runner.local = a.aiRequestPirloTools(req)
 	}
 	out := runner.run()
 	out = finishAiTests(ctx, req, out, a.state, a.cookieJars)

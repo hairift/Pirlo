@@ -3,7 +3,7 @@ import { reviewShot } from './support/reviewShot';
 import { expectResizeHandle, expectUnobstructed, zoomToMaximum } from './support/layout';
 import { chooseRequestSection, chooseRequestType, chooseResponseAction, collectionRow, fillCodeEditor, fillPrompt } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -17,9 +17,9 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('renders an ordinary JSON response without virtualization', async ({ page }) => {
-    const ordinaryResponsePath = process.env.KURLO_E2E_ORDINARY_RESPONSE_PATH;
+    const ordinaryResponsePath = process.env.PIRLO_E2E_ORDINARY_RESPONSE_PATH;
     const responseBody = ordinaryResponsePath
       ? await readFile(ordinaryResponsePath, 'utf8')
       : JSON.stringify({
@@ -32,11 +32,11 @@ test.describe("Kurlo desktop browser E2E", () => {
     const formattedResponseBody = JSON.stringify(JSON.parse(responseBody), null, 2);
     expect(formattedResponseBody.split('\n').length).toBeGreaterThan(250);
 
-    await installKurloBridge(page, responseBody);
+    await installPirloBridge(page, responseBody);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -54,15 +54,15 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('virtualizes a large JSON response while scrolling', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    const realResponsePath = process.env.KURLO_E2E_REAL_RESPONSE_PATH;
+    const realResponsePath = process.env.PIRLO_E2E_REAL_RESPONSE_PATH;
     const realResponseBody = realResponsePath ? await readFile(realResponsePath, 'utf8') : '';
-    await installKurloBridge(page, realResponseBody);
+    await installPirloBridge(page, realResponseBody);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
     await expect(page.getByLabel('Request URL')).toBeVisible();
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -120,12 +120,12 @@ test.describe("Kurlo desktop browser E2E", () => {
       ],
       meta: { page: 1 },
     });
-    await installKurloBridge(page, body);
+    await installPirloBridge(page, body);
     await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('Clipboard is not available')) } }));
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -171,7 +171,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await filter.fill('$.items[-1].id');
     await page.getByRole('button', { name: 'Copy response', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('clipboard:')))).toEqual([`clipboard:${'"ord-3"'.length}`]);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('clipboard:')))).toEqual([`clipboard:${'"ord-3"'.length}`]);
 
     await filter.press('Escape');
     await expect(filter).toHaveCount(0);
@@ -187,11 +187,11 @@ test.describe("Kurlo desktop browser E2E", () => {
       url: `https://via.placeholder.com/600/${index}`,
       thumbnailUrl: `https://via.placeholder.com/150/${index}`,
     })), null, 2);
-    await installKurloBridge(page, photos);
+    await installPirloBridge(page, photos);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -295,7 +295,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('keeps sidebar arrow shortcuts out of the response body and dialogs', async ({ page }) => {
     const photos = JSON.stringify(Array.from({ length: 5_000 }, (_, index) => ({ id: index + 1, title: `photo ${index + 1}` })), null, 2);
-    await installKurloBridge(page, photos);
+    await installPirloBridge(page, photos);
     await page.goto('/');
     await page.getByLabel('New collection').click();
     await fillPrompt(page, 'New collection', 'Orders API');
@@ -305,7 +305,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       await chooseRequestType(page, 'HTTP Request');
       await page.getByLabel('Request name').fill(name);
       await page.getByLabel('Request name').press('Enter');
-      await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+      await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
     }
     await page.locator('.collection-request').filter({ hasText: 'First' }).click();
@@ -338,11 +338,11 @@ test.describe("Kurlo desktop browser E2E", () => {
       id: index,
       payload: `row-${index}-`.padEnd(2_000, 'x'),
     })), null, 2);
-    await installKurloBridge(page, wideBody);
+    await installPirloBridge(page, wideBody);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -387,7 +387,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('keeps wrapped response lines inside the viewer gutter', async ({ page }) => {
     const nestedPackage = JSON.stringify({
-      name: '@kurlo/factory',
+      name: '@pirlo/factory',
       title: 'Release validation package for a frontend factory workspace',
       scripts: {
         'lint:fix': './node_modules/.bin/lint-fix',
@@ -396,18 +396,18 @@ test.describe("Kurlo desktop browser E2E", () => {
       version: '16.7.0-rc.16',
       description: 'Contains schema definitions for frontend release validation',
       dependencies: {
-        '@kurlo/factory': '>=16.7.0-rc.0 <17.0.0',
-        '@kurlo-uiremote/chat': '~16.5.0',
-        '@kurlo-uiremote/calendar': '~16.6.1',
+        '@pirlo/factory': '>=16.7.0-rc.0 <17.0.0',
+        '@pirlo-uiremote/chat': '~16.5.0',
+        '@pirlo-uiremote/calendar': '~16.6.1',
       },
     }, null, 2);
     const responseBody = JSON.stringify({ content: nestedPackage }, null, 2);
-    await installKurloBridge(page, responseBody);
+    await installPirloBridge(page, responseBody);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/large-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/large-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -436,7 +436,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('keeps a response selection inside the body when a warning sits above it', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false);
+    await installPirloBridge(page, '', 'browser/e2e', false);
     await page.goto('/');
     await page.evaluate(() => {
       (window as E2EWindow).go.api.App.SendRequest = async () => {
@@ -450,7 +450,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     });
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/chat');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/chat');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
     const warning = page.locator('.response-warning');
@@ -476,12 +476,12 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.mouse.up();
     expect(await selected()).toContain('parseQuery');
     expect(await selected()).not.toContain('Replaced by the Auth tab');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-response-selection-warning.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-response-selection-warning.png'), animations: 'disabled' });
   });
 
   test('switches the response beside the request from the status bar', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 780 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await expect(page.locator('.request-split')).not.toHaveClass(/split-right/);
@@ -508,20 +508,20 @@ test.describe("Kurlo desktop browser E2E", () => {
 
 test.describe('Binary responses', () => {
   test('keeps a binary body out of the window and saves it from Go', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/binary-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/binary-response');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
 
     await expect(page.getByText('This response is binary')).toBeVisible();
     await expect(page.getByText('Response body is empty')).toHaveCount(0);
     await expect(page.getByText('application/zip, 100.00 MB.', { exact: false })).toBeVisible();
     await page.locator('.response-binary-actions').getByRole('button', { name: 'Save to file' }).click();
-    await expect.poll(() => page.evaluate(() => (window.__kurloE2E.calls as string[]).filter(call => call.startsWith('SaveResponseBody:')))).toHaveLength(1);
-    const calls = await page.evaluate(() => window.__kurloE2E.calls as string[]);
+    await expect.poll(() => page.evaluate(() => (window.__pirloE2E.calls as string[]).filter(call => call.startsWith('SaveResponseBody:')))).toHaveLength(1);
+    const calls = await page.evaluate(() => window.__pirloE2E.calls as string[]);
     expect(calls.some(call => call === 'SaveFileDialog')).toBe(false);
   });
 });
@@ -531,12 +531,12 @@ test.describe('Huge responses', () => {
     test.setTimeout(120_000);
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(String(error)));
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/huge-response');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/huge-response');
     const started = Date.now();
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible({ timeout: 60_000 });
@@ -567,12 +567,12 @@ test.describe('Huge responses', () => {
 
 test.describe('Script results', () => {
   test('shows a failing pre-request test and opens the scripts panel', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/pre-request-test');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/pre-request-test');
     await chooseRequestSection(page, 'Scripts');
     await fillCodeEditor(
       page,
@@ -588,33 +588,33 @@ test.describe('Script results', () => {
     await expect(panel.locator('.test-row.fail')).toContainText('pre-request token');
     await expect(panel).toContainText('0/1 passed');
     await expect(panel).toContainText('expected "failing" to equal "passing"');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-pre-request-tests.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-pre-request-tests.png'), animations: 'disabled' });
   });
 });
 
 test('surfaces script errors, console levels and pm.sendRequest calls', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false);
+  await installPirloBridge(page, '', 'browser/e2e', false);
   await page.goto('/');
   await page.evaluate(() => {
     (window as E2EWindow).go.api.App.SendRequest = async () => ({
       statusCode: 200, status: '200 OK', headers: [], body: '{}', duration: 12, size: 2,
       preRequestResult: {
         tests: [],
-        logs: ['token fetched', '[request] pm.sendRequest POST https://auth.kurlo.test/token → 415 Unsupported Media Type · 4 ms', '[warn] retrying', '[error] login failed'],
+        logs: ['token fetched', '[request] pm.sendRequest POST https://auth.pirlo.test/token → 415 Unsupported Media Type · 4 ms', '[warn] retrying', '[error] login failed'],
         error: 'TypeError: Cannot read properties of undefined (reading \'access_token\')',
       },
       testResult: { tests: [], logs: [] },
     });
   });
   await page.getByLabel('New unsaved request').click();
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/me');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/me');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
 
   const banner = page.locator('.response-warning[data-kind="danger"]');
   await expect(banner).toContainText('Pre-request script failed: TypeError');
   const scriptsTab = page.locator('.tab-script');
   await expect(scriptsTab.locator('.badge')).toHaveText('2');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-error-banner.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-error-banner.png'), animations: 'disabled' });
 
   await banner.getByRole('button', { name: 'Open Scripts' }).click();
   await expect(scriptsTab).toHaveAttribute('aria-selected', 'true');
@@ -622,11 +622,11 @@ test('surfaces script errors, console levels and pm.sendRequest calls', async ({
   await expect(rows).toHaveCount(4);
   expect(await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-level')))).toEqual(['log', 'request', 'warn', 'error']);
   await expect(rows.nth(3)).toContainText('login failed');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-console.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-console.png'), animations: 'disabled' });
 });
 
 test('keeps the script output visible when a failing pre-request script stops the send', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false);
+  await installPirloBridge(page, '', 'browser/e2e', false);
   await page.goto('/');
   await page.evaluate(() => {
     (window as E2EWindow).go.api.App.SendRequest = async () => ({
@@ -650,14 +650,14 @@ test('keeps the script output visible when a failing pre-request script stops th
   const rows = output.locator('.script-log-row');
   expect(await rows.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-level')))).toEqual(['log', 'warn', 'error', 'warn', 'error']);
   await expect(rows.nth(3)).toContainText('415 Unsupported Media Type');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-output-on-send-error.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-output-on-send-error.png'), animations: 'disabled' });
   await rows.nth(4).scrollIntoViewIfNeeded();
   await expect(rows.nth(4)).toBeInViewport();
   await expect(page.locator('.response-placeholder.error')).toHaveCSS('overflow-y', 'auto');
 });
 
 test('collapses long script log lines and reports dropped ones', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false);
+  await installPirloBridge(page, '', 'browser/e2e', false);
   await page.goto('/');
   await page.evaluate(() => {
     const big = JSON.stringify(Array.from({ length: 3000 }, (_, id) => ({ id, name: `item-${id}`, tags: ['a', 'b', 'c'] })));
@@ -672,7 +672,7 @@ test('collapses long script log lines and reports dropped ones', async ({ page }
     });
   });
   await page.getByLabel('New unsaved request').click();
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/me');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/me');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.locator('.tab-script').click();
 
@@ -688,7 +688,7 @@ test('collapses long script log lines and reports dropped ones', async ({ page }
   await expect(rows.nth(3)).toHaveAttribute('data-level', 'warn');
   await expect(rows.nth(3)).toContainText('50 more log lines were not shown');
   await page.setViewportSize({ width: 1280, height: 1200 });
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-script-log-collapsed.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-script-log-collapsed.png'), animations: 'disabled' });
 
   await toggle.click();
   expect((await bigRow.locator('.log-msg').textContent())!.length).toBeGreaterThan(100000);
@@ -698,7 +698,7 @@ test('collapses long script log lines and reports dropped ones', async ({ page }
 });
 
 test('formats structured plain-text responses and lets the user choose the format', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bodies: Record<string, { type: string; body: string }> = {
@@ -721,7 +721,7 @@ test('formats structured plain-text responses and lets the user choose the forma
   const viewer = page.getByRole('textbox', { name: 'Response body', exact: true });
   const format = page.getByRole('button', { name: /^Response format:/ });
 
-  await url.fill('https://api.kurlo.test/json');
+  await url.fill('https://api.pirlo.test/json');
   await send.click();
   await expect(format).toHaveAccessibleName('Response format: Auto · JSON');
   await expect(viewer.locator('.response-line')).toHaveCount(7);
@@ -738,12 +738,12 @@ test('formats structured plain-text responses and lets the user choose the forma
   await page.getByRole('option', { name: 'Auto · JSON' }).click();
   await expect(viewer.locator('.response-line')).toHaveCount(7);
 
-  await url.fill('https://api.kurlo.test/xml');
+  await url.fill('https://api.pirlo.test/xml');
   await send.click();
   await expect(format).toHaveAccessibleName('Response format: Auto · XML');
   await expect(viewer.locator('.response-line')).toHaveCount(3);
 
-  await url.fill('https://api.kurlo.test/text');
+  await url.fill('https://api.pirlo.test/text');
   await send.click();
   await expect(format).toHaveAccessibleName('Response format: Auto · Text');
   await format.click();
@@ -761,14 +761,14 @@ async function sendBody(page: Page, body: string) {
   }, body);
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/body');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/body');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('200 OK')).toBeVisible();
   return page.getByRole('textbox', { name: 'Response body', exact: true });
 }
 
 test('folds a block that holds a search match while the search has text', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   const viewer = await sendBody(page, JSON.stringify({ id: 7, customer: { name: 'Ada', address: { city: 'London' } }, items: [{ sku: 'A1' }] }));
   await expect(viewer.locator('.response-line')).toHaveCount(14);
@@ -794,7 +794,7 @@ test('folds a block that holds a search match while the search has text', async 
 });
 
 test('opens the response search with Ctrl+F when the response has focus', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false);
+  await installPirloBridge(page, '', 'browser/e2e', false);
   await page.goto('/');
   const viewer = await sendBody(page, JSON.stringify({ id: 7, name: 'Ada' }));
   await viewer.click();
@@ -815,7 +815,7 @@ test('opens the response search with Ctrl+F when the response has focus', async 
 });
 
 test('scrolls a long response with the middle mouse button', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   const viewer = await sendBody(page, JSON.stringify({ items: Array.from({ length: 3000 }, (_, index) => ({ id: index, title: `row-${index}` })) }));
   const box = (await viewer.boundingBox())!;
@@ -828,7 +828,7 @@ test('scrolls a long response with the middle mouse button', async ({ page }, te
   await expect(page.locator('.middle-autoscroll-anchor')).toBeVisible();
   await page.mouse.move(x, y + 140, { steps: 4 });
   await expect.poll(top).toBeGreaterThan(1200);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-middle-autoscroll-${testInfo.project.name}.png`) });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-middle-autoscroll-${testInfo.project.name}.png`) });
   await page.mouse.up({ button: 'middle' });
   await expect(page.locator('.middle-autoscroll-anchor')).toHaveCount(0);
   const stopped = await top();
@@ -850,7 +850,7 @@ test('scrolls a long response with the middle mouse button', async ({ page }, te
 });
 
 test('folds JSON and XML response blocks', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   const order = JSON.stringify({ id: 7, customer: { name: 'Ada', address: { city: 'London' } }, items: [{ sku: 'A1' }, { sku: 'B2' }] });
   const big = JSON.stringify({ resources: Array.from({ length: 400 }, (_, index) => ({ id: index, title: `needle-${index}` })) });
@@ -875,7 +875,7 @@ test('folds JSON and XML response blocks', async ({ page }) => {
   const viewer = page.getByRole('textbox', { name: 'Response body', exact: true });
   const lineNumbers = () => viewer.locator('.response-line').evaluateAll(rows => rows.map(row => Number((row as HTMLElement).dataset.lineNumber)));
 
-  await url.fill('https://api.kurlo.test/order');
+  await url.fill('https://api.pirlo.test/order');
   await send.click();
   await expect(viewer.locator('.response-line')).toHaveCount(17);
 
@@ -892,13 +892,13 @@ test('folds JSON and XML response blocks', async ({ page }) => {
   await chooseResponseAction(page, 'Unfold all');
   await expect(viewer.locator('.response-line')).toHaveCount(17);
 
-  await url.fill('https://api.kurlo.test/xml');
+  await url.fill('https://api.pirlo.test/xml');
   await send.click();
   await expect(viewer.locator('.response-line')).toHaveCount(6);
   await viewer.getByRole('button', { name: 'Fold lines 2–4' }).click();
   await expect(viewer.locator('.response-line[data-line-number="2"]')).toContainText('<customer>⋯</customer>');
 
-  await url.fill('https://api.kurlo.test/big');
+  await url.fill('https://api.pirlo.test/big');
   await send.click();
   await expect(viewer).toHaveAttribute('data-virtualized', 'true');
   await chooseResponseAction(page, 'Fold all');
@@ -910,7 +910,7 @@ test('folds JSON and XML response blocks', async ({ page }) => {
 });
 
 test('explains the status and size, lists cookies and wraps lines on request', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   const body = JSON.stringify({ token: 'x'.repeat(400), note: 'short' }, null, 2);
   await page.evaluate((body) => {
@@ -920,7 +920,7 @@ test('explains the status and size, lists cookies and wraps lines on request', a
         { key: 'Content-Encoding', value: 'gzip' },
         { key: 'Content-Type', value: 'application/json' },
         { key: 'Set-Cookie', value: 'session=abc123; Path=/; HttpOnly; Secure; SameSite=Lax' },
-        { key: 'Set-Cookie', value: 'theme=dark; Domain=.kurlo.test; Expires=Wed, 01 Jan 2020 00:00:00 GMT' },
+        { key: 'Set-Cookie', value: 'theme=dark; Domain=.pirlo.test; Expires=Wed, 01 Jan 2020 00:00:00 GMT' },
       ],
       body, duration: 9, size: body.length, headersSize: 210, encodedBodySize: 120,
       preRequestResult: { tests: [], logs: [] }, testResult: { tests: [], logs: [] },
@@ -928,7 +928,7 @@ test('explains the status and size, lists cookies and wraps lines on request', a
   }, body);
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/missing');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/missing');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
 
   const status = page.locator('#response-status-info');
@@ -957,7 +957,7 @@ test('explains the status and size, lists cookies and wraps lines on request', a
   await expect(rows.nth(0)).toContainText('Host only');
   await expect(rows.nth(0)).toContainText('HttpOnly');
   await expect(rows.nth(0)).toContainText('SameSite=Lax');
-  await expect(rows.nth(1)).toContainText('kurlo.test');
+  await expect(rows.nth(1)).toContainText('pirlo.test');
   await expect(rows.nth(1).locator('.cookie-expired')).toHaveText('Expired');
 
   await page.locator('.response-mini-tabs').getByRole('tab', { name: 'Body', exact: true }).click();
@@ -968,7 +968,7 @@ test('explains the status and size, lists cookies and wraps lines on request', a
   const wrap = page.getByRole('menuitemcheckbox', { name: 'Wrap lines' });
   await actions.click();
   await expect(wrap).toHaveAttribute('aria-checked', 'true');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-response-more.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-response-more.png'), animations: 'disabled' });
   await page.keyboard.press('End');
   await expect(wrap).toBeFocused();
   await page.keyboard.press('Enter');
@@ -978,11 +978,11 @@ test('explains the status and size, lists cookies and wraps lines on request', a
   await expect(wrap).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('Escape');
   expect((await tokenLine.boundingBox())!.height).toBeLessThan(30);
-  expect(await page.evaluate(() => localStorage.getItem('kurlo.responseWrap.v1'))).toBe('false');
+  expect(await page.evaluate(() => localStorage.getItem('pirlo.responseWrap.v1'))).toBe('false');
 });
 
 async function sendMockedResponse(page: Page, body: string, scripts: { tests?: Array<{ name: string; passed: boolean; error?: string }>; logs?: string[] } = {}) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('Clipboard is not available')) } }));
   await page.goto('/');
   await page.evaluate(({ body, scripts }) => {
@@ -996,7 +996,7 @@ async function sendMockedResponse(page: Page, body: string, scripts: { tests?: A
   }, { body, scripts });
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/people');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/people');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('200 OK')).toBeVisible();
 }
@@ -1144,14 +1144,14 @@ test('searches a long response by case, whole word and regex without moving the 
   await expect(count).toHaveText('0/0');
   await search.fill('"title": "[A-Z]{4} ');
   await expect(count).toHaveText('1/1');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-response-search-options-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-response-search-options-${testInfo.project.name}.png`), animations: 'disabled' });
 });
 
 test('copies a JSON response with escaped Cyrillic as readable text', async ({ page }) => {
   const body = '{"name":"\\u0418\\u0432\\u0430\\u043d","quote":"\\u0022","path":"C:\\\\u0418"}';
   await sendMockedResponse(page, body);
   await page.getByRole('button', { name: 'Copy response', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.clipboard)).toBe('{"name":"Иван","quote":"\\u0022","path":"C:\\\\u0418"}');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.clipboard)).toBe('{"name":"Иван","quote":"\\u0022","path":"C:\\\\u0418"}');
 });
 
 test('filters, copies, selects and wheel-scrolls script output', async ({ page }, testInfo) => {
@@ -1175,9 +1175,9 @@ test('filters, copies, selects and wheel-scrolls script output', async ({ page }
   await expect(panel.locator('.test-row')).toHaveCount(1);
   await expect(panel.locator('.test-row')).toContainText('expected 0 to be above 0');
   await expect(panel.locator('.script-log-row')).toHaveCount(0);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-script-output-filter-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-script-output-filter-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.getByRole('button', { name: 'Copy', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.clipboard)).toBe('Tests\nFAIL Item 7 has a price — expected 0 to be above 0');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.clipboard)).toBe('Tests\nFAIL Item 7 has a price — expected 0 to be above 0');
 
   await filter.fill('stale');
   await expect(panel.locator('.test-row')).toHaveCount(0);
@@ -1189,7 +1189,7 @@ test('filters, copies, selects and wheel-scrolls script output', async ({ page }
 });
 
 test('F3 and Ctrl+G step through response matches from the search field and the body', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   const viewer = await sendBody(page, JSON.stringify({ items: [{ city: 'London' }, { city: 'Paris' }, { city: 'London' }, { city: 'London' }] }));
   const search = page.getByLabel('Search response body');
@@ -1222,14 +1222,14 @@ test('F3 and Ctrl+G step through response matches from the search field and the 
 });
 
 test('the code font and its size apply to the response body, plain and virtualized', async ({ page }) => {
-  await installKurloBridge(page);
-  await page.addInitScript(() => localStorage.setItem('kurlo.codeFont.v1', JSON.stringify({ family: 'Courier New', size: 16 })));
+  await installPirloBridge(page);
+  await page.addInitScript(() => localStorage.setItem('pirlo.codeFont.v1', JSON.stringify({ family: 'Courier New', size: 16 })));
   await page.goto('/');
   const viewer = await sendBody(page, JSON.stringify({ id: 7, name: 'Ada' }));
   const font = await viewer.evaluate(node => ({ family: getComputedStyle(node).fontFamily.replace(/"/g, ''), size: getComputedStyle(node).fontSize }));
   expect(font.family.startsWith('Courier New,')).toBe(true);
   expect(font.size).toBe('16px');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-response-code-font.png') });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-response-code-font.png') });
 
   const large = JSON.stringify({ rows: Array.from({ length: 6000 }, (_, index) => ({ id: index, name: `row-${index}` })) });
   await page.evaluate(text => {
@@ -1251,7 +1251,7 @@ test('the code font and its size apply to the response body, plain and virtualiz
   });
   expect(Math.max(...offsets)).toBeLessThan(1);
   await expect(numbers.first()).toBeVisible();
-  await page.screenshot({ path: join(tmpdir(), 'kurlo-response-code-font-virtualized.png'), animations: 'disabled' });
+  await page.screenshot({ path: join(tmpdir(), 'pirlo-response-code-font-virtualized.png'), animations: 'disabled' });
 });
 
 test('preserves script results filter and scroll position across response tabs and requests', async ({ page }) => {
@@ -1288,7 +1288,7 @@ test('preserves script results filter and scroll position across response tabs a
 
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/second-tests');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/second-tests');
   await page.evaluate(tests => {
     (window as E2EWindow).go.api.App.SendRequest = async () => ({
       statusCode: 200,
@@ -1361,7 +1361,7 @@ test('preserves HTTP response body scroll across tabs and isolates search and fi
 
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/second-body');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/second-body');
   await page.evaluate(body => {
     (window as E2EWindow).go.api.App.SendRequest = async () => ({
       statusCode: 200,
@@ -1405,7 +1405,7 @@ test('closes the response actions with a second click and by opening the format 
 });
 
 test('keeps the failed send on screen until the next response arrives', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const failed = {
@@ -1423,12 +1423,12 @@ test('keeps the failed send on screen until the next response arrives', async ({
     (window as E2EWindow).go.api.App.SendRequest = () => {
       sends += 1;
       if (sends === 1) return Promise.resolve(failed);
-      return new Promise(resolve => window.addEventListener('kurlo-e2e-respond', () => resolve(ok), { once: true }));
+      return new Promise(resolve => window.addEventListener('pirlo-e2e-respond', () => resolve(ok), { once: true }));
     };
   });
   await page.getByLabel('New unsaved request').click();
   await chooseRequestType(page, 'HTTP Request');
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/thumb');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/thumb');
   const send = page.locator('.send-split .btn-send');
   const card = page.locator('.request-error-card');
   await send.click();
@@ -1437,8 +1437,8 @@ test('keeps the failed send on screen until the next response arrives', async ({
   await expect(page.locator('.response-area')).toHaveAttribute('aria-busy', 'true');
   await expect(card).toContainText('foo is not defined');
   await expect(page.locator('.response-status-bar')).toHaveCount(0);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-resend-after-failure.png'), animations: 'disabled' });
-  await page.evaluate(() => window.dispatchEvent(new Event('kurlo-e2e-respond')));
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-resend-after-failure.png'), animations: 'disabled' });
+  await page.evaluate(() => window.dispatchEvent(new Event('pirlo-e2e-respond')));
   await expect(page.locator('.response-status-bar')).toContainText('200');
   await expect(card).toHaveCount(0);
 });

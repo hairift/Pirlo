@@ -356,7 +356,7 @@ describe('WSDL imports', () => {
 
   it('explains which import could not be loaded', async () => {
     await expect(loadWsdlImports(split.root, 'https://svc.example.com/api/Service.svc?wsdl', async () => { throw new Error('That URL answered 404.'); }))
-      .rejects.toThrow('Kurlo could not load Service.svc?wsdl=wsdl0, which the WSDL imports: That URL answered 404.');
+      .rejects.toThrow('Pirlo could not load Service.svc?wsdl=wsdl0, which the WSDL imports: That URL answered 404.');
   });
 
   it('does not let a WSDL from the web read local files', async () => {

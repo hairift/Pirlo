@@ -1818,7 +1818,7 @@ button.settings-row:focus-visible {
   border-radius: var(--radius-md);
 }
 
-.agent-spotlight-glyph-kurlo {
+.agent-spotlight-glyph-pirlo {
   background: var(--accent-dim);
   color: var(--accent-badge-text);
 }

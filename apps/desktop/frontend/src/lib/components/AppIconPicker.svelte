@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getAppIcon, setAppIcon } from '../backend';
-  import classic from '../assets/kurlo-mark.png';
+  import classic from '../assets/pirlo-mark.png';
   import luna from '../assets/app-icons/luna.png';
   import sakura from '../assets/app-icons/sakura.png';
   import tide from '../assets/app-icons/tide.png';

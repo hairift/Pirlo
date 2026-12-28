@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/loadtest"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/loadtest"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -160,7 +160,7 @@ func (a *App) startLoadPlan(plan loadtest.Plan, decoded loadTestPayload, k6Path 
 		return failed(k6.Error)
 	}
 	export := loadtest.GenerateK6(plan, loadtest.Options{})
-	dir, err := os.MkdirTemp("", "kurlo-load-*")
+	dir, err := os.MkdirTemp("", "pirlo-load-*")
 	if err != nil {
 		return failed(err.Error())
 	}

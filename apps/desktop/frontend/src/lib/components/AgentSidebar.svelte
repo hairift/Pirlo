@@ -5,11 +5,11 @@
   import { onMount, tick } from 'svelte';
   import { focusFirstMenuItem, handleMenuKeydown } from '../menuKeyboard';
   import MenuIcon from './MenuIcon.svelte';
-  import KurloGlyph from './KurloGlyph.svelte';
+  import PirloGlyph from './PirloGlyph.svelte';
   import { claudeConnectionStore as claude } from '../stores/claude.svelte';
   import { codexConnectionStore } from '../stores/codex.svelte';
   import { aiConnectionsStore } from '../stores/aiConnections.svelte';
-  import { agentStore as kurloAgentStore, codexAgentStore, claudeAgentStore, agentNavigation, agentModeFor, agentStoreFor } from '../stores/agent.svelte';
+  import { agentStore as pirloAgentStore, codexAgentStore, claudeAgentStore, agentNavigation, agentModeFor, agentStoreFor } from '../stores/agent.svelte';
   import { agentChatGroups, agentFilterChats } from '../agent';
   import { exportAgentChat, type AgentChatSummary } from '../backend';
   import { vm } from '../stores/app.svelte';
@@ -33,8 +33,8 @@
   let renameInput = $state<HTMLInputElement>();
   const agentStore = $derived(agentStoreFor(agentNavigation.mode));
   const agentReady = $derived(aiConnectionsStore.list.length > 0 || claude.usable || !claude.loaded || (codexConnectionStore.status.connected && codexConnectionStore.status.authenticated) || !aiConnectionsStore.loaded || !codexConnectionStore.loaded);
-  const allChats = $derived([...kurloAgentStore.chats, ...codexAgentStore.chats, ...claudeAgentStore.chats]);
-  const loaded = $derived(kurloAgentStore.chatsLoaded && codexAgentStore.chatsLoaded && claudeAgentStore.chatsLoaded);
+  const allChats = $derived([...pirloAgentStore.chats, ...codexAgentStore.chats, ...claudeAgentStore.chats]);
+  const loaded = $derived(pirloAgentStore.chatsLoaded && codexAgentStore.chatsLoaded && claudeAgentStore.chatsLoaded);
   const visibleChats = $derived(allChats.filter(chat => Boolean(chat.archivedAt) === archived));
   const groups = $derived(agentChatGroups(agentFilterChats(visibleChats, query)));
 
@@ -55,10 +55,10 @@
   });
 
   onMount(() => {
-    kurloAgentStore.init();
+    pirloAgentStore.init();
     codexAgentStore.init();
     claudeAgentStore.init();
-    void kurloAgentStore.refreshChats();
+    void pirloAgentStore.refreshChats();
     void codexAgentStore.refreshChats();
     void claudeAgentStore.refreshChats();
   });
@@ -274,7 +274,7 @@
                 {#if chat.driver}
                   <span class="agent-chat-glyph agent-chat-glyph-codex" class:agent-chat-glyph-claude={chat.driver === 'claude-code'} role="img" aria-label={chat.driver === 'codex' ? 'Codex' : 'Claude Code'}><AgentGlyph driver={chat.driver} size="0.75rem" /></span>
                 {:else}
-                  <span class="agent-chat-glyph agent-chat-glyph-kurlo" role="img" aria-label="Kurlo agent"><KurloGlyph size="0.75rem" /></span>
+                  <span class="agent-chat-glyph agent-chat-glyph-pirlo" role="img" aria-label="Pirlo agent"><PirloGlyph size="0.75rem" /></span>
                 {/if}
                 <span class="agent-chat-title">{chat.title || 'Untitled chat'}</span>
                 {#if chatStore.isWaiting(chat.id)}
@@ -395,7 +395,7 @@
   .agent-chat-glyph-claude {
     background: var(--claude-tile);
   }
-  .agent-chat-glyph-kurlo {
+  .agent-chat-glyph-pirlo {
     background: var(--accent-dim);
     color: var(--accent-badge-text);
   }

@@ -7,7 +7,7 @@ The quickest way to turn a call from the terminal, the browser's DevTools or an 
 
 ## From curl
 
-Paste a curl command directly into the URL bar of a new request. Kurlo parses:
+Paste a curl command directly into the URL bar of a new request. Pirlo parses:
 
 - Method (`-X`)
 - Headers (`-H`)
@@ -20,7 +20,7 @@ Paste a curl command directly into the URL bar of a new request. Kurlo parses:
 
 Combined short flags such as `-sSL` or `-sSLo out.json` are read the way curl reads them. URL-only curl commands work too — `curl https://api.example.com/users` becomes a GET request.
 
-When a command uses an option Kurlo cannot carry over, such as headers read from a file (`-H @headers.txt`) or `--negotiate`, the paste stops with a message naming the option instead of importing a request that would send something different.
+When a command uses an option Pirlo cannot carry over, such as headers read from a file (`-H @headers.txt`) or `--negotiate`, the paste stops with a message naming the option instead of importing a request that would send something different.
 
 ## See also
 

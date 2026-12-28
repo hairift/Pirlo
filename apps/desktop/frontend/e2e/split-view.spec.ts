@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { expectResizeHandle, expectUnobstructed, tabKey, zoomToMaximum } from './support/layout';
 import { reviewShot } from './support/reviewShot';
 
@@ -12,10 +12,10 @@ const requests = ['One', 'Two', 'Three'].map(name => ({
 }));
 
 async function start(page: Page, { autosave = true, preview = false, openIds = ['one', 'two'] } = {}, saved: Record<string, unknown>[] = requests) {
-  await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: saved, activeId: 'one', openIds });
+  await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: saved, activeId: 'one', openIds });
   await page.addInitScript(({ autosave, preview }) => {
-    localStorage.setItem('kurlo.autosave.v1', String(autosave));
-    localStorage.setItem('kurlo.previewTabs.v1', String(preview));
+    localStorage.setItem('pirlo.autosave.v1', String(autosave));
+    localStorage.setItem('pirlo.previewTabs.v1', String(preview));
   }, { autosave, preview });
   await page.goto('/');
   await expect(page.getByLabel('Request URL')).toHaveValue(requests[0].url);
@@ -23,7 +23,7 @@ async function start(page: Page, { autosave = true, preview = false, openIds = [
 
 const side = (page: Page) => page.getByRole('region', { name: 'Side request' });
 const editor = (page: Page) => page.locator('.request-panes > .request-pane');
-const storedUrl = (page: Page, id: string) => page.evaluate(id => window.__kurloE2E.store.requests.find(request => request.id === id)?.url, id);
+const storedUrl = (page: Page, id: string) => page.evaluate(id => window.__pirloE2E.store.requests.find(request => request.id === id)?.url, id);
 
 async function splitFromTab(page: Page, name: string) {
   await page.locator('.saved-request-tab').filter({ hasText: name }).getByRole('tab').click({ button: 'right' });
@@ -99,7 +99,7 @@ test('shows the inactive request exactly as in the editor and keeps its section'
   await side(page).getByRole('button', { name: 'Edit Two' }).click();
   await expect(editor(page).getByLabel('Request URL')).toHaveValue(requests[1].url);
   await expect.poll(() => look(side(page).locator('.request-pane'))).toEqual(active);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-split-contents.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-split-contents.png'), animations: 'disabled' });
 
   const scroller = side(page).locator('.cm-scroller').first();
   const box = (await scroller.boundingBox())!;
@@ -111,7 +111,7 @@ test('shows the inactive request exactly as in the editor and keeps its section'
   await side(page).getByRole('button', { name: 'Edit One' }).click();
   await expect(editor(page).getByLabel('Request URL')).toHaveValue(requests[0].url);
   await expect.poll(() => look(editor(page))).toEqual(active);
-  expect(await page.evaluate(() => window.__kurloE2E.store.requests.find(request => request.id === 'one')?.bodyContent)).toBe(body);
+  expect(await page.evaluate(() => window.__pirloE2E.store.requests.find(request => request.id === 'one')?.bodyContent)).toBe(body);
 });
 
 test('shows a response that arrives while its request is inactive', async ({ page }) => {
@@ -154,7 +154,7 @@ test('keeps the gRPC target, method and Invoke accessible in a narrow pane', asy
   await page.keyboard.press(tabKey(browserName));
   await expect(invoke).toBeFocused();
   await invoke.click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentGrpcRequests.at(-1)?.fullMethod)).toBe('shop.Inventory/GetItem');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentGrpcRequests.at(-1)?.fullMethod)).toBe('shop.Inventory/GetItem');
   await page.setViewportSize({ width: 1440, height: 820 });
   await method.click();
   await expect(editor(page).getByRole('listbox', { name: 'gRPC methods' })).toBeInViewport({ ratio: 0.99 });
@@ -229,7 +229,7 @@ test('resizes the two requests within limits and keeps the sizes when switching'
   await expect(editor(page).getByLabel('Request URL')).toHaveValue(requests[0].url);
   await drag(600);
   expect(await share()).toBeCloseTo(0.6, 2);
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-split-resized.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-split-resized.png'), animations: 'disabled' });
 
   await side(page).getByRole('button', { name: 'Edit Two' }).click();
   await expect(editor(page).getByLabel('Request URL')).toHaveValue(requests[1].url);
@@ -248,7 +248,7 @@ test('follows tabs and closes', async ({ page }) => {
   await start(page, { openIds: ['one', 'two', 'three'] });
   await splitFromTab(page, 'Two');
   await page.setViewportSize({ width: 960, height: 640 });
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-split-view-narrow.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-split-view-narrow.png'), animations: 'disabled' });
   await page.locator('.saved-request-tab').filter({ hasText: 'Three' }).getByRole('tab').click();
   await expect(editor(page).getByLabel('Request URL')).toHaveValue(requests[2].url);
   await expect(side(page).getByLabel('Request URL')).toHaveValue(requests[1].url);

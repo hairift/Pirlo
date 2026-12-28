@@ -22,11 +22,11 @@ Reconnection is configurable in [SSE-specific settings](/docs/guides/request-set
 
 ## Streams from a POST
 
-The `SSE` method subscribes with a `GET` and no body. An endpoint that streams events back from a `POST`, as most LLM APIs do in streaming mode, is sent as an ordinary `POST`: Kurlo reads the stream until the server closes it and shows the raw events as the response body, within the request timeout. For language models, an [AI request](/docs/guides/request-types/ai/) shows the answer as a conversation instead.
+The `SSE` method subscribes with a `GET` and no body. An endpoint that streams events back from a `POST`, as most LLM APIs do in streaming mode, is sent as an ordinary `POST`: Pirlo reads the stream until the server closes it and shows the raw events as the response body, within the request timeout. For language models, an [AI request](/docs/guides/request-types/ai/) shows the answer as a conversation instead.
 
 ## Limits and details
 
-- **Headers.** Kurlo adds `Accept: text/event-stream`, `Cache-Control: no-cache` and `Connection: keep-alive` when building the request.
+- **Headers.** Pirlo adds `Accept: text/event-stream`, `Cache-Control: no-cache` and `Connection: keep-alive` when building the request.
 - **No scripts.** A subscription is opened rather than sent, so it has no Scripts tab and pre-request and test scripts do not run.
 - **History.** The session is written to history once the stream connects or errors.
 - **Event list size.** The list keeps a bounded number of the latest events so the interface stays responsive.

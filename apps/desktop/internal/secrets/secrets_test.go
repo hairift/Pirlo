@@ -131,10 +131,10 @@ func TestMarkerRoundTrip(t *testing.T) {
 		t.Fatalf("FindMarkers = %+v", refs)
 	}
 	replaced := ReplaceMarkers(text, map[Ref]string{ref: "sk_live"})
-	if !strings.HasPrefix(replaced, "Bearer sk_live and {{kurloRef:") || !strings.HasSuffix(replaced, "{{plain}}") {
+	if !strings.HasPrefix(replaced, "Bearer sk_live and {{pirloRef:") || !strings.HasSuffix(replaced, "{{plain}}") {
 		t.Fatalf("ReplaceMarkers = %q", replaced)
 	}
-	if _, err := DecodeMarker("{{kurloRef:not-json}}"); err == nil {
+	if _, err := DecodeMarker("{{pirloRef:not-json}}"); err == nil {
 		t.Fatal("garbage marker decoded")
 	}
 }
@@ -454,8 +454,8 @@ func TestConcurrentFetchesShareOneRequest(t *testing.T) {
 func TestEnvProvider(t *testing.T) {
 	c := &clock{now: time.Unix(1_800_000_000, 0)}
 	config := mustProvider(t, map[string]any{"id": "ci", "type": "env"})
-	manager := NewManager(&fakeSource{configs: []ProviderConfig{config}}, testEnv(map[string]string{"KURLO_CI_TOKEN": "ci-token"}, c))
-	if value, err := manager.Value(context.Background(), "ws", Ref{Provider: "ci", Path: "KURLO_CI_TOKEN"}); err != nil || value != "ci-token" {
+	manager := NewManager(&fakeSource{configs: []ProviderConfig{config}}, testEnv(map[string]string{"PIRLO_CI_TOKEN": "ci-token"}, c))
+	if value, err := manager.Value(context.Background(), "ws", Ref{Provider: "ci", Path: "PIRLO_CI_TOKEN"}); err != nil || value != "ci-token" {
 		t.Fatalf("Value = %q, %v", value, err)
 	}
 	if _, err := manager.Value(context.Background(), "ws", Ref{Provider: "ci", Path: "MISSING"}); KindOf(err) != KindNotFound {
@@ -465,8 +465,8 @@ func TestEnvProvider(t *testing.T) {
 
 func TestMarkerMatchesTheFrontendEncoding(t *testing.T) {
 	cases := map[string]Ref{
-		"{{kurloRef:eyJwIjoidmF1bHQtcHJvZCIsInBhdGgiOiJzZWNyZXQvZGF0YS9hcHAiLCJmIjoicGFzc3dvcmQifQ}}":                      {Provider: "vault-prod", Path: "secret/data/app", Field: "password"},
-		"{{kurloRef:eyJwIjoib3AiLCJwYXRoIjoib3A6Ly9QYXltZW50cy9TdHJpcGUvYXBpIGtleSIsImYiOiJjcsOpZGVudGlhbCIsInYiOiIzIn0}}": {Provider: "op", Path: "op://Payments/Stripe/api key", Field: "crédential", Version: "3"},
+		"{{pirloRef:eyJwIjoidmF1bHQtcHJvZCIsInBhdGgiOiJzZWNyZXQvZGF0YS9hcHAiLCJmIjoicGFzc3dvcmQifQ}}":                      {Provider: "vault-prod", Path: "secret/data/app", Field: "password"},
+		"{{pirloRef:eyJwIjoib3AiLCJwYXRoIjoib3A6Ly9QYXltZW50cy9TdHJpcGUvYXBpIGtleSIsImYiOiJjcsOpZGVudGlhbCIsInYiOiIzIn0}}": {Provider: "op", Path: "op://Payments/Stripe/api key", Field: "crédential", Version: "3"},
 	}
 	for marker, ref := range cases {
 		if got := Marker(ref); got != marker {

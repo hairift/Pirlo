@@ -14,8 +14,8 @@ import { safeExportRow, safeExportSettings, safeExportUrl, safeExportValue, sani
 import { parseLosslessJson, stringifyLosslessJson } from './losslessJson';
 import { pathParamsFromUrl } from './pathParams';
 
-const KURLO_REQUEST_TYPES = new Set<RequestType>(['http', 'graphql', 'ws', 'socketio', 'grpc', 'mcp', 'kafka', 'mqtt', 'nats', 'amqp']);
-const KURLO_REQUEST_TABS = new Set<RequestTab>(['docs', 'params', 'query', 'auth', 'headers', 'metadata', 'body', 'schema', 'service', 'events', 'scripts', 'settings']);
+const PIRLO_REQUEST_TYPES = new Set<RequestType>(['http', 'graphql', 'ws', 'socketio', 'grpc', 'mcp', 'kafka', 'mqtt', 'nats', 'amqp']);
+const PIRLO_REQUEST_TABS = new Set<RequestTab>(['docs', 'params', 'query', 'auth', 'headers', 'metadata', 'body', 'schema', 'service', 'events', 'scripts', 'settings']);
 
 function resourceType(resource: Record<string, unknown>) {
   return asText(resource.type || resource._type).toLowerCase();
@@ -219,26 +219,26 @@ function bodyFromResource(resource: Record<string, unknown>) {
   return result;
 }
 
-function kurloExtension(resource: Record<string, unknown>): Record<string, unknown> {
-  const value = resource.kurlo ?? resource['x-kurlo'];
+function pirloExtension(resource: Record<string, unknown>): Record<string, unknown> {
+  const value = resource.pirlo ?? resource['x-pirlo'];
   return isRecord(value) ? value : {};
 }
 
-function kurloRequestType(value: unknown): RequestType | '' {
+function pirloRequestType(value: unknown): RequestType | '' {
   const type = asText(value).toLowerCase();
-  return KURLO_REQUEST_TYPES.has(type as RequestType) ? type as RequestType : '';
+  return PIRLO_REQUEST_TYPES.has(type as RequestType) ? type as RequestType : '';
 }
 
-function kurloRequestTab(value: unknown): RequestTab | '' {
+function pirloRequestTab(value: unknown): RequestTab | '' {
   const tab = asText(value).toLowerCase();
-  return KURLO_REQUEST_TABS.has(tab as RequestTab) ? tab as RequestTab : '';
+  return PIRLO_REQUEST_TABS.has(tab as RequestTab) ? tab as RequestTab : '';
 }
 
-function kurloSettings(value: unknown): Partial<RequestSettings> {
+function pirloSettings(value: unknown): Partial<RequestSettings> {
   return isRecord(value) ? value as Partial<RequestSettings> : {};
 }
 
-function kurloSIOArgs(value: unknown): SIOArg[] {
+function pirloSIOArgs(value: unknown): SIOArg[] {
   return asArray(value).map(item => {
     if (!isRecord(item)) return null;
     return {
@@ -270,23 +270,23 @@ export function insomniaRequestsFromResources(payload: unknown, collectionId: st
     const headers = insomniaRows(resource.headers);
     const url = asText(resource.url);
     const socketIO = socketIOImportDetails(url);
-    const kurlo = kurloExtension(resource);
-    const requestType = kurloRequestType(kurlo.requestType) || (isGrpcResource(resource) ? 'grpc' : body.bodyType === 'graphql' ? 'graphql' : socketIO || isSocketIOResource(resource) ? 'socketio' : isWebSocketResource(resource) || isWebSocketUrl(url) ? 'ws' : 'http');
+    const pirlo = pirloExtension(resource);
+    const requestType = pirloRequestType(pirlo.requestType) || (isGrpcResource(resource) ? 'grpc' : body.bodyType === 'graphql' ? 'graphql' : socketIO || isSocketIOResource(resource) ? 'socketio' : isWebSocketResource(resource) || isWebSocketUrl(url) ? 'ws' : 'http');
     const params = requestType === 'socketio' ? filterSocketIOTransportParams(insomniaRows(resource.parameters)) : insomniaRows(resource.parameters);
-    const sioArgs = requestType === 'socketio' && kurloSIOArgs(kurlo.sioArgs).length
-      ? kurloSIOArgs(kurlo.sioArgs)
+    const sioArgs = requestType === 'socketio' && pirloSIOArgs(pirlo.sioArgs).length
+      ? pirloSIOArgs(pirlo.sioArgs)
       : requestType === 'socketio' && body.bodyContent.trim()
       ? [{ id: newRequestId(), content: body.bodyContent, bodyType: body.rawBodyType, encoding: 'base64' as const }]
       : undefined;
     const id = newRequestId();
     const name = asText(resource.name) || 'Imported Request';
-    const grpcMethod = asText(kurlo.grpcMethod ?? kurlo.fullMethod ?? resource.protoMethodName ?? resource.grpcMethod);
-    const grpcMetadata = insomniaRows(kurlo.grpcMetadata ?? kurlo.metadata ?? resource.metadata);
-    const kurloTab = kurloRequestTab(kurlo.requestTab);
-    const requestUrl = asText(kurlo.url) || socketIO?.url || url;
+    const grpcMethod = asText(pirlo.grpcMethod ?? pirlo.fullMethod ?? resource.protoMethodName ?? resource.grpcMethod);
+    const grpcMetadata = insomniaRows(pirlo.grpcMetadata ?? pirlo.metadata ?? resource.metadata);
+    const pirloTab = pirloRequestTab(pirlo.requestTab);
+    const requestUrl = asText(pirlo.url) || socketIO?.url || url;
     const pathParams = requestType === 'http' || requestType === 'graphql' ? pathParamsFromUrl(requestUrl, insomniaRows(resource.pathParameters)) : [];
-    const vars = mergeVariableRows(folderVariableRows(resource, byId), insomniaRows(kurlo.vars));
-    const postResponseVars = insomniaRows(kurlo.postResponseVars);
+    const vars = mergeVariableRows(folderVariableRows(resource, byId), insomniaRows(pirlo.vars));
+    const postResponseVars = insomniaRows(pirlo.postResponseVars);
     return {
       id,
       name,
@@ -297,7 +297,7 @@ export function insomniaRequestsFromResources(payload: unknown, collectionId: st
       requestType,
       method: (requestType === 'graphql' || requestType === 'grpc' ? 'POST' : asText(resource.method).toUpperCase() || 'GET') as Method,
       url: requestUrl,
-      requestTab: kurloTab || (requestType === 'grpc' ? 'body' : requestType === 'socketio' ? 'events' : requestType === 'ws' ? 'body' : requestType === 'graphql' ? 'query' : body.bodyType !== 'none' ? 'body' : headers.length ? 'headers' : params.length ? 'params' : 'docs'),
+      requestTab: pirloTab || (requestType === 'grpc' ? 'body' : requestType === 'socketio' ? 'events' : requestType === 'ws' ? 'body' : requestType === 'graphql' ? 'query' : body.bodyType !== 'none' ? 'body' : headers.length ? 'headers' : params.length ? 'params' : 'docs'),
       params,
       ...(pathParams.length ? { pathParams } : {}),
       headers,
@@ -306,29 +306,29 @@ export function insomniaRequestsFromResources(payload: unknown, collectionId: st
       auth: insomniaAuthState(resource),
       bodyType: requestType === 'grpc' && body.bodyType === 'none' ? 'json' : body.bodyType,
       rawBodyType: body.rawBodyType,
-      bodyContent: requestType === 'grpc' ? asText(kurlo.message) || body.bodyContent : body.bodyContent || asText(kurlo.message),
+      bodyContent: requestType === 'grpc' ? asText(pirlo.message) || body.bodyContent : body.bodyContent || asText(pirlo.message),
       bodyFilePath: body.bodyFilePath,
       bodyFileName: body.bodyFileName,
       formRows: body.formRows,
       ...(sioArgs ? { sioArgs } : {}),
-      ...(Array.isArray(kurlo.sioEvents) ? { sioEvents: insomniaRows(kurlo.sioEvents) } : {}),
-      ...(typeof kurlo.sioAck === 'boolean' ? { sioAck: kurlo.sioAck } : {}),
-      ...(requestType === 'kafka' ? { kafka: kafkaConfig(isRecord(kurlo.kafka) ? kurlo.kafka : undefined) } : {}),
-      ...(requestType === 'nats' ? { nats: natsConfig(isRecord(kurlo.nats) ? kurlo.nats : undefined) } : {}),
-      ...(requestType === 'amqp' ? { amqp: amqpConfig(isRecord(kurlo.amqp) ? kurlo.amqp : undefined) } : {}),
-      ...(requestType === 'mqtt' ? { mqtt: mqttConfig(isRecord(kurlo.mqtt) ? kurlo.mqtt : undefined) } : {}),
+      ...(Array.isArray(pirlo.sioEvents) ? { sioEvents: insomniaRows(pirlo.sioEvents) } : {}),
+      ...(typeof pirlo.sioAck === 'boolean' ? { sioAck: pirlo.sioAck } : {}),
+      ...(requestType === 'kafka' ? { kafka: kafkaConfig(isRecord(pirlo.kafka) ? pirlo.kafka : undefined) } : {}),
+      ...(requestType === 'nats' ? { nats: natsConfig(isRecord(pirlo.nats) ? pirlo.nats : undefined) } : {}),
+      ...(requestType === 'amqp' ? { amqp: amqpConfig(isRecord(pirlo.amqp) ? pirlo.amqp : undefined) } : {}),
+      ...(requestType === 'mqtt' ? { mqtt: mqttConfig(isRecord(pirlo.mqtt) ? pirlo.mqtt : undefined) } : {}),
       ...(requestType === 'grpc' ? {
         grpcMethod,
         grpcMetadata,
-        grpcUseReflection: typeof kurlo.grpcUseReflection === 'boolean' ? kurlo.grpcUseReflection : undefined,
-        grpcProtoFilePath: asText(kurlo.grpcProtoFilePath),
-        grpcProtoFileName: asText(kurlo.grpcProtoFileName),
-        grpcProtoImportPaths: asArray(kurlo.grpcProtoImportPaths).map(asText).filter(Boolean),
+        grpcUseReflection: typeof pirlo.grpcUseReflection === 'boolean' ? pirlo.grpcUseReflection : undefined,
+        grpcProtoFilePath: asText(pirlo.grpcProtoFilePath),
+        grpcProtoFileName: asText(pirlo.grpcProtoFileName),
+        grpcProtoImportPaths: asArray(pirlo.grpcProtoImportPaths).map(asText).filter(Boolean),
       } : {}),
       preRequestScriptJs: asText(resource.preRequestScript),
       testScriptJs: asText(resource.afterResponseScript),
       requestNotes: asText(resource.description),
-      settings: { ...DEFAULT_REQUEST_SETTINGS, ...(socketIO?.settings ?? {}), ...kurloSettings(kurlo.settings) },
+      settings: { ...DEFAULT_REQUEST_SETTINGS, ...(socketIO?.settings ?? {}), ...pirloSettings(pirlo.settings) },
     };
   });
 }
@@ -453,7 +453,7 @@ function exportBodyLikeValue(source: string, bodyType: string, stripFn: (source:
   return safeExportValue('body', stripped, includeSecrets);
 }
 
-function kurloExtensionFromRequest(req: SavedRequest, stripFn: (source: string, bodyType: string) => string, includeSecrets = false) {
+function pirloExtensionFromRequest(req: SavedRequest, stripFn: (source: string, bodyType: string) => string, includeSecrets = false) {
   const requestType = req.requestType ?? 'http';
   const extension: Record<string, unknown> = {
     requestType,
@@ -527,7 +527,7 @@ function requestResource(req: SavedRequest, parentId: string, stripFn: (source: 
       protoMethodName: req.grpcMethod ?? '',
       metadata: (req.grpcMetadata ?? []).filter(row => row.key || row.value).map(row => insomniaRow(row, includeSecrets)),
     } : {}),
-    kurlo: kurloExtensionFromRequest(req, stripFn, includeSecrets),
+    pirlo: pirloExtensionFromRequest(req, stripFn, includeSecrets),
   };
 }
 
@@ -563,7 +563,7 @@ export function buildInsomniaExport(collectionName: string, collectionDescriptio
     _type: 'export',
     __export_format: 4,
     __export_date: new Date().toISOString(),
-    __export_source: 'kurlo.desktop',
+    __export_source: 'pirlo.desktop',
     resources,
   };
 }

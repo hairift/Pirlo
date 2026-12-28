@@ -29,7 +29,7 @@ import {
 } from '../../environmentInheritance';
 
 export type EnvironmentView = 'single' | 'matrix';
-export const ENVIRONMENT_VIEW_KEY = 'kurlo.environmentView.v1';
+export const ENVIRONMENT_VIEW_KEY = 'pirlo.environmentView.v1';
 
 export type EnvironmentChanges = { environmentUpdates?: Record<string, string>; environmentRemoved?: string[] };
 
@@ -346,7 +346,7 @@ export const environmentFeature = {
     const childNote = children.length
       ? ` ${children.map(child => child.name).join(', ')} ${children.length === 1 ? 'inherits' : 'inherit'} from it and will ${grandparent ? `inherit from ${grandparent.name} instead` : 'keep only the values set there'}.`
       : '';
-    const confirmed = await this.openConfirmDialog('Delete environment', `Delete “${environment.name}” from this workspace?${childNote} You can restore it from Recently deleted until you quit Kurlo.`, 'Delete', true);
+    const confirmed = await this.openConfirmDialog('Delete environment', `Delete “${environment.name}” from this workspace?${childNote} You can restore it from Recently deleted until you quit Pirlo.`, 'Delete', true);
     if (!confirmed) return;
     this.trashEnvironment(environment);
     const baselines = new Map(this.environmentBaselines);

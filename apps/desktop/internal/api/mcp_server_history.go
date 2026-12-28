@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -59,7 +59,7 @@ func loadMCPAppHistory() (mcpAppHistory, error) {
 		if errors.Is(err, os.ErrNotExist) {
 			return mcpAppHistory{}, nil
 		}
-		return mcpAppHistory{}, fmt.Errorf("could not read Kurlo's history: %v", err)
+		return mcpAppHistory{}, fmt.Errorf("could not read Pirlo's history: %v", err)
 	}
 	var history mcpAppHistory
 	raw, err := json.Marshal(store["history"])
@@ -68,7 +68,7 @@ func loadMCPAppHistory() (mcpAppHistory, error) {
 	}
 	if string(raw) != "null" {
 		if err := json.Unmarshal(raw, &history.entries); err != nil {
-			return history, fmt.Errorf("could not read Kurlo's history: %v", err)
+			return history, fmt.Errorf("could not read Pirlo's history: %v", err)
 		}
 	}
 	history.activeEnvironmentID = stringValue(store, "activeEnvironmentId")
@@ -120,7 +120,7 @@ func mcpHistorySecrets(history mcpAppHistory, entry mcpStoredHistoryEntry) []str
 		_ = json.Unmarshal(auth, &fields)
 		for _, field := range requestAuthSecretFields {
 			if value := stringFromAny(fields[field]); secretFieldNeedsVault(value) {
-				if _, placeholder := kurloSecretKeyFromPlaceholder(value); !placeholder {
+				if _, placeholder := pirloSecretKeyFromPlaceholder(value); !placeholder {
 					secrets = append(secrets, value)
 				}
 			}
@@ -233,7 +233,7 @@ func (s *mcpServer) toolGetHistoryEntry(_ context.Context, arguments json.RawMes
 		return nil, err
 	}
 	if len(history.entries) == 0 {
-		return nil, fmt.Errorf("Kurlo's history is empty: nothing has been sent from the app on this machine yet")
+		return nil, fmt.Errorf("Pirlo's history is empty: nothing has been sent from the app on this machine yet")
 	}
 	entry := history.entries[0]
 	if ref := strings.TrimSpace(args.Entry); ref != "" && ref != "last" {
@@ -278,7 +278,7 @@ func (s *mcpServer) toolGetHistoryEntry(_ context.Context, arguments json.RawMes
 		"request": request,
 	}
 	if !entry.ResponseStored {
-		result["response"] = map[string]any{"status": entry.StatusCode, "statusText": entry.Status, "durationMs": entry.Duration, "note": "Kurlo did not keep this response's body and headers"}
+		result["response"] = map[string]any{"status": entry.StatusCode, "statusText": entry.Status, "durationMs": entry.Duration, "note": "Pirlo did not keep this response's body and headers"}
 		return result, nil
 	}
 	stored := readHistoryResponse(entry.ID)
@@ -365,9 +365,9 @@ func mcpServerHistoryTools() []map[string]any {
 	return []map[string]any{
 		{
 			"name":  "list_history",
-			"title": "List requests sent from the Kurlo app",
-			"description": "List the requests the user recently sent from the Kurlo app on this machine, newest first, with status, timing and the saved request each came from. " +
-				"Use it when the user refers to something they just sent or saw in Kurlo, then get_history_entry to read one.",
+			"title": "List requests sent from the Pirlo app",
+			"description": "List the requests the user recently sent from the Pirlo app on this machine, newest first, with status, timing and the saved request each came from. " +
+				"Use it when the user refers to something they just sent or saw in Pirlo, then get_history_entry to read one.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -380,8 +380,8 @@ func mcpServerHistoryTools() []map[string]any {
 		},
 		{
 			"name":  "get_history_entry",
-			"title": "Show a request sent from the Kurlo app",
-			"description": "Show one request the user sent from the Kurlo app and the response they got: status, headers, body, errors, test results and script logs. " +
+			"title": "Show a request sent from the Pirlo app",
+			"description": "Show one request the user sent from the Pirlo app and the response they got: status, headers, body, errors, test results and script logs. " +
 				"Without entry it shows the last one sent, so \"why did my last request fail?\" needs no other input. Secrets are masked.",
 			"inputSchema": map[string]any{
 				"type": "object",

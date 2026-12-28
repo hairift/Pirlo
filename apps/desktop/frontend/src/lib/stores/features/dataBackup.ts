@@ -5,7 +5,7 @@ import { normalizeThemeSettings, type AppTheme, type AppThemeMode } from '../../
 import { normalizeProxyConfig, proxyConfigForPersistence } from '../../proxy';
 import { downloadTextFile } from '../../utils';
 
-export type KurloBackupPreferences = {
+export type PirloBackupPreferences = {
   autosave?: boolean;
   autosaveDelayMs?: number;
   previewTabs?: boolean;
@@ -14,17 +14,17 @@ export type KurloBackupPreferences = {
   requestSettings?: Partial<RequestSettings>;
   proxyConfig?: ProxyConfig;
 };
-export type KurloBackupPayload = {
-  kind: 'kurlo.backup';
+export type PirloBackupPayload = {
+  kind: 'pirlo.backup';
   version: 1;
   exportedAt: string;
   store: RequestStore;
-  preferences: KurloBackupPreferences;
+  preferences: PirloBackupPreferences;
 };
 
 type ParsedBackup = { store: RequestStore; preferences: unknown };
 
-const NOT_A_BACKUP = 'The selected file is not a Kurlo backup. Choose a file saved with Export all data.';
+const NOT_A_BACKUP = 'The selected file is not a Pirlo backup. Choose a file saved with Export all data.';
 const BACKUP_LISTS = ['workspaces', 'collections', 'requests'];
 
 function countLabel(count: number, noun: string) {
@@ -73,7 +73,7 @@ type DataBackupHost = {
   syncDirtyRequestIds: (next: Set<string>) => void;
   loadRequestWorkspace: () => Promise<void>;
   showDataTransferStatus: (message: string, timeout?: number) => void;
-  kurloBackupPayload: (store: RequestStore) => KurloBackupPayload;
+  pirloBackupPayload: (store: RequestStore) => PirloBackupPayload;
   parseAllDataBackup: (text: string) => ParsedBackup;
   applyImportedPreferences: (preferences: unknown) => void;
   importAllDataPayload: (parsed: ParsedBackup) => Promise<void>;
@@ -90,9 +90,9 @@ export const dataBackupFeature = {
       this.dataTransferStatusTimer = null;
     }, timeout);
   },
-  kurloBackupPayload(this: DataBackupHost, store: RequestStore): KurloBackupPayload {
+  pirloBackupPayload(this: DataBackupHost, store: RequestStore): PirloBackupPayload {
     return {
-      kind: 'kurlo.backup',
+      kind: 'pirlo.backup',
       version: 1,
       exportedAt: new Date().toISOString(),
       store,
@@ -110,13 +110,13 @@ export const dataBackupFeature = {
   parseAllDataBackup(this: DataBackupHost, text: string): ParsedBackup {
     let parsed: unknown;
     try { parsed = JSON.parse(text); } catch { throw new Error(NOT_A_BACKUP); }
-    if (!this.isRecord(parsed) || parsed.kind !== 'kurlo.backup') throw new Error(NOT_A_BACKUP);
-    if (parsed.version !== 1) throw new Error('This backup was made by a newer version of Kurlo. Update Kurlo and try again.');
+    if (!this.isRecord(parsed) || parsed.kind !== 'pirlo.backup') throw new Error(NOT_A_BACKUP);
+    if (parsed.version !== 1) throw new Error('This backup was made by a newer version of Pirlo. Update Pirlo and try again.');
     const store = parsed.store;
     if (!this.isRecord(store) || !BACKUP_LISTS.every(key => Array.isArray(store[key]) && store[key].every(item => this.isRecord(item)))) {
-      throw new Error('This Kurlo backup is damaged: its workspaces, collections or requests are missing.');
+      throw new Error('This Pirlo backup is damaged: its workspaces, collections or requests are missing.');
     }
-    if (!(store.workspaces as unknown[]).length) throw new Error('This Kurlo backup has no workspaces.');
+    if (!(store.workspaces as unknown[]).length) throw new Error('This Pirlo backup has no workspaces.');
     return { store: store as RequestStore, preferences: parsed.preferences };
   },
   applyImportedPreferences(this: DataBackupHost, preferences: unknown) {
@@ -167,9 +167,9 @@ export const dataBackupFeature = {
     await this.ensureAllRequestExamples();
     const storeRequests = this.requestsForStore(this.requests);
     const store = this.requestStorePayload(storeRequests, this.activeRequestId, this.openRequestIds);
-    const payload = this.kurloBackupPayload(store);
+    const payload = this.pirloBackupPayload(store);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
-    const name = `kurlo-backup-${stamp}.json`;
+    const name = `pirlo-backup-${stamp}.json`;
     const content = JSON.stringify(payload, null, 2);
     try {
       if (!(await this.saveTextFile(name, content))) return;
@@ -193,7 +193,7 @@ export const dataBackupFeature = {
   },
   async importAllData(this: DataBackupHost) {
     this.closeFloatingMenus();
-    const path = await openFileDialog('Import Kurlo data backup');
+    const path = await openFileDialog('Import Pirlo data backup');
     if (!path) return;
     try {
       const parsed = this.parseAllDataBackup(await readTextFile(path));

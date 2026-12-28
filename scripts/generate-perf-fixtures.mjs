@@ -43,7 +43,7 @@ function positiveInt(value, name) {
 }
 
 function printHelp() {
-  console.log(`Generate Kurlo performance fixtures.
+  console.log(`Generate Pirlo performance fixtures.
 
 Options:
   --out <dir>             Output directory. Default: perf/fixtures
@@ -275,7 +275,7 @@ const workspace = {
   id: 'workspace-perf',
   name: 'Performance Workspace',
   filesystemName: 'Performance-Workspace',
-  description: 'Generated Kurlo performance workspace.',
+  description: 'Generated Pirlo performance workspace.',
 };
 const collections = Array.from({ length: options.collections }, (_, index) => ({
   id: `collection-${index + 1}`,
@@ -351,10 +351,10 @@ writeJSON(join(options.out, 'request-store-large.json'), {
 
 writeFileSync(join(options.out, 'huge-response.json'), makeHugeResponse(options.responseMb * 1024 * 1024));
 
-const yamlRoot = join(options.out, 'kurlo-yaml-large');
+const yamlRoot = join(options.out, 'pirlo-yaml-large');
 const build = spawnSync('go', ['test', './internal/api', '-run', '^TestPerfFixtureWorkspace$', '-count=1', '-v'], {
   cwd: join(root, 'apps', 'desktop'),
-  env: { ...process.env, KURLO_PERF_STORE: join(options.out, 'request-store-large.json'), KURLO_PERF_WORKSPACE: yamlRoot },
+  env: { ...process.env, PIRLO_PERF_STORE: join(options.out, 'request-store-large.json'), PIRLO_PERF_WORKSPACE: yamlRoot },
   encoding: 'utf8',
 });
 const report = `${build.stdout ?? ''}${build.stderr ?? ''}`;
@@ -363,7 +363,7 @@ for (const line of report.split('\n')) {
 }
 if (build.status !== 0) {
   console.error(report);
-  throw new Error('Building the YAML workspace with the Kurlo writer failed');
+  throw new Error('Building the YAML workspace with the Pirlo writer failed');
 }
 
 writeJSON(join(options.out, 'manifest.json'), {
@@ -372,7 +372,7 @@ writeJSON(join(options.out, 'manifest.json'), {
   files: {
     requestStore: 'request-store-large.json',
     hugeResponse: 'huge-response.json',
-    yamlWorkspace: 'kurlo-yaml-large/',
+    yamlWorkspace: 'pirlo-yaml-large/',
   },
   counts: {
     workspaces: 1,
@@ -393,4 +393,4 @@ writeJSON(join(options.out, 'manifest.json'), {
   ],
 });
 
-console.log(`Generated Kurlo perf fixtures in ${options.out}`);
+console.log(`Generated Pirlo perf fixtures in ${options.out}`);

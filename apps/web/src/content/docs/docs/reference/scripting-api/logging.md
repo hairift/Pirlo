@@ -9,7 +9,7 @@ Print debug values to the response **Scripts** panel with `pm.log`, and check wh
 
 **`pm.log(...values)`** — prints to the Scripts panel. Accepts any number of arguments, joined with spaces. Useful for debugging — the panel clears on each send.
 
-`console.log`, `console.info` and `console.debug` print the same way. `console.warn` lines are shown in amber and `console.error` lines in red, and `kurlo run` prints them with a `[warn]` or `[error]` prefix.
+`console.log`, `console.info` and `console.debug` print the same way. `console.warn` lines are shown in amber and `console.error` lines in red, and `pirlo run` prints them with a `[warn]` or `[error]` prefix.
 
 Every [`pm.sendRequest`](/docs/reference/scripting-api/send-request/) call adds a line of its own: the method, URL, status and time, or the reason it failed. A 4xx or 5xx answer is shown as a warning, so a rejected token call is visible without logging it yourself.
 

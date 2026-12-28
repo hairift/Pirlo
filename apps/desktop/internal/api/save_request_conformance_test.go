@@ -197,16 +197,16 @@ func TestSaveRequestLoadsAndRunsEveryRequestType(t *testing.T) {
 			id: "conf-ai",
 			yaml: conformanceYAML(
 				"  id: conf-ai", "  name: Summarize", "  requestType: ai", "  url: "+provider.URL,
-				"  aiProvider: openai", "  aiModel: demo", "  aiPrompt: Summarize {{apiVersion}}", "  aiStream: false", "  aiKurloTools: true",
+				"  aiProvider: openai", "  aiModel: demo", "  aiPrompt: Summarize {{apiVersion}}", "  aiStream: false", "  aiPirloTools: true",
 			),
-			fields: map[string]any{"requestType": "ai", "aiProvider": "openai", "aiKurloTools": true},
+			fields: map[string]any{"requestType": "ai", "aiProvider": "openai", "aiPirloTools": true},
 			run: func(t *testing.T, s *mcpServer, ctx context.Context, id string) {
 				out := conformanceRun(t, s, ctx, id)
 				if out["response"].(map[string]any)["text"] != "conformance ok" || !strings.Contains(fmt.Sprint(provider.body(0)["messages"]), "Summarize v1") {
 					t.Fatalf("AI = %v", out)
 				}
 				if !strings.Contains(fmt.Sprint(provider.body(0)["tools"]), "list_requests") {
-					t.Fatalf("AI request with Kurlo tools offers them, tools = %v", provider.body(0)["tools"])
+					t.Fatalf("AI request with Pirlo tools offers them, tools = %v", provider.body(0)["tools"])
 				}
 			},
 		},

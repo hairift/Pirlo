@@ -1,9 +1,9 @@
 ---
 title: "MCP tools"
-description: "Every tool the Kurlo MCP server offers, grouped by reading, running, editing, project source, Git, and capture."
+description: "Every tool the Pirlo MCP server offers, grouped by reading, running, editing, project source, Git, and capture."
 ---
 
-Every tool `kurlo mcp` offers to a connected assistant, grouped by task. Assistants pick the tools themselves; this list helps you know what to ask for.
+Every tool `pirlo mcp` offers to a connected assistant, grouped by task. Assistants pick the tools themselves; this list helps you know what to ask for.
 
 ## Tools
 
@@ -15,10 +15,10 @@ Every tool `kurlo mcp` offers to a connected assistant, grouped by task. Assista
 | `get_request` | Shows how one request is defined: method, URL, query parameters, headers, body, auth type, scripts and browser settings, plus its saved [examples](/docs/guides/examples/) with their status, content type and body, so the assistant can compare a live response with the expected one. Credentials are left out: secret rows show `<secret>`, and a value typed straight into an `Authorization`, `Proxy-Authorization`, `Cookie` or `X-API-Key` header shows `[secret]`. A header that holds only a `{{variable}}` is shown as written. |
 | `list_environments` | Lists environments and their variables. Secret values are hidden, and a variable linked to a secret manager shows `[secret from <provider>]`. |
 | `list_globals` | Reads globals in the active local profile. Secret values are hidden. |
-| `list_history` | Lists the requests you recently sent from the Kurlo app, newest first, with status, timing and the saved request each came from. Can be searched, or narrowed to failures. |
+| `list_history` | Lists the requests you recently sent from the Pirlo app, newest first, with status, timing and the saved request each came from. Can be searched, or narrowed to failures. |
 | `get_history_entry` | Shows one request you sent from the app and the response you got: status, headers, body, error, test results and script logs. Without an entry it shows the last one. |
 | `diagnose_last_failure` | Explains why a request sent from the app failed. See [When a request fails](/docs/guides/mcp-server/diagnostics/#when-a-request-fails). |
-| `check_openapi_sync` | For a collection connected to an [OpenAPI source](/docs/guides/openapi-sync/), downloads the current spec and lists the operations added, changed, moved or removed since the last sync applied in Kurlo. It changes nothing; you review and apply the changes in the app. Protected environments cannot be used to resolve the source URL. |
+| `check_openapi_sync` | For a collection connected to an [OpenAPI source](/docs/guides/openapi-sync/), downloads the current spec and lists the operations added, changed, moved or removed since the last sync applied in Pirlo. It changes nothing; you review and apply the changes in the app. Protected environments cannot be used to resolve the source URL. |
 | `get_docs`, `save_docs` | Read or replace Markdown docs for a saved request or collection. |
 | `code_snippet` | Generate a snippet in cURL, HTTPie, JavaScript, Node.js, Axios, Python, Go, Java, C#, PHP, Ruby, Swift, Kotlin or Rust. |
 
@@ -72,19 +72,19 @@ A request can be named by its id, its full path, or just its name when that name
 
 Request and collection runs accept an `environment` and a `variables` object of overrides for that call. `run_request` and `send_request` return up to 64 KB of the response body by default. An assistant can ask for up to 1 MB with `maxBodyBytes`. Binary bodies are described but not included.
 
-Live connection tools (`open_session`, `send_message`, `read_messages`, `close_session`) and `read_attachment` are available in the desktop app’s [Agent Mode](/docs/guides/agent/requests/). A mock or k6 run started through `kurlo mcp` belongs to that process and stops when it exits. The cookie jar is local to the process.
+Live connection tools (`open_session`, `send_message`, `read_messages`, `close_session`) and `read_attachment` are available in the desktop app’s [Agent Mode](/docs/guides/agent/requests/). A mock or k6 run started through `pirlo mcp` belongs to that process and stops when it exits. The cookie jar is local to the process.
 
 ## Import requests and read project source
 
-Start the server with `kurlo mcp /path/to/kurlo-workspace --project-root /path/to/source`. Source paths for `list_files`, `read_file` and `search_code` are relative to the connected folder. The server skips symlinks, hidden configuration, credential files and common dependency and build directories. These tools only read the source. Workspace tools still operate on the Kurlo workspace supplied separately.
+Start the server with `pirlo mcp /path/to/pirlo-workspace --project-root /path/to/source`. Source paths for `list_files`, `read_file` and `search_code` are relative to the connected folder. The server skips symlinks, hidden configuration, credential files and common dependency and build directories. These tools only read the source. Workspace tools still operate on the Pirlo workspace supplied separately.
 
-Call `import_preview` with a relative `file`, pasted `content` or an OpenAPI `url`. A file path is relative to the source folder when supplied and otherwise to the Kurlo workspace. Supported inputs include OpenAPI and Swagger, Postman v2 collection JSON, Insomnia Export v4 JSON, HAR, and cURL. For Postman v3 Native Git folders, use the [desktop importer](/docs/guides/import-export/postman/#postman-v3-folders). Format detection is automatic, or you can pass `format` explicitly. For a spec with external references, bundle it into one file before importing.
+Call `import_preview` with a relative `file`, pasted `content` or an OpenAPI `url`. A file path is relative to the source folder when supplied and otherwise to the Pirlo workspace. Supported inputs include OpenAPI and Swagger, Postman v2 collection JSON, Insomnia Export v4 JSON, HAR, and cURL. For Postman v3 Native Git folders, use the [desktop importer](/docs/guides/import-export/postman/#postman-v3-folders). Format detection is automatic, or you can pass `format` explicitly. For a spec with external references, bundle it into one file before importing.
 
-The preview reports the intended collection, requests and environments and shows the YAML diff. Omit `collection` to create a collection, or supply its name or ID to append requests. Pass `workspace` when the Kurlo folder contains multiple workspaces and you are creating a collection. If the diff spans several pages, call `import_preview` again with the `importId` and `nextOffset` as `offset`. Review the result and pass its `importId` and `confirm: true` to `import_apply`. A file changed since the preview requires a new preview. Agent Mode asks you to approve the diff in the chat.
+The preview reports the intended collection, requests and environments and shows the YAML diff. Omit `collection` to create a collection, or supply its name or ID to append requests. Pass `workspace` when the Pirlo folder contains multiple workspaces and you are creating a collection. If the diff spans several pages, call `import_preview` again with the `importId` and `nextOffset` as `offset`. Review the result and pass its `importId` and `confirm: true` to `import_apply`. A file changed since the preview requires a new preview. Agent Mode asks you to approve the diff in the chat.
 
 ## Capture metadata
 
-Start the server with `--capture-har /path/to/session.har` to enable the capture tools. The agent in the Kurlo app gets the same tools for the traffic in **Capture** without a HAR file. Credential headers are left out, and secrets saved in Kurlo appear as `[secret]`.
+Start the server with `--capture-har /path/to/session.har` to enable the capture tools. The agent in the Pirlo app gets the same tools for the traffic in **Capture** without a HAR file. Credential headers are left out, and secrets saved in Pirlo appear as `[secret]`.
 
 | Tool | What it does |
 |------|--------------|

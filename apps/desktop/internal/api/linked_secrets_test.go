@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
-const linkedCanary = "kurlo-canary-s3cr3t-9f2b"
+const linkedCanary = "pirlo-canary-s3cr3t-9f2b"
 
 type linkedFixture struct {
 	app         *App
@@ -89,7 +89,7 @@ func newLinkedFixture(t *testing.T) *linkedFixture {
 	}))
 	t.Cleanup(f.echo.Close)
 
-	if err := saveKurloStorePayload(f.localPath, f.root, linkedPayload(f.vault.URL)); err != nil {
+	if err := savePirloStorePayload(f.localPath, f.root, linkedPayload(f.vault.URL)); err != nil {
 		t.Fatalf("save workspace: %v", err)
 	}
 	previous := linkedSecrets
@@ -183,11 +183,11 @@ func TestLinkedSecretsStayOutOfWorkspaceYAML(t *testing.T) {
 		t.Fatal("a linked row value reached the local store")
 	}
 
-	loaded, err := loadKurloStorePayload(f.localPath, f.root)
+	loaded, err := loadPirloStorePayload(f.localPath, f.root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := saveKurloStorePayload(f.localPath, f.root, loaded); err != nil {
+	if err := savePirloStorePayload(f.localPath, f.root, loaded); err != nil {
 		t.Fatal(err)
 	}
 	var doc filesystemWorkspaceFile
@@ -215,7 +215,7 @@ func TestLinkedSecretsStayOutOfWorkspaceYAML(t *testing.T) {
 	}
 	renamed["workspaces"].([]any)[0].(map[string]any)["filesystemName"] = "Renamed"
 	payload, _ := json.Marshal(renamed)
-	if err := saveKurloStorePayload(f.localPath, f.root, string(payload)); err != nil {
+	if err := savePirloStorePayload(f.localPath, f.root, string(payload)); err != nil {
 		t.Fatal(err)
 	}
 	dirs := workspaceDirsByID(filepath.Join(f.root, fileStoreWorkspacesDir))
@@ -627,7 +627,7 @@ func TestConnectKeePassXCProviderBinding(t *testing.T) {
 	if status := f.app.TestSecretProvider(f.workspace, "kp"); status.Ok || status.Kind != "not_authenticated" {
 		t.Fatalf("test before connecting = %+v", status)
 	}
-	if result := f.app.SetSecretProviderCredential(f.workspace, "kp", "associationId", "kurlo laptop"); !result.Ok {
+	if result := f.app.SetSecretProviderCredential(f.workspace, "kp", "associationId", "pirlo laptop"); !result.Ok {
 		t.Fatalf("connection name with a space: %s", result.Error)
 	}
 	if result := f.app.SetSecretProviderCredential(f.workspace, "kp", "associationKey", "a b"); result.Ok {

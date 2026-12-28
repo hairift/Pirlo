@@ -16,7 +16,7 @@ func updateLinuxLauncherIcon(path string, reset bool) error {
 		}
 		root = filepath.Join(home, ".local", "share")
 	}
-	link := filepath.Join(root, "icons", "hicolor", "512x512", "apps", "kurlo.png")
+	link := filepath.Join(root, "icons", "hicolor", "512x512", "apps", "pirlo.png")
 	if target, err := os.Readlink(link); err == nil {
 		if reset && target == path {
 			return os.Remove(link)
@@ -26,12 +26,12 @@ func updateLinuxLauncherIcon(path string, reset bool) error {
 	if reset {
 		return nil
 	}
-	entry, err := os.ReadFile(filepath.Join(root, "applications", "kurlo.desktop"))
+	entry, err := os.ReadFile(filepath.Join(root, "applications", "pirlo.desktop"))
 	if err != nil {
 		return nil
 	}
 	main, _, _ := strings.Cut(strings.ReplaceAll(string(entry), "\r\n", "\n"), "\n[")
-	if !strings.HasPrefix(main, "[Desktop Entry]\n") || !strings.Contains(main+"\n", "\nIcon=kurlo\n") {
+	if !strings.HasPrefix(main, "[Desktop Entry]\n") || !strings.Contains(main+"\n", "\nIcon=pirlo\n") {
 		return nil
 	}
 	if err := os.MkdirAll(filepath.Dir(link), 0755); err != nil {

@@ -1,13 +1,13 @@
 ---
 title: "Sending and receiving cookies"
-description: "Which cookies Kurlo attaches to a request, and how Set-Cookie responses update the jar."
+description: "Which cookies Pirlo attaches to a request, and how Set-Cookie responses update the jar."
 ---
 
-Like a browser, Kurlo remembers the cookies a server sets and sends them back on later requests to the same site, so a session started by a login request carries over to the next call.
+Like a browser, Pirlo remembers the cookies a server sets and sends them back on later requests to the same site, so a session started by a login request carries over to the next call.
 
 ## How cookies are sent
 
-For HTTP, GraphQL, SSE, WebSocket, and Socket.IO handshakes, Kurlo checks the cookie jar before sending:
+For HTTP, GraphQL, SSE, WebSocket, and Socket.IO handshakes, Pirlo checks the cookie jar before sending:
 
 - Domain and path must match the request URL.
 - Secure cookies are only sent over secure schemes.
@@ -19,7 +19,7 @@ gRPC does not use the browser-style cookie jar path.
 
 ## Reading cookies from responses
 
-When a response includes `Set-Cookie`, Kurlo stores it in the active workspace jar. The jar is encrypted alongside the rest of the request store.
+When a response includes `Set-Cookie`, Pirlo stores it in the active workspace jar. The jar is encrypted alongside the rest of the request store.
 
 Cookies are refreshed after normal sends and after Collection Runner runs.
 

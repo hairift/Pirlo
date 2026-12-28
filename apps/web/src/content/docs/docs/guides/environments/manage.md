@@ -11,7 +11,7 @@ Open **Environments** in the activity rail and click **New environment** (`+`). 
 
 Edit the environment's name directly in the editor, or double-click its name in the sidebar. `F2`, or **Rename** in the editor's **•••** menu, focuses the name field. Press `Enter` or click elsewhere to apply the name; `Escape` cancels the edit. With [manual save](/docs/guides/environments/global/#manual-save-vs-autosave), the new name is saved with the environment's other edits.
 
-In **Single** view, hover over a column divider to highlight it from top to bottom. Drag it from the header or any row to resize the columns. You can also focus a divider and press `←` or `→`. Hold `Shift` for larger steps. Kurlo remembers the widths for this workspace on this device. Double-click a divider or click **Reset column widths** to restore the defaults.
+In **Single** view, hover over a column divider to highlight it from top to bottom. Drag it from the header or any row to resize the columns. You can also focus a divider and press `←` or `→`. Hold `Shift` for larger steps. Pirlo remembers the widths for this workspace on this device. Double-click a divider or click **Reset column widths** to restore the defaults.
 
 ## Switching environments
 
@@ -30,15 +30,15 @@ With two or more environments, the environment page has a **Matrix** view: every
 - The lock marks a variable secret everywhere — masking it in one environment and showing it in another would leak it anyway. The eye shows the values while you look.
 - **+ Variable** adds a variable to every environment at once, empty; the bin removes it from all of them.
 - **×** in a cell removes the value from that environment only, and the cell goes back to *Not set* or to the inherited value. It shows only while another environment still sets the variable — to delete the last one, use the bin.
-- The Matrix shows the environment in use and up to four more. **Environments** above the table picks which ones to compare, with a search for long lists; **Show all** adds every environment and **Reset** goes back to the first five. Kurlo remembers the choice for each workspace.
+- The Matrix shows the environment in use and up to four more. **Environments** above the table picks which ones to compare, with a search for long lists; **Show all** adds every environment and **Reset** goes back to the first five. Pirlo remembers the choice for each workspace.
 - The variable names stay on the left while you scroll across the columns.
-- Click an environment's name to open it on its own. **Single** switches back to one environment at a time; Kurlo remembers which view you used.
+- Click an environment's name to open it on its own. **Single** switches back to one environment at a time; Pirlo remembers which view you used.
 
 ## Inheriting from another environment
 
 Environments often share most of their variables and differ in a few: staging and production use the same paths and client ID but different hosts and tokens. Instead of copying the shared ones into each, keep them in one environment, say *Base*, and let the others inherit from it.
 
-Open an environment and pick its parent under **Inherits from**. A variable the environment does not set itself is taken from its parent, and from the parent's parent after that; the nearest one that sets it wins. Requests, the collection runner, load tests, the CLI and [`kurlo mcp`](/docs/guides/mcp-server/) all resolve variables this way.
+Open an environment and pick its parent under **Inherits from**. A variable the environment does not set itself is taken from its parent, and from the parent's parent after that; the nearest one that sets it wins. Requests, the collection runner, load tests, the CLI and [`pirlo mcp`](/docs/guides/mcp-server/) all resolve variables this way.
 
 ![Staging inheriting baseUrl from Base and setting its own region](../../../../../assets/screenshots/environment-inheritance.png)
 
@@ -58,7 +58,7 @@ The parent is saved as `parentId` in the environment's file.
 
 To copy variables from an existing `.env` file, open an environment and choose **Import .env** in its **•••** menu. The file picker shows hidden files, so `.env` and `.env.local` are listed; pick one from any folder.
 
-Each `KEY=value` line becomes a variable in the environment, and a variable that already exists takes the value from the file. `export` prefixes, `#` comments and quoted values are understood. The values are copied once: later edits to the file do not reach Kurlo, so import it again after changing it. Mark the imported tokens and passwords as **Secret** so they stay out of the workspace files.
+Each `KEY=value` line becomes a variable in the environment, and a variable that already exists takes the value from the file. `export` prefixes, `#` comments and quoted values are understood. The values are copied once: later edits to the file do not reach Pirlo, so import it again after changing it. Mark the imported tokens and passwords as **Secret** so they stay out of the workspace files.
 
 ## Limits and details
 

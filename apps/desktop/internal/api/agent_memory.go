@@ -11,11 +11,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
-	agentNotesFile        = "kurlo-agent.md"
+	agentNotesFile        = "pirlo-agent.md"
 	agentNotesTool        = "update_agent_notes"
 	agentNotesMaxBytes    = 32 * 1024
 	agentNotesPromptRunes = 12_000
@@ -47,7 +47,7 @@ func agentNotesForPrompt(root string) string {
 		return ""
 	}
 	if utf8.RuneCountInString(notes) > agentNotesPromptRunes {
-		notes = string([]rune(notes)[:agentNotesPromptRunes]) + "\n[the rest of kurlo-agent.md was left out]"
+		notes = string([]rune(notes)[:agentNotesPromptRunes]) + "\n[the rest of pirlo-agent.md was left out]"
 	}
 	return notes
 }
@@ -137,7 +137,7 @@ func saveAgentWorkspaceNotes(root, content, base string, baseExists bool) model.
 	}
 	content = strings.TrimRight(content, " \n\t") + "\n"
 	if len(content) > agentNotesMaxBytes {
-		return model.AgentNotesSaveResult{Error: fmt.Sprintf("kurlo-agent.md can be at most %d KB.", agentNotesMaxBytes/1024)}
+		return model.AgentNotesSaveResult{Error: fmt.Sprintf("pirlo-agent.md can be at most %d KB.", agentNotesMaxBytes/1024)}
 	}
 	if !utf8.ValidString(content) {
 		return model.AgentNotesSaveResult{Error: "The notes must be UTF-8 text."}
@@ -152,7 +152,7 @@ func saveAgentWorkspaceNotes(root, content, base string, baseExists bool) model.
 		return model.AgentNotesSaveResult{Error: err.Error()}
 	}
 	if exists != baseExists || current != base {
-		result := model.AgentNotesSaveResult{Conflict: true, CurrentExists: exists, Error: "kurlo-agent.md changed outside this editor since you opened it."}
+		result := model.AgentNotesSaveResult{Conflict: true, CurrentExists: exists, Error: "pirlo-agent.md changed outside this editor since you opened it."}
 		if len(current) <= agentNotesMaxBytes {
 			result.Current = current
 		}
@@ -167,11 +167,11 @@ func saveAgentWorkspaceNotes(root, content, base string, baseExists bool) model.
 func agentNotesDefinition() map[string]any {
 	return map[string]any{
 		"name":        agentNotesTool,
-		"description": "Propose a change to kurlo-agent.md, the workspace notes shared with the team in Git: conventions, naming, which environment to use, templates under '## Templates' with '### Title' entries. Send the whole new file in content. Only call it when you learned a convention worth keeping; the user always reviews the diff.",
+		"description": "Propose a change to pirlo-agent.md, the workspace notes shared with the team in Git: conventions, naming, which environment to use, templates under '## Templates' with '### Title' entries. Send the whole new file in content. Only call it when you learned a convention worth keeping; the user always reviews the diff.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
-				"content": map[string]any{"type": "string", "description": "The complete new contents of kurlo-agent.md in Markdown."},
+				"content": map[string]any{"type": "string", "description": "The complete new contents of pirlo-agent.md in Markdown."},
 				"reason":  map[string]any{"type": "string", "description": "One sentence on what you add or change and why."},
 			},
 			"required": []string{"content"},
@@ -190,10 +190,10 @@ func (b *agentToolBridge) updateAgentNotes(ctx context.Context, input, toolUseID
 	}
 	content := strings.TrimRight(args.Content, " \n\t") + "\n"
 	if strings.TrimSpace(args.Content) == "" {
-		return "content is empty; send the whole new kurlo-agent.md.", true
+		return "content is empty; send the whole new pirlo-agent.md.", true
 	}
 	if len(content) > agentNotesMaxBytes {
-		return fmt.Sprintf("kurlo-agent.md can be at most %d KB.", agentNotesMaxBytes/1024), true
+		return fmt.Sprintf("pirlo-agent.md can be at most %d KB.", agentNotesMaxBytes/1024), true
 	}
 	if !utf8.ValidString(content) {
 		return "content must be UTF-8 text.", true
@@ -206,7 +206,7 @@ func (b *agentToolBridge) updateAgentNotes(ctx context.Context, input, toolUseID
 		return err.Error(), true
 	}
 	if existed && before == content {
-		return "kurlo-agent.md already has this content.", false
+		return "pirlo-agent.md already has this content.", false
 	}
 	change := model.AgentFileChange{Path: agentNotesFile, After: &content}
 	if existed {
@@ -214,12 +214,12 @@ func (b *agentToolBridge) updateAgentNotes(ctx context.Context, input, toolUseID
 	}
 	reason := strings.TrimSpace(args.Reason)
 	if reason == "" {
-		reason = "Updates the team notes in kurlo-agent.md, shared through Git."
+		reason = "Updates the team notes in pirlo-agent.md, shared through Git."
 	}
 	if err := b.ask(ctx, model.AgentApproval{ToolUseID: toolUseID, Tool: agentNotesTool, Kind: model.AgentToolWrite, Arguments: string(arguments), Reason: reason, Changes: []model.AgentFileChange{change}}); err != nil {
 		b.server.logCall(agentNotesTool, arguments, record, nil, err)
 		if ctx.Err() != nil {
-			return "Cancelled before kurlo-agent.md was changed.", true
+			return "Cancelled before pirlo-agent.md was changed.", true
 		}
 		return err.Error(), true
 	}
@@ -229,7 +229,7 @@ func (b *agentToolBridge) updateAgentNotes(ctx context.Context, input, toolUseID
 	}
 	current, stillExists, err := readAgentNotes(root)
 	if err == nil && (stillExists != existed || current != before) {
-		err = errors.New("kurlo-agent.md changed while waiting for approval, so nothing was written; read it again and retry")
+		err = errors.New("pirlo-agent.md changed while waiting for approval, so nothing was written; read it again and retry")
 	}
 	if err == nil {
 		err = writeTextFileAtomic(agentNotesPath(root), []byte(content))
@@ -243,9 +243,9 @@ func (b *agentToolBridge) updateAgentNotes(ctx context.Context, input, toolUseID
 	if b.server.onWrite != nil {
 		b.server.onWrite(root, record.changes)
 	}
-	text := "Saved kurlo-agent.md. Commit it so the team gets it."
+	text := "Saved pirlo-agent.md. Commit it so the team gets it."
 	if committed := b.commitOwnBranch(agentNotesTool, record); committed != "" {
-		text = "Saved kurlo-agent.md. " + committed
+		text = "Saved pirlo-agent.md. " + committed
 	}
 	b.server.logCall(agentNotesTool, arguments, record, mcpToolText(text, false), nil)
 	return text, false

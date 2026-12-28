@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 type SecretRefInput struct {

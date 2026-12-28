@@ -1,7 +1,7 @@
 import { chooseRequestType, collectionRow, fillCodeEditor } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { expect, test } from '@playwright/test';
 
@@ -9,10 +9,10 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('runs default and rebound shortcuts on Windows and Linux, and shows their keycaps', async ({ page }) => {
     for (const runtime of ['windows/e2e', 'linux/e2e']) {
-      await installKurloBridge(page, '', runtime);
+      await installPirloBridge(page, '', runtime);
       await page.goto('/');
       const requestTabs = page.locator('.saved-request-tab:not(.overview-request-tab)');
       await expect(requestTabs).toHaveCount(1);
@@ -42,12 +42,12 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('keeps editor shortcuts away from the request behind Settings and the command palette', async ({ page }) => {
-    await installKurloBridge(page, '', 'windows/e2e');
+    await installPirloBridge(page, '', 'windows/e2e');
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
     const url = page.getByLabel('Request URL');
-    await url.fill('https://api.kurlo.test/users');
+    await url.fill('https://api.pirlo.test/users');
 
     await page.keyboard.press('Control+,');
     const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -62,7 +62,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(search).toHaveValue('proxy');
     await page.keyboard.press('Escape');
     await expect(settings).toBeHidden();
-    await expect(url).toHaveValue('https://api.kurlo.test/users');
+    await expect(url).toHaveValue('https://api.pirlo.test/users');
 
     await url.click();
     await page.keyboard.press('Control+k');
@@ -70,19 +70,19 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(palette).toBeVisible();
     await page.keyboard.press('Control+Enter');
     await expect(palette).toBeHidden();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('open:')).length)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('open:')).length)).toBe(1);
     await page.waitForTimeout(200);
-    expect(await page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(0);
-    await expect(url).toHaveValue('https://api.kurlo.test/users');
+    expect(await page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(0);
+    await expect(url).toHaveValue('https://api.pirlo.test/users');
   });
 
   test('runs the request, view, create and tab shortcuts', async ({ page }) => {
-    await installKurloBridge(page, '', 'windows/e2e');
+    await installPirloBridge(page, '', 'windows/e2e');
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
     const url = page.getByLabel('Request URL');
-    await url.fill('https://api.kurlo.test/slow?ms=4000');
+    await url.fill('https://api.pirlo.test/slow?ms=4000');
     const send = page.locator('.send-split .btn-send');
     await url.press('Control+Enter');
     await expect(send).toHaveText(/Cancel/);
@@ -90,7 +90,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(send).toHaveText(/^Send/);
     await expect(page.getByText('Request canceled')).toBeVisible();
 
-    await url.fill('https://api.kurlo.test/users');
+    await url.fill('https://api.pirlo.test/users');
     await url.press('Control+Shift+C');
     await expect(page.locator('.curl-toast')).toHaveText('Copied as cURL');
 
@@ -101,7 +101,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.locator('.sidebar')).toContainText(/History/);
     await page.keyboard.press('Control+Alt+1');
 
-    const layout = () => page.evaluate(() => localStorage.getItem('kurlo.responseLayout.v1'));
+    const layout = () => page.evaluate(() => localStorage.getItem('pirlo.responseLayout.v1'));
     const before = await layout();
     await page.keyboard.press('Control+Alt+V');
     await expect.poll(layout).not.toBe(before);
@@ -146,29 +146,29 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('shows the send shortcut on GraphQL Query and runs it from the editor on macOS', async ({ page }) => {
-    await installKurloBridge(page, '', 'darwin/e2e');
+    await installPirloBridge(page, '', 'darwin/e2e');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'GraphQL Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/graphql');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/graphql');
     const query = page.getByRole('button', { name: 'Query', exact: true });
     await expect(query.locator('kbd')).toHaveText('⌘↵');
     await expect(query.locator('kbd')).toBeVisible();
-    await reviewShot(query, { path: join(tmpdir(), 'kurlo-graphql-query-shortcut.png') });
+    await reviewShot(query, { path: join(tmpdir(), 'pirlo-graphql-query-shortcut.png') });
     await page.getByTestId('graphql-query-editor').locator('.cm-content').press('Meta+Enter');
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1)?.url)).toBe('https://api.kurlo.test/graphql');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1)?.url)).toBe('https://api.pirlo.test/graphql');
   });
 
   for (const scenario of [
-    { type: 'http', action: 'Send', url: 'https://api.kurlo.test/slow?ms=4000', calls: 'sentRequests' },
-    { type: 'grpc', action: 'Invoke', url: 'grpc.kurlo.test:443', calls: 'sentGrpcRequests' },
-    { type: 'mcp', action: 'Send', url: 'https://mcp.kurlo.test/mcp', calls: 'sentMcpRequests' },
-    { type: 'ai', action: 'Send', url: 'https://ai.kurlo.test/v1/chat/completions', calls: 'sentAiRequests' },
-    { type: 'sse', action: 'Connect', url: 'https://api.kurlo.test/events', calls: 'sseConnects' },
+    { type: 'http', action: 'Send', url: 'https://api.pirlo.test/slow?ms=4000', calls: 'sentRequests' },
+    { type: 'grpc', action: 'Invoke', url: 'grpc.pirlo.test:443', calls: 'sentGrpcRequests' },
+    { type: 'mcp', action: 'Send', url: 'https://mcp.pirlo.test/mcp', calls: 'sentMcpRequests' },
+    { type: 'ai', action: 'Send', url: 'https://ai.pirlo.test/v1/chat/completions', calls: 'sentAiRequests' },
+    { type: 'sse', action: 'Connect', url: 'https://api.pirlo.test/events', calls: 'sseConnects' },
   ] as const) {
     test(`shows and runs the primary shortcut for ${scenario.type} on macOS`, async ({ page }) => {
-      await installKurloBridge(page, '', 'darwin/e2e', false, {
+      await installPirloBridge(page, '', 'darwin/e2e', false, {
         activeId: 'shortcut', openIds: ['shortcut'],
         requests: [{
           id: 'shortcut', name: 'Shortcut test', collectionId: '', url: scenario.url,
@@ -185,7 +185,7 @@ test.describe("Kurlo desktop browser E2E", () => {
       await expect(primary.locator('kbd')).toHaveText('⌘↵');
       await expect(primary.locator('kbd')).toBeVisible();
       if (scenario.type === 'grpc') {
-        await reviewShot(primary, { path: join(tmpdir(), 'kurlo-grpc-invoke-shortcut.png') });
+        await reviewShot(primary, { path: join(tmpdir(), 'pirlo-grpc-invoke-shortcut.png') });
         await page.getByTestId('grpc-message-editor').locator('.cm-content').press('Meta+Enter');
       } else {
         await primary.press('Meta+Enter');
@@ -197,7 +197,7 @@ test.describe("Kurlo desktop browser E2E", () => {
         await expect(primary).toHaveAccessibleName('Send');
         await expect(page.getByText('Request canceled')).toBeVisible();
       } else {
-        await expect.poll(() => page.evaluate(key => window.__kurloE2E[key].length, scenario.calls)).toBe(1);
+        await expect.poll(() => page.evaluate(key => window.__pirloE2E[key].length, scenario.calls)).toBe(1);
       }
       if (scenario.type === 'sse') {
         await expect(primary).toHaveAccessibleName('Disconnect');
@@ -209,11 +209,11 @@ test.describe("Kurlo desktop browser E2E", () => {
   }
 
   for (const socket of [
-    { type: 'WebSocket Request', editor: 'websocket-message-editor', url: 'wss://ws.kurlo.test/socket' },
-    { type: 'Socket.IO Request', editor: 'socketio-message-editor', url: 'https://io.kurlo.test' },
+    { type: 'WebSocket Request', editor: 'websocket-message-editor', url: 'wss://ws.pirlo.test/socket' },
+    { type: 'Socket.IO Request', editor: 'socketio-message-editor', url: 'https://io.pirlo.test' },
   ]) {
     test(`connects, sends and disconnects ${socket.type} by shortcut on macOS`, async ({ page }) => {
-      await installKurloBridge(page, '', 'darwin/e2e');
+      await installPirloBridge(page, '', 'darwin/e2e');
       await page.setViewportSize({ width: 1600, height: 900 });
       await page.goto('/');
       await page.getByLabel('New unsaved request').click();
@@ -236,17 +236,17 @@ test.describe("Kurlo desktop browser E2E", () => {
       await expect(send.locator('kbd')).toHaveText('⌘↵');
       await page.keyboard.press('Meta+Enter');
       if (isWebSocket) {
-        await expect.poll(() => page.evaluate(() => window.__kurloE2E.webSocketMessages.map(m => m.message.data))).toEqual(['"hello"']);
-        await reviewShot(send, { path: join(tmpdir(), 'kurlo-websocket-send-shortcut.png') });
+        await expect.poll(() => page.evaluate(() => window.__pirloE2E.webSocketMessages.map(m => m.message.data))).toEqual(['"hello"']);
+        await reviewShot(send, { path: join(tmpdir(), 'pirlo-websocket-send-shortcut.png') });
       } else {
-        await expect.poll(() => page.evaluate(() => window.__kurloE2E.socketIOEmits.map(m => [m.message.eventName, m.message.args]))).toEqual([['greeting', ['"hello"']]]);
+        await expect.poll(() => page.evaluate(() => window.__pirloE2E.socketIOEmits.map(m => [m.message.eventName, m.message.args]))).toEqual([['greeting', ['"hello"']]]);
       }
       await url.focus();
       await expect(connect.locator('kbd')).toHaveCSS('opacity', '1');
       await expect(send.locator('kbd')).toBeVisible();
       await expect(send.locator('kbd')).toHaveCSS('opacity', '0.4');
-      if (!isWebSocket) await reviewShot(send, { path: join(tmpdir(), 'kurlo-socketio-send-idle-shortcut.png') });
-      if (isWebSocket) await reviewShot(connect, { path: join(tmpdir(), 'kurlo-websocket-disconnect-shortcut.png') });
+      if (!isWebSocket) await reviewShot(send, { path: join(tmpdir(), 'pirlo-socketio-send-idle-shortcut.png') });
+      if (isWebSocket) await reviewShot(connect, { path: join(tmpdir(), 'pirlo-websocket-disconnect-shortcut.png') });
       await page.keyboard.press('Meta+Enter');
       await expect(connect).toHaveAccessibleName('Connect');
       await expect(send).toBeDisabled();
@@ -254,12 +254,12 @@ test.describe("Kurlo desktop browser E2E", () => {
   }
 
   test('uses the rebound shortcut for both WebSocket actions', async ({ page }) => {
-    await installKurloBridge(page, '', 'darwin/e2e');
+    await installPirloBridge(page, '', 'darwin/e2e');
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'WebSocket Request');
-    await page.getByLabel('Request URL').fill('wss://ws.kurlo.test/socket');
+    await page.getByLabel('Request URL').fill('wss://ws.pirlo.test/socket');
     await page.getByRole('button', { name: /^Settings/ }).click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
     await settings.getByRole('tab', { name: 'Shortcuts', exact: true }).click();
@@ -276,11 +276,11 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(connect).toHaveAccessibleName('Disconnect');
     await expect(page.locator('.ws-message-send kbd')).toHaveText(label!);
     await page.keyboard.press('Meta+Shift+Enter');
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.webSocketMessages.map(m => m.message.data))).toEqual(['hello']);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.webSocketMessages.map(m => m.message.data))).toEqual(['hello']);
   });
 
   test('lays out the shortcut settings without sideways scrolling and with aligned keycaps', async ({ page }) => {
-    await installKurloBridge(page, '', 'darwin/e2e');
+    await installPirloBridge(page, '', 'darwin/e2e');
     await page.goto('/');
     await page.getByRole('button', { name: /^Settings/ }).click();
     const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -311,7 +311,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   for (const runtime of ['darwin/e2e', 'windows/e2e']) {
     test(`fits the General settings page without vertical scrolling on ${runtime.split('/')[0]}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      await installKurloBridge(page, '', runtime);
+      await installPirloBridge(page, '', runtime);
       await page.goto('/');
       await page.getByRole('button', { name: /^Settings/ }).click();
       const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -322,7 +322,7 @@ test.describe("Kurlo desktop browser E2E", () => {
         expect(await body.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
       }
       await expect(settings.getByLabel('Autosave delay')).toHaveValue('1200');
-      await reviewShot(settings, { path: join(tmpdir(), `kurlo-settings-general-${runtime.split('/')[0]}.png`), animations: 'disabled' });
+      await reviewShot(settings, { path: join(tmpdir(), `pirlo-settings-general-${runtime.split('/')[0]}.png`), animations: 'disabled' });
     });
   }
 });

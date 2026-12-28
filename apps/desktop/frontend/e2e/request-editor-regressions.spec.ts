@@ -4,7 +4,7 @@ import { reviewShot } from './support/reviewShot';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { SavedRequest } from '../src/lib/types/models';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 
 const query = 'query Read { book { title } book { author } }';
 const graphql: Partial<SavedRequest> = {
@@ -14,10 +14,10 @@ const graphql: Partial<SavedRequest> = {
 };
 
 async function openRequest(page: Page, fields: Partial<SavedRequest> = {}) {
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     activeId: 'editor', openIds: ['editor'],
     requests: [{ id: 'editor', name: 'Editor test', collectionId: '', requestType: 'http',
-      method: 'POST', url: 'https://editor.kurlo.test/request', ...fields }],
+      method: 'POST', url: 'https://editor.pirlo.test/request', ...fields }],
   });
   await page.goto('/');
   await expect(page.locator('.request-composer')).toBeVisible();
@@ -32,9 +32,9 @@ test('blocks the send shortcut while Settings is open and restores it on close',
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await page.getByLabel('Request URL').press('Meta+Enter');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(1);
   await expect(page.locator('.response-area')).toContainText('200');
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(1);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(1);
 });
 
 for (const protocol of ['HTTP', 'GraphQL']) {
@@ -46,11 +46,11 @@ for (const protocol of ['HTTP', 'GraphQL']) {
     await lines.first().click();
     for (const count of [1, 2]) {
       await page.keyboard.press('Meta+Enter');
-      await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(count);
+      await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(count);
       await expect(page.locator('.request-composer .btn-send')).toHaveAccessibleName(isGraphQL ? 'Query' : 'Send');
     }
     expect(await lines.allTextContents()).toEqual(text.split('\n'));
-    const sent = await page.evaluate(() => window.__kurloE2E.sentRequests.map(call => call.body));
+    const sent = await page.evaluate(() => window.__pirloE2E.sentRequests.map(call => call.body));
     expect(sent.map(body => isGraphQL ? JSON.parse(body).query : body)).toEqual([text, text]);
   });
 }
@@ -62,7 +62,7 @@ for (const scale of [1.25, 1.5]) {
     await page.getByRole('button', { name: 'Connect', exact: true }).click();
     for (let step = 0; step < (scale === 1.25 ? 2 : 3); step++) await page.keyboard.press('Meta+=');
     await expect(page.locator('html')).toHaveCSS('font-size', 16 * scale + 'px');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-socketio-send-${scale}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-socketio-send-${scale}.png`), animations: 'disabled' });
     const send = page.locator('.ws-message-send');
     await expect.poll(() => send.evaluate(button => {
       const rect = button.getBoundingClientRect();
@@ -70,7 +70,7 @@ for (const scale of [1.25, 1.5]) {
       return [rect.left + 2, rect.right - 2].every(x => button.contains(document.elementFromPoint(x, y)));
     })).toBe(true);
     await send.click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.socketIOEmits.map(call => call.message.eventName))).toEqual(['greet']);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.socketIOEmits.map(call => call.message.eventName))).toEqual(['greet']);
   });
 }
 
@@ -81,8 +81,8 @@ test('removes all occurrences of an unchecked GraphQL field from the outgoing qu
   await expect(page.getByRole('checkbox', { name: 'author', exact: true })).toBeChecked();
   await book.uncheck();
   await page.getByRole('button', { name: 'Query', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(1);
-  const sent = await page.evaluate(() => JSON.parse(window.__kurloE2E.sentRequests[0].body).query);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(1);
+  const sent = await page.evaluate(() => JSON.parse(window.__pirloE2E.sentRequests[0].body).query);
   expect(sent).toMatch(/query Read\s*\{\s*__typename\s*\}/);
   await expect(book).not.toBeChecked();
 });
@@ -94,16 +94,16 @@ test('ignores a pending introspection response after Clear', async ({ page }) =>
     const send = app.SendRequest;
     app.SendRequest = async request => {
       const response = await send(request);
-      await new Promise<void>(release => { window.__kurloE2E.responseGate = { ready: true, release }; });
+      await new Promise<void>(release => { window.__pirloE2E.responseGate = { ready: true, release }; });
       return { ...response, body: 'type Query { restored: String }' };
     };
   });
   await page.getByRole('button', { name: 'Refresh introspection' }).click();
-  await page.waitForFunction(() => window.__kurloE2E.responseGate?.ready);
+  await page.waitForFunction(() => window.__pirloE2E.responseGate?.ready);
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   const importSchema = page.getByRole('button', { name: 'Import a GraphQL schema', exact: true });
   await expect(importSchema).toBeEnabled();
-  await page.evaluate(() => window.__kurloE2E.responseGate!.release());
+  await page.evaluate(() => window.__pirloE2E.responseGate!.release());
   await importSchema.click();
   await expect(page.getByRole('button', { name: 'Choose a file' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clear', exact: true })).toBeHidden();
@@ -116,7 +116,7 @@ test('resizes the GraphQL explorer with arrow keys', async ({ page }) => {
   if (await below.isVisible()) await below.click();
   const divider = page.getByLabel('Resize GraphQL explorer');
   await expectResizeHandle(divider, 'vertical');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-graphql-divider.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-graphql-divider.png'), animations: 'disabled' });
   const x = () => divider.evaluate(button => button.getBoundingClientRect().left);
   const before = await x();
   await divider.press('ArrowRight');
@@ -128,7 +128,7 @@ test('resizes the GraphQL explorer with arrow keys', async ({ page }) => {
 
 test('keeps GraphQL editable with Performance open and while zooming', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 820 });
-  await page.addInitScript(() => localStorage.setItem('kurlo.responseLayout.v1', 'below'));
+  await page.addInitScript(() => localStorage.setItem('pirlo.responseLayout.v1', 'below'));
   await openRequest(page, graphql);
   const dock = page.getByRole('button', { name: 'Toggle performance dock' });
   const editor = page.getByTestId('graphql-query-editor');
@@ -155,7 +155,7 @@ test('keeps GraphQL editable with Performance open and while zooming', async ({ 
   await dock.click();
   await expect(controls).toBeHidden();
   await page.setViewportSize({ width: 1120, height: 680 });
-  await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'in'));
+  await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'in'));
   await expect(controls).toBeVisible();
   await checkEditor();
   await controls.getByRole('button', { name: 'Explorer' }).click();
@@ -176,11 +176,11 @@ test('keeps GraphQL editable with Performance open and while zooming', async ({ 
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText('query Check { book { title } }');
   await expect(editor).toContainText('query Check');
-  await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'reset'));
+  await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'reset'));
   await expect(controls).toBeHidden();
   await expect(editor).toContainText('query Check');
   await page.getByRole('button', { name: 'Query', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests[0]?.body)).toContain('query Check');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests[0]?.body)).toContain('query Check');
 });
 
 test('protects the URL from Send while opening the code panel and restores the sidebar', async ({ page }) => {
@@ -202,12 +202,12 @@ test('protects the URL from Send while opening the code panel and restores the s
   expect(box.width).toBeGreaterThan(130);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(url).toBeFocused();
-  await url.fill('https://editor.kurlo.test/updated');
+  await url.fill('https://editor.pirlo.test/updated');
   await expect(panel).toContainText('/updated');
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
   await code.click();
   await expect(sidebar).toBeVisible();
-  await expect(url).toHaveValue('https://editor.kurlo.test/updated');
+  await expect(url).toHaveValue('https://editor.pirlo.test/updated');
   await code.click();
   await expect(sidebar).toBeHidden();
   await page.getByRole('button', { name: 'Toggle sidebar', exact: true }).click();

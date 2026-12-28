@@ -1,12 +1,12 @@
 /// <reference types="svelte" />
 /// <reference types="vite/client" />
 
-declare module 'virtual:kurlo-changelog' {
+declare module 'virtual:pirlo-changelog' {
   const markdown: string;
   export default markdown;
 }
 
-declare module 'virtual:kurlo-changelog-meta' {
+declare module 'virtual:pirlo-changelog-meta' {
   export const hasReleaseNotes: boolean;
 }
 

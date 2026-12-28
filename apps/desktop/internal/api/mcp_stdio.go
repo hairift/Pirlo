@@ -59,7 +59,7 @@ func startMCPStdio(ctx context.Context, command string, args []string, env []str
 	if err != nil {
 		return nil, err
 	}
-	if _, err := client.initialize(ctx, mcpStdioProtocolVersion, "Kurlo agent"); err != nil {
+	if _, err := client.initialize(ctx, mcpStdioProtocolVersion, "Pirlo agent"); err != nil {
 		client.close()
 		return nil, err
 	}
@@ -166,7 +166,7 @@ func (c *mcpStdioClient) read(stdout io.Reader) {
 			case len(message.ID) > 0 && message.Method == "ping":
 				_ = c.send(map[string]any{"jsonrpc": "2.0", "id": message.ID, "result": map[string]any{}})
 			case len(message.ID) > 0:
-				_ = c.send(map[string]any{"jsonrpc": "2.0", "id": message.ID, "error": map[string]any{"code": -32601, "message": "Kurlo does not support " + message.Method}})
+				_ = c.send(map[string]any{"jsonrpc": "2.0", "id": message.ID, "error": map[string]any{"code": -32601, "message": "Pirlo does not support " + message.Method}})
 			case c.notification != nil:
 				c.notification(message.Method, message.Params)
 			}

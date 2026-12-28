@@ -32,7 +32,7 @@ Read-only access to the cookies the request's jar would send for this URL. Domai
 
 ## `pm.execution.skipRequest()`
 
-Called from a **pre-request** script, skips the send entirely. The request is reported as skipped rather than failed, so a conditional request does not fail a collection run or a `kurlo run` exit code. Calling it from a test script does nothing — the response already exists.
+Called from a **pre-request** script, skips the send entirely. The request is reported as skipped rather than failed, so a conditional request does not fail a collection run or a `pirlo run` exit code. Calling it from a test script does nothing — the response already exists.
 
 ```js
 // Only hit the billing API when the environment opts in.
@@ -47,7 +47,7 @@ In a collection run, chooses the request that runs after this one. Pass a reques
 if (pm.response.json().status !== "ready") pm.execution.setNextRequest(pm.info.requestName)
 ```
 
-See [Choose the next request](/docs/guides/collection-runner/execution/#choose-the-next-request) for how the runner, `kurlo run` and `run_collection` follow it.
+See [Choose the next request](/docs/guides/collection-runner/execution/#choose-the-next-request) for how the runner, `pirlo run` and `run_collection` follow it.
 
 ## `pm.execution.runRequest(nameOrId, options?)`
 
@@ -58,8 +58,8 @@ const login = await pm.execution.runRequest("Auth/Login", { variables: { user: "
 pm.test("signed in", () => pm.expect(login.code).to.equal(200))
 ```
 
-- Turn on **Allow pm.sendRequest** in the **Settings** tab of the calling request, or pass `--allow-send-request` to `kurlo run` and `kurlo mcp`.
-- Pass a name, a path such as `Auth/Login`, or an ID. Kurlo looks in the same collection first, then in the rest of the workspace. Type `runRequest("` to pick a request from a list.
+- Turn on **Allow pm.sendRequest** in the **Settings** tab of the calling request, or pass `--allow-send-request` to `pirlo run` and `pirlo mcp`.
+- Pass a name, a path such as `Auth/Login`, or an ID. Pirlo looks in the same collection first, then in the rest of the workspace. Type `runRequest("` to pick a request from a list.
 - `options.variables` sets values for this call only.
 - The response has the same fields as the one from [`pm.sendRequest`](/docs/reference/scripting-api/send-request/). The result is `null` when the called request skips itself.
 - Failed tests of the called request appear in the script output and do not fail the calling request.

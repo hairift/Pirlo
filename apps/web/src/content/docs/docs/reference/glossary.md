@@ -1,13 +1,13 @@
 ---
 title: Glossary
-description: Short definitions of the terms used across the Kurlo docs, from workspace and collection to scope, example and secret provider.
+description: Short definitions of the terms used across the Pirlo docs, from workspace and collection to scope, example and secret provider.
 ---
 
 The terms the docs use, in alphabetical order, each with a link to where it is explained in full.
 
 ## API spec
 
-An OpenAPI, Swagger, `.proto` or AsyncAPI spec listed in the workspace, read only, from a Git repository, a URL or a file. Kurlo shows it as an API reference and can keep a collection in step with the version you pin. See [API specs and reference](/docs/guides/openapi-sync/api-specs/).
+An OpenAPI, Swagger, `.proto` or AsyncAPI spec listed in the workspace, read only, from a Git repository, a URL or a file. Pirlo shows it as an API reference and can keep a collection in step with the version you pin. See [API specs and reference](/docs/guides/openapi-sync/api-specs/).
 
 ## Assertion
 
@@ -23,7 +23,7 @@ Headers, variables, auth, scripts and settings set once on a collection or a fol
 
 ## Collection Runner
 
-The part of the app that sends every selected request of a collection or folder and reports which passed. `kurlo run` does the same from the terminal. See [Collection Runner](/docs/guides/collection-runner/).
+The part of the app that sends every selected request of a collection or folder and reports which passed. `pirlo run` does the same from the terminal. See [Collection Runner](/docs/guides/collection-runner/).
 
 ## Collection variable
 
@@ -47,11 +47,11 @@ An optional group of requests inside a collection, up to four levels deep. A fol
 
 ## Folder workspace
 
-A workspace stored as YAML files in a folder you choose, instead of in Kurlo's own storage. It is what `kurlo run` and `kurlo mcp` read, and what a [Git workspace](#git-workspace) is made of. See [Open or clone a workspace](/docs/guides/git-workspaces/open/).
+A workspace stored as YAML files in a folder you choose, instead of in Pirlo's own storage. It is what `pirlo run` and `pirlo mcp` read, and what a [Git workspace](#git-workspace) is made of. See [Open or clone a workspace](/docs/guides/git-workspaces/open/).
 
 ## Git workspace
 
-A folder workspace tracked by Git. Kurlo pulls, commits, pushes and resolves conflicts from inside the app, and keeps secrets out of the files. See [Git-backed workspaces](/docs/guides/git-workspaces/).
+A folder workspace tracked by Git. Pirlo pulls, commits, pushes and resolves conflicts from inside the app, and keeps secrets out of the files. See [Git-backed workspaces](/docs/guides/git-workspaces/).
 
 ## Globals
 
@@ -65,15 +65,15 @@ The record of every request you sent, with its response, kept encrypted on your 
 
 The auth setting that makes a request use the auth of its nearest folder or its collection. See [Inheriting auth](/docs/guides/authentication/inheritance/).
 
-## Kurlo agent
+## Pirlo agent
 
-The assistant built into Kurlo. It reads, runs and edits requests in a chat, within the [approvals](/docs/guides/agent/approvals/) you set. See [Agent mode](/docs/guides/agent/).
+The assistant built into Pirlo. It reads, runs and edits requests in a chat, within the [approvals](/docs/guides/agent/approvals/) you set. See [Agent mode](/docs/guides/agent/).
 
 ## Load test
 
 A flow of requests that many virtual users run at once, with a load profile and pass thresholds, run by Grafana k6. See [Load testing with k6](/docs/guides/load-testing/).
 
-## MCP server (kurlo mcp)
+## MCP server (pirlo mcp)
 
 The command that lets an external AI assistant, such as Claude Code or Cursor, list, run and edit your requests over the Model Context Protocol. Not to be confused with an [MCP request](/docs/guides/request-types/mcp/), which calls someone else's MCP server. See [MCP server](/docs/guides/mcp-server/).
 
@@ -95,7 +95,7 @@ JavaScript that runs before a request is sent, for example to sign it or compute
 
 ## Profile
 
-Everything Kurlo stores on this computer: workspaces kept in its own storage, history, cookies, chats and secrets, encrypted in `requests.json`. See [Backup & recovery](/docs/guides/backup-recovery/).
+Everything Pirlo stores on this computer: workspaces kept in its own storage, history, cookies, chats and secrets, encrypted in `requests.json`. See [Backup & recovery](/docs/guides/backup-recovery/).
 
 ## Request variable
 
@@ -107,7 +107,7 @@ Where a variable's value comes from: globals, collection, environment, request o
 
 ## Secret
 
-A value Kurlo masks on screen and keeps out of exports and Git, such as a token or a password. In shared files it becomes a `{{kurloSecret:...}}` placeholder. See [Secret variables](/docs/guides/environments/secrets/).
+A value Pirlo masks on screen and keeps out of exports and Git, such as a token or a password. In shared files it becomes a `{{pirloSecret:...}}` placeholder. See [Secret variables](/docs/guides/environments/secrets/).
 
 ## Secret provider
 

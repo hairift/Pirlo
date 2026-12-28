@@ -12,9 +12,9 @@ export const platforms: { id: Platform; label: string }[] = [
 
 export const apps: App[] = [
   {
-    name: 'Kurlo',
+    name: 'Pirlo',
     version: '3.3.4',
-    source: 'https://github.com/stormhop/kurlo/releases/tag/v3.3.4',
+    source: 'https://github.com/hairift/Pirlo/releases/tag/v3.3.4',
     downloads: {
       macos: { file: 'Universal DMG', bytes: 34142546 },
       windows: { file: 'x64 installer', bytes: 22242172 },
@@ -59,11 +59,11 @@ export const formatMb = (bytes: number) => `${mb(bytes) < 100 ? mb(bytes).toFixe
 
 export function smallestRival(platform: Platform) {
   return apps
-    .filter(app => app.name !== 'Kurlo')
+    .filter(app => app.name !== 'Pirlo')
     .reduce((best, app) => (app.downloads[platform].bytes < best.downloads[platform].bytes ? app : best));
 }
 
 export function timesSmaller(platform: Platform, rival = smallestRival(platform)) {
-  const kurlo = apps[0].downloads[platform].bytes;
-  return Math.floor((rival.downloads[platform].bytes / kurlo) * 10) / 10;
+  const pirlo = apps[0].downloads[platform].bytes;
+  return Math.floor((rival.downloads[platform].bytes / pirlo) * 10) / 10;
 }

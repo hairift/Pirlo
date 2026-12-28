@@ -1,5 +1,5 @@
 import type { E2EWindow } from './bridge';
-import { installKurloBridge } from './bridge';
+import { installPirloBridge } from './bridge';
 import { expect, type Page } from '@playwright/test';
 
 export const agentStore = {
@@ -13,7 +13,7 @@ export const agentStore = {
 export async function installAgentBridge(page: Page, connections: unknown[]) {
   await page.addInitScript((connections) => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-    const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
+    const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
     const usage = (input: number, output: number) => ({ input, output, cacheRead: 0, cacheWrite: 0, reasoning: 0 });
     const chats: Array<Record<string, unknown>> = [];
     const sent: unknown[] = [];
@@ -68,11 +68,11 @@ export async function installAgentBridge(page: Page, connections: unknown[]) {
       const sessionId = 'chat-1';
       const turnId = input.turnId;
       const listCall = { type: 'tool_use', id: 'call_1', name: 'get_request', input: '{"request":"Shop API/Orders/List orders"}' };
-      const listResult = { type: 'tool_result', id: 'call_1', name: 'get_request', server: 'Kurlo', text: '{"id":"req-orders","method":"GET"}' };
+      const listResult = { type: 'tool_result', id: 'call_1', name: 'get_request', server: 'Pirlo', text: '{"id":"req-orders","method":"GET"}' };
       const batch = input.text === 'Review batch changes';
       const writeTool = batch ? 'apply_changes' : 'save_request';
       const saveCall = { type: 'tool_use', id: 'call_2', name: writeTool, input: '{"collection":"Shop API","name":"List orders","testScript":"pm.test(\\"status is 200\\")"}' };
-      const saveResult = { type: 'tool_result', id: 'call_2', name: writeTool, server: 'Kurlo', text: '{"id":"req-orders","path":"Shop API/Orders/List orders","created":false}' };
+      const saveResult = { type: 'tool_result', id: 'call_2', name: writeTool, server: 'Pirlo', text: '{"id":"req-orders","path":"Shop API/Orders/List orders","created":false}' };
       const finalText = 'Added a **status is 200** test to List orders.';
       e2e.emit('ai:deltas', {
         sessionId, turnId, deltas: [
@@ -115,10 +115,10 @@ export async function installAgentBridge(page: Page, connections: unknown[]) {
 export const connection = { id: 'c1', kind: 'anthropic', label: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', hasKey: true, keyHint: 'sk-ant-…XYZ', default: true, provider: 'anthropic' };
 
 export async function installLongAgentHistory(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-    const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
+    const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
     const usage = { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 0 };
     const base = { id: 'long-history', workspaceId: 'workspace-e2e', title: 'Ten thousand exchanges', driver: 'codex', model: 'test-model', collection: '', environment: '', createdAt: Date.now(), updatedAt: Date.now(), usage, allowedTools: [] };
     let total = 20000;

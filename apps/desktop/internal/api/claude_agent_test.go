@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestClaudeAgentStreamsAndResumes(t *testing.T) {
@@ -18,8 +18,8 @@ func TestClaudeAgentStreamsAndResumes(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	bin := t.TempDir()
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	t.Setenv("KURLO_CLAUDE_EXPECT_RESUME", "")
-	t.Setenv("KURLO_CLAUDE_READY", "")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_RESUME", "")
+	t.Setenv("PIRLO_CLAUDE_READY", "")
 	script := `#!/bin/sh
 ` + claudeModelsFixture + `
 if [ "$1" = "--version" ]; then
@@ -53,13 +53,13 @@ while [ "$#" -gt 0 ]; do
   fi
   shift
 done
-[ "$resume" = "$KURLO_CLAUDE_EXPECT_RESUME" ] || exit 2
-[ "$chosen" = "${KURLO_CLAUDE_EXPECT_MODEL:-claude-sonnet-5-5}" ] || exit 3
-[ "$effort" = "$KURLO_CLAUDE_EXPECT_EFFORT" ] || exit 4
+[ "$resume" = "$PIRLO_CLAUDE_EXPECT_RESUME" ] || exit 2
+[ "$chosen" = "${PIRLO_CLAUDE_EXPECT_MODEL:-claude-sonnet-5-5}" ] || exit 3
+[ "$effort" = "$PIRLO_CLAUDE_EXPECT_EFFORT" ] || exit 4
 cat >/dev/null
-if [ -n "$KURLO_CLAUDE_READY" ]; then
+if [ -n "$PIRLO_CLAUDE_READY" ]; then
   printf '%s\n' '{"type":"system","subtype":"init","session_id":"claude-session"}'
-  : > "$KURLO_CLAUDE_READY"
+  : > "$PIRLO_CLAUDE_READY"
   sleep 60
 fi
 printf '%s\n' '{"type":"system","subtype":"init","session_id":"claude-session","model":"claude-sonnet-5-5"}' '{"type":"stream_event","event":{"type":"message_start","message":{"model":"claude-sonnet-5-5","usage":{"input_tokens":10,"cache_read_input_tokens":2000,"cache_creation_input_tokens":500,"output_tokens":1}}}}' '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hello"}}}' '{"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"five_hour":{"utilization":0.23,"resetsAt":4102444800},"seven_day":{"utilization":0.61,"resetsAt":4102444800}}}}' '{"type":"result","subtype":"success","result":"Hello","total_cost_usd":0.25,"modelUsage":{"claude-sonnet-5-5":{"inputTokens":10,"outputTokens":40,"cacheReadInputTokens":2000,"cacheCreationInputTokens":500,"thinkingTokens":5,"costUSD":0.25,"contextWindow":200000}}}'
@@ -89,7 +89,7 @@ printf '%s\n' '{"type":"system","subtype":"init","session_id":"claude-session","
 	if again := NewApp().ClaudeCodeStatus(""); !again.Connected || again.Model != "claude-sonnet-5-5" {
 		t.Fatalf("connection was not saved: %+v", again)
 	}
-	t.Setenv("KURLO_CLAUDE_EXPECT_EFFORT", "max")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_EFFORT", "max")
 	input.Effort = "max"
 	first := app.SendAgentMessage(input)
 	if first.Error != "" || first.Text != "Hello" || first.Chat.ExternalThreadID != "claude-session" {
@@ -104,23 +104,23 @@ printf '%s\n' '{"type":"system","subtype":"init","session_id":"claude-session","
 	if len(limits) != 1 || limits[0].Primary == nil || limits[0].Primary.UsedPercent != 23 || limits[0].Primary.WindowMinutes != 300 || limits[0].Secondary == nil || limits[0].Secondary.UsedPercent != 61 || limits[0].Secondary.WindowMinutes != 10080 {
 		t.Fatalf("plan limits were not saved: %+v", limits)
 	}
-	t.Setenv("KURLO_CLAUDE_EXPECT_EFFORT", "high")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_EFFORT", "high")
 	input.Effort = "bogus"
-	t.Setenv("KURLO_CLAUDE_EXPECT_RESUME", "claude-session")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_RESUME", "claude-session")
 	input.ChatID = first.Chat.ID
 	second := NewApp().SendAgentMessage(input)
 	if second.Error != "" || second.Text != "Hello" || second.Chat.ID != first.Chat.ID {
 		t.Fatalf("unexpected resumed turn: %+v", second)
 	}
-	t.Setenv("KURLO_CLAUDE_EXPECT_MODEL", "claude-nova-9[1m]")
-	t.Setenv("KURLO_CLAUDE_EXPECT_EFFORT", "low")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_MODEL", "claude-nova-9[1m]")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_EFFORT", "low")
 	input.Model = "claude-nova-9[1m]"
 	input.Effort = "high"
 	if future := app.SendAgentMessage(input); future.Error != "" || future.Chat.Model != input.Model {
 		t.Fatalf("new model and its supported effort were not used: %+v", future)
 	}
-	t.Setenv("KURLO_CLAUDE_EXPECT_MODEL", "claude-retired-1")
-	t.Setenv("KURLO_CLAUDE_EXPECT_EFFORT", "")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_MODEL", "claude-retired-1")
+	t.Setenv("PIRLO_CLAUDE_EXPECT_EFFORT", "")
 	if _, err := updateAgentChat(input.ChatID, func(chat *model.AgentChat) { chat.Model = "claude-retired-1" }); err != nil {
 		t.Fatal(err)
 	}
@@ -129,7 +129,7 @@ printf '%s\n' '{"type":"system","subtype":"init","session_id":"claude-session","
 		t.Fatalf("existing chat model should be preserved: %+v", older)
 	}
 	ready := filepath.Join(bin, "ready")
-	t.Setenv("KURLO_CLAUDE_READY", ready)
+	t.Setenv("PIRLO_CLAUDE_READY", ready)
 	input.TurnID = "claude-stop"
 	done := make(chan model.AgentTurn, 1)
 	go func() { done <- app.SendAgentMessage(input) }()
@@ -174,11 +174,11 @@ func TestClaudeSignInUsesNativeCLI(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	bin := t.TempDir()
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	t.Setenv("KURLO_CLAUDE_TEST_LOGIN", filepath.Join(bin, "signed-in"))
+	t.Setenv("PIRLO_CLAUDE_TEST_LOGIN", filepath.Join(bin, "signed-in"))
 	script := `#!/bin/sh
 if [ "$*" = "auth login --claudeai" ]; then
-  : > "$KURLO_CLAUDE_TEST_LOGIN"
-elif [ "$*" = "--restricted auth status" ] && [ -f "$KURLO_CLAUDE_TEST_LOGIN" ]; then
+  : > "$PIRLO_CLAUDE_TEST_LOGIN"
+elif [ "$*" = "--restricted auth status" ] && [ -f "$PIRLO_CLAUDE_TEST_LOGIN" ]; then
   printf '%s\n' '{"loggedIn":true,"authMethod":"claude.ai"}'
 else
   exit 1

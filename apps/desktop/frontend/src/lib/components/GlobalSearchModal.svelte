@@ -3,7 +3,7 @@
   import { collectionIcons } from '../collectionIcons.svelte';
   import AgentGlyph from './AgentGlyph.svelte';
   import Keycaps from './Keycaps.svelte';
-  import KurloGlyph from './KurloGlyph.svelte';
+  import PirloGlyph from './PirloGlyph.svelte';
   import { onMount, tick } from 'svelte';
   import { trapFocus } from '../a11y';
   import RequestTypeBadge from './RequestTypeBadge.svelte';
@@ -11,7 +11,7 @@
   import type { SavedRequest, ShortcutId } from '../types/models';
   import type { AgentChatSummary } from '../backend';
   import { agentFilterChats } from '../agent';
-  import { kurloDocsURL, openExternalURL } from '../externalLinks';
+  import { pirloDocsURL, openExternalURL } from '../externalLinks';
 
   const EMPTY_QUERY_REQUESTS = 6;
   const MAX_REQUESTS = 50;
@@ -78,8 +78,8 @@
     kind: 'docs',
     key: 'docs',
     heading: 'Documentation',
-    label: parsed.text ? `Search Kurlo docs for “${parsed.text}”` : 'Kurlo documentation',
-    url: kurloDocsURL(parsed.text),
+    label: parsed.text ? `Search Pirlo docs for “${parsed.text}”` : 'Pirlo documentation',
+    url: pirloDocsURL(parsed.text),
   }]);
   let items = $derived(parsed.text
     ? [...requestItems, ...chatItems, ...commandItems, ...docsItems]
@@ -204,9 +204,9 @@
             onmousemove={() => (selectedIndex = index)}
             onclick={() => run(item)}
           >
-            <span class="global-search-chat-icon" aria-hidden="true">{#if item.chat.driver}<AgentGlyph driver={item.chat.driver} size="0.875rem" />{:else}<KurloGlyph size="0.875rem" />{/if}</span>
+            <span class="global-search-chat-icon" aria-hidden="true">{#if item.chat.driver}<AgentGlyph driver={item.chat.driver} size="0.875rem" />{:else}<PirloGlyph size="0.875rem" />{/if}</span>
             <div class="gsr-info"><span class="gsr-name">{item.chat.title || 'Untitled chat'}</span></div>
-            <span class="gsr-collection">{item.chat.driver === 'codex' ? 'Codex' : item.chat.driver === 'claude-code' ? 'Claude Code' : 'Kurlo agent'}</span>
+            <span class="gsr-collection">{item.chat.driver === 'codex' ? 'Codex' : item.chat.driver === 'claude-code' ? 'Claude Code' : 'Pirlo agent'}</span>
           </button>
         {:else if item.kind === 'docs'}
           <button

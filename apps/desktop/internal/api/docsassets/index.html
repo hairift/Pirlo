@@ -106,7 +106,7 @@
           {{if or .Auth $hasDetails}}<section><h2 data-section id="section-{{$requestID}}-details">Request details</h2>
             {{with .Auth}}<h4>Authorization</h4><p class="auth-chip"><svg aria-hidden="true"><use href="#i-lock"/></svg>{{.}}</p>{{end}}
             {{template "details" .Message}}</section>{{end}}
-          {{if and (not .AI) (not .Message.Address)}}<div class="empty-state"><svg aria-hidden="true"><use href="#i-link"/></svg><div><strong>Request address missing</strong><p>Set the address in Kurlo and rebuild to include it here.</p></div></div>{{end}}
+          {{if and (not .AI) (not .Message.Address)}}<div class="empty-state"><svg aria-hidden="true"><use href="#i-link"/></svg><div><strong>Request address missing</strong><p>Set the address in Pirlo and rebuild to include it here.</p></div></div>{{end}}
         </div>{{end}}
         {{if or .AI .Snippets}}<div class="reading-side">
           {{with .Snippets}}<section class="code-panel">

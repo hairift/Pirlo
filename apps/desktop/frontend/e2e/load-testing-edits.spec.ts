@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,13 +26,13 @@ async function openEditor(page: Page, mode = 'manual') {
       },
     ],
   }));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     requests,
     collections: [{ id: 'c', workspaceId: 'workspace-e2e', name: 'Audit', loadTests }],
   });
   await page.addInitScript((mode) => {
-    localStorage.setItem('kurlo.autosave.v1', String(mode === 'auto'));
-    localStorage.setItem('kurlo.autosaveDelay.v1', '30000');
+    localStorage.setItem('pirlo.autosave.v1', String(mode === 'auto'));
+    localStorage.setItem('pirlo.autosaveDelay.v1', '30000');
   }, mode);
   await page.goto('/');
   await page.locator('.collection-request-wrap').filter({ hasText: 'Alpha' }).click();
@@ -43,7 +43,7 @@ async function openEditor(page: Page, mode = 'manual') {
 
 async function stored(page: Page) {
   return page.evaluate(
-    () => window.__kurloE2E.store.collections.find((c) => c.id === 'c')?.loadTests?.find((t) => t.id === 'Alpha')?.name,
+    () => window.__pirloE2E.store.collections.find((c) => c.id === 'c')?.loadTests?.find((t) => t.id === 'Alpha')?.name,
   );
 }
 
@@ -57,15 +57,15 @@ test('edits typed during a pending save survive its completion', async ({ page }
     api.SaveRequestStoreWithError = async (...args) => {
       api.SaveRequestStoreWithError = orig;
       await new Promise<void>((resolve) => {
-        window.__kurloE2E.responseGate = { ready: true, release: resolve };
+        window.__pirloE2E.responseGate = { ready: true, release: resolve };
       });
       return orig(...args);
     };
   });
   await ed.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.responseGate?.ready)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.responseGate?.ready)).toBe(true);
   await field.fill('Second edit');
-  await page.evaluate(() => window.__kurloE2E.responseGate!.release());
+  await page.evaluate(() => window.__pirloE2E.responseGate!.release());
   await expect.poll(() => stored(page)).toBe('First edit');
   await expect(field).toHaveValue('Second edit');
   await ed.getByRole('button', { name: 'Save', exact: true }).click();
@@ -87,16 +87,16 @@ test('retrying a failed save persists the same draft', async ({ page }) => {
   const ed = await openEditor(page);
   await ed.getByLabel('Load test name').fill('Retry Alpha');
   await page.evaluate(() => {
-    window.__kurloE2E.failSaves = true;
+    window.__pirloE2E.failSaves = true;
   });
-  const count = await page.evaluate(() => window.__kurloE2E.calls.filter((x) => x === 'SaveRequestStore').length);
+  const count = await page.evaluate(() => window.__pirloE2E.calls.filter((x) => x === 'SaveRequestStore').length);
   await ed.getByRole('button', { name: 'Save', exact: true }).click();
   await expect
-    .poll(() => page.evaluate(() => window.__kurloE2E.calls.filter((x) => x === 'SaveRequestStore').length))
+    .poll(() => page.evaluate(() => window.__pirloE2E.calls.filter((x) => x === 'SaveRequestStore').length))
     .toBeGreaterThan(count);
   expect(await stored(page)).toBe('Alpha');
   await page.evaluate(() => {
-    window.__kurloE2E.failSaves = false;
+    window.__pirloE2E.failSaves = false;
   });
   await ed.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => stored(page)).toBe('Retry Alpha');
@@ -112,14 +112,14 @@ test('preserves the shown load profile while the run is locked', async ({ page }
   await expect(field).toBeDisabled();
   await expect(ed.getByLabel('Environment:', { exact: false })).toBeDisabled();
   await page.screenshot({
-    path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'k6-run-locked.png'),
+    path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'k6-run-locked.png'),
     animations: 'disabled',
   });
 });
 
 test('separates sidebar badges and results for matching test IDs in two collections', async ({ page }) => {
   const names = ['Alpha', 'Beta'];
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: names.map((name) => ({
       id: name,
       name: name + ' collection',
@@ -132,7 +132,7 @@ test('separates sidebar badges and results for matching test IDs in two collecti
   await expect(row('Alpha')).toBeVisible();
   await page.evaluate(() => {
     for (const [collectionId, status] of [['Alpha', 'passed'], ['Beta', 'failed']]) {
-      window.__kurloE2E.emit('load:done', {
+      window.__pirloE2E.emit('load:done', {
         loadTestId: 'shared', collectionId, loadTestName: collectionId, status,
         finishedAt: 2000, startedAt: 1000, thresholds: [], steps: [],
       });

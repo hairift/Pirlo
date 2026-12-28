@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestMCPWorkspaceRequestDocumentsAndPatch(t *testing.T) {
@@ -194,7 +194,7 @@ func TestMCPWorkspaceGlobalsAndFilesShareOneReview(t *testing.T) {
 		"storage": map[string]any{"root": root},
 		"globals": []any{map[string]any{"id": 1, "key": "private", "enabled": true, "secret": true, "value": "profile-private-value"}},
 	}
-	if err := saveLocalKurloStore(requestStorePath(), profile); err != nil {
+	if err := saveLocalPirloStore(requestStorePath(), profile); err != nil {
 		t.Fatal(err)
 	}
 	app := NewApp()

@@ -76,5 +76,5 @@
       </div>
     {/each}
   </div>
-  <span class="secret-failure-note">Kurlo never sends a request with an empty secret.</span>
+  <span class="secret-failure-note">Pirlo never sends a request with an empty secret.</span>
 </div>

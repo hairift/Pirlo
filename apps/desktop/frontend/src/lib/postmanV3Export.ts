@@ -1,6 +1,6 @@
 import { inheritedAuth, inheritedHeaderRows, mergeCollectionSettings, mergeDefaultRows } from './collectionDefaults';
 import { normalizeFolderPath } from './collections';
-import { exportBodyLikeValue, postmanAuthFromKurlo, postmanBodyFromKurlo, postmanRequestScriptSources } from './postman';
+import { exportBodyLikeValue, postmanAuthFromPirlo, postmanBodyFromPirlo, postmanRequestScriptSources } from './postman';
 import type { PostmanV3File } from './postmanV3';
 import { parseQuery, splitUrl } from './queryParams';
 import { DEFAULT_GRPC_MESSAGE } from './requestBodyDefaults';
@@ -31,7 +31,7 @@ function pairs(rows: KVRow[] | undefined, includeSecrets: boolean) {
 function authConfig(auth: AuthState, includeSecrets: boolean, grpc = false) {
   if (auth.type === 'inherit') return undefined;
   const config = grpc && auth.type === 'apikey' ? { ...auth, apiKeyIn: 'header' as const } : auth;
-  const exported = postmanAuthFromKurlo(config, includeSecrets);
+  const exported = postmanAuthFromPirlo(config, includeSecrets);
   if (!exported || (grpc && !['noauth', 'basic', 'bearer', 'apikey', 'oauth2'].includes(exported.type))) return { type: 'noauth' };
   const { type } = exported;
   const credentials = (exported as Record<string, unknown>)[type] as { key: string; value: string | boolean }[] | undefined;
@@ -93,7 +93,7 @@ function grpcMethodPath(method: string | undefined) {
 }
 
 function httpBody(request: SavedRequest, nodes: Nodes) {
-  const body = postmanBodyFromKurlo(request, nodes.stripBody, nodes.includeSecrets);
+  const body = postmanBodyFromPirlo(request, nodes.stripBody, nodes.includeSecrets);
   switch (body?.mode) {
     case 'raw': return { type: body.options?.raw.language || 'text', content: body.raw };
     case 'formdata': return { type: body.mode, content: body.formdata };
@@ -133,7 +133,7 @@ function requestDoc(req: SavedRequest, order: number, nodes: Nodes) {
   const { url, queryParams } = urlWithQuery(req, includeSecrets);
   const auth = authConfig(req.auth, includeSecrets);
   if (req.requestType === 'graphql' || req.bodyType === 'graphql') {
-    const body = postmanBodyFromKurlo(req, nodes.stripBody, includeSecrets)?.graphql;
+    const body = postmanBodyFromPirlo(req, nodes.stripBody, includeSecrets)?.graphql;
     return {
       $kind: 'graphql-request', ...common, url, headers, auth,
       query: body?.query ?? '', variables: body?.variables || '{}',

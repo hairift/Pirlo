@@ -35,7 +35,7 @@ func TestPerformanceDeltaAndClassification(t *testing.T) {
 	perfProcessSensor = func() ([]perfRawProcess, bool) {
 		value := cpu
 		return []perfRawProcess{
-			{pid: os.Getpid(), name: "Kurlo", cpuSeconds: &value, memoryBytes: &memory, started: start},
+			{pid: os.Getpid(), name: "Pirlo", cpuSeconds: &value, memoryBytes: &memory, started: start},
 			{pid: 200, parentPID: 1, related: true, name: "com.apple.WebKit.WebContent", cpuSeconds: &value, memoryBytes: &memory, started: start},
 			{pid: 300, parentPID: os.Getpid(), name: "node", cpuSeconds: &value, memoryBytes: &memory, started: start},
 			{pid: 301, parentPID: 300, name: "worker", cpuSeconds: &value, memoryBytes: &memory, started: start},
@@ -149,7 +149,7 @@ func TestPerformanceStreamPausesWhenMinimised(t *testing.T) {
 }
 
 func TestPerformanceChildHelper(t *testing.T) {
-	if os.Getenv("KURLO_PERFORMANCE_CHILD") != "1" {
+	if os.Getenv("PIRLO_PERFORMANCE_CHILD") != "1" {
 		return
 	}
 	_, _ = io.Copy(io.Discard, os.Stdin)
@@ -161,7 +161,7 @@ func TestPerformanceNativeChild(t *testing.T) {
 		t.Skip("native process sensor unavailable")
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^TestPerformanceChildHelper$")
-	cmd.Env = append(os.Environ(), "KURLO_PERFORMANCE_CHILD=1")
+	cmd.Env = append(os.Environ(), "PIRLO_PERFORMANCE_CHILD=1")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

@@ -1,4 +1,4 @@
-import { kurloChangedFiles } from '../../gitFiles';
+import { pirloChangedFiles } from '../../gitFiles';
 import {
   gitStatus, gitDiff, gitOutgoingChanges, gitCommitLogPage, gitCommitDiff, gitConflictFile,
   gitStatusFiles, gitResolveConflictFile, gitContinueOperation, gitAbortOperation, gitStashWorkspace, gitStashPopWorkspace,
@@ -20,7 +20,7 @@ import type { DialogOption } from '../../types/dialog';
 import type { TopView } from '../ui';
 
 export const GIT_LOG_PAGE_SIZE = 100;
-const GIT_REMOTE_HELP = 'For a private repository Kurlo asks for a personal access token or an SSH key when it needs one. The token is kept encrypted on this device. SSH URLs look like git@gitlab.com:team/project.git.';
+const GIT_REMOTE_HELP = 'For a private repository Pirlo asks for a personal access token or an SSH key when it needs one. The token is kept encrypted on this device. SSH URLs look like git@gitlab.com:team/project.git.';
 
 export { EMPTY_GIT_STATUS };
 
@@ -109,7 +109,7 @@ export function cloneDirectoryNameFromUrl(remoteUrl: string): string {
   const colon = value.lastIndexOf(':');
   if (colon >= 0) value = value.slice(colon + 1);
   value = value.replace(/\.git$/i, '').trim();
-  return value.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^[._-]+|[._-]+$/g, '') || 'kurlo-workspace';
+  return value.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^[._-]+|[._-]+$/g, '') || 'pirlo-workspace';
 }
 
 export function remoteNameFromUpstream(upstream: string): string {
@@ -456,7 +456,7 @@ export const gitFeature = {
   async openGitWorkspace(this: GitHost) {
     this.closeFloatingMenus();
     await this.persistActiveRequestNow(true);
-    const path = await openDirectoryDialog('Open Kurlo workspace repository');
+    const path = await openDirectoryDialog('Open Pirlo workspace repository');
     if (!path) return;
     if (!await this.reviewUnsavedChanges()) return;
     this.gitLoading = true;
@@ -488,9 +488,9 @@ export const gitFeature = {
     const remoteUrl = await this.openPromptDialog('Clone Git workspace', '', GIT_REMOTE_HELP);
     if (!remoteUrl) return;
     const defaultDirName = cloneDirectoryNameFromUrl(remoteUrl);
-    const directoryName = await this.openPromptDialog('Clone folder name', defaultDirName, 'Kurlo will create this folder inside the parent directory you choose next.');
+    const directoryName = await this.openPromptDialog('Clone folder name', defaultDirName, 'Pirlo will create this folder inside the parent directory you choose next.');
     if (!directoryName) return;
-    const initMode = await this.openSelectDialog('Kurlo workspace setup', 'If the cloned repository does not already contain Kurlo workspace files, choose what Kurlo should create:', [
+    const initMode = await this.openSelectDialog('Pirlo workspace setup', 'If the cloned repository does not already contain Pirlo workspace files, choose what Pirlo should create:', [
       { value: 'empty', label: 'Create empty workspace', description: `Create a workspace named “${directoryName}” with a default collection.` },
       { value: 'copy', label: 'Copy current workspaces', description: 'Copy all workspaces in the current folder, including their collections, requests, and environments.' },
     ], 'Clone', 'Cancel');
@@ -638,9 +638,9 @@ export const gitFeature = {
     if (shouldPromptForDivergedPull(normalizedStrategy, this.gitStatus)) {
       const selected = await this.openSelectDialog(
         'Branches diverged',
-        'Your local branch and the remote branch both have new commits. Choose how Kurlo should pull:',
+        'Your local branch and the remote branch both have new commits. Choose how Pirlo should pull:',
         [
-          { value: 'merge', label: 'Merge remote changes', description: 'Creates a merge commit. If the same YAML changed on both sides, Kurlo will open the conflict editor.' },
+          { value: 'merge', label: 'Merge remote changes', description: 'Creates a merge commit. If the same YAML changed on both sides, Pirlo will open the conflict editor.' },
           { value: 'rebase', label: 'Rebase local commit', description: 'Replays your local commit on top of the remote branch.' },
         ],
         'Pull',
@@ -745,7 +745,7 @@ export const gitFeature = {
     if (!operation) return;
     let message = '';
     if (operation === 'merge') {
-      const mergeMessage = await this.openPromptDialog('Continue merge', 'Merge Kurlo workspace', 'Kurlo will create the merge commit after all conflicts are resolved.');
+      const mergeMessage = await this.openPromptDialog('Continue merge', 'Merge Pirlo workspace', 'Pirlo will create the merge commit after all conflicts are resolved.');
       if (!mergeMessage) return;
       message = mergeMessage;
     }
@@ -807,7 +807,7 @@ export const gitFeature = {
   async stashGitWorkspace(this: GitHost) {
     if (!this.gitStatus.isRepo || this.gitStatus.operation) return;
     if (!await this.beginGitMutation('Stash', { reviewFiles: true })) return;
-    const message = await this.openPromptDialog('Stash Kurlo changes', 'Kurlo workspace changes', 'Only Kurlo-managed YAML files are stashed.');
+    const message = await this.openPromptDialog('Stash Pirlo changes', 'Pirlo workspace changes', 'Only Pirlo-managed YAML files are stashed.');
     if (!message) return;
     this.gitLoading = true;
     this.gitAction = 'stash';
@@ -818,10 +818,10 @@ export const gitFeature = {
       if (!result.ok) {
         this.gitStatus = normalizeGitStatus(result.git ?? this.gitStatus);
         this.gitOutput = result.output ?? '';
-        this.gitError = result.error || 'Could not stash Kurlo changes';
+        this.gitError = result.error || 'Could not stash Pirlo changes';
         return;
       }
-      await this.applyWorkspaceOpenResult(result, 'Stashed Kurlo workspace changes');
+      await this.applyWorkspaceOpenResult(result, 'Stashed Pirlo workspace changes');
     } catch (error) {
       this.gitError = error instanceof Error ? error.message : String(error);
     } finally {
@@ -898,7 +898,7 @@ export const gitFeature = {
   async testGitRemote(this: GitHost) {
     this.closeFloatingMenus();
     const defaultRemote = this.gitStatus.upstream ? remoteNameFromUpstream(this.gitStatus.upstream) : 'origin';
-    const remoteNameOrUrl = await this.openPromptDialog('Test Git remote', defaultRemote, 'Use a remote name such as origin, or paste an SSH/HTTPS Git URL. Kurlo uses your system Git auth.');
+    const remoteNameOrUrl = await this.openPromptDialog('Test Git remote', defaultRemote, 'Use a remote name such as origin, or paste an SSH/HTTPS Git URL. Pirlo uses your system Git auth.');
     if (!remoteNameOrUrl) return;
     this.gitLoading = true;
     this.gitAction = 'remote-test';
@@ -937,7 +937,7 @@ export const gitFeature = {
       this.gitError = 'Commit or discard local Git changes before switching branches.';
       await this.openAlertDialog(
         'Checkout blocked',
-        `You have ${count} local Git change${count === 1 ? '' : 's'}. Kurlo will not switch branches until those changes are committed or discarded, so your local work is not overwritten.`
+        `You have ${count} local Git change${count === 1 ? '' : 's'}. Pirlo will not switch branches until those changes are committed or discarded, so your local work is not overwritten.`
       );
       return;
     }
@@ -952,7 +952,7 @@ export const gitFeature = {
         this.gitError = 'No other local branches found.';
         return;
       }
-      const selectedBranchName = await this.openSelectDialog('Checkout branch', 'Switch to an existing local branch. Kurlo reloads the workspace after checkout.', branches.map(branch => ({
+      const selectedBranchName = await this.openSelectDialog('Checkout branch', 'Switch to an existing local branch. Pirlo reloads the workspace after checkout.', branches.map(branch => ({
         value: branch.name,
         label: branch.name,
         description: branch.upstream ? `Tracks ${branch.upstream}` : 'Local branch',
@@ -987,7 +987,7 @@ export const gitFeature = {
       this.gitError = 'Commit or discard local Git changes before creating a branch from another base.';
       await this.openAlertDialog(
         'Branch creation blocked',
-        `You have ${count} local Git change${count === 1 ? '' : 's'}. Kurlo can create a branch from the current HEAD, but creating one from ${startPoint} requires a clean workspace.`
+        `You have ${count} local Git change${count === 1 ? '' : 's'}. Pirlo can create a branch from the current HEAD, but creating one from ${startPoint} requires a clean workspace.`
       );
       return;
     }
@@ -1019,7 +1019,7 @@ export const gitFeature = {
       this.gitError = 'Commit or discard local Git changes before creating a branch from remote.';
       await this.openAlertDialog(
         'Track remote blocked',
-        `You have ${count} local Git change${count === 1 ? '' : 's'}. Kurlo will not create or switch tracking branches until those changes are committed or discarded.`
+        `You have ${count} local Git change${count === 1 ? '' : 's'}. Pirlo will not create or switch tracking branches until those changes are committed or discarded.`
       );
       return;
     }
@@ -1054,7 +1054,7 @@ export const gitFeature = {
       await this.checkoutGitBranch(existingLocal.name);
       return;
     }
-    const branchName = await this.openPromptDialog('Local branch name', selected?.name ?? startPoint.replace(/^[^/]+\//, ''), 'Kurlo will create and check out this local tracking branch.');
+    const branchName = await this.openPromptDialog('Local branch name', selected?.name ?? startPoint.replace(/^[^/]+\//, ''), 'Pirlo will create and check out this local tracking branch.');
     if (!branchName) return;
     this.gitLoading = true;
     this.gitAction = 'branch-track';
@@ -1123,7 +1123,7 @@ export const gitFeature = {
       remote ? 'Rename remote branch' : 'Rename local branch',
       shortName,
       remote
-        ? 'Kurlo recreates the branch under the new name on the remote, deletes the old name, and re-points any local tracking branch. This affects everyone who uses that remote.'
+        ? 'Pirlo recreates the branch under the new name on the remote, deletes the old name, and re-points any local tracking branch. This affects everyone who uses that remote.'
         : 'Renames only the local branch. The remote branch, if any, keeps its old name until you rename it on the remote too.'
     ))?.trim();
     if (!newName || newName === shortName) return;
@@ -1217,7 +1217,7 @@ export const gitFeature = {
     const count = selectedPaths.length;
     const confirmed = await this.openConfirmDialog(
       'Discard selected changes',
-      `Discard local changes in ${count} selected Kurlo file${count === 1 ? '' : 's'} and reload the workspace? This cannot be undone.`,
+      `Discard local changes in ${count} selected Pirlo file${count === 1 ? '' : 's'} and reload the workspace? This cannot be undone.`,
       'Discard',
       true,
     );
@@ -1230,7 +1230,7 @@ export const gitFeature = {
     this.gitMessage = '';
     try {
       const result = await gitDiscardWorkspaceFiles(selectedPaths);
-      await this.applyWorkspaceOpenResult(result, `Discarded ${count} selected Kurlo file${count === 1 ? '' : 's'}`);
+      await this.applyWorkspaceOpenResult(result, `Discarded ${count} selected Pirlo file${count === 1 ? '' : 's'}`);
       if (!result.ok && !result.error) this.gitError = `Could not discard ${count} selected file${count === 1 ? '' : 's'}`;
     } catch (error) {
       this.gitError = error instanceof Error ? error.message : String(error);
@@ -1241,11 +1241,11 @@ export const gitFeature = {
   },
   async discardGitWorkspaceChanges(this: GitHost) {
     this.closeFloatingMenus();
-    if (!this.gitStatus.isRepo || !kurloChangedFiles(this.gitStatus).length) return;
-    const count = kurloChangedFiles(this.gitStatus).length;
+    if (!this.gitStatus.isRepo || !pirloChangedFiles(this.gitStatus).length) return;
+    const count = pirloChangedFiles(this.gitStatus).length;
     const confirmed = await this.openConfirmDialog(
-      'Discard Kurlo changes',
-      `Discard local Kurlo workspace changes and reload from the current commit? This affects Kurlo-managed files only and cannot be undone.`,
+      'Discard Pirlo changes',
+      `Discard local Pirlo workspace changes and reload from the current commit? This affects Pirlo-managed files only and cannot be undone.`,
       'Discard',
       true,
     );
@@ -1258,7 +1258,7 @@ export const gitFeature = {
     this.gitMessage = '';
     try {
       const result = await gitDiscardWorkspaceChanges();
-      await this.applyWorkspaceOpenResult(result, `Discarded local Kurlo changes`);
+      await this.applyWorkspaceOpenResult(result, `Discarded local Pirlo changes`);
       if (!result.ok && !result.error) this.gitError = `Could not discard ${count} changed file${count === 1 ? '' : 's'}`;
     } catch (error) {
       this.gitError = error instanceof Error ? error.message : String(error);
@@ -1277,7 +1277,7 @@ export const gitFeature = {
       const result = await gitStageWorkspaceFiles();
       await this.applyGitOperationResult(result, (stageResult) => {
         const count = stageResult.files?.length ?? 0;
-        return count ? `Staged ${count} Kurlo file${count === 1 ? '' : 's'}` : 'No Kurlo file changes to stage';
+        return count ? `Staged ${count} Pirlo file${count === 1 ? '' : 's'}` : 'No Pirlo file changes to stage';
       });
     } catch (error) {
       this.gitError = error instanceof Error ? error.message : String(error);
@@ -1290,7 +1290,7 @@ export const gitFeature = {
     this.closeFloatingMenus();
     if (!await this.beginGitMutation('Committing')) return;
     const selectedPaths = [...new Set(paths.map(path => path.trim()).filter(Boolean))];
-    const message = await this.openPromptDialog(selectedPaths.length ? 'Commit selected Kurlo files' : 'Commit Kurlo workspace', 'Update Kurlo workspace');
+    const message = await this.openPromptDialog(selectedPaths.length ? 'Commit selected Pirlo files' : 'Commit Pirlo workspace', 'Update Pirlo workspace');
     if (!message) return;
     this.gitLoading = true;
     this.gitAction = selectedPaths.length ? 'commit-selected' : 'commit';
@@ -1302,7 +1302,7 @@ export const gitFeature = {
         : await gitCommitWorkspace(message);
       const ok = await this.applyGitOperationResult(result, (commitResult) => {
         const count = commitResult.files?.length ?? 0;
-        return count ? `Committed ${count} Kurlo file${count === 1 ? '' : 's'}` : 'Committed Kurlo workspace files';
+        return count ? `Committed ${count} Pirlo file${count === 1 ? '' : 's'}` : 'Committed Pirlo workspace files';
       });
       if (ok) this.showGitToast(formatGitCommitToast(result));
     } catch (error) {
@@ -1347,8 +1347,8 @@ export const gitFeature = {
         const dirty = !this.gitStatus.clean;
         const strategy = dirty ? 'autostash' : 'rebase';
         const detail = dirty
-          ? 'You have uncommitted edits, so Kurlo will stash them, rebase onto the remote, then re-apply.'
-          : 'Kurlo will rebase your local commits onto the remote.';
+          ? 'You have uncommitted edits, so Pirlo will stash them, rebase onto the remote, then re-apply.'
+          : 'Pirlo will rebase your local commits onto the remote.';
         const confirmed = await this.openConfirmDialog(
           'Remote has new commits',
           `${result.error}\n\n${detail}\n\nPull and then push?`,
@@ -1373,7 +1373,7 @@ export const gitFeature = {
         }
         return;
       }
-      const ok = await this.applyGitOperationResult(result, 'Pushed Kurlo workspace');
+      const ok = await this.applyGitOperationResult(result, 'Pushed Pirlo workspace');
       if (ok) this.showGitToast(formatGitPushToast(result));
     } catch (error) {
       this.gitError = error instanceof Error ? error.message : String(error);
@@ -1398,7 +1398,7 @@ export const gitFeature = {
     if (await this.applyWorkspaceOpenResult(pullResult, 'Pulled remote updates')) this.showGitPullToast(pullResult.pullSummary);
     this.gitAction = 'push';
     const pushResult = await gitPushWorkspace(remoteName);
-    const ok = await this.applyGitOperationResult(pushResult, 'Pulled and pushed Kurlo workspace');
+    const ok = await this.applyGitOperationResult(pushResult, 'Pulled and pushed Pirlo workspace');
     if (ok) this.showGitToast(formatGitPushToast(pushResult));
   },
   async forcePushGitWorkspace(this: GitHost) {
@@ -1406,14 +1406,14 @@ export const gitFeature = {
     if (!await this.beginGitMutation('Force push')) return;
     const confirmed = await this.openConfirmDialog(
       'Force push with lease',
-      'Force push rewrites the remote branch. Kurlo refuses if the remote has commits this branch has not taken in yet — even ones a fetch already downloaded. Continue?',
+      'Force push rewrites the remote branch. Pirlo refuses if the remote has commits this branch has not taken in yet — even ones a fetch already downloaded. Continue?',
       'Force push',
       true,
     );
     if (!confirmed) return;
     if (!this.gitStatus.upstream) {
       this.gitError = 'Push normally first to set an upstream before force pushing.';
-      await this.openAlertDialog('No upstream branch', 'Push this branch normally first. After Kurlo sets the upstream, force push will know which remote branch to protect with --force-with-lease.');
+      await this.openAlertDialog('No upstream branch', 'Push this branch normally first. After Pirlo sets the upstream, force push will know which remote branch to protect with --force-with-lease.');
       return;
     }
     const remoteName = remoteNameFromUpstream(this.gitStatus.upstream);
@@ -1423,7 +1423,7 @@ export const gitFeature = {
     this.gitMessage = '';
     try {
       const result = await gitForcePushWorkspace(remoteName);
-      await this.applyGitOperationResult(result, 'Force pushed Kurlo workspace');
+      await this.applyGitOperationResult(result, 'Force pushed Pirlo workspace');
     } catch (error) {
       this.gitError = error instanceof Error ? error.message : String(error);
     } finally {

@@ -9,7 +9,7 @@ Open a history entry to see exactly what a past request sent and what came back,
 
 Click an entry to open it on its own page — a *History* tab in the title bar, closed like any other tab. It shows what was sent and what came back, side by side:
 
-- **Request** — the method and full URL, the header rows the request carried (secret values stay masked), the auth type, and the body. Headers Kurlo adds on the wire, such as `Host` and `User-Agent`, are not part of the entry.
+- **Request** — the method and full URL, the header rows the request carried (secret values stay masked), the auth type, and the body. Headers Pirlo adds on the wire, such as `Host` and `User-Agent`, are not part of the entry.
 - **Response** — status, time, size and content type, then the stored response headers and body in the same viewer as the response panel, with syntax highlighting and line numbers.
 
 If the request it was sent from still exists, the page says where it lives, and the link opens it. **Copy as cURL** copies the request as it was sent, **Delete** removes the entry, and **Open in editor** brings it back as a request you can change and send again.
@@ -22,7 +22,7 @@ If the request it was sent from still exists, the page says where it lives, and 
 
 ### Stored responses
 
-Kurlo keeps the response of each entry — status, headers and body — in the encrypted profile, up to 2 MB per entry. A larger body is cut to fit and the page says so; a binary body is not kept. A row whose response was kept shows a small dot next to its status code.
+Pirlo keeps the response of each entry — status, headers and body — in the encrypted profile, up to 2 MB per entry. A larger body is cut to fit and the page says so; a binary body is not kept. A row whose response was kept shows a small dot next to its status code.
 
 ## See also
 

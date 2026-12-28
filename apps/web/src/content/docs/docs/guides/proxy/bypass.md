@@ -3,7 +3,7 @@ title: "Bypass rules"
 description: "List hosts that skip the proxy, and how bypass patterns match."
 ---
 
-Some hosts, such as `localhost` or internal services, must not go through the proxy. List them under **Proxy Bypass** in **Settings → Proxy**, and Kurlo connects to them directly.
+Some hosts, such as `localhost` or internal services, must not go through the proxy. List them under **Proxy Bypass** in **Settings → Proxy**, and Pirlo connects to them directly.
 
 Separate bypass entries with commas, semicolons, spaces, or new lines:
 

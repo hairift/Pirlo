@@ -2,7 +2,7 @@ import type { GitWorkspaceStatus } from './backend';
 
 type GitFile = GitWorkspaceStatus['files'][number];
 
-export function kurloChangedFiles(status: Pick<GitWorkspaceStatus, 'files'> | null | undefined): GitFile[] {
+export function pirloChangedFiles(status: Pick<GitWorkspaceStatus, 'files'> | null | undefined): GitFile[] {
   return (status?.files ?? []).filter(file => file.managed !== false);
 }
 

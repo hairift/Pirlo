@@ -19,19 +19,19 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 const (
 	fileStoreVersion          = 1
 	localStoreVersion         = 4
 	workspaceStoreKind        = "workspace-yaml"
-	workspaceStoreFormat      = "kurlo.workspace.yaml.v1"
+	workspaceStoreFormat      = "pirlo.workspace.yaml.v1"
 	workspacePathLayout       = "yaml-filesystem-names.v1"
 	workspaceStorageModeGit   = "git"
 	workspaceStorageModeLocal = "local"
 	filesystemNameField       = "filesystemName"
-	fileStoreRootIndex        = "kurlo.yml"
+	fileStoreRootIndex        = "pirlo.yml"
 	fileStoreWorkspacesDir    = "workspaces"
 	fileStoreRootFileName     = "workspace.yml"
 	fileStoreCollectionsDir   = "collections"
@@ -39,8 +39,8 @@ const (
 	fileStoreRequestsDir      = "requests"
 	fileStoreEnvironmentsDir  = "environments"
 	fileStoreYAMLExt          = ".yml"
-	kurloSecretPrefix         = "{{kurloSecret:"
-	kurloSecretSuffix         = "}}"
+	pirloSecretPrefix         = "{{pirloSecret:"
+	pirloSecretSuffix         = "}}"
 )
 
 var requestAuthSecretFields = []string{
@@ -202,7 +202,7 @@ type WorkspaceDiagnostic struct {
 	Blocking     bool   `json:"blocking"`
 }
 
-type kurloSharedStore struct {
+type pirloSharedStore struct {
 	PathLayout       string                      `json:"pathLayout"`
 	Workspaces       []map[string]any            `json:"workspaces"`
 	Collections      []map[string]any            `json:"collections"`
@@ -211,8 +211,8 @@ type kurloSharedStore struct {
 	WorkspaceCookies map[string][]map[string]any `json:"workspaceCookies,omitempty"`
 }
 
-func loadKurloStorePayload(localStorePath, workspaceRoot string) (string, error) {
-	payload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(localStorePath, workspaceRoot)
+func loadPirloStorePayload(localStorePath, workspaceRoot string) (string, error) {
+	payload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(localStorePath, workspaceRoot)
 	if err != nil {
 		return "", err
 	}
@@ -222,8 +222,8 @@ func loadKurloStorePayload(localStorePath, workspaceRoot string) (string, error)
 	return payload, nil
 }
 
-func loadKurloStorePayloadWithDiagnostics(localStorePath, workspaceRoot string) (string, []WorkspaceDiagnostic, error) {
-	localStore, diagnostics, err := loadKurloStoreWithDiagnostics(localStorePath, workspaceRoot)
+func loadPirloStorePayloadWithDiagnostics(localStorePath, workspaceRoot string) (string, []WorkspaceDiagnostic, error) {
+	localStore, diagnostics, err := loadPirloStoreWithDiagnostics(localStorePath, workspaceRoot)
 	if err != nil {
 		return "", diagnostics, err
 	}
@@ -234,13 +234,13 @@ func loadKurloStorePayloadWithDiagnostics(localStorePath, workspaceRoot string) 
 	return string(payload), diagnostics, nil
 }
 
-var errNoKurloWorkspace = errors.New("workspace does not contain a Kurlo YAML workspace")
+var errNoPirloWorkspace = errors.New("workspace does not contain a Pirlo YAML workspace")
 
-func loadKurloStoreWithDiagnostics(localStorePath, workspaceRoot string) (map[string]any, []WorkspaceDiagnostic, error) {
-	return loadKurloStoreDeferring(localStorePath, workspaceRoot, nil)
+func loadPirloStoreWithDiagnostics(localStorePath, workspaceRoot string) (map[string]any, []WorkspaceDiagnostic, error) {
+	return loadPirloStoreDeferring(localStorePath, workspaceRoot, nil)
 }
 
-func loadKurloStoreDeferring(localStorePath, workspaceRoot string, deferred *deferredRequestExamples) (map[string]any, []WorkspaceDiagnostic, error) {
+func loadPirloStoreDeferring(localStorePath, workspaceRoot string, deferred *deferredRequestExamples) (map[string]any, []WorkspaceDiagnostic, error) {
 	localStore, _, localErr := loadLocalRequestStore(localStorePath)
 	localStoreAuthFailed := false
 	if localErr != nil && !errors.Is(localErr, os.ErrNotExist) {
@@ -258,7 +258,7 @@ func loadKurloStoreDeferring(localStorePath, workspaceRoot string, deferred *def
 		if localStoreAuthFailed {
 			return nil, nil, localErr
 		}
-		return nil, nil, errNoKurloWorkspace
+		return nil, nil, errNoPirloWorkspace
 	}
 
 	if localStore == nil {
@@ -304,23 +304,23 @@ func loadKurloStoreDeferring(localStorePath, workspaceRoot string, deferred *def
 	return localStore, diagnostics, nil
 }
 
-func saveKurloStorePayload(localStorePath, workspaceRoot, payload string) error {
-	return saveKurloStorePayloadPreserving(localStorePath, workspaceRoot, payload, nil)
+func savePirloStorePayload(localStorePath, workspaceRoot, payload string) error {
+	return savePirloStorePayloadPreserving(localStorePath, workspaceRoot, payload, nil)
 }
 
-func saveKurloStorePayloadPreserving(localStorePath, workspaceRoot, payload string, preserveDirs []string) error {
-	return saveKurloStorePayloadWithHints(localStorePath, workspaceRoot, payload, preserveDirs, nil)
+func savePirloStorePayloadPreserving(localStorePath, workspaceRoot, payload string, preserveDirs []string) error {
+	return savePirloStorePayloadWithHints(localStorePath, workspaceRoot, payload, preserveDirs, nil)
 }
 
-func saveKurloStorePayloadWithHints(localStorePath, workspaceRoot, payload string, preserveDirs []string, hints *workspaceSaveHints) error {
+func savePirloStorePayloadWithHints(localStorePath, workspaceRoot, payload string, preserveDirs []string, hints *workspaceSaveHints) error {
 	store, err := decodeJSONMap(payload)
 	if err != nil {
 		return err
 	}
-	return saveKurloStoreWithHints(localStorePath, workspaceRoot, store, preserveDirs, hints)
+	return savePirloStoreWithHints(localStorePath, workspaceRoot, store, preserveDirs, hints)
 }
 
-func saveKurloStoreWithHints(localStorePath, workspaceRoot string, store map[string]any, preserveDirs []string, hints *workspaceSaveHints) error {
+func savePirloStoreWithHints(localStorePath, workspaceRoot string, store map[string]any, preserveDirs []string, hints *workspaceSaveHints) error {
 	if err := validateWorkspaceStorePayload(store); err != nil {
 		return err
 	}
@@ -391,7 +391,7 @@ func saveKurloStoreWithHints(localStorePath, workspaceRoot string, store map[str
 			if err := os.MkdirAll(workspaceRoot, 0755); err != nil {
 				return err
 			}
-			if err := saveLocalKurloStore(localStorePath, buildLocalKurloStore(store, workspaceRoot, staged, existingSharedHash, existingStorageMode)); err != nil {
+			if err := saveLocalPirloStore(localStorePath, buildLocalPirloStore(store, workspaceRoot, staged, existingSharedHash, existingStorageMode)); err != nil {
 				return err
 			}
 		}
@@ -402,8 +402,8 @@ func saveKurloStoreWithHints(localStorePath, workspaceRoot string, store map[str
 		hints.segments = disk
 	}
 
-	localStore := buildLocalKurloStore(store, workspaceRoot, secrets, sharedHash, existingStorageMode)
-	return saveLocalKurloStore(localStorePath, localStore)
+	localStore := buildLocalPirloStore(store, workspaceRoot, secrets, sharedHash, existingStorageMode)
+	return saveLocalPirloStore(localStorePath, localStore)
 }
 
 func secretsAhead(existing, next map[string]string) (map[string]string, bool) {
@@ -418,7 +418,7 @@ func secretsAhead(existing, next map[string]string) (map[string]string, bool) {
 	return merged, changed
 }
 
-func buildLocalKurloStore(store map[string]any, workspaceRoot string, secrets map[string]string, sharedHash string, storageMode string) map[string]any {
+func buildLocalPirloStore(store map[string]any, workspaceRoot string, secrets map[string]string, sharedHash string, storageMode string) map[string]any {
 	localStore := make(map[string]any, len(store))
 	for key, value := range store {
 		switch key {
@@ -443,7 +443,7 @@ func buildLocalKurloStore(store map[string]any, workspaceRoot string, secrets ma
 	return localStore
 }
 
-func saveLocalKurloStore(path string, store map[string]any) error {
+func saveLocalPirloStore(path string, store map[string]any) error {
 	payload, err := json.Marshal(store)
 	if err != nil {
 		return err
@@ -807,7 +807,7 @@ func pruneYAMLWorkspaceStore(root string, desiredFiles map[string]struct{}, pres
 		if info, err := os.Lstat(path); err != nil || info.Mode()&os.ModeSymlink != 0 {
 			return nil
 		}
-		if !isExampleBody && !isKurloManagedYAMLFile(path) {
+		if !isExampleBody && !isPirloManagedYAMLFile(path) {
 			return nil
 		}
 		stale = append(stale, path)
@@ -915,7 +915,7 @@ func workspaceDirForPath(root, path string) string {
 	return filepath.Join(workspaceRoot, filepath.FromSlash(parts[0]))
 }
 
-func isKurloManagedYAMLFile(path string) bool {
+func isPirloManagedYAMLFile(path string) bool {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return false
@@ -974,7 +974,7 @@ func removeEmptyDirs(root string) error {
 	return nil
 }
 
-var kurloGitignoreEntries = []string{".kurlo-local/", ".env", ".env.*", "*-????-??-??T??-??-??.html", ".DS_Store", "Thumbs.db", "Desktop.ini"}
+var pirloGitignoreEntries = []string{".pirlo-local/", ".env", ".env.*", "*-????-??-??T??-??-??.html", ".DS_Store", "Thumbs.db", "Desktop.ini"}
 
 func ensureWorkspaceGitignore(root string) error {
 	workspaceGitignoreMu.Lock()
@@ -985,7 +985,7 @@ func ensureWorkspaceGitignore(root string) error {
 		if !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
-		content := strings.Join(append(append([]string{}, kurloGitignoreEntries...), "!.env.example", "*.tmp", ""), "\n")
+		content := strings.Join(append(append([]string{}, pirloGitignoreEntries...), "!.env.example", "*.tmp", ""), "\n")
 		return os.WriteFile(path, []byte(content), 0644)
 	}
 	if info.Mode()&os.ModeSymlink != 0 {
@@ -1004,7 +1004,7 @@ func ensureWorkspaceGitignore(root string) error {
 		lineSet[strings.TrimSpace(line)] = struct{}{}
 	}
 	var missing []string
-	for _, entry := range kurloGitignoreEntries {
+	for _, entry := range pirloGitignoreEntries {
 		if _, found := lineSet[entry]; !found {
 			missing = append(missing, entry)
 		}
@@ -1319,7 +1319,7 @@ func readYAMLWorkspaceEntriesWithDiagnostics(root string, secrets map[string]str
 	if rootIndexMissingWithChildren(root) {
 		diagnostics = append(diagnostics, workspaceDiagnostic{
 			scope: workspaceIntegrityScope, path: rootIndexPath, root: root, blocking: true,
-			message: "kurlo.yml is missing but workspace files remain. Restore kurlo.yml before saving.",
+			message: "pirlo.yml is missing but workspace files remain. Restore pirlo.yml before saving.",
 		}.toDiagnostic())
 	}
 	orderIndex := indexByID(rootFile.WorkspaceOrder)
@@ -1695,13 +1695,13 @@ func sanitizeRequestsForFilesystem(requests []map[string]any, existingSecrets, s
 			for _, field := range requestAuthSecretFields {
 				value := stringFromAny(auth[field])
 				key := requestSecretKey(id, field)
-				if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+				if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 					if existingValue, exists := existingSecrets[placeholderKey]; exists {
 						secrets[placeholderKey] = existingValue
 					}
 				} else if secretFieldNeedsVault(value) {
 					secrets[key] = value
-					auth[field] = kurloSecretPlaceholder(key)
+					auth[field] = pirloSecretPlaceholder(key)
 				}
 			}
 		}
@@ -1709,13 +1709,13 @@ func sanitizeRequestsForFilesystem(requests []map[string]any, existingSecrets, s
 			for _, field := range requestSettingSecretFields {
 				value := stringFromAny(settings[field])
 				key := requestSettingSecretKey(id, field)
-				if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+				if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 					if existingValue, exists := existingSecrets[placeholderKey]; exists {
 						secrets[placeholderKey] = existingValue
 					}
 				} else if secretFieldNeedsVault(value) {
 					secrets[key] = value
-					settings[field] = kurloSecretPlaceholder(key)
+					settings[field] = pirloSecretPlaceholder(key)
 				}
 			}
 		}
@@ -1752,13 +1752,13 @@ func sanitizeFolderDefaultsSecrets(collection map[string]any, collectionID strin
 			for _, field := range requestAuthSecretFields {
 				value := stringFromAny(auth[field])
 				key := folderSecretKey(collectionID, folderID, field)
-				if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+				if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 					if existingValue, exists := existingSecrets[placeholderKey]; exists {
 						secrets[placeholderKey] = existingValue
 					}
 				} else if secretFieldNeedsVault(value) {
 					secrets[key] = value
-					auth[field] = kurloSecretPlaceholder(key)
+					auth[field] = pirloSecretPlaceholder(key)
 				}
 			}
 		}
@@ -1770,13 +1770,13 @@ func sanitizeFolderDefaultsSecrets(collection map[string]any, collectionID strin
 			}
 			value := stringFromAny(row["value"])
 			key := folderRowSecretKey(collectionID, folderID, "headers", secretRowID(row, index))
-			if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+			if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 				if existingValue, exists := existingSecrets[placeholderKey]; exists {
 					secrets[placeholderKey] = existingValue
 				}
 			} else if value != "" {
 				secrets[key] = value
-				row["value"] = kurloSecretPlaceholder(key)
+				row["value"] = pirloSecretPlaceholder(key)
 			}
 		}
 	}
@@ -1786,7 +1786,7 @@ func mergeFolderDefaultsSecrets(collection map[string]any, secrets map[string]st
 	for _, folder := range collectionFolderDefaults(collection) {
 		if auth := nestedMap(folder, "auth"); auth != nil {
 			for _, field := range requestAuthSecretFields {
-				if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
+				if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
 					if value, exists := secrets[key]; exists {
 						auth[field] = value
 					}
@@ -1799,7 +1799,7 @@ func mergeFolderDefaultsSecrets(collection map[string]any, secrets map[string]st
 			if !ok {
 				continue
 			}
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
 				if value, exists := secrets[key]; exists {
 					row["value"] = value
 				}
@@ -1821,13 +1821,13 @@ func sanitizeCollectionSecrets(collection map[string]any, existingSecrets, secre
 		for _, field := range requestAuthSecretFields {
 			value := stringFromAny(auth[field])
 			key := collectionSecretKey(collectionID, field)
-			if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+			if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 				if existingValue, exists := existingSecrets[placeholderKey]; exists {
 					secrets[placeholderKey] = existingValue
 				}
 			} else if secretFieldNeedsVault(value) {
 				secrets[key] = value
-				auth[field] = kurloSecretPlaceholder(key)
+				auth[field] = pirloSecretPlaceholder(key)
 			}
 		}
 	}
@@ -1835,13 +1835,13 @@ func sanitizeCollectionSecrets(collection map[string]any, existingSecrets, secre
 		for _, field := range requestSettingSecretFields {
 			value := stringFromAny(settings[field])
 			key := collectionSettingSecretKey(collectionID, field)
-			if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+			if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 				if existingValue, exists := existingSecrets[placeholderKey]; exists {
 					secrets[placeholderKey] = existingValue
 				}
 			} else if secretFieldNeedsVault(value) {
 				secrets[key] = value
-				settings[field] = kurloSecretPlaceholder(key)
+				settings[field] = pirloSecretPlaceholder(key)
 			}
 		}
 	}
@@ -1862,13 +1862,13 @@ func sanitizeCollectionSecretRows(defaults map[string]any, collectionID string, 
 			rowID := secretRowID(row, index)
 			value := stringFromAny(row["value"])
 			key := collectionRowSecretKey(collectionID, field, rowID)
-			if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+			if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 				if existingValue, exists := existingSecrets[placeholderKey]; exists {
 					secrets[placeholderKey] = existingValue
 				}
 			} else if value != "" {
 				secrets[key] = value
-				row["value"] = kurloSecretPlaceholder(key)
+				row["value"] = pirloSecretPlaceholder(key)
 			}
 		}
 	}
@@ -1906,13 +1906,13 @@ func sanitizeRequestSecretRows(request map[string]any, requestID, bodyName strin
 				scope = fmt.Sprintf("bodyVariant.%x.formRows", bodyName)
 			}
 			key := requestRowSecretKey(requestID, scope, rowID)
-			if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+			if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 				if existingValue, exists := existingSecrets[placeholderKey]; exists {
 					secrets[placeholderKey] = existingValue
 				}
 			} else if value != "" {
 				secrets[key] = value
-				row["value"] = kurloSecretPlaceholder(key)
+				row["value"] = pirloSecretPlaceholder(key)
 			}
 		}
 	}
@@ -1936,13 +1936,13 @@ func sanitizeEnvironmentsForFilesystem(environments []map[string]any, existingSe
 				rowID := secretRowID(row, index)
 				value := stringFromAny(row["value"])
 				key := environmentSecretKey(envID, rowID)
-				if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+				if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 					if existingValue, exists := existingSecrets[placeholderKey]; exists {
 						secrets[placeholderKey] = existingValue
 					}
 				} else if value != "" {
 					secrets[key] = value
-					row["value"] = kurloSecretPlaceholder(key)
+					row["value"] = pirloSecretPlaceholder(key)
 				}
 			}
 		}
@@ -1974,7 +1974,7 @@ func sanitizeWorkspaceCookiesForFilesystem(workspaceCookies map[string][]map[str
 
 func sanitizeWorkspaceCookieSecret(cookie map[string]any, workspaceID string, existingSecrets, secrets map[string]string) {
 	value := stringFromAny(cookie["value"])
-	if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+	if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 		if existingValue, exists := existingSecrets[placeholderKey]; exists {
 			secrets[placeholderKey] = existingValue
 		}
@@ -1985,14 +1985,14 @@ func sanitizeWorkspaceCookieSecret(cookie map[string]any, workspaceID string, ex
 	}
 	key := workspaceCookieSecretKey(workspaceID, cookie)
 	secrets[key] = value
-	cookie["value"] = kurloSecretPlaceholder(key)
+	cookie["value"] = pirloSecretPlaceholder(key)
 }
 
 func mergeRequestSecrets(request map[string]any, secrets map[string]string) {
 	auth := nestedMap(request, "auth")
 	if auth != nil {
 		for _, field := range requestAuthSecretFields {
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
 				if value, exists := secrets[key]; exists {
 					auth[field] = value
 				}
@@ -2001,7 +2001,7 @@ func mergeRequestSecrets(request map[string]any, secrets map[string]string) {
 	}
 	if settings := nestedMap(request, "settings"); settings != nil {
 		for _, field := range requestSettingSecretFields {
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(settings[field])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(settings[field])); ok {
 				if value, exists := secrets[key]; exists {
 					settings[field] = value
 				}
@@ -2023,7 +2023,7 @@ func mergeCollectionSecrets(collection map[string]any, secrets map[string]string
 	auth := nestedMap(defaults, "auth")
 	if auth != nil {
 		for _, field := range requestAuthSecretFields {
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
 				if value, exists := secrets[key]; exists {
 					auth[field] = value
 				}
@@ -2032,7 +2032,7 @@ func mergeCollectionSecrets(collection map[string]any, secrets map[string]string
 	}
 	if settings := nestedMap(defaults, "settings"); settings != nil {
 		for _, field := range requestSettingSecretFields {
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(settings[field])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(settings[field])); ok {
 				if value, exists := secrets[key]; exists {
 					settings[field] = value
 				}
@@ -2053,7 +2053,7 @@ func mergeCollectionSecretRows(defaults map[string]any, secrets map[string]strin
 			if !ok {
 				continue
 			}
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
 				if value, exists := secrets[key]; exists {
 					row["value"] = value
 				}
@@ -2073,7 +2073,7 @@ func mergeRequestSecretRows(request map[string]any, secrets map[string]string) {
 			if !ok {
 				continue
 			}
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
 				if value, exists := secrets[key]; exists {
 					row["value"] = value
 				}
@@ -2092,7 +2092,7 @@ func mergeEnvironmentSecrets(environment map[string]any, secrets map[string]stri
 		if !ok {
 			continue
 		}
-		if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
+		if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(row["value"])); ok {
 			if value, exists := secrets[key]; exists {
 				row["value"] = value
 			}
@@ -2102,7 +2102,7 @@ func mergeEnvironmentSecrets(environment map[string]any, secrets map[string]stri
 
 func mergeWorkspaceCookieSecrets(cookies []map[string]any, secrets map[string]string) {
 	for _, cookie := range cookies {
-		if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(cookie["value"])); ok {
+		if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(cookie["value"])); ok {
 			if value, exists := secrets[key]; exists {
 				cookie["value"] = value
 			}
@@ -2158,7 +2158,7 @@ func writeCanonicalYAMLFile(path string, value any, journal *saveJournal, canoni
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".kurlo-*.tmp")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".pirlo-*.tmp")
 	if err != nil {
 		return err
 	}
@@ -2326,13 +2326,13 @@ func readYAMLRegularFile(path string, out any) error {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
 	if version := yamlFileFormatVersion(out); version > fileStoreVersion {
-		return fmt.Errorf("read %s: written by a newer Kurlo (file format version %d, this version reads %d). Update Kurlo to open it", path, version, fileStoreVersion)
+		return fmt.Errorf("read %s: written by a newer Pirlo (file format version %d, this version reads %d). Update Pirlo to open it", path, version, fileStoreVersion)
 	}
 	return nil
 }
 
 func sharedStoreHash(workspaces, collections, requests, environments []map[string]any, workspaceCookies map[string][]map[string]any) (string, error) {
-	payload, err := json.Marshal(kurloSharedStore{
+	payload, err := json.Marshal(pirloSharedStore{
 		PathLayout:       workspacePathLayout,
 		Workspaces:       workspaces,
 		Collections:      collections,
@@ -2636,15 +2636,15 @@ func workspaceCookieSecretKey(workspaceID string, cookie map[string]any) string 
 	return "workspace." + workspaceID + ".cookies." + name + "." + shortHash(identity) + ".value"
 }
 
-func kurloSecretPlaceholder(key string) string {
-	return kurloSecretPrefix + key + kurloSecretSuffix
+func pirloSecretPlaceholder(key string) string {
+	return pirloSecretPrefix + key + pirloSecretSuffix
 }
 
-func kurloSecretKeyFromPlaceholder(value string) (string, bool) {
-	if !strings.HasPrefix(value, kurloSecretPrefix) || !strings.HasSuffix(value, kurloSecretSuffix) {
+func pirloSecretKeyFromPlaceholder(value string) (string, bool) {
+	if !strings.HasPrefix(value, pirloSecretPrefix) || !strings.HasSuffix(value, pirloSecretSuffix) {
 		return "", false
 	}
-	key := strings.TrimSuffix(strings.TrimPrefix(value, kurloSecretPrefix), kurloSecretSuffix)
+	key := strings.TrimSuffix(strings.TrimPrefix(value, pirloSecretPrefix), pirloSecretSuffix)
 	return key, key != ""
 }
 

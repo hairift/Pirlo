@@ -68,7 +68,7 @@ describe('fetchOpenApiSpec', () => {
 
   it('asks only for a changed spec and does nothing on 304', async () => {
     const collection = syncedCollection();
-    localStorage.setItem('kurlo.openapiSync.v1', JSON.stringify({ [collection.id]: { etag: '"v1"', lastModified: 'Wed, 11 Nov 2026 10:00:00 GMT' } }));
+    localStorage.setItem('pirlo.openapiSync.v1', JSON.stringify({ [collection.id]: { etag: '"v1"', lastModified: 'Wed, 11 Nov 2026 10:00:00 GMT' } }));
     vi.mocked(sendHttpRequest).mockResolvedValueOnce({ statusCode: 304, body: '', headers: [] } as never);
     const result = await openApiSyncFeature.fetchOpenApiSpec.call(host([collection]) as never, collection, true);
     expect(sentHeaders()['If-None-Match']).toBe('"v1"');
@@ -78,7 +78,7 @@ describe('fetchOpenApiSpec', () => {
 
   it('skips the conditional headers for a manual check', async () => {
     const collection = syncedCollection();
-    localStorage.setItem('kurlo.openapiSync.v1', JSON.stringify({ [collection.id]: { etag: '"v1"' } }));
+    localStorage.setItem('pirlo.openapiSync.v1', JSON.stringify({ [collection.id]: { etag: '"v1"' } }));
     vi.mocked(sendHttpRequest).mockResolvedValueOnce({ statusCode: 200, body: spec, headers: [] } as never);
     await openApiSyncFeature.fetchOpenApiSpec.call(host([collection]) as never, collection, false);
     expect(sentHeaders()['If-None-Match']).toBeUndefined();
@@ -91,7 +91,7 @@ describe('fetchOpenApiSpec', () => {
     expect(readApiSpecFile).toHaveBeenCalledWith('../api/openapi.yaml');
     expect(sendHttpRequest).not.toHaveBeenCalled();
     expect(first.kind).toBe('spec');
-    localStorage.setItem('kurlo.openapiSync.v1', JSON.stringify({ [collection.id]: { etag: first.kind === 'spec' ? first.etag : '' } }));
+    localStorage.setItem('pirlo.openapiSync.v1', JSON.stringify({ [collection.id]: { etag: first.kind === 'spec' ? first.etag : '' } }));
     expect(await openApiSyncFeature.fetchOpenApiSpec.call(host([collection]) as never, collection, true)).toEqual({ kind: 'unchanged' });
   });
 
@@ -109,7 +109,7 @@ describe('openApiSchedulerTick', () => {
     const off = { ...syncedCollection(), openapi: { source: 'https://x.test/spec.json', intervalMinutes: 0 } };
     const otherWorkspace = { ...syncedCollection(), workspaceId: 'ws2' };
     const plain = makeCollection('ws1', 'Plain');
-    localStorage.setItem('kurlo.openapiSync.v1', JSON.stringify({
+    localStorage.setItem('pirlo.openapiSync.v1', JSON.stringify({
       [due.id]: { lastCheckedAt: Date.now() - 16 * 60_000 },
       [fresh.id]: { lastCheckedAt: Date.now() - 60_000 },
     }));

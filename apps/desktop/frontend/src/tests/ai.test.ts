@@ -144,7 +144,7 @@ describe('ai presets', () => {
     expect(aiUnresolvedKey({ auth: { type: 'bearer', token: '{{openaiApiKey}}' } } as never)).toContain('openaiApiKey');
     expect(aiUnresolvedKey({ auth: { type: 'apikey', keyValue: '{{ anthropicApiKey }}' } } as never)).toContain('anthropicApiKey');
     expect(aiUnresolvedKey({ auth: { type: 'bearer', token: 'sk-real' } } as never)).toBe('');
-    const missing = aiUnresolvedKey({ auth: { type: 'bearer', token: '{{kurloSecret:request.d06c0394-4e39-45d3-9a5e-f528b4914e65.auth.bearerToken}}' } } as never);
+    const missing = aiUnresolvedKey({ auth: { type: 'bearer', token: '{{pirloSecret:request.d06c0394-4e39-45d3-9a5e-f528b4914e65.auth.bearerToken}}' } } as never);
     expect(missing).toBe('The API key saved in the Auth tab is not on this computer. Enter it in the Auth tab again.');
     expect(aiUnresolvedKey({ auth: { type: 'none' } } as never)).toBe('');
     expect(aiUnresolvedKey({ auth: { type: 'bearer', token: '{{apiKey}}' }, headers: [{ key: 'Authorization', value: 'Bearer sk-x', enabled: true }] } as never)).toBe('');
@@ -470,18 +470,18 @@ describe('ai request serialization', () => {
     expect(built.toolServers).toEqual([{ name: 'Weather', request: { url: 'http://mcp.test', mcpMethod: '' } }]);
     expect(built.http.method).toBe('POST');
     expect(built.http.testScript).toBe('pm.test()');
-    expect(built.kurloTools).toBeUndefined();
+    expect(built.pirloTools).toBeUndefined();
     expect(built.connectionId).toBeUndefined();
 
-    const withKurlo = requestSerializationFeature.savedRequestToRunnableAiRequest.call(
+    const withPirlo = requestSerializationFeature.savedRequestToRunnableAiRequest.call(
       { ...host, activeEnvironment: { name: 'Staging' }, savedRequestToRunnableHttpRequest: () => ({ ...emptyHttpResponse(), url: '', headers: [], auth: { type: 'bearer', token: 'x' } }) } as never,
-      { ...req, aiProvider: 'kurlo', aiConnectionId: 'conn-2', aiKurloTools: true } as SavedRequest,
+      { ...req, aiProvider: 'pirlo', aiConnectionId: 'conn-2', aiPirloTools: true } as SavedRequest,
       [{ role: 'user', blocks: [{ type: 'text', text: 'List my requests' }] }],
     );
-    expect(withKurlo.kurloTools).toBe(true);
-    expect(withKurlo.kurloEnvironment).toBe('Staging');
-    expect(withKurlo.connectionId).toBe('conn-2');
-    expect(withKurlo.http.url).toBe('');
+    expect(withPirlo.pirloTools).toBe(true);
+    expect(withPirlo.pirloEnvironment).toBe('Staging');
+    expect(withPirlo.connectionId).toBe('conn-2');
+    expect(withPirlo.http.url).toBe('');
   });
 });
 

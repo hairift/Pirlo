@@ -19,12 +19,12 @@ func k6ForTest(t *testing.T) string {
 	if testing.Short() {
 		t.Skip("runs k6")
 	}
-	if path := os.Getenv("KURLO_K6"); path != "" {
+	if path := os.Getenv("PIRLO_K6"); path != "" {
 		return path
 	}
 	path, err := exec.LookPath("k6")
 	if err != nil {
-		t.Skip("k6 is not installed; set KURLO_K6 to run a load test for real")
+		t.Skip("k6 is not installed; set PIRLO_K6 to run a load test for real")
 	}
 	return path
 }

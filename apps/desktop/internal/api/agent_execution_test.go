@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"google.golang.org/grpc"
 	grpcTest "google.golang.org/grpc/interop/grpc_testing"
 	"google.golang.org/grpc/reflection"

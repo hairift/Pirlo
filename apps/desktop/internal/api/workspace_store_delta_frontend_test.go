@@ -17,7 +17,7 @@ func roundTripThroughAppStore(t *testing.T, frontend, payload string) map[string
 	}
 	cmd := exec.Command("npx", "playwright", "test", "e2e/workspace.spec.ts", "-g", "real workspace round trip", "--project=chromium", "--workers=1")
 	cmd.Dir = frontend
-	cmd.Env = append(os.Environ(), "HOME="+t.TempDir(), "KURLO_ROUNDTRIP_IN="+in, "KURLO_ROUNDTRIP_OUT="+out)
+	cmd.Env = append(os.Environ(), "HOME="+t.TempDir(), "PIRLO_ROUNDTRIP_IN="+in, "PIRLO_ROUNDTRIP_OUT="+out)
 	cmd.Env = playwrightTestEnv(cmd.Env)
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("round trip: %v\n%s", err, output)
@@ -34,12 +34,12 @@ func roundTripThroughAppStore(t *testing.T, frontend, payload string) map[string
 }
 
 func TestTheAppStoreKeepsTheLoadedShapeForTheDelta(t *testing.T) {
-	frontend := os.Getenv("KURLO_ROUNDTRIP_FRONTEND")
+	frontend := os.Getenv("PIRLO_ROUNDTRIP_FRONTEND")
 	if frontend == "" {
-		t.Skip("set KURLO_ROUNDTRIP_FRONTEND to the frontend directory")
+		t.Skip("set PIRLO_ROUNDTRIP_FRONTEND to the frontend directory")
 	}
 	stores := map[string]map[string]any{"save flow": saveFlowStoreForTest(t), "imported": scaleWorkspaceStore(40)}
-	if copy := os.Getenv("KURLO_ROUNDTRIP_WORKSPACE"); copy != "" {
+	if copy := os.Getenv("PIRLO_ROUNDTRIP_WORKSPACE"); copy != "" {
 		stores["copy of "+filepath.Base(copy)] = nil
 	}
 	for name, store := range stores {
@@ -51,7 +51,7 @@ func TestTheAppStoreKeepsTheLoadedShapeForTheDelta(t *testing.T) {
 				if err := os.RemoveAll(root); err != nil {
 					t.Fatal(err)
 				}
-				if err := os.CopyFS(root, os.DirFS(os.Getenv("KURLO_ROUNDTRIP_WORKSPACE"))); err != nil {
+				if err := os.CopyFS(root, os.DirFS(os.Getenv("PIRLO_ROUNDTRIP_WORKSPACE"))); err != nil {
 					t.Fatal(err)
 				}
 				workspaceDisk.remember(root)

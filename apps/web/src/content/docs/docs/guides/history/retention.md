@@ -1,20 +1,20 @@
 ---
 title: "Retention and privacy"
-description: "How long Kurlo keeps request history, how to filter it, and where it is stored."
+description: "How long Pirlo keeps request history, how to filter it, and where it is stored."
 ---
 
 History cleans up after itself: old entries are removed on their own, and everything stays encrypted on your computer.
 
 ## Retention
 
-By default Kurlo keeps:
+By default Pirlo keeps:
 
 - **14 days** of history, or
 - **1 000 entries** total, whichever comes first.
 
 When you exceed either cap, the oldest entries are pruned the next time the request store is saved. Pruning happens silently in the background; you don't need to clear history manually unless you want to.
 
-These limits cannot be changed in Settings. If you need longer retention, [open an issue](https://github.com/stormhop/kurlo/issues).
+These limits cannot be changed in Settings. If you need longer retention, [open an issue](https://github.com/hairift/Pirlo/issues).
 
 ## Finding an entry
 

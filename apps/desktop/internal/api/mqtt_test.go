@@ -21,7 +21,7 @@ import (
 	mochi "github.com/mochi-mqtt/server/v2"
 	"github.com/mochi-mqtt/server/v2/hooks/auth"
 	"github.com/mochi-mqtt/server/v2/listeners"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type mqttTestBroker struct {
@@ -68,7 +68,7 @@ func startMqttBroker(t *testing.T, withAuth bool) mqttTestBroker {
 	server := mochi.New(&mochi.Options{Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
 	if withAuth {
 		ledger := &auth.Ledger{
-			Auth: auth.AuthRules{{Username: "kurlo", Password: "secret", Allow: true}},
+			Auth: auth.AuthRules{{Username: "pirlo", Password: "secret", Allow: true}},
 			ACL:  auth.ACLRules{{Filters: auth.Filters{"#": auth.ReadWrite}}},
 		}
 		if err := server.AddHook(new(auth.Hook), &auth.Options{Ledger: ledger}); err != nil {
@@ -203,7 +203,7 @@ func TestMqttPublishSubscribeAcrossVersionsAndQoS(t *testing.T) {
 	for _, version := range []string{"3.1", "3.1.1", "5"} {
 		t.Run(version, func(t *testing.T) {
 			m := newMqttManager()
-			topic := "kurlo/" + strings.ReplaceAll(version, ".", "")
+			topic := "pirlo/" + strings.ReplaceAll(version, ".", "")
 			rec := connectMqttTest(t, m, "s-"+version, mqttTestRequest("mqtt://"+broker.tcp, version, model.MqttTopic{Name: topic + "/#", QoS: 2, Enabled: true}))
 			if rec.opens[0].Version != version {
 				t.Fatalf("version = %q", rec.opens[0].Version)
@@ -303,7 +303,7 @@ func TestMqttCredentialsAreChecked(t *testing.T) {
 	for _, version := range []string{"3.1.1", "5"} {
 		m := newMqttManager()
 		bad := mqttTestRequest(broker.tcp, version)
-		bad.Auth = model.AuthConfig{Type: "basic", Username: "kurlo", Password: "wrong"}
+		bad.Auth = model.AuthConfig{Type: "basic", Username: "pirlo", Password: "wrong"}
 		rec := newMqttRecorder()
 		m.connect(context.Background(), "bad", bad, rec.callbacks())
 		rec.wait(t, "refusal", func(r *mqttRecorder) bool { return len(r.errors) > 0 })
@@ -311,7 +311,7 @@ func TestMqttCredentialsAreChecked(t *testing.T) {
 			t.Fatalf("%s: error = %q", version, rec.errors[0])
 		}
 		good := mqttTestRequest(broker.tcp, version)
-		good.Auth = model.AuthConfig{Type: "basic", Username: "kurlo", Password: "secret"}
+		good.Auth = model.AuthConfig{Type: "basic", Username: "pirlo", Password: "secret"}
 		connectMqttTest(t, m, "good", good)
 	}
 }
@@ -649,7 +649,7 @@ func TestMqttClientIDAndPersistentSession(t *testing.T) {
 			m := newMqttManager()
 			topic := "resume/" + strings.ReplaceAll(version, ".", "")
 			req := mqttTestRequest(broker.tcp, version, model.MqttTopic{Name: topic, QoS: 1, Enabled: true})
-			req.Mqtt.ClientID = "kurlo-resume-" + version
+			req.Mqtt.ClientID = "pirlo-resume-" + version
 			req.Mqtt.CleanSession = false
 			if version == "5" {
 				req.Mqtt.ConnectProperties.SessionExpiryInterval = "60"

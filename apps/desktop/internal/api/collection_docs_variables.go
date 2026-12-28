@@ -59,7 +59,7 @@ func (vars docsVariables) addDefinitions(rows []cliKV, source docsVariableDefini
 }
 
 func sensitiveDocsVariableValue(raw string) bool {
-	if strings.Contains(raw, kurloSecretPrefix) {
+	if strings.Contains(raw, pirloSecretPrefix) {
 		return true
 	}
 	value, err := url.Parse(strings.TrimSpace(raw))

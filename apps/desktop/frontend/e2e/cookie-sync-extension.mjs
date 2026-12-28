@@ -3,12 +3,12 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const port = Number(process.env.KURLO_BRIDGE_PORT);
-const source = process.env.KURLO_EXTENSION_DIR;
-const domain = process.env.KURLO_COOKIE_DOMAIN ?? 'kurlo.test';
+const port = Number(process.env.PIRLO_BRIDGE_PORT);
+const source = process.env.PIRLO_EXTENSION_DIR;
+const domain = process.env.PIRLO_COOKIE_DOMAIN ?? 'pirlo.test';
 
 if (!port || !source) {
-  console.error('KURLO_BRIDGE_PORT and KURLO_EXTENSION_DIR are required');
+  console.error('PIRLO_BRIDGE_PORT and PIRLO_EXTENSION_DIR are required');
   process.exit(2);
 }
 
@@ -31,14 +31,14 @@ async function until(check, ms, what) {
   }
 }
 
-const extensionDir = mkdtempSync(join(tmpdir(), 'kurlo-extension-'));
+const extensionDir = mkdtempSync(join(tmpdir(), 'pirlo-extension-'));
 cpSync(source, extensionDir, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(extensionDir, 'manifest.json'), 'utf8'));
 manifest.host_permissions = [...manifest.host_permissions, `*://*.${domain}/*`];
 delete manifest.optional_host_permissions;
 writeFileSync(join(extensionDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
-const profile = mkdtempSync(join(tmpdir(), 'kurlo-profile-'));
+const profile = mkdtempSync(join(tmpdir(), 'pirlo-profile-'));
 const context = await chromium.launchPersistentContext(profile, {
   channel: 'chromium',
   args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
@@ -55,7 +55,7 @@ try {
     await connect();
   }, port);
 
-  const firstToken = await until(async () => (await storage()).token, 30000, 'Kurlo to approve the first pairing');
+  const firstToken = await until(async () => (await storage()).token, 30000, 'Pirlo to approve the first pairing');
   say('paired', { token: `${firstToken.slice(0, 6)}…` });
 
   await context.addCookies([{
@@ -77,7 +77,7 @@ try {
   const repaired = await until(async () => {
     const state = await storage();
     return state.token && state.token !== firstToken ? state.token : '';
-  }, 45000, 'the extension to pair again after Kurlo disconnected it');
+  }, 45000, 'the extension to pair again after Pirlo disconnected it');
   say('repaired', { token: `${repaired.slice(0, 6)}…` });
 
   await context.addCookies([{

@@ -134,7 +134,7 @@
     <div class="settings-header">
       <div>
         <span class="settings-title">Connection</span>
-        <span class="settings-subtitle">How Kurlo connects to the NATS server for this request.</span>
+        <span class="settings-subtitle">How Pirlo connects to the NATS server for this request.</span>
       </div>
     </div>
     {@render importNotice()}
@@ -202,7 +202,7 @@
     {#if vm.nats.stopAfter === 'match'}<StopMatchFields example="subject" bind:stopField={vm.nats.stopField} bind:stopValue={vm.nats.stopValue} />{/if}
     <NatsSchemaFields />
     {#if live && vm.nats.queueGroup.trim()}
-      <p class="nats-hint nats-warning">Kurlo joins this group and takes some of its messages away from your services.</p>
+      <p class="nats-hint nats-warning">Pirlo joins this group and takes some of its messages away from your services.</p>
     {/if}
   </div>
 {:else}

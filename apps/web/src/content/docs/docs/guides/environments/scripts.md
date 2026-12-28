@@ -14,7 +14,7 @@ pm.environment.set("authToken", body.access_token)
 pm.environment.unset("authToken")
 
 // Runtime-scoped:
-pm.variables.set("traceId", "kurlo-" + Date.now())
+pm.variables.set("traceId", "pirlo-" + Date.now())
 ```
 
 A common pattern: a "login" request fetches a token and stores it under `authToken`. Every other request uses `Authorization: Bearer {{authToken}}` and inherits the value.

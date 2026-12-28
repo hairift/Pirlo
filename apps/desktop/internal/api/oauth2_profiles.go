@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -51,14 +51,14 @@ func sanitizeWorkspaceProfiles(workspace map[string]any, existingSecrets, secret
 		if workspaceID != "" && profileID != "" {
 			for _, field := range requestAuthSecretFields {
 				value := stringFromAny(auth[field])
-				if placeholderKey, ok := kurloSecretKeyFromPlaceholder(value); ok {
+				if placeholderKey, ok := pirloSecretKeyFromPlaceholder(value); ok {
 					if existingValue, exists := existingSecrets[placeholderKey]; exists {
 						secrets[placeholderKey] = existingValue
 					}
 				} else if secretFieldNeedsVault(value) {
 					key := workspaceProfileSecretKey(workspaceID, profileID, field)
 					secrets[key] = value
-					auth[field] = kurloSecretPlaceholder(key)
+					auth[field] = pirloSecretPlaceholder(key)
 				}
 			}
 		}
@@ -73,7 +73,7 @@ func mergeWorkspaceProfileSecrets(workspace map[string]any, secrets map[string]s
 			continue
 		}
 		for _, field := range requestAuthSecretFields {
-			if key, ok := kurloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
+			if key, ok := pirloSecretKeyFromPlaceholder(stringFromAny(auth[field])); ok {
 				if value, exists := secrets[key]; exists {
 					auth[field] = value
 				}

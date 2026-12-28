@@ -49,11 +49,11 @@ func TestExportSecretProviderEnvForCI(t *testing.T) {
 		t.Fatal(result.Error)
 	}
 	secretEnvSaveDialog = func(*App, string) (string, error) { return target, nil }
-	if exported := f.app.ExportSecretProviderEnv(f.workspace, "gcp"); !exported.Ok || exported.Variables[0].Name != "KURLO_GCP_SERVICE_ACCOUNT_KEY" {
+	if exported := f.app.ExportSecretProviderEnv(f.workspace, "gcp"); !exported.Ok || exported.Variables[0].Name != "PIRLO_GCP_SERVICE_ACCOUNT_KEY" {
 		t.Fatalf("gcp export = %+v", exported)
 	}
 	if runtime.GOOS != "windows" {
-		out, err := exec.Command("sh", "-c", `set -a; . "$1"; printf %s "$KURLO_GCP_SERVICE_ACCOUNT_KEY"`, "sh", target).Output()
+		out, err := exec.Command("sh", "-c", `set -a; . "$1"; printf %s "$PIRLO_GCP_SERVICE_ACCOUNT_KEY"`, "sh", target).Output()
 		if err != nil {
 			t.Fatalf("source: %v", err)
 		}

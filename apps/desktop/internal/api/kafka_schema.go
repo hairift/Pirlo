@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
-	"github.com/stormhop/kurlo/apps/desktop/internal/kafkaschema"
+	"github.com/hairift/Pirlo/apps/desktop/internal/kafkaschema"
 	"gopkg.in/yaml.v3"
 )
 
@@ -164,7 +164,7 @@ func loadKafkaSchema(root, path, topic string) kafkaSchema {
 	}
 	c := jsonschema.NewCompiler()
 	c.UseLoader(jsonschema.SchemeURLLoader{})
-	const location = "urn:kurlo:kafka:schema"
+	const location = "urn:pirlo:kafka:schema"
 	if err = c.AddResource(location, resource); err != nil {
 		return kafkaSchema{err: err}
 	}

@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/callbackpage"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/callbackpage"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const (
@@ -356,7 +356,7 @@ func trySendOutcome(ch chan authorizeOutcome, res authorizeOutcome) {
 func writeCallbackPage(w http.ResponseWriter, ok bool, detail string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	title := "Authorization complete"
-	body := "You can close this window and return to Kurlo."
+	body := "You can close this window and return to Pirlo."
 	if !ok {
 		title = "Authorization failed"
 		body = detail

@@ -8,19 +8,19 @@ import (
 	"testing"
 )
 
-func writeKurloWorkspaceFiles(t *testing.T, dir string) {
+func writePirloWorkspaceFiles(t *testing.T, dir string) {
 	t.Helper()
 	workspaceDir := filepath.Join(dir, "workspaces", "Main")
 	collectionDir := filepath.Join(workspaceDir, "collections", "Default")
 	if err := os.MkdirAll(collectionDir, 0755); err != nil {
-		t.Fatalf("create Kurlo workspace dirs: %v", err)
+		t.Fatalf("create Pirlo workspace dirs: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte(`version: 1
-format: kurlo.workspace.yaml.v1
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte(`version: 1
+format: pirlo.workspace.yaml.v1
 workspaceOrder:
   - workspace-main
 `), 0644); err != nil {
-		t.Fatalf("write kurlo index: %v", err)
+		t.Fatalf("write pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(workspaceDir, "workspace.yml"), []byte(`version: 1
 workspace:
@@ -61,12 +61,12 @@ func setupGitPullRemoteForTest(t *testing.T) (string, string) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
@@ -89,8 +89,8 @@ func initBareRemoteForTest(t *testing.T, dir string) {
 
 func configureGitUserForTest(t *testing.T, dir string) {
 	t.Helper()
-	runGitForTest(t, dir, "config", "user.email", "kurlo@example.test")
-	runGitForTest(t, dir, "config", "user.name", "Kurlo Test")
+	runGitForTest(t, dir, "config", "user.email", "pirlo@example.test")
+	runGitForTest(t, dir, "config", "user.name", "Pirlo Test")
 }
 
 func cloneGitForTest(t *testing.T, remote, target string) {
@@ -167,7 +167,7 @@ func setupBranchRepoForTest(t *testing.T) string {
 		t.Fatal(err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if result := gitInitWorkspaceForRoot(dir); !result.Ok {
 		t.Fatalf("init failed: %s", result.Error)
 	}

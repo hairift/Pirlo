@@ -10,12 +10,12 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func TestKurloStorePersistsReorderedRequests(t *testing.T) {
+func TestPirloStorePersistsReorderedRequests(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
 	workspaceRoot := filepath.Join(dir, "workspace")
-	store, err := decodeJSONMap(kurloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, ""))
+	store, err := decodeJSONMap(pirloSaveFlowPayload("/saved", "token-a", []string{"req-main"}, ""))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestKurloStorePersistsReorderedRequests(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := saveKurloStorePayload(localPath, workspaceRoot, string(payload)); err != nil {
+		if err := savePirloStorePayload(localPath, workspaceRoot, string(payload)); err != nil {
 			t.Fatal(err)
 		}
 		want := make([]string, 0, len(order))
@@ -61,7 +61,7 @@ func TestKurloStorePersistsReorderedRequests(t *testing.T) {
 		if !reflect.DeepEqual(collection.RequestOrder, want) {
 			t.Fatalf("YAML request order = %v, want %v", collection.RequestOrder, want)
 		}
-		loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+		loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 		if err != nil {
 			t.Fatal(err)
 		}

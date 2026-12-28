@@ -1,9 +1,12 @@
 <script lang="ts">
+  import Tampilan from './Tampilan.svelte';
+
   import ProxyIcon from './ProxyIcon.svelte';
   import type { SidebarView } from '../types/models';
   import type { SettingsTab, TopView } from '../stores/ui';
 
   let {
+    gantiTema,
     sidebarView = $bindable<SidebarView>('collections'),
     sidebarHidden = $bindable(false),
     topView,
@@ -19,6 +22,7 @@
     openAgent,
     agentNew = false,
   }: {
+    gantiTema: (mode: 'dark' | 'light') => void;
     sidebarView: SidebarView;
     sidebarHidden: boolean;
     topView: TopView;
@@ -44,8 +48,8 @@
   let sidebarActive = (view: SidebarView) => !sidebarHidden && sidebarView === view;
 </script>
 
-<nav class="activity-rail" aria-label="Kurlo">
-  <div class="activity-rail-titlebar titlebar-drag-region"></div>
+<nav class="activity-rail" aria-label="Pirlo">
+  <div class="activity-rail-titlebar titlebar-drag-region"><span aria-hidden="true">&lt;/&gt;</span></div>
 
   <div class="activity-rail-group">
     <button class="activity-rail-btn" class:active={sidebarActive('collections') && !railViewOpen} class:panel-open={sidebarActive('collections') && railViewOpen} type="button" aria-label="Collections" aria-pressed={sidebarActive('collections')} onclick={() => showSidebarView('collections')} disabled={workspaceBlocked}>
@@ -92,6 +96,7 @@
   </div>
 
   <div class="activity-rail-spacer"></div>
+  <Tampilan {gantiTema} />
 
   <div class="activity-rail-group">
     <button class="activity-rail-btn" class:active={topView === 'cookies'} type="button" aria-label="Cookies" onclick={() => openCookieJar()} disabled={workspaceBlocked}>

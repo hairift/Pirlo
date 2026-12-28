@@ -270,7 +270,7 @@ func (m *Manager) List(ctx context.Context, workspaceID, providerID, prefix stri
 
 func untrusted(config ProviderConfig) *Error {
 	if config.Type == TypeCommand {
-		return newError(KindUntrusted, config.ID, "%s runs a command on this computer; trust it in the Kurlo app, or pass --allow-secret-commands to the CLI", config.DisplayName())
+		return newError(KindUntrusted, config.ID, "%s runs a command on this computer; trust it in the Pirlo app, or pass --allow-secret-commands to the CLI", config.DisplayName())
 	}
 	return newError(KindUntrusted, config.ID, "%s is not trusted on this device; review its settings and trust it first", config.DisplayName())
 }

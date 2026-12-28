@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { chooseRequestType } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 
 type Batch = { from: number; count: number; size: number };
 type StressWindow = E2EWindow & { __push?: (batch: Batch) => void };
@@ -17,13 +17,13 @@ async function push(page: Page, batch: Batch) {
 
 for (const broker of brokers) {
   test(`keeps ${broker.kind} responsive with ten thousand messages and one huge message`, async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.evaluate(() => {
       const w = window as StressWindow;
       w.go.api.App.SendRequest = req => new Promise(() => {
         const event = req.kafkaStreamId ? 'kafka:records:' + req.kafkaStreamId : req.natsStreamId ? 'nats:messages:' + req.natsStreamId : 'amqp:messages:' + req.amqpStreamId;
-        w.__push = ({ from, count, size }) => w.__kurloE2E.emit(event, Array.from({ length: count }, (_, n) => {
+        w.__push = ({ from, count, size }) => w.__pirloE2E.emit(event, Array.from({ length: count }, (_, n) => {
           const id = from + n;
           const address = `orders.region-${id % 1000}.created`;
           return { topic: address, subject: address, routingKey: address, exchange: 'orders', key: null, partition: 0, offset: String(id), value: JSON.stringify({ id, pad: 'x'.repeat(size) }), headers: [], properties: {}, timestamp: '2026-01-01T12:00:00Z', size };

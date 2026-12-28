@@ -8,8 +8,8 @@ function fileLabel(value: number) {
   return value === 1 ? 'file' : 'files';
 }
 
-function kurloFileLabel(value: number) {
-  return value === 1 ? 'Kurlo file' : 'Kurlo files';
+function pirloFileLabel(value: number) {
+  return value === 1 ? 'Pirlo file' : 'Pirlo files';
 }
 
 function commitLabel(value: number) {
@@ -40,7 +40,7 @@ export function formatGitPullToast(summary: GitPullSummary | null | undefined) {
 export function formatGitCommitToast(result: GitOperationResult | null | undefined) {
   const files = Array.isArray(result?.files) ? result.files.length : 0;
   const head = (result?.git?.head || '').trim();
-  const detail = files ? `${files} ${kurloFileLabel(files)} committed` : 'Kurlo workspace committed';
+  const detail = files ? `${files} ${pirloFileLabel(files)} committed` : 'Pirlo workspace committed';
   return `Commit complete: ${detail}${head ? ` · ${head}` : ''}`;
 }
 

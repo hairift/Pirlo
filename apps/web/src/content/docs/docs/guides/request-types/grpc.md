@@ -3,7 +3,7 @@ title: "gRPC"
 description: "Discover or import services, send protobuf messages, and read responses."
 ---
 
-A gRPC request calls a method on a gRPC server. You write the message as JSON, and Kurlo encodes it as protobuf using the service definition from server reflection or a `.proto` file.
+A gRPC request calls a method on a gRPC server. You write the message as JSON, and Pirlo encodes it as protobuf using the service definition from server reflection or a `.proto` file.
 
 ## Call a method
 
@@ -24,7 +24,7 @@ gRPC requests support pre-request and test scripts, environment variables, colle
 
 Client-streaming and bidirectional methods are interactive in the editor:
 
-1. Select the method and press **Invoke**. Kurlo opens the stream and sends nothing yet.
+1. Select the method and press **Invoke**. Pirlo opens the stream and sends nothing yet.
 2. Write a message in the **Message** tab and press **Send**, or the send shortcut while the editor has focus. `{{variables}}` are resolved when you send. Repeat for every message.
 3. Press **End stream** when you are done. The server then sends its response or finishes its stream, and the trailers and test results appear.
 

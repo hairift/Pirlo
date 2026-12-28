@@ -9,7 +9,7 @@ import (
 func TestWorkspaceEnvironmentsSurviveRestart(t *testing.T) {
 	app, _ := appWorkspaceForTest(t)
 	var store map[string]any
-	if err := json.Unmarshal([]byte(kurloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")), &store); err != nil {
+	if err := json.Unmarshal([]byte(pirloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")), &store); err != nil {
 		t.Fatal(err)
 	}
 	want := map[string]any{"workspace-main": "environment-local", "workspace-other": "environment-stage"}

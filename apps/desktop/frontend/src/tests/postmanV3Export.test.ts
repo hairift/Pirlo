@@ -42,7 +42,7 @@ function exportFixture() {
 }
 
 describe('Postman v3 export', () => {
-  it('writes a Native Git project with a native gRPC request that imports back into Kurlo', () => {
+  it('writes a Native Git project with a native gRPC request that imports back into Pirlo', () => {
     const { collection, grpc } = exportFixture();
     const files = buildPostmanV3Files(collection, [grpc], value => value);
     const file = files.find(file => file.path.endsWith('.request.yaml'));
@@ -97,7 +97,7 @@ describe('Postman v3 export', () => {
     ['http://grpc.example.com:443/ignored', true, false],
     ['https://grpc.example.com:443/ignored', false, true],
     ['grpc.example.com:443', true, true],
-  ])('keeps Kurlo transport semantics for %s', (url, configuredTls, expectedTls) => {
+  ])('keeps Pirlo transport semantics for %s', (url, configuredTls, expectedTls) => {
     const { collection, grpc } = exportFixture();
     const files = buildPostmanV3Files(collection, [{
       ...grpc, url, grpcMethod: 'grpc.health.v1.Health.Check',

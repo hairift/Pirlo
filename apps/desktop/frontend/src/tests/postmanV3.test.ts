@@ -320,7 +320,7 @@ describe('postmanV3FromFiles', () => {
     expect(create.testScriptJs).toContain('status(201)');
   });
 
-  it('maps request settings to Kurlo settings', () => {
+  it('maps request settings to Pirlo settings', () => {
     const { bundle } = bundleOf(shop);
     const create = byName(bundle.requests, 'Create user');
     expect(create.settings).toMatchObject({
@@ -393,7 +393,7 @@ variables: '{"id": 1}'
 operationName: Viewer
 headers:
   - key: X-Client
-    value: kurlo
+    value: pirlo
 scripts:
   - type: beforeQuery
     code: pm.variables.set('q', 1);
@@ -499,7 +499,7 @@ url: https://mcp.example.com/mcp
 headers:
   - key: X-Team
     value: core
-message: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search","arguments":{"q":"kurlo"}}}'
+message: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search","arguments":{"q":"pirlo"}}}'
 order: 5000
 `,
   'Local MCP.request.yaml': `$kind: mcp-request
@@ -590,11 +590,11 @@ describe('postmanV3FromFiles protocols', () => {
     const { bundle } = bundleOf(protocols);
     const mcp = byName(bundle.requests, 'Remote MCP');
     expect(mcp).toMatchObject({ requestType: 'mcp', url: 'https://mcp.example.com/mcp', mcpMethod: 'tools/call', mcpName: 'search' });
-    expect(JSON.parse(mcp.mcpArguments ?? '')).toEqual({ q: 'kurlo' });
+    expect(JSON.parse(mcp.mcpArguments ?? '')).toEqual({ q: 'pirlo' });
     expect(mcp.headers.map(row => row.key)).toEqual(['X-Team']);
   });
 
-  it('skips item kinds Kurlo cannot run and says why', () => {
+  it('skips item kinds Pirlo cannot run and says why', () => {
     const { imported, bundle } = bundleOf(protocols);
     expect(bundle.requests.map(request => request.name)).toEqual(['Viewer', 'Say hello', 'Ticker', 'Chat', 'Remote MCP']);
     expect(imported.skipped).toEqual([

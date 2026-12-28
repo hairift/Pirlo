@@ -3,7 +3,7 @@ package api
 import (
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 )
 
 func applyCollectionDefaults(req cliSavedRequest, collection *cliCollection) cliSavedRequest {

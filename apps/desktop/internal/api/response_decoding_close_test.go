@@ -17,7 +17,7 @@ func TestInterruptedZstdDownloadReleasesDecoderGoroutines(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Write(bytes.Repeat([]byte("kurlo "), 1<<20)); err != nil {
+	if _, err := writer.Write(bytes.Repeat([]byte("pirlo "), 1<<20)); err != nil {
 		t.Fatal(err)
 	}
 	_ = writer.Close()

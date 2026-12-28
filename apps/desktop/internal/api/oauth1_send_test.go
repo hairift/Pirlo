@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestSendRequestSignsWithOAuth1InEveryPlacement(t *testing.T) {
@@ -29,7 +29,7 @@ func TestSendRequestSignsWithOAuth1InEveryPlacement(t *testing.T) {
 				OAuth1Token: "token", OAuth1TokenSecret: "token-secret", OAuth1AddTo: addTo,
 			},
 			BodyType:              "urlencoded",
-			FormData:              []model.KeyValue{{Key: "name", Value: "kurlo", Enabled: true}},
+			FormData:              []model.KeyValue{{Key: "name", Value: "pirlo", Enabled: true}},
 			FollowRedirects:       true,
 			TimeoutMs:             5000,
 			HTTPVersion:           "auto",
@@ -55,7 +55,7 @@ func TestSendRequestSignsWithOAuth1InEveryPlacement(t *testing.T) {
 	if resp := send("body"); resp.Error != "" {
 		t.Fatalf("body: %s", resp.Error)
 	}
-	if got.PostForm.Get("oauth_signature") == "" || got.PostForm.Get("name") != "kurlo" {
+	if got.PostForm.Get("oauth_signature") == "" || got.PostForm.Get("name") != "pirlo" {
 		t.Fatalf("body = %q", gotBody)
 	}
 }

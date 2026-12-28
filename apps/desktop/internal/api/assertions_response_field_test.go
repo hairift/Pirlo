@@ -3,7 +3,7 @@ package api
 import (
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestAssertionsAddedFromResponseFieldsPass(t *testing.T) {

@@ -138,7 +138,7 @@ func startCodexClient(ctx context.Context, path string) (*codexClient, error) {
 		close(c.exited)
 	}()
 	var initialized json.RawMessage
-	if err := c.call(ctx, "initialize", map[string]any{"clientInfo": map[string]any{"name": "kurlo", "title": "Kurlo", "version": appVersion}, "capabilities": map[string]any{"experimentalApi": true}}, &initialized); err != nil {
+	if err := c.call(ctx, "initialize", map[string]any{"clientInfo": map[string]any{"name": "pirlo", "title": "Pirlo", "version": appVersion}, "capabilities": map[string]any{"experimentalApi": true}}, &initialized); err != nil {
 		c.close()
 		return nil, fmt.Errorf("Codex app-server could not initialize: %w", err)
 	}

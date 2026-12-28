@@ -214,5 +214,5 @@ func (p *envProvider) Fetch(_ context.Context, path, _ string) (Secret, error) {
 }
 
 func (p *envProvider) Check(context.Context) (Status, error) {
-	return Status{Detail: "Reads environment variables of the Kurlo process"}, nil
+	return Status{Detail: "Reads environment variables of the Pirlo process"}, nil
 }

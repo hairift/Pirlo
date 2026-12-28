@@ -183,7 +183,7 @@ describe('load run results', () => {
     const host = makeHost();
     await host.chooseK6Binary();
     expect(host.k6Path).toBe('/opt/k6/k6');
-    expect(localStorage.getItem('kurlo.k6Path.v1')).toBe('/opt/k6/k6');
+    expect(localStorage.getItem('pirlo.k6Path.v1')).toBe('/opt/k6/k6');
     expect(backend.k6Info).toHaveBeenCalledWith('/opt/k6/k6');
   });
 

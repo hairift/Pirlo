@@ -126,7 +126,7 @@ try {
   const python = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(python, /requests\.request\("GET", url, headers=headers\)/);
   assert.doesNotMatch(python, /literal-secret/);
-  assert.equal(await page.evaluate(() => localStorage.getItem('kurlo-docs-snippet')), 'Python');
+  assert.equal(await page.evaluate(() => localStorage.getItem('pirlo-docs-snippet')), 'Python');
   await languages.getByRole('tab', { name: 'cURL' }).click();
   await expect(page.getByRole('button', { name: 'Copy cURL' })).toBeVisible();
   await catalog.evaluate(element => { element.open = false; });

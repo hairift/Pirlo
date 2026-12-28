@@ -72,7 +72,7 @@
 }
 
 @container workspace-mark (max-width: 4.5rem) {
-  .workspace-mark .kurlo-bird {
+  .workspace-mark .pirlo-bird {
     visibility: hidden;
   }
 }

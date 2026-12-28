@@ -4,7 +4,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/stormhop/kurlo/apps/desktop/build/windows/installer/panorama"
+	"github.com/hairift/Pirlo/apps/desktop/build/windows/installer/panorama"
 )
 
 var payloadSize string

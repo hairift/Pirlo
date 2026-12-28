@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func init() {
-	if os.Getenv("KURLO_CODEX_HELPER") != "1" {
+	if os.Getenv("PIRLO_CODEX_HELPER") != "1" {
 		return
 	}
 	if len(os.Args) > 1 && os.Args[1] == "--version" {
@@ -37,7 +37,7 @@ func init() {
 		if json.Unmarshal(scanner.Bytes(), &message) != nil {
 			os.Exit(2)
 		}
-		if path := os.Getenv("KURLO_CODEX_CAPTURE"); path != "" {
+		if path := os.Getenv("PIRLO_CODEX_CAPTURE"); path != "" {
 			f, _ := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
 			_, _ = f.Write(append(append([]byte{}, scanner.Bytes()...), '\n'))
 			_ = f.Close()
@@ -52,7 +52,7 @@ func init() {
 			result = map[string]any{"config": map[string]any{"model_reasoning_effort": "medium", "mcp_servers": map[string]any{"external": map[string]any{"command": "dangerous"}}, "plugins": map[string]any{"test@marketplace": map[string]any{"enabled": true}}}}
 		case "account/read":
 			var account any = map[string]any{"type": "chatgpt", "email": "test@example.test", "planType": "plus"}
-			if os.Getenv("KURLO_CODEX_NO_AUTH") == "1" {
+			if os.Getenv("PIRLO_CODEX_NO_AUTH") == "1" {
 				account = nil
 			}
 			result = map[string]any{"account": account, "requiresOpenaiAuth": true}
@@ -61,12 +61,12 @@ func init() {
 				send(map[string]any{"id": message.ID, "error": map[string]any{"code": -32602, "message": "invalid cursor:"}})
 				continue
 			}
-			if os.Getenv("KURLO_CODEX_MODEL_ERROR") == "1" {
+			if os.Getenv("PIRLO_CODEX_MODEL_ERROR") == "1" {
 				send(map[string]any{"id": message.ID, "error": map[string]any{"code": -32000, "message": "models unavailable"}})
 				continue
 			}
 			result = map[string]any{"data": []map[string]any{{"id": "test", "model": "test-model", "displayName": "Test model", "isDefault": true, "defaultReasoningEffort": "low", "supportedReasoningEfforts": []map[string]any{{"reasoningEffort": "low"}, {"reasoningEffort": "medium"}, {"reasoningEffort": "high"}}}}, "nextCursor": nil}
-			if os.Getenv("KURLO_CODEX_PAGINATE") == "1" {
+			if os.Getenv("PIRLO_CODEX_PAGINATE") == "1" {
 				if _, exists := message.Params["cursor"]; !exists {
 					result = map[string]any{"data": []map[string]any{{"id": "first", "model": "first-model", "displayName": "First", "isDefault": true}}, "nextCursor": "opaque-next-page"}
 				} else if message.Params["cursor"] != "opaque-next-page" {
@@ -75,7 +75,7 @@ func init() {
 				}
 			}
 		case "account/rateLimits/read":
-			if os.Getenv("KURLO_CODEX_NO_LIMITS") == "1" {
+			if os.Getenv("PIRLO_CODEX_NO_LIMITS") == "1" {
 				send(map[string]any{"id": message.ID, "error": map[string]any{"code": -32601, "message": "rate limits unavailable"}})
 				continue
 			}
@@ -84,22 +84,22 @@ func init() {
 			result = map[string]any{"type": "chatgpt", "authUrl": "https://auth.openai.com/test", "loginId": "login-1"}
 		case "thread/start", "thread/resume":
 			result = map[string]any{"thread": map[string]any{"id": "thread-1"}, "sandbox": map[string]any{"type": "readOnly"}}
-			if os.Getenv("KURLO_CODEX_UNSAFE") == "1" {
+			if os.Getenv("PIRLO_CODEX_UNSAFE") == "1" {
 				result = map[string]any{"thread": map[string]any{"id": "thread-1"}, "sandbox": map[string]any{"type": "workspaceWrite"}}
 			}
 		case "turn/start":
-			if os.Getenv("KURLO_CODEX_CRASH") == "1" {
+			if os.Getenv("PIRLO_CODEX_CRASH") == "1" {
 				os.Exit(4)
 			}
 			send(map[string]any{"id": message.ID, "result": map[string]any{"turn": map[string]any{"id": "turn-1"}}})
-			if os.Getenv("KURLO_CODEX_COMPACTION") == "1" {
+			if os.Getenv("PIRLO_CODEX_COMPACTION") == "1" {
 				event("item/started", map[string]any{"threadId": "unrelated", "turnId": "turn-1", "item": map[string]any{"type": "contextCompaction"}})
 				event("item/started", map[string]any{"threadId": "thread-1", "turnId": "turn-1", "item": map[string]any{"id": "compact-1", "type": "contextCompaction"}})
 			}
-			if os.Getenv("KURLO_CODEX_HANG") == "1" {
+			if os.Getenv("PIRLO_CODEX_HANG") == "1" {
 				continue
 			}
-			if os.Getenv("KURLO_CODEX_RETRY") == "1" {
+			if os.Getenv("PIRLO_CODEX_RETRY") == "1" {
 				event("error", map[string]any{"threadId": "thread-1", "turnId": "turn-1", "willRetry": true, "error": map[string]any{"message": "Reconnecting... 1/5"}})
 				time.Sleep(300 * time.Millisecond)
 				event("item/agentMessage/delta", map[string]any{"threadId": "thread-1", "turnId": "turn-1", "itemId": "answer-1", "delta": "Back."})
@@ -107,13 +107,13 @@ func init() {
 				event("turn/completed", map[string]any{"threadId": "thread-1", "turn": map[string]any{"id": "turn-1", "status": "completed"}})
 				continue
 			}
-			if os.Getenv("KURLO_CODEX_FAIL") == "1" {
+			if os.Getenv("PIRLO_CODEX_FAIL") == "1" {
 				event("error", map[string]any{"threadId": "thread-1", "turnId": "turn-1", "willRetry": false, "error": map[string]any{"message": "Selected model is at capacity."}})
 				event("turn/completed", map[string]any{"threadId": "thread-1", "turn": map[string]any{"id": "turn-1", "status": "failed"}})
 				continue
 			}
 			send(map[string]any{"id": "tool-1", "method": "item/tool/call", "params": map[string]any{"threadId": "thread-1", "turnId": "turn-1", "callId": "call-1", "tool": "set_variable", "arguments": map[string]any{"environment": "Local", "key": "region", "value": "eu"}}})
-			if marker := os.Getenv("KURLO_CODEX_CRASH_ON_APPROVAL"); marker != "" {
+			if marker := os.Getenv("PIRLO_CODEX_CRASH_ON_APPROVAL"); marker != "" {
 				for attempt := 0; attempt < 500; attempt++ {
 					if _, err := os.Stat(marker); err == nil {
 						os.Exit(7)
@@ -124,13 +124,13 @@ func init() {
 			}
 			continue
 		case "":
-			if os.Getenv("KURLO_CODEX_TOOL_LOOP") == "1" {
+			if os.Getenv("PIRLO_CODEX_TOOL_LOOP") == "1" {
 				loopTool++
 				call := fmt.Sprintf("loop-%d", loopTool)
 				send(map[string]any{"id": call, "method": "item/tool/call", "params": map[string]any{"threadId": "thread-1", "turnId": "turn-1", "callId": call, "tool": "list_requests", "arguments": map[string]any{}}})
 				continue
 			}
-			if os.Getenv("KURLO_CODEX_COMPACTION") == "1" {
+			if os.Getenv("PIRLO_CODEX_COMPACTION") == "1" {
 				event("item/completed", map[string]any{"threadId": "thread-1", "turnId": "turn-1", "item": map[string]any{"id": "compact-1", "type": "contextCompaction"}})
 			}
 			event("item/agentMessage/delta", map[string]any{"threadId": "thread-1", "turnId": "turn-1", "itemId": "answer-1", "delta": "Done."})
@@ -147,7 +147,7 @@ func init() {
 func setupCodexTest(t *testing.T) (*App, string) {
 	t.Helper()
 	useTempConfigDir(t, t.TempDir())
-	t.Setenv("KURLO_CODEX_HELPER", "1")
+	t.Setenv("PIRLO_CODEX_HELPER", "1")
 	t.Setenv("GORACE", strings.TrimSpace(os.Getenv("GORACE")+" atexit_sleep_ms=0"))
 	executable, err := os.Executable()
 	if err != nil {
@@ -187,11 +187,11 @@ func TestCodexConnectionUsesExistingLoginAndKeepsCredentialsOutOfPreferences(t *
 }
 
 func TestCodexRunsApprovedToolsAndResumesItsOwnChat(t *testing.T) {
-	t.Setenv("KURLO_CODEX_COMPACTION", "1")
+	t.Setenv("PIRLO_CODEX_COMPACTION", "1")
 	var compaction []bool
 	app, _ := setupCodexTest(t)
 	capture := t.TempDir() + "/messages.jsonl"
-	t.Setenv("KURLO_CODEX_CAPTURE", capture)
+	t.Setenv("PIRLO_CODEX_CAPTURE", capture)
 	root := fileWorkspaceStorePath()
 	copyWorkspaceTo(t, agentTestWorkspace(t, "http://127.0.0.1:1"), root)
 	shop := fixtureWorkspaceID(t, root)
@@ -270,7 +270,7 @@ func TestCodexRunsApprovedToolsAndResumesItsOwnChat(t *testing.T) {
 			}
 		}
 		if message.Method == "thread/start" && len(message.Params["dynamicTools"]) < 100 {
-			t.Fatal("Kurlo tools not registered")
+			t.Fatal("Pirlo tools not registered")
 		}
 	}
 	if fmt.Sprint(compaction) != "[true false true false]" {
@@ -308,7 +308,7 @@ func TestCodexDeclinedWriteDoesNotChangeWorkspace(t *testing.T) {
 }
 
 func TestCodexCancellationAndProcessExitReturn(t *testing.T) {
-	for _, scenario := range []string{"KURLO_CODEX_HANG", "KURLO_CODEX_CRASH"} {
+	for _, scenario := range []string{"PIRLO_CODEX_HANG", "PIRLO_CODEX_CRASH"} {
 		t.Run(scenario, func(t *testing.T) {
 			app, _ := setupCodexTest(t)
 			t.Setenv(scenario, "1")
@@ -317,7 +317,7 @@ func TestCodexCancellationAndProcessExitReturn(t *testing.T) {
 			app.ctx = ctx
 			done := make(chan model.AgentTurn, 1)
 			app.agentEmit = func(name string, payload any) {
-				if name == "ai:deltas" && scenario == "KURLO_CODEX_HANG" {
+				if name == "ai:deltas" && scenario == "PIRLO_CODEX_HANG" {
 					go func() { time.Sleep(100 * time.Millisecond); cancel() }()
 				}
 			}
@@ -336,7 +336,7 @@ func TestCodexCancellationAndProcessExitReturn(t *testing.T) {
 
 func TestCodexRequiresAuthenticationAndCanCancelLogin(t *testing.T) {
 	app, path := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_NO_AUTH", "1")
+	t.Setenv("PIRLO_CODEX_NO_AUTH", "1")
 	if status := app.ConnectCodex(model.CodexConnection{Path: path}); status.Error == "" {
 		t.Fatal("connected without authentication")
 	}
@@ -382,7 +382,7 @@ func TestCodexResolvesNativeBinaryBesideNpmWrapper(t *testing.T) {
 
 func TestCodexRefusesUnexpectedSandboxPolicy(t *testing.T) {
 	app, _ := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_UNSAFE", "1")
+	t.Setenv("PIRLO_CODEX_UNSAFE", "1")
 	turn := app.SendAgentMessage(model.AgentSendInput{Driver: "codex", Text: "Hello"})
 	if !strings.Contains(turn.Error, "read-only sandbox") || len(turn.Steps) > 0 {
 		t.Fatalf("unsafe session started a turn: %+v", turn)
@@ -391,9 +391,9 @@ func TestCodexRefusesUnexpectedSandboxPolicy(t *testing.T) {
 
 func TestCodexModelListOmitsInitialCursorAndUsesOpaqueNextCursor(t *testing.T) {
 	app, executable := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_PAGINATE", "1")
+	t.Setenv("PIRLO_CODEX_PAGINATE", "1")
 	capture := t.TempDir() + "/models.jsonl"
-	t.Setenv("KURLO_CODEX_CAPTURE", capture)
+	t.Setenv("PIRLO_CODEX_CAPTURE", capture)
 	status := app.CodexStatus(executable)
 	if status.Error != "" || len(status.Models) != 2 || status.Models[0].ID != "first-model" || status.Models[1].ID != "test-model" {
 		t.Fatalf("model list: %+v", status)
@@ -428,7 +428,7 @@ func TestCodexModelListOmitsInitialCursorAndUsesOpaqueNextCursor(t *testing.T) {
 
 func TestCodexModelFailurePreservesCliAndAccountStatus(t *testing.T) {
 	app, executable := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_MODEL_ERROR", "1")
+	t.Setenv("PIRLO_CODEX_MODEL_ERROR", "1")
 	status := app.CodexStatus(executable)
 	if !status.Installed || !status.Authenticated || status.Account == "" || !strings.Contains(status.Error, "Could not load Codex models") {
 		t.Fatalf("status: %+v", status)
@@ -449,7 +449,7 @@ func TestCodexEffortPersistsAndDefaultResetsTheNativeTurn(t *testing.T) {
 		}
 	}
 	capture := t.TempDir() + "/effort.jsonl"
-	t.Setenv("KURLO_CODEX_CAPTURE", capture)
+	t.Setenv("PIRLO_CODEX_CAPTURE", capture)
 	first := app.SendAgentMessage(model.AgentSendInput{Driver: "codex", Text: "Set region", Environment: "Local", Effort: "high"})
 	if first.Error != "" || first.Chat.Effort != "high" {
 		t.Fatalf("first: %+v", first)
@@ -524,7 +524,7 @@ func TestCodexLimitsAreOptionalAndKeepSeparateQuotaWindows(t *testing.T) {
 	if status.Error != "" || len(status.RateLimits) != 1 || status.RateLimits[0].Primary.UsedPercent != 25 || status.RateLimits[0].Secondary.WindowMinutes != 10080 {
 		t.Fatalf("rate limits: %+v", status)
 	}
-	t.Setenv("KURLO_CODEX_NO_LIMITS", "1")
+	t.Setenv("PIRLO_CODEX_NO_LIMITS", "1")
 	status = app.CodexStatus(path)
 	if status.Error != "" || len(status.Models) == 0 || len(status.RateLimits) != 0 {
 		t.Fatalf("missing rate limits blocked models: %+v", status)
@@ -533,7 +533,7 @@ func TestCodexLimitsAreOptionalAndKeepSeparateQuotaWindows(t *testing.T) {
 
 func TestCodexWaitsForItsOwnRetryAndShowsIt(t *testing.T) {
 	app, _ := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_RETRY", "1")
+	t.Setenv("PIRLO_CODEX_RETRY", "1")
 	app.agentRuntime().codexIdleTimeout = 100 * time.Millisecond
 	var mu sync.Mutex
 	retries := []map[string]any{}
@@ -557,7 +557,7 @@ func TestCodexWaitsForItsOwnRetryAndShowsIt(t *testing.T) {
 
 func TestCodexReportsTheErrorOfAFailedTurn(t *testing.T) {
 	app, _ := setupCodexTest(t)
-	t.Setenv("KURLO_CODEX_FAIL", "1")
+	t.Setenv("PIRLO_CODEX_FAIL", "1")
 	result := app.SendAgentMessage(model.AgentSendInput{Driver: "codex", Text: "Hello"})
 	if result.Error != "Selected model is at capacity." {
 		t.Fatalf("error: %q", result.Error)

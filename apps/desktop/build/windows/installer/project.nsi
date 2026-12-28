@@ -82,7 +82,7 @@ Var RegisteredPath
     SetErrorLevel $0
     Quit
     failed:
-    MessageBox MB_ICONSTOP "Kurlo Setup could not start. Check your temporary folder and try again."
+    MessageBox MB_ICONSTOP "Pirlo Setup could not start. Check your temporary folder and try again."
     SetErrorLevel 2
     Quit
 !macroend
@@ -178,7 +178,7 @@ Section
     SetOutPath "$INSTDIR"
     IfErrors badFolder
     System::Call 'kernel32::GetCurrentProcessId() i.r1'
-    StrCpy $2 "$INSTDIR\.kurlo-setup-$1"
+    StrCpy $2 "$INSTDIR\.pirlo-setup-$1"
     System::Call 'kernel32::CreateDirectoryW(w r2, p 0) i.r0'
     StrCmp $0 0 badFolder
     StrCpy $StageDir $2

@@ -2,7 +2,7 @@ import { resolveProxy } from './proxy';
 import type { ProxyConfig } from './types/models';
 import type { NetworkSettings } from './wire';
 
-export const CA_CERTIFICATES_STORAGE_KEY = 'kurlo.caCertificates.v1';
+export const CA_CERTIFICATES_STORAGE_KEY = 'pirlo.caCertificates.v1';
 
 export function normalizeCertificatePaths(input: unknown): string[] {
   if (!Array.isArray(input)) return [];

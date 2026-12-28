@@ -53,7 +53,7 @@
   <section class="capture-card" aria-label="Routing">
     <div class="capture-card-head">
       <strong>Routing</strong>
-      <span>How browsers and apps reach Kurlo.</span>
+      <span>How browsers and apps reach Pirlo.</span>
     </div>
     <label class="capture-option" class:disabled={!support.systemProxy}>
       {#if recording && support.systemProxy}<span class="capture-option-state" class:on={config.systemProxy}>{config.systemProxy ? 'On' : 'Off'}</span>{:else}<input class="check" type="checkbox" checked={support.systemProxy && config.systemProxy} disabled={!support.systemProxy} onchange={event => onSystemProxy(event.currentTarget.checked)}>{/if}
@@ -63,7 +63,7 @@
           {#if support.systemProxy}
             Every browser that follows the system settings is recorded. Your previous settings come back when you stop.
           {:else}
-            Not available on this system. Kurlo can change the proxy on macOS, Windows and Linux with GNOME. Use the automatic proxy URL below instead.
+            Not available on this system. Pirlo can change the proxy on macOS, Windows and Linux with GNOME. Use the automatic proxy URL below instead.
           {/if}
         </span>
       </span>
@@ -81,7 +81,7 @@
   <section class="capture-card capture-decrypt" aria-label="HTTPS decryption">
     <div class="capture-card-head">
       <strong>HTTPS decryption</strong>
-      <span>Kurlo decrypts only the hosts listed here. Other HTTPS traffic stays an encrypted tunnel.</span>
+      <span>Pirlo decrypts only the hosts listed here. Other HTTPS traffic stays an encrypted tunnel.</span>
       {#if certificate?.exists}<span class="capture-trust" class:ok={certificate.trusted}>{certificate.trusted ? 'Certificate trusted' : 'Certificate not trusted'}</span>{/if}
     </div>
     <div class="capture-hosts" role="list" aria-label="Decrypted hosts">
@@ -98,22 +98,22 @@
         {#if certificate?.trusted}
           <button class="btn btn-secondary btn-sm" type="button" disabled={busy} onclick={onUntrust}>Remove trust…</button>
         {:else}
-          <button class="btn btn-primary btn-sm" type="button" disabled={busy} onclick={onTrust}>Trust Kurlo certificate…</button>
+          <button class="btn btn-primary btn-sm" type="button" disabled={busy} onclick={onTrust}>Trust Pirlo certificate…</button>
         {/if}
       {:else}
-        <button class="btn btn-secondary btn-sm" type="button" disabled>Trust Kurlo certificate…</button>
+        <button class="btn btn-secondary btn-sm" type="button" disabled>Trust Pirlo certificate…</button>
       {/if}
       <button class="btn btn-secondary btn-sm" type="button" disabled={busy} onclick={onExport}>Export certificate…</button>
       {#if certificate?.exists}<span class="capture-option-note">{certificate.subject} · SHA-256 {certificate.fingerprint.slice(0, 23)}…</span>{/if}
     </div>
-    {#if !support.trustCertificate}<p class="capture-option-note">Kurlo cannot add certificates to the trust store on this system. Export the certificate and add it to your system and browser trust stores.</p>{/if}
+    {#if !support.trustCertificate}<p class="capture-option-note">Pirlo cannot add certificates to the trust store on this system. Export the certificate and add it to your system and browser trust stores.</p>{/if}
     {#if wildcard}<p class="capture-option-note capture-warn">A wildcard decrypts every matching site you open while recording.</p>{/if}
   </section>
 
   <section class="capture-card" aria-label="Connection">
     <div class="capture-card-head">
       <strong>Connection</strong>
-      <span>{recording ? 'Stop recording to change these settings.' : 'Where Kurlo listens and what it keeps.'}</span>
+      <span>{recording ? 'Stop recording to change these settings.' : 'Where Pirlo listens and what it keeps.'}</span>
     </div>
     <div class="capture-fields">
       <label class="mock-field">Port <input class="field field-mono field-md capture-port" type="number" min="1" max="65535" bind:value={config.port} disabled={recording}></label>
@@ -132,8 +132,8 @@
   </section>
 
   <section class="capture-card capture-card-wide" aria-label="Development service">
-    <Disclosure title="Inspect a service with its own certificate" summary={config.service || 'Off'} storageKey="kurlo.proxy.serviceOpen" forceOpen={Boolean(config.service)}>
-      <p class="capture-option-note">Decrypt one HTTPS development service with its PEM certificate and key instead of the Kurlo certificate.</p>
+    <Disclosure title="Inspect a service with its own certificate" summary={config.service || 'Off'} storageKey="pirlo.proxy.serviceOpen" forceOpen={Boolean(config.service)}>
+      <p class="capture-option-note">Decrypt one HTTPS development service with its PEM certificate and key instead of the Pirlo certificate.</p>
       <div class="capture-fields">
         <label class="mock-field">Service <input autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck={false} class="field field-mono field-md" placeholder="dev.example.test:443" bind:value={config.service} disabled={recording}></label>
         <button class="btn btn-secondary btn-sm" type="button" disabled={recording || !config.service} aria-label={config.certificate ? 'Service certificate: ' + config.certificate : 'Choose certificate'} onclick={() => onChooseFile('certificate')}>{config.certificate.split(/[\\/]/).pop() || 'Choose certificate…'}</button>

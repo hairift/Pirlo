@@ -114,7 +114,7 @@
     <div class="settings-header">
       <div>
         <span class="settings-title">Broker connection</span>
-        <span class="settings-subtitle">How Kurlo connects to the brokers for this request.</span>
+        <span class="settings-subtitle">How Pirlo connects to the brokers for this request.</span>
       </div>
       <div class="settings-actions">
         <button class="btn btn-ghost" type="button" onclick={vm.resetRequestSettings}>Reset</button>

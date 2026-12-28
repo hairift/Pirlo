@@ -1,0 +1,4 @@
+ts	id	event	commit	hash	note	result
+2026-12-28T11:07:49Z	tema	add	451eef6	1d5dd6e7ec0052ff	Sakelar membalik mode terang dan gelap	unchecked
+2026-12-28T11:07:51Z	tema	run	451eef6	1d5dd6e7ec0052ff	exit 0, 0.8 s	holds
+2026-12-28T11:09:55Z	tema	mutate	451eef6	1d5dd6e7ec0052ff	killed 49, survived 93, invalid 0. 142 planted. Report in verify/mutation/tema.txt	killed 49 of 142

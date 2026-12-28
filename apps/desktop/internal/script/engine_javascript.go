@@ -11,7 +11,7 @@ import (
 
 	"github.com/dlclark/regexp2"
 	"github.com/dop251/goja"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -31,7 +31,7 @@ func runJS(src string, ctx *Context, hasResponse bool) string {
 
 	loop := newEventLoop(vm, resolveTimeout(ctx.Timeout), ctx.Cancelled)
 
-	if err := vm.Set("__kurloHost", buildJSHost(vm, ctx, hasResponse, loop)); err != nil {
+	if err := vm.Set("__pirloHost", buildJSHost(vm, ctx, hasResponse, loop)); err != nil {
 		return "setup error: " + err.Error()
 	}
 	if _, err := vm.RunProgram(jsPreludeProgram); err != nil {
@@ -599,7 +599,7 @@ func buildJSHost(vm *goja.Runtime, ctx *Context, hasResponse bool, loop *eventLo
 var jsPreludeProgram = goja.MustCompile("prelude", jsPrelude, false)
 
 const jsPrelude = `
-var __kurloAPI = (function (host) {
+var __pirloAPI = (function (host) {
   function valStr(v) {
     if (v === undefined || v === null) return '';
     if (typeof v === 'string') return v;
@@ -877,7 +877,7 @@ var __kurloAPI = (function (host) {
   };
 
   function runRequest(name, options) {
-    if (!host.canSend) throw new Error('pm.execution.runRequest is disabled — turn on "Allow pm.sendRequest" in the Settings tab of this request, or pass --allow-send-request to kurlo run');
+    if (!host.canSend) throw new Error('pm.execution.runRequest is disabled — turn on "Allow pm.sendRequest" in the Settings tab of this request, or pass --allow-send-request to pirlo run');
     if (!host.runRequest) throw new Error('pm.execution.runRequest is not available in this script');
     if (name === null || name === undefined || String(name).trim() === '') throw new Error('pm.execution.runRequest requires the name or id of a saved request');
     var variables = {}, given = options && options.variables ? options.variables : {};
@@ -950,8 +950,8 @@ var __kurloAPI = (function (host) {
         try { var v = host.varGet(String(k)); return Promise.resolve(v === undefined ? undefined : v); }
         catch (e) { return Promise.reject(e); }
       },
-      set: function (k) { return Promise.reject(new Error('pm.vault.set is not available in Kurlo: link the variable ' + String(k) + ' to a secret manager in the environment instead')); },
-      unset: function (k) { return Promise.reject(new Error('pm.vault.unset is not available in Kurlo: unlink the variable ' + String(k) + ' in the environment instead')); }
+      set: function (k) { return Promise.reject(new Error('pm.vault.set is not available in Pirlo: link the variable ' + String(k) + ' to a secret manager in the environment instead')); },
+      unset: function (k) { return Promise.reject(new Error('pm.vault.unset is not available in Pirlo: unlink the variable ' + String(k) + ' in the environment instead')); }
     },
     crypto: crypto,
     cookies: {
@@ -1285,7 +1285,7 @@ var __kurloAPI = (function (host) {
     }
     if (mode === 'formdata') {
       var parts = sendRequestFields(b.formdata);
-      var boundary = '----KurloFormBoundary' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+      var boundary = '----PirloFormBoundary' + Math.random().toString(16).slice(2) + Date.now().toString(16);
       var chunks = [];
       for (var j = 0; j < parts.length; j++) {
         var part = parts[j];
@@ -1304,7 +1304,7 @@ var __kurloAPI = (function (host) {
 
   pm.sendRequest = function (options, callback) {
     if (!host.canSend) {
-      var disabled = new Error('pm.sendRequest is disabled — turn on "Allow pm.sendRequest" in the Settings tab of this request, or pass --allow-send-request to kurlo run');
+      var disabled = new Error('pm.sendRequest is disabled — turn on "Allow pm.sendRequest" in the Settings tab of this request, or pass --allow-send-request to pirlo run');
       if (typeof callback === 'function') return callback(disabled, undefined);
       throw disabled;
     }
@@ -1424,7 +1424,7 @@ var __kurloAPI = (function (host) {
     test: function (name, fn) { pm.test(name, fn); },
     assert: function (condition, message) { if (!condition) throw new Error(message === undefined ? 'Assertion failed' : String(message)); },
     log: function () { pm.log.apply(null, arguments); },
-    exit: function () { throw new Error('client.exit() is not supported in Kurlo'); }
+    exit: function () { throw new Error('client.exit() is not supported in Pirlo'); }
   };
   legacy.request = {
     variables: {
@@ -1474,16 +1474,16 @@ var __kurloAPI = (function (host) {
 
   function wordArray(hex) {
     return {
-      __kurloDigestHex: hex,
+      __pirloDigestHex: hex,
       toString: function (encoder) {
-        if (encoder && encoder.__kurloEnc === 'utf8') return host.cryptoHexToText(hex);
-        if (encoder && encoder.__kurloEnc && encoder.__kurloEnc !== 'hex') return host.cryptoReencode(hex, encoder.__kurloEnc);
+        if (encoder && encoder.__pirloEnc === 'utf8') return host.cryptoHexToText(hex);
+        if (encoder && encoder.__pirloEnc && encoder.__pirloEnc !== 'hex') return host.cryptoReencode(hex, encoder.__pirloEnc);
         return hex;
       }
     };
   }
   function wordHex(v) {
-    return v && typeof v === 'object' && typeof v.__kurloDigestHex === 'string' ? v.__kurloDigestHex : host.cryptoTextToHex(valStr(v));
+    return v && typeof v === 'object' && typeof v.__pirloDigestHex === 'string' ? v.__pirloDigestHex : host.cryptoTextToHex(valStr(v));
   }
   function cryptoJSDigest(alg) {
     return function (message) { return wordArray(host.cryptoHashBytes(alg, wordHex(message))); };
@@ -1503,12 +1503,12 @@ var __kurloAPI = (function (host) {
     HmacSHA384: cryptoJSHmac('sha384'),
     HmacSHA512: cryptoJSHmac('sha512'),
     enc: {
-      Hex: { __kurloEnc: 'hex', stringify: function (wa) { return wa.toString(); } },
-      Base64: { __kurloEnc: 'base64', stringify: function (wa) { return wa.toString({ __kurloEnc: 'base64' }); } },
+      Hex: { __pirloEnc: 'hex', stringify: function (wa) { return wa.toString(); } },
+      Base64: { __pirloEnc: 'base64', stringify: function (wa) { return wa.toString({ __pirloEnc: 'base64' }); } },
       Utf8: {
-        __kurloEnc: 'utf8',
+        __pirloEnc: 'utf8',
         parse: function (s) { return wordArray(host.cryptoTextToHex(valStr(s))); },
-        stringify: function (wa) { return wa.toString({ __kurloEnc: 'utf8' }); }
+        stringify: function (wa) { return wa.toString({ __pirloEnc: 'utf8' }); }
       }
     }
   };
@@ -1727,7 +1727,7 @@ var __kurloAPI = (function (host) {
   var lodashModule = typeof Proxy === 'function' ? new Proxy(lodash, {
     get: function (target, name) {
       if (name in target || typeof name === 'symbol') return target[name];
-      throw new Error('lodash.' + String(name) + ' is not available in Kurlo\'s script sandbox');
+      throw new Error('lodash.' + String(name) + ' is not available in Pirlo\'s script sandbox');
     }
   }) : lodash;
 
@@ -1796,7 +1796,7 @@ var __kurloAPI = (function (host) {
   function require(name) {
     var key = String(name);
     if (Object.prototype.hasOwnProperty.call(MODULES, key) && MODULES[key] !== undefined) return MODULES[key];
-    throw new Error('require("' + key + '") is not available in Kurlo\'s script sandbox (supported: ' +
+    throw new Error('require("' + key + '") is not available in Pirlo\'s script sandbox (supported: ' +
       Object.keys(MODULES).filter(function (k) { return MODULES[k] !== undefined; }).join(', ') + ')');
   }
 
@@ -1824,24 +1824,24 @@ var __kurloAPI = (function (host) {
   function watchMain(promise) { host.watchMain(promise); }
 
   return { timers: timers, settled: settled, watchMain: watchMain, pm: pm, expect: expect, console: console, CryptoJS: CryptoJS, require: require, _: lodashModule, tv4: tv4, Ajv: Ajv, atob: atob, btoa: btoa, legacy: legacy };
-})(__kurloHost);
+})(__pirloHost);
 
 (function (globalScope) {
-  globalScope.pm = __kurloAPI.pm;
-  globalScope.expect = __kurloAPI.expect;
-  globalScope.console = __kurloAPI.console;
-  globalScope.CryptoJS = __kurloAPI.CryptoJS;
-  globalScope.require = __kurloAPI.require;
-  globalScope._ = __kurloAPI._;
-  globalScope.tv4 = __kurloAPI.tv4;
-  globalScope.Ajv = __kurloAPI.Ajv;
-  globalScope.atob = __kurloAPI.atob;
-  globalScope.btoa = __kurloAPI.btoa;
-  Object.defineProperty(globalScope, '__kurloSettled', { value: __kurloAPI.settled });
-  Object.defineProperty(globalScope, '__kurloMain', { value: __kurloAPI.watchMain });
-  for (var timer in __kurloAPI.timers) globalScope[timer] = __kurloAPI.timers[timer];
-  for (var name in __kurloAPI.legacy) globalScope[name] = __kurloAPI.legacy[name];
+  globalScope.pm = __pirloAPI.pm;
+  globalScope.expect = __pirloAPI.expect;
+  globalScope.console = __pirloAPI.console;
+  globalScope.CryptoJS = __pirloAPI.CryptoJS;
+  globalScope.require = __pirloAPI.require;
+  globalScope._ = __pirloAPI._;
+  globalScope.tv4 = __pirloAPI.tv4;
+  globalScope.Ajv = __pirloAPI.Ajv;
+  globalScope.atob = __pirloAPI.atob;
+  globalScope.btoa = __pirloAPI.btoa;
+  Object.defineProperty(globalScope, '__pirloSettled', { value: __pirloAPI.settled });
+  Object.defineProperty(globalScope, '__pirloMain', { value: __pirloAPI.watchMain });
+  for (var timer in __pirloAPI.timers) globalScope[timer] = __pirloAPI.timers[timer];
+  for (var name in __pirloAPI.legacy) globalScope[name] = __pirloAPI.legacy[name];
 })(typeof globalThis !== 'undefined' ? globalThis : this);
-__kurloHost = undefined;
-__kurloAPI = undefined;
+__pirloHost = undefined;
+__pirloAPI = undefined;
 `

@@ -17,7 +17,7 @@ Collection variables are available as `{{name}}`. Active environment values over
 active environment > collection variable
 ```
 
-Values marked **Secret** are masked in the UI and participate in Kurlo's local secret handling for Git-backed workspaces.
+Values marked **Secret** are masked in the UI and participate in Pirlo's local secret handling for Git-backed workspaces.
 
 ## Authentication
 

@@ -142,9 +142,9 @@ describe('secret provider states', () => {
     const selected = secretLinkDraft(input, secretProviderTypeInfo('passwork'));
     expect(selected.field).toBe('password');
     expect(selected.ref).toEqual({ provider: 'pw', path: '123456', field: 'password' });
-    const switched = secretLinkDraft({ ...input, provider: 'env', path: 'KURLO_CI_TOKEN' }, secretProviderTypeInfo('env'));
+    const switched = secretLinkDraft({ ...input, provider: 'env', path: 'PIRLO_CI_TOKEN' }, secretProviderTypeInfo('env'));
     expect(switched.field).toBe('');
-    expect(switched.ref).toEqual({ provider: 'env', path: 'KURLO_CI_TOKEN' });
+    expect(switched.ref).toEqual({ provider: 'env', path: 'PIRLO_CI_TOKEN' });
     expect(switched.ref).not.toHaveProperty('field');
   });
 
@@ -152,9 +152,9 @@ describe('secret provider states', () => {
     for (const field of ['password', 'login', 'API_KEY']) {
       const input = { provider: 'pw', path: '123456', field };
       expect(secretLinkDraft(input, secretProviderTypeInfo('passwork')).field).toBe(field);
-      const switched = secretLinkDraft({ ...input, provider: 'env', path: 'KURLO_JSON' }, secretProviderTypeInfo('env'));
+      const switched = secretLinkDraft({ ...input, provider: 'env', path: 'PIRLO_JSON' }, secretProviderTypeInfo('env'));
       expect(switched.field).toBe(field);
-      expect(switched.ref).toEqual({ provider: 'env', path: 'KURLO_JSON', field });
+      expect(switched.ref).toEqual({ provider: 'env', path: 'PIRLO_JSON', field });
     }
     const cleared = secretLinkDraft({ provider: 'pw', path: '123456', field: '' }, secretProviderTypeInfo('passwork'));
     expect(cleared.field).toBe('');
@@ -381,7 +381,7 @@ describe('KeePassXC provider', () => {
   });
 
   it('connects through the app and checks the provider again', async () => {
-    const ConnectSecretProvider = vi.fn(async (_workspace: string, id: string) => ({ providerId: id, ok: true, detail: 'Connected to KeePassXC as kurlo laptop', durationMs: 5 }));
+    const ConnectSecretProvider = vi.fn(async (_workspace: string, id: string) => ({ providerId: id, ok: true, detail: 'Connected to KeePassXC as pirlo laptop', durationMs: 5 }));
     const TestSecretProvider = vi.fn(async (_workspace: string, id: string) => ({ providerId: id, ok: true, durationMs: 1 }));
     host.window!.go = { api: { App: {
       ListSecretProviders: vi.fn(async () => ({ cachedValues: 0, providers: [provider({ id: 'kp', type: 'keepassxc', config: { id: 'kp', type: 'keepassxc' }, savedCredentials: ['associationId', 'associationKey'] })] })),

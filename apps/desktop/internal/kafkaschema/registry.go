@@ -160,7 +160,7 @@ func NewRegistry(cfg Config) (*Registry, error) {
 	}
 	opts := []sr.ClientOpt{
 		sr.URLs(address),
-		sr.UserAgent("kurlo"),
+		sr.UserAgent("pirlo"),
 		sr.HTTPClient(&http.Client{
 			Timeout:   requestTimeout,
 			Transport: limitedTransport{transport},

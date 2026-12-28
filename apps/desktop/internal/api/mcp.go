@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 )
 
 const (
@@ -82,7 +82,7 @@ func mcpRequestMeta(req model.HttpRequest) map[string]any {
 	return map[string]any{
 		mcpMetaProtocolVersion: mcpProtocolVersion(req),
 		mcpMetaClientInfo: map[string]any{
-			"name":    "Kurlo",
+			"name":    "Pirlo",
 			"version": appVersion,
 		},
 		mcpMetaClientCaps: map[string]any{
@@ -485,7 +485,7 @@ func mcpValidateCall(req model.HttpRequest) (model.HttpRequest, error) {
 		return req, fmt.Errorf("choose a method to send")
 	}
 	if !mcpMethodIsKnown(req.McpMethod) {
-		return req, fmt.Errorf("%q is not a method Kurlo knows how to send", req.McpMethod)
+		return req, fmt.Errorf("%q is not a method Pirlo knows how to send", req.McpMethod)
 	}
 	return req, nil
 }

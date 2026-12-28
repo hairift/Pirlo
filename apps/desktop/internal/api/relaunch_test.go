@@ -9,20 +9,20 @@ import (
 )
 
 func TestTakeRelaunchWaitReadsAndStripsThePreviousPID(t *testing.T) {
-	args, pid := TakeRelaunchWait(append([]string{"kurlo"}, relaunchArgs(4242)...))
+	args, pid := TakeRelaunchWait(append([]string{"pirlo"}, relaunchArgs(4242)...))
 	if pid != 4242 {
 		t.Fatalf("expected pid 4242, got %d", pid)
 	}
-	if len(args) != 1 || args[0] != "kurlo" {
+	if len(args) != 1 || args[0] != "pirlo" {
 		t.Fatalf("expected the flag to be stripped, got %v", args)
 	}
 }
 
 func TestTakeRelaunchWaitLeavesOtherArgumentsAlone(t *testing.T) {
 	for _, in := range [][]string{
-		{"kurlo"},
-		{"kurlo", "run", "collection.json"},
-		{"kurlo", "--version"},
+		{"pirlo"},
+		{"pirlo", "run", "collection.json"},
+		{"pirlo", "--version"},
 	} {
 		args, pid := TakeRelaunchWait(in)
 		if pid != 0 || len(args) != len(in) {
@@ -33,7 +33,7 @@ func TestTakeRelaunchWaitLeavesOtherArgumentsAlone(t *testing.T) {
 
 func TestTakeRelaunchWaitIgnoresAnUnusablePID(t *testing.T) {
 	for _, value := range []string{"", "abc", "0", "-5", strconv.Itoa(os.Getpid())} {
-		args, pid := TakeRelaunchWait([]string{"kurlo", relaunchAfterFlag + value})
+		args, pid := TakeRelaunchWait([]string{"pirlo", relaunchAfterFlag + value})
 		if pid != 0 {
 			t.Fatalf("%q: expected no wait, got pid %d", value, pid)
 		}
@@ -44,19 +44,19 @@ func TestTakeRelaunchWaitIgnoresAnUnusablePID(t *testing.T) {
 }
 
 func TestRelaunchTargetStartsTheAppImageOnLinux(t *testing.T) {
-	if got := relaunchTarget("linux", "/tmp/.mount_Kurlo/usr/bin/kurlo", "/home/u/Kurlo.AppImage"); got != "/home/u/Kurlo.AppImage" {
+	if got := relaunchTarget("linux", "/tmp/.mount_Pirlo/usr/bin/pirlo", "/home/u/Pirlo.AppImage"); got != "/home/u/Pirlo.AppImage" {
 		t.Fatalf("expected the AppImage, got %q", got)
 	}
-	if got := relaunchTarget("linux", "/usr/local/bin/kurlo", ""); got != "/usr/local/bin/kurlo" {
+	if got := relaunchTarget("linux", "/usr/local/bin/pirlo", ""); got != "/usr/local/bin/pirlo" {
 		t.Fatalf("expected the binary, got %q", got)
 	}
-	if got := relaunchTarget("windows", `C:\Kurlo\kurlo.exe`, "/ignored"); got != `C:\Kurlo\kurlo.exe` {
+	if got := relaunchTarget("windows", `C:\Pirlo\pirlo.exe`, "/ignored"); got != `C:\Pirlo\pirlo.exe` {
 		t.Fatalf("expected the exe, got %q", got)
 	}
 }
 
 func TestHelperProcessSleeps(t *testing.T) {
-	ms := os.Getenv("KURLO_TEST_SLEEP_MS")
+	ms := os.Getenv("PIRLO_TEST_SLEEP_MS")
 	if ms == "" {
 		return
 	}
@@ -68,7 +68,7 @@ func TestHelperProcessSleeps(t *testing.T) {
 func startSleepingHelper(t *testing.T, d time.Duration) *exec.Cmd {
 	t.Helper()
 	cmd := exec.Command(os.Args[0], "-test.run=^TestHelperProcessSleeps$")
-	cmd.Env = append(os.Environ(), "KURLO_TEST_SLEEP_MS="+strconv.Itoa(int(d/time.Millisecond)))
+	cmd.Env = append(os.Environ(), "PIRLO_TEST_SLEEP_MS="+strconv.Itoa(int(d/time.Millisecond)))
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -110,21 +110,21 @@ func TestWaitForProcessExitTreatsAMissingProcessAsGone(t *testing.T) {
 	}
 }
 
-func TestRelaunchUsesThePathKurloWasStartedFrom(t *testing.T) {
+func TestRelaunchUsesThePathPirloWasStartedFrom(t *testing.T) {
 	if launchExecutable == "" {
 		t.Fatal("expected the launch path to be recorded at startup")
 	}
-	if got := relaunchExecutable("/home/u/bin/kurlo", "/home/u/bin/.kurlo.old"); got != "/home/u/bin/kurlo" {
+	if got := relaunchExecutable("/home/u/bin/pirlo", "/home/u/bin/.pirlo.old"); got != "/home/u/bin/pirlo" {
 		t.Fatalf("an update renames the running file away; expected the launch path, got %q", got)
 	}
-	if got := relaunchExecutable("", "/home/u/bin/kurlo"); got != "/home/u/bin/kurlo" {
+	if got := relaunchExecutable("", "/home/u/bin/pirlo"); got != "/home/u/bin/pirlo" {
 		t.Fatalf("expected the current path as a fallback, got %q", got)
 	}
 }
 
 func TestRelaunchCommandStartsTheTargetWithThePreviousPID(t *testing.T) {
-	cmd := relaunchCommand("/home/u/bin/kurlo", 4242)
-	if cmd.Path != "/home/u/bin/kurlo" {
+	cmd := relaunchCommand("/home/u/bin/pirlo", 4242)
+	if cmd.Path != "/home/u/bin/pirlo" {
 		t.Fatalf("expected the target path, got %q", cmd.Path)
 	}
 	if len(cmd.Args) != 2 || cmd.Args[1] != relaunchAfterFlag+"4242" {

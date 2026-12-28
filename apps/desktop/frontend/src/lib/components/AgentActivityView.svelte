@@ -9,7 +9,7 @@
   import AddCloseIcon from './AddCloseIcon.svelte';
   import MenuIcon from './MenuIcon.svelte';
   import { vm } from '../stores/app.svelte';
-  import { agentNavigation, agentStore as kurloAgentStore, agentStoreFor, claudeAgentStore, codexAgentStore } from '../stores/agent.svelte';
+  import { agentNavigation, agentStore as pirloAgentStore, agentStoreFor, claudeAgentStore, codexAgentStore } from '../stores/agent.svelte';
   import { agentActivityStore as activity } from '../stores/agentActivity.svelte';
   import { focusFirstMenuItem, handleMenuKeydown } from '../menuKeyboard';
   import {
@@ -34,7 +34,7 @@
   const hasArguments = $derived(Boolean(argumentsText) && argumentsText !== '{}');
   const overview = $derived(activity.overview ?? { today: 0, week: 0, errors: 0, changed: 0, changes: [], problems: [] });
   const scopeLabel = $derived(activity.allWorkspaces ? 'all workspaces' : 'this workspace');
-  const agentsRunning = $derived(kurloAgentStore.anyRunning || codexAgentStore.anyRunning || claudeAgentStore.anyRunning);
+  const agentsRunning = $derived(pirloAgentStore.anyRunning || codexAgentStore.anyRunning || claudeAgentStore.anyRunning);
 
   let wasRunning = false;
   $effect(() => {
@@ -142,7 +142,7 @@
       {#if entry.changes.length}
         <section class="history-detail-section agent-activity-section" aria-label="Changed files">
           <h2>Files <span class="agent-activity-count">{entry.changes.length}</span></h2>
-          <p class="agent-activity-hint">Restore puts back the version from before this call. Kurlo refuses when the file has changed since; restore it from Git then.</p>
+          <p class="agent-activity-hint">Restore puts back the version from before this call. Pirlo refuses when the file has changed since; restore it from Git then.</p>
           {#each entry.changes as change (change.path)}
             <AgentFileDiff {change} status={agentActivityChangeStatus(change)}>
               {#snippet actions()}
@@ -252,7 +252,7 @@
           </section>
         </div>
       {:else if activity.loaded}
-        <EmptyState title="No agent activity yet" text="Tool calls from the Kurlo agent, Codex, Claude Code and MCP clients show up here with the files they changed. Any change can be put back to the version before the call." className="agent-activity-empty">
+        <EmptyState title="No agent activity yet" text="Tool calls from the Pirlo agent, Codex, Claude Code and MCP clients show up here with the files they changed. Any change can be put back to the version before the call." className="agent-activity-empty">
           {#snippet icon()}<svg width="1.75rem" height="1.75rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>{/snippet}
           {#if !activity.allWorkspaces}
             <button class="btn btn-secondary" type="button" onclick={() => activity.setAllWorkspaces(true)}>Show all workspaces</button>

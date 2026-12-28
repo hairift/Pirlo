@@ -373,8 +373,8 @@ func TestReferenceNavigationAndEnvironmentScope(t *testing.T) {
 		t.Fatal("broken CSP or Markdown anchor")
 	}
 	t.Run("offline browser", func(t *testing.T) {
-		if os.Getenv("KURLO_DOCS_BROWSER_TEST") != "1" {
-			t.Skip("set KURLO_DOCS_BROWSER_TEST=1 to run Chromium")
+		if os.Getenv("PIRLO_DOCS_BROWSER_TEST") != "1" {
+			t.Skip("set PIRLO_DOCS_BROWSER_TEST=1 to run Chromium")
 		}
 		path := filepath.Join(t.TempDir(), "index.html")
 		if err := os.WriteFile(path, out.Bytes(), 0600); err != nil {
@@ -393,7 +393,7 @@ func TestDocsVariablesAcrossScopes(t *testing.T) {
 		{Key: "unused", Value: "declared-only", Enabled: false}, {Key: "baseUrl", Value: "collection-host", Enabled: true},
 		{Key: "urlWithLogin", Value: "https://user:secret-uri-part@example.test", Enabled: true},
 		{Key: "alias", Value: "{{origin}}", Enabled: true}, {Key: "credential", Value: "{{source}}", Enabled: true},
-		{Key: "source", Value: "literal-source", Enabled: true}, {Key: "blank", Enabled: true}, {Key: "database", Value: "{{kurloSecret:local-id}}", Enabled: true},
+		{Key: "source", Value: "literal-source", Enabled: true}, {Key: "blank", Enabled: true}, {Key: "database", Value: "{{pirloSecret:local-id}}", Enabled: true},
 	}}}
 	reqs := []cliSavedRequest{{ID: "r", CollectionID: "c", Name: "Read", URL: "{{baseUrl}}/{{unknown}}", Headers: []cliKV{{Key: "Authorization", Value: "Bearer {{credential}}", Enabled: true}}, Vars: []cliKV{
 		{Key: "baseUrl", Value: "request-host", Enabled: true}, {Key: "Authorization", Value: "literal-auth", Enabled: true},
@@ -415,7 +415,7 @@ func TestDocsVariablesAcrossScopes(t *testing.T) {
 		if err := collectionDocsTemplate.Execute(&html, page); err != nil {
 			t.Fatal(err)
 		}
-		for _, hidden := range []string{"foreign-host", "literal-source", "secret-uri-part", "protected-host", "unrelated-value", "literal-auth", "private-literal", "{{kurloSecret:local-id}}"} {
+		for _, hidden := range []string{"foreign-host", "literal-source", "secret-uri-part", "protected-host", "unrelated-value", "literal-auth", "private-literal", "{{pirloSecret:local-id}}"} {
 			if strings.Contains(html.String(), hidden) {
 				t.Fatal("unexpected exported value", hidden)
 			}

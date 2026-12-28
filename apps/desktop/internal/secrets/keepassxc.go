@@ -93,7 +93,7 @@ func (p *keepassxcProvider) association() (keepassxcAssociation, error) {
 	}
 	id, key = strings.TrimSpace(id), strings.TrimSpace(key)
 	if id == "" || key == "" {
-		return keepassxcAssociation{}, newError(KindNotAuthenticated, p.config.ID, "Kurlo is not connected to KeePassXC: click Connect to KeePassXC, or set %s and %s", KeePassXCAssociationIDEnv, KeePassXCAssociationKeyEnv)
+		return keepassxcAssociation{}, newError(KindNotAuthenticated, p.config.ID, "Pirlo is not connected to KeePassXC: click Connect to KeePassXC, or set %s and %s", KeePassXCAssociationIDEnv, KeePassXCAssociationKeyEnv)
 	}
 	return keepassxcAssociation{ID: id, Key: key}, nil
 }

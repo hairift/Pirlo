@@ -7,7 +7,7 @@ SITE_ROOT = "apps/web/"
 DESKTOP_INPUTS = (
     "apps/web/package.json",
     "apps/web/public/schemas/",
-    "apps/web/src/content/docs/docs/reference/kurlo-yaml-format/",
+    "apps/web/src/content/docs/docs/reference/pirlo-yaml-format/",
 )
 
 

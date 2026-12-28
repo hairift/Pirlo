@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"gopkg.in/yaml.v3"
 )
 
@@ -426,11 +426,11 @@ func (a *App) SetAgentActivityEnabled(enabled bool) model.AgentResult {
 	defer aiConnectionsMu.Unlock()
 	preferences, err := loadAppPreferences()
 	if err != nil {
-		return model.AgentResult{Error: fmt.Sprintf("Kurlo could not read its settings: %v", err)}
+		return model.AgentResult{Error: fmt.Sprintf("Pirlo could not read its settings: %v", err)}
 	}
 	preferences.AgentActivityOff = !enabled
 	if err := saveAppPreferences(preferences); err != nil {
-		return model.AgentResult{Error: fmt.Sprintf("Kurlo could not save its settings: %v", err)}
+		return model.AgentResult{Error: fmt.Sprintf("Pirlo could not save its settings: %v", err)}
 	}
 	return model.AgentResult{Ok: true}
 }

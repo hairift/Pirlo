@@ -12,7 +12,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func TestKurloStorePersistsCollectionPinnedEnvironments(t *testing.T) {
+func TestPirloStorePersistsCollectionPinnedEnvironments(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -42,8 +42,8 @@ func TestKurloStorePersistsCollectionPinnedEnvironments(t *testing.T) {
   ]
 }`
 
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 
 	collectionPath := filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Payment-API", "collection.yml")
@@ -72,9 +72,9 @@ func TestKurloStorePersistsCollectionPinnedEnvironments(t *testing.T) {
 		t.Fatalf("collection.yml does not match the workspace schema: %v", err)
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	for _, expected := range []string{`"environmentIds": [`, `"env-payment-dev"`, `"defaultEnvironmentId": "env-payment-staging"`} {
 		if !strings.Contains(loaded, expected) {

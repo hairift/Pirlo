@@ -6,17 +6,17 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const webRoot = join(root, 'apps/web');
 const distRoot = join(webRoot, 'dist');
-const repo = 'https://github.com/stormhop/kurlo';
-const base = (process.env.KURLO_SITE_BASE ?? '/').replace(/\/$/, '');
+const repo = 'https://github.com/hairift/Pirlo';
+const base = (process.env.PIRLO_SITE_BASE ?? '/').replace(/\/$/, '');
 
 const receipts = readFileSync(join(webRoot, 'src/lib/receipts.ts'), 'utf8');
-const version = receipts.match(/name: 'Kurlo',\s*version: '([^']+)'/)?.[1];
+const version = receipts.match(/name: 'Pirlo',\s*version: '([^']+)'/)?.[1];
 if (!version) {
-  console.error('receipts.ts: no Kurlo version');
+  console.error('receipts.ts: no Pirlo version');
   process.exit(1);
 }
 
-const url = suffix => `${repo}/releases/download/v${version}/kurlo-${version}${suffix}`;
+const url = suffix => `${repo}/releases/download/v${version}/pirlo-${version}${suffix}`;
 const primary = {
   mac: url('-darwin-universal.dmg'),
   windows: url('-windows-amd64-installer.exe'),
@@ -39,7 +39,7 @@ const allFiles = [
   url('-windows-arm64.msix'),
   ...(portableSince && atLeast(version, portableSince)
     ? [url('-windows-amd64-portable.exe'), url('-windows-arm64-portable.exe')]
-    : ['amd64', 'arm64'].map(arch => `${repo}/releases/download/v${version}/kurlo-windows-${arch}.exe`)),
+    : ['amd64', 'arm64'].map(arch => `${repo}/releases/download/v${version}/pirlo-windows-${arch}.exe`)),
 ];
 
 const errors = [];
@@ -85,7 +85,7 @@ for (const path of ['index.html', 'agent/index.html', 'mcp/index.html', 'pricing
 
 const download = page('download/index.html');
 if (download) {
-  if (!/class="kurlo-header-shell[^"]*"[^>]*\bdata-docs\b/.test(download) || /<html\b[^>]*\bdata-has-sidebar\b/.test(download)) {
+  if (!/class="pirlo-header-shell[^"]*"[^>]*\bdata-docs\b/.test(download) || /<html\b[^>]*\bdata-has-sidebar\b/.test(download)) {
     errors.push('download/index.html: expected the documentation header without an article sidebar');
   }
   const hrefs = new Set([...download.matchAll(/href="([^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&')));
@@ -117,4 +117,4 @@ if (errors.length) {
   for (const error of errors) console.error(`✗ ${error}`);
   process.exit(1);
 }
-console.log(`Download links point at Kurlo ${version} release files.`);
+console.log(`Download links point at Pirlo ${version} release files.`);

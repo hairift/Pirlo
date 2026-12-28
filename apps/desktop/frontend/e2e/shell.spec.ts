@@ -3,7 +3,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { chooseRequestSection, chooseRequestType, clickTabClose, collectionRow, fillCodeEditor, fillPrompt } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { readmeScreenshotPath } from './support/config';
 
@@ -15,10 +15,10 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('keeps the macOS titlebar compact with search moved to the status bar', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 800 });
-    await installKurloBridge(page, '', 'darwin/e2e');
+    await installPirloBridge(page, '', 'darwin/e2e');
     await page.goto('/');
 
     await page.getByLabel('New unsaved request').click();
@@ -308,7 +308,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('keeps the Windows titlebar actions clear of the tab strip at scaled-window width', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await installKurloBridge(page, '', 'windows/e2e');
+    await installPirloBridge(page, '', 'windows/e2e');
     await page.goto('/');
 
     await page.getByLabel('New collection').click();
@@ -353,7 +353,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('add and close icons share a size and align in the tab bar', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     const expectIconSize = async (label: string, scope = page.locator('body')) => {
@@ -381,13 +381,13 @@ test.describe("Kurlo desktop browser E2E", () => {
 test.describe('Startup screen', () => {
   async function endLastSessionOnGit(page: Page, startupView = '') {
     await page.addInitScript((view) => {
-      localStorage.setItem('kurlo.topView.v1', JSON.stringify({ topView: 'git', gitWorkspaceOpen: true }));
-      if (view) localStorage.setItem('kurlo.startupView.v1', view);
+      localStorage.setItem('pirlo.topView.v1', JSON.stringify({ topView: 'git', gitWorkspaceOpen: true }));
+      if (view) localStorage.setItem('pirlo.startupView.v1', view);
     }, startupView);
   }
 
   test('opens on the request editor even when the last session ended on Git', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await endLastSessionOnGit(page);
     await page.goto('/');
 
@@ -398,10 +398,10 @@ test.describe('Startup screen', () => {
 
   for (const [startupView, agentOpen] of [['', false], ['restore', true]] as const) {
     test(`keeps the chat list with the Agent tab after a session that ended in the agent${startupView ? ' (where you left off)' : ''}`, async ({ page }) => {
-      await installKurloBridge(page);
+      await installPirloBridge(page);
       await page.addInitScript((view) => {
-        localStorage.setItem('kurlo.topView.v1', JSON.stringify({ topView: 'agent', sidebarView: 'agent' }));
-        if (view) localStorage.setItem('kurlo.startupView.v1', view);
+        localStorage.setItem('pirlo.topView.v1', JSON.stringify({ topView: 'agent', sidebarView: 'agent' }));
+        if (view) localStorage.setItem('pirlo.startupView.v1', view);
       }, startupView);
       await page.goto('/');
 
@@ -422,7 +422,7 @@ test.describe('Startup screen', () => {
   }
 
   test('reopens the last screen when set to where you left off', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await endLastSessionOnGit(page, 'restore');
     await page.goto('/');
 
@@ -430,7 +430,7 @@ test.describe('Startup screen', () => {
   });
 
   test('starts on the workspace overview when set to it', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await endLastSessionOnGit(page, 'overview');
     await page.goto('/');
 
@@ -438,7 +438,7 @@ test.describe('Startup screen', () => {
   });
 
   test('chooses the startup screen in settings', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('Settings', { exact: true }).click();
@@ -452,11 +452,11 @@ test.describe('Startup screen', () => {
     await page.getByRole('option', { name: 'Where you left off' }).click();
     await expect(onLaunch).toContainText('Where you left off');
     await expect(panel).toContainText('Reopens the last screen');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.startupView.v1'))).toBe('restore');
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.startupView.v1'))).toBe('restore');
   });
 
   test('scrolls to the new key form below a long list of AI connections', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const connections = Array.from({ length: 9 }, (_, index) => ({ id: `c${index}`, kind: 'openai', label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: '', hasKey: true, keyHint: '…sd', default: index === 0, provider: 'openai' }));
       ((window as E2EWindow).go.api.App as Record<string, unknown>).AiConnections = async () => ({ connections });
@@ -465,7 +465,7 @@ test.describe('Startup screen', () => {
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'AI', exact: true }).click();
     const panel = page.locator('#settings-panel-ai');
-    await panel.getByRole('button', { name: /^Kurlo agent:/ }).click();
+    await panel.getByRole('button', { name: /^Pirlo agent:/ }).click();
     await panel.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('menuitem', { name: /API key/ }).click();
     const form = panel.getByRole('form', { name: 'Add an API key' });
@@ -474,7 +474,7 @@ test.describe('Startup screen', () => {
   });
 
   test('stops offering new AI connections at the limit and wraps long model errors', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const connections = Array.from({ length: 10 }, (_, index) => ({ id: `c${index}`, kind: 'openai', label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: '', hasKey: true, keyHint: '…sd', default: index === 0, provider: 'openai' }));
       const app = (window as E2EWindow).go.api.App as Record<string, unknown>;
@@ -485,7 +485,7 @@ test.describe('Startup screen', () => {
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'AI', exact: true }).click();
     const panel = page.locator('#settings-panel-ai');
-    await panel.getByRole('button', { name: /^Kurlo agent:/ }).click();
+    await panel.getByRole('button', { name: /^Pirlo agent:/ }).click();
     await expect(panel.getByRole('status').filter({ hasText: 'You have 10 connections' })).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Add key' })).toHaveCount(0);
@@ -516,13 +516,13 @@ test.describe('Startup screen', () => {
       return { up: menu.classList.contains('ai-combo-up'), fits: box.top >= body.top - 1 && box.bottom <= body.bottom + 1 };
     });
     expect(upward).toEqual({ up: true, fits: true });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-models-up-${test.info().project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-models-up-${test.info().project.name}.png`), animations: 'disabled' });
     await last.click();
     await expect(page.locator('.ai-combo-menu')).toHaveCount(0);
   });
 
   test('shows agents as cards with their own page and loads models before the menu opens', async ({ page }, testInfo) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go.api.App as Record<string, unknown>;
       const e2e = window as unknown as { releaseModels?: () => void; modelCalls: number };
@@ -552,7 +552,7 @@ test.describe('Startup screen', () => {
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'AI', exact: true }).click();
     const panel = page.locator('#settings-panel-ai');
-    await expect(panel.getByRole('button', { name: 'Kurlo agent: anthropic/claude-haiku-5.5, in the Agent tab' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Pirlo agent: anthropic/claude-haiku-5.5, in the Agent tab' })).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Codex: GPT-5.5' })).toBeVisible();
     await expect(panel).not.toContainText('Claude Code CLI was not found');
     await expect.poll(() => page.evaluate(() => (window as unknown as { modelCalls: number }).modelCalls)).toBe(1);
@@ -563,8 +563,8 @@ test.describe('Startup screen', () => {
       const box = range.getBoundingClientRect();
       return { x: Math.round(box.left), y: Math.round(box.top), size: getComputedStyle(node).fontSize };
     });
-    await panel.getByRole('button', { name: /^Kurlo agent:/ }).click();
-    await expect(panel.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(/AI\s*Kurlo agent/);
+    await panel.getByRole('button', { name: /^Pirlo agent:/ }).click();
+    await expect(panel.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(/AI\s*Pirlo agent/);
     const crumb = await panel.getByRole('button', { name: 'AI', exact: true }).evaluate(node => {
       const range = document.createRange();
       range.selectNodeContents(node);
@@ -579,7 +579,7 @@ test.describe('Startup screen', () => {
     await expect(menu.getByRole('status', { name: 'Loading models from OpenRouter' })).toBeVisible();
     const searchFirst = await menu.evaluate(node => node.firstElementChild?.classList.contains('ai-combo-search'));
     expect(searchFirst).toBe(true);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-models-loading-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-models-loading-${testInfo.project.name}.png`), animations: 'disabled' });
     const loadingBox = await menu.boundingBox();
     await page.evaluate(() => (window as unknown as { releaseModels: () => void }).releaseModels());
     await expect(menu.getByRole('option')).toHaveCount(2);
@@ -602,7 +602,7 @@ test.describe('Startup screen', () => {
       return menu.top >= body.top - 1 && menu.bottom <= body.bottom + 1;
     });
     expect(fits).toBe(true);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-models-upward-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-models-upward-${testInfo.project.name}.png`), animations: 'disabled' });
     await trigger.click();
     await expect(menu).toHaveCount(0);
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -611,7 +611,7 @@ test.describe('Startup screen', () => {
     await expect(github).toBeChecked();
     await github.locator('..').click();
     await expect(github).not.toBeChecked();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-kurlo-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-pirlo-${testInfo.project.name}.png`), animations: 'disabled' });
     await panel.getByRole('button', { name: 'AI', exact: true }).click();
 
     await panel.getByRole('button', { name: 'Claude Code: Not installed' }).click();
@@ -621,14 +621,14 @@ test.describe('Startup screen', () => {
     await expect(panel.getByRole('region', { name: 'Agents' })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'AI', exact: true })).toBeFocused();
     await page.emulateMedia({ colorScheme: 'dark' });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-claude-detail-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-claude-detail-${testInfo.project.name}.png`), animations: 'disabled' });
     await panel.getByRole('button', { name: 'AI', exact: true }).click();
     await expect(panel.getByRole('button', { name: 'Claude Code: Not installed' })).toBeVisible();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-ai-overview-dark-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-ai-overview-dark-${testInfo.project.name}.png`), animations: 'disabled' });
   });
 
   test('connects AI models with a key, OpenRouter and removal', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       type Connection = { id: string; kind: string; label: string; baseUrl: string; model: string; hasKey: boolean; keyHint: string; default: boolean; provider: string };
       const store: { connections: Connection[]; saved: unknown[] } = { connections: [], saved: [] };
@@ -669,8 +669,8 @@ test.describe('Startup screen', () => {
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'AI', exact: true }).click();
     const panel = page.locator('#settings-panel-ai');
-    await panel.getByRole('button', { name: /^Kurlo agent:/ }).click();
-    await expect(panel.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Kurlo agent');
+    await panel.getByRole('button', { name: /^Pirlo agent:/ }).click();
+    await expect(panel.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Pirlo agent');
     await expect(panel.getByRole('button', { name: 'Connect OpenRouter' })).toBeVisible();
 
     await panel.getByRole('button', { name: 'Add key' }).click();
@@ -705,12 +705,12 @@ test.describe('Startup screen', () => {
     await expect(panel).not.toContainText('only available in the desktop app');
     await panel.getByRole('button', { name: 'AI', exact: true }).click();
     const agents = panel.getByRole('region', { name: 'Agents' });
-    await expect(agents.getByRole('button', { name: 'Kurlo agent: claude-sonnet-4-5, in the Agent tab' })).toBeFocused();
+    await expect(agents.getByRole('button', { name: 'Pirlo agent: claude-sonnet-4-5, in the Agent tab' })).toBeFocused();
     await expect(agents.getByRole('button', { name: 'Claude Code: Ready to connect' })).toBeVisible();
     await expect(agents.getByRole('button', { name: 'Codex: Not installed' })).toBeVisible();
     await expect(panel.getByRole('list', { name: 'AI connections' })).toHaveCount(0);
     await captureDocsScreenshot(page, 'settings-ai');
-    await agents.getByRole('button', { name: /^Kurlo agent:/ }).click();
+    await agents.getByRole('button', { name: /^Pirlo agent:/ }).click();
     await anthropic.getByRole('button', { name: /Model for/ }).click();
     await expect(page.getByRole('textbox', { name: 'Filter models' })).toBeFocused();
     const placement = await page.evaluate(() => {
@@ -728,7 +728,7 @@ test.describe('Startup screen', () => {
     await page.evaluate(() => {
       const store = (window as unknown as { __aiStore: { connections: Array<Record<string, unknown>> } }).__aiStore;
       store.connections.push({ id: 'or', kind: 'openrouter', label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: '', hasKey: true, keyHint: 'sk-or-v1-…789', default: false, provider: 'openai' });
-      window.__kurloE2E.emit('ai:connect', { kind: 'openrouter', status: 'connected', authUrl: '' });
+      window.__pirloE2E.emit('ai:connect', { kind: 'openrouter', status: 'connected', authUrl: '' });
     });
     await expect(list.getByRole('listitem').filter({ hasText: 'OpenRouter' })).toContainText('sk-or-v1-…789');
     await expect(panel.getByText('Finish signing in in your browser')).toHaveCount(0);
@@ -746,9 +746,9 @@ test.describe('Startup screen', () => {
 
 test.describe('Empty states', () => {
   test('spaces the history filter empty state and keeps the status filter full width', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
-    await page.getByPlaceholder('Enter request URL or paste cURL…').fill('https://api.kurlo.test/orders');
+    await page.getByPlaceholder('Enter request URL or paste cURL…').fill('https://api.pirlo.test/orders');
     await page.getByRole('button', { name: /^Send( |$)/ }).first().click();
     await expect(page.getByText(/200 OK/).first()).toBeVisible();
     await page.getByRole('button', { name: 'History' }).click();
@@ -766,11 +766,11 @@ test.describe('Empty states', () => {
 test.describe('Window title bar', () => {
   for (const [runtime, ownControls] of [['linux/e2e', true], ['windows/e2e', true], ['darwin/e2e', false]] as const) {
     test(`${ownControls ? 'draws' : 'leaves'} the window buttons on ${runtime.split('/')[0]}`, async ({ page }, testInfo) => {
-      await installKurloBridge(page, '', runtime);
+      await installPirloBridge(page, '', runtime);
       await page.goto('/');
       await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.dataset.platform)).toBe(runtime.split('/')[0]);
-      const bird = page.locator('.workspace-mark .kurlo-bird-still');
+      const bird = page.locator('.workspace-mark .pirlo-bird-still');
       await expect(bird).toBeVisible();
       expect(await bird.evaluate(node => {
         const box = node.getBoundingClientRect();
@@ -781,7 +781,7 @@ test.describe('Window title bar', () => {
         await expect(minimise).toBeVisible();
         await expect(page.getByRole('button', { name: 'Maximize' })).toBeVisible();
         expect(await page.locator('.titlebar-drag-region').first().evaluate(el => getComputedStyle(el).getPropertyValue('--wails-draggable').trim())).toBe('drag');
-        await reviewShot(page, { path: join(tmpdir(), `kurlo-titlebar-${runtime.split('/')[0]}-${testInfo.project.name}.png`), animations: 'disabled' });
+        await reviewShot(page, { path: join(tmpdir(), `pirlo-titlebar-${runtime.split('/')[0]}-${testInfo.project.name}.png`), animations: 'disabled' });
       } else {
         await expect(minimise).toBeHidden();
       }
@@ -790,13 +790,13 @@ test.describe('Window title bar', () => {
 
   test('keeps the bird on its branch in place and hides it when the workspace name needs the space', async ({ page }) => {
     const name = 'Customer integrations and reporting';
-    await installKurloBridge(page, '', 'darwin/e2e', false, {
+    await installPirloBridge(page, '', 'darwin/e2e', false, {
       workspaces: [{ id: 'workspace-e2e', name }, { id: 'workspace-dev', name: 'Dev' }],
     });
     await page.goto('/');
     const switcher = page.getByRole('button', { name: 'Workspace switcher' });
     await expect(switcher).toHaveText(name);
-    const bird = page.locator('.workspace-mark .kurlo-bird');
+    const bird = page.locator('.workspace-mark .pirlo-bird');
     await expect(bird).toBeAttached();
     await expect(bird).toBeHidden();
     const divider = page.getByLabel('Resize sidebar');
@@ -806,7 +806,7 @@ test.describe('Window title bar', () => {
     await page.mouse.move(box.x + 180, box.y + box.height / 2);
     await page.mouse.up();
     await expect(bird).toBeVisible();
-    await expect(bird.locator('.kurlo-bird-branch')).toBeVisible();
+    await expect(bird.locator('.pirlo-bird-branch')).toBeVisible();
     const birdBox = (await bird.boundingBox())!;
     const switcherBox = (await switcher.boundingBox())!;
     expect(birdBox.x).toBeGreaterThanOrEqual(80);
@@ -821,7 +821,7 @@ test.describe('Window title bar', () => {
 
   test('keeps an empty spot to drag the window by however many tabs are open', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1100, height: 760 });
-    await installKurloBridge(page, '', 'windows/e2e');
+    await installPirloBridge(page, '', 'windows/e2e');
     await page.goto('/');
     await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.platform)).toBe('windows');
@@ -837,11 +837,11 @@ test.describe('Window title bar', () => {
     expect(spot.width).toBeGreaterThanOrEqual(24);
     expect(spot.width).toBeLessThan(32);
     expect(spot).toMatchObject({ hit: true, drag: 'drag' });
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-titlebar-grab-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 1100, height: 60 }, animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-titlebar-grab-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 1100, height: 60 }, animations: 'disabled' });
   });
 
   test('keeps one title band with a line across the rail and sidebar on macOS', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'darwin/e2e');
+    await installPirloBridge(page, '', 'darwin/e2e');
     await page.goto('/');
     await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.platform)).toBe('darwin');
@@ -885,14 +885,14 @@ test.describe('Window title bar', () => {
     const stripStart = await page.locator('.workspace-searchbar').evaluate(bar => (bar.querySelector('.request-tab-strip') as HTMLElement).getBoundingClientRect().left - bar.getBoundingClientRect().left);
     expect(stripStart).toBeLessThanOrEqual(12.5);
     expect(switcherBox.y + switcherBox.height / 2).toBeCloseTo((open.barLineTop + 1) / 2, 0);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-title-band-darwin-open-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 480, height: 140 }, animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-title-band-darwin-open-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 480, height: 140 }, animations: 'disabled' });
     await switcher.click();
     const menu = page.locator('.workspace-menu');
     await expect(menu).toBeVisible();
     const menuBox = (await menu.boundingBox())!;
     expect(menuBox.y).toBeGreaterThan(open.barLineTop);
     expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.workspace-menu')), [menuBox.x + menuBox.width - 8, menuBox.y + 20])).toBe(true);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-title-band-darwin-menu-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 560, height: 320 }, animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-title-band-darwin-menu-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 560, height: 320 }, animations: 'disabled' });
     await switcher.click();
     await expect(menu).toHaveCount(0);
     await page.getByRole('button', { name: 'Toggle sidebar' }).click();
@@ -905,17 +905,17 @@ test.describe('Window title bar', () => {
     expect(hidden.railLineTop).toBeCloseTo(hidden.barLineTop, 1);
     expect(hidden.buttonTop).toBe(open.buttonTop);
     await page.getByRole('button', { name: 'Collections' }).hover();
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-title-band-darwin-hidden-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 480, height: 140 }, animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-title-band-darwin-hidden-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 480, height: 140 }, animations: 'disabled' });
   });
 
   test('quits with Ctrl+Q on Linux only', async ({ page }) => {
     for (const runtime of ['linux/e2e', 'windows/e2e']) {
-      await installKurloBridge(page, '', runtime);
+      await installPirloBridge(page, '', runtime);
       await page.goto('/');
       await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.dataset.platform)).toBe(runtime.split('/')[0]);
       await page.keyboard.press('Control+q');
-      const calls = await page.evaluate(() => window.__kurloE2E.calls as string[]);
+      const calls = await page.evaluate(() => window.__pirloE2E.calls as string[]);
       expect(calls.includes('runtime:Quit')).toBe(runtime === 'linux/e2e');
     }
   });
@@ -924,13 +924,13 @@ test.describe('Window title bar', () => {
 test.describe('README screenshot', () => {
   test.use({ colorScheme: 'dark' });
   test('captures the README screenshot', async ({ page }) => {
-    test.skip(!readmeScreenshotPath, 'Set KURLO_README_SCREENSHOT to capture the README screenshot');
+    test.skip(!readmeScreenshotPath, 'Set PIRLO_README_SCREENSHOT to capture the README screenshot');
     await page.setViewportSize({ width: 1440, height: 900 });
-    await installKurloBridge(page, '', 'darwin/e2e', false);
+    await installPirloBridge(page, '', 'darwin/e2e', false);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.0.0', runtime: 'darwin/e2e', goVersion: 'e2e' });
-      for (const workspace of (window as any).__kurloE2E.store.workspaces ?? []) workspace.name = 'Acme';
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.0.0', runtime: 'darwin/e2e', goVersion: 'e2e' });
+      for (const workspace of (window as any).__pirloE2E.store.workspaces ?? []) workspace.name = 'Acme';
       const send = app.SendRequest;
       app.SendRequest = async (req: any) => {
         if (!String(req.url).includes('/orders')) return send(req);

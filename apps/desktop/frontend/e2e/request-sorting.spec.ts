@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 test('sorts requests by name, persists the choice, and keeps the Runner order', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 820 });
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'col-sort', workspaceId: 'workspace-e2e', name: 'Sorting collection' }],
     requests: [
-      { id: 'req-sign-in', collectionId: 'col-sort', collection: 'Sorting collection', folderPath: ['Orders'], name: 'Sign in', requestType: 'http', method: 'GET', url: 'https://api.kurlo.test/sign-in' },
-      { id: 'req-create-order', collectionId: 'col-sort', collection: 'Sorting collection', folderPath: ['Orders'], name: 'Create order', requestType: 'http', method: 'GET', url: 'https://api.kurlo.test/create-order' },
-      { id: 'req-read-order', collectionId: 'col-sort', collection: 'Sorting collection', folderPath: ['Orders'], name: 'Read order', requestType: 'http', method: 'GET', url: 'https://api.kurlo.test/read-order' },
+      { id: 'req-sign-in', collectionId: 'col-sort', collection: 'Sorting collection', folderPath: ['Orders'], name: 'Sign in', requestType: 'http', method: 'GET', url: 'https://api.pirlo.test/sign-in' },
+      { id: 'req-create-order', collectionId: 'col-sort', collection: 'Sorting collection', folderPath: ['Orders'], name: 'Create order', requestType: 'http', method: 'GET', url: 'https://api.pirlo.test/create-order' },
+      { id: 'req-read-order', collectionId: 'col-sort', collection: 'Sorting collection', folderPath: ['Orders'], name: 'Read order', requestType: 'http', method: 'GET', url: 'https://api.pirlo.test/read-order' },
     ],
   }, { preserveStorage: true });
   await page.goto('/');
@@ -44,7 +44,7 @@ test('sorts requests by name, persists the choice, and keeps the Runner order', 
     { targetPosition: { x: 10, y: 1 } },
   );
   await expect(requestTitles).toHaveText(['Create order', 'Read order', 'Sign in']);
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.map(request => request.id))).toEqual([
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.map(request => request.id))).toEqual([
     'req-sign-in',
     'req-create-order',
     'req-read-order',
@@ -63,10 +63,10 @@ test('sorts requests by name, persists the choice, and keeps the Runner order', 
   await expect(runner.getByTestId('runner-request-row').locator('.runner-request-copy strong')).toHaveText(originalOrder);
   await runner.getByRole('button', { name: 'Run 3 requests' }).click();
   await expect(runner.locator('.runner-results-summary')).toContainText('Requests 3/3');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.map(request => request.url))).toEqual([
-    'https://api.kurlo.test/sign-in',
-    'https://api.kurlo.test/create-order',
-    'https://api.kurlo.test/read-order',
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.map(request => request.url))).toEqual([
+    'https://api.pirlo.test/sign-in',
+    'https://api.pirlo.test/create-order',
+    'https://api.pirlo.test/read-order',
   ]);
 
   await readOrder.dragTo(collectionList.locator('.collection-folder').filter({ hasText: 'Sorting collection' }));

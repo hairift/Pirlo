@@ -5,7 +5,7 @@ import { Decoration, ViewPlugin, WidgetType, type EditorView, type ViewUpdate } 
 import { TreeFragment, type ChangedRange, type SyntaxNode, type Tree } from '@lezer/common';
 
 const envelopeFields = new Map([
-  ['version', 'version identifies the Kurlo file format.'],
+  ['version', 'version identifies the Pirlo file format.'],
   ['order', 'order is managed by the collection.'],
   ['request', 'request contains the request definition.'],
 ]);
@@ -49,7 +49,7 @@ function managedFields(doc: Text, tree: Tree) {
       fields.push({
         key, from: keyNode.from, to: isRequest ? colon.to : value?.to ?? colon.to,
         value: isRequest && isMapping ? 'mapping' : envelope ? scalar : unquoteYamlScalar(scalar),
-        hint: 'Managed by Kurlo. ' + hint,
+        hint: 'Managed by Pirlo. ' + hint,
       });
       if (isRequest && value && isMapping) readMapping(value, false);
     }
@@ -73,7 +73,7 @@ class FieldLock extends WidgetType {
   eq(other: FieldLock) { return this.hint === other.hint; }
   toDOM() {
     const lock = document.createElement('span');
-    lock.className = 'cm-kurlo-field-lock';
+    lock.className = 'cm-pirlo-field-lock';
     lock.title = this.hint;
     lock.setAttribute('aria-hidden', 'true');
     return lock;
@@ -99,7 +99,7 @@ export function requestFileEditor(savedContent: () => string, onHint: (message: 
     const locked = currentFields(view.state).filter(field => originals.get(field.key) === field.value);
     return Decoration.set(locked.flatMap(field => [
       Decoration.mark({
-        class: 'cm-kurlo-managed-field',
+        class: 'cm-pirlo-managed-field',
         attributes: { title: field.hint, 'aria-description': field.hint },
       }).range(field.from, field.to),
       Decoration.widget({ widget: new FieldLock(field.hint), side: 1 }).range(field.to),

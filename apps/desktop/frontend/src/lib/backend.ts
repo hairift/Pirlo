@@ -20,7 +20,7 @@ export * from './wire';
 export async function getAppInfo(): Promise<AppInfo> {
   const app = window.go?.api?.App;
   if (!app?.AppInfo) {
-    return { name: 'Kurlo', version: 'dev', runtime: 'browser', goVersion: 'unavailable', packaged: false, updatesDisabled: false, updatesDisabledSource: '', updateMirror: '', updateMirrorSource: '', updateMirrorError: '' };
+    return { name: 'Pirlo', version: 'dev', runtime: 'browser', goVersion: 'unavailable', packaged: false, updatesDisabled: false, updatesDisabledSource: '', updateMirror: '', updateMirrorSource: '', updateMirrorError: '' };
   }
   return app.AppInfo();
 }
@@ -37,19 +37,19 @@ export async function chooseCertificateFile(): Promise<string> {
 
 export async function getAppIcon(): Promise<string> {
   const app = window.go?.api?.App;
-  return app?.AppIcon ? app.AppIcon() : localStorage.getItem('kurlo.appIcon') ?? 'classic';
+  return app?.AppIcon ? app.AppIcon() : localStorage.getItem('pirlo.appIcon') ?? 'classic';
 }
 
 export async function setAppIcon(id: string): Promise<string> {
   const app = window.go?.api?.App;
   if (app?.SetAppIcon) return app.SetAppIcon(id);
-  localStorage.setItem('kurlo.appIcon', id);
+  localStorage.setItem('pirlo.appIcon', id);
   return '';
 }
 
 export async function diagnosticsReport(): Promise<string> {
   const app = window.go?.api?.App;
-  if (!app?.DiagnosticsReport) return 'Kurlo (browser preview)\nDiagnostics are only available in the desktop app.\n';
+  if (!app?.DiagnosticsReport) return 'Pirlo (browser preview)\nDiagnostics are only available in the desktop app.\n';
   return app.DiagnosticsReport();
 }
 
@@ -270,7 +270,7 @@ export async function setGlobalVariables(values: Record<string, string>): Promis
   await app.SetVariables(values);
 }
 
-const REQUEST_STORE_FALLBACK_KEY = 'kurlo.request.store.v1';
+const REQUEST_STORE_FALLBACK_KEY = 'pirlo.request.store.v1';
 
 export async function loadRequestStore(): Promise<string> {
   const app = window.go?.api?.App;

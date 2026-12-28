@@ -6,7 +6,7 @@ description: "Create a load test from a saved request or a whole collection and 
 Find out how an API holds up under load, starting from requests you already have. This page creates a first test and runs it.
 
 1. Save an HTTP or GraphQL request in a collection.
-2. Open its menu and choose **Load test this request**. Kurlo opens a one-step **Smoke** test named *New load test*: two virtual users for one minute.
+2. Open its menu and choose **Load test this request**. Pirlo opens a one-step **Smoke** test named *New load test*: two virtual users for one minute.
 3. Give the test a name and choose its environment. **Active · *name*** follows the workspace's current selection; choosing a named environment stores that choice with the test.
 4. Review **Flow**, **Load & thresholds** and **Data & options**. The tabs show how many steps and pass criteria the test has, and the chips beside them sum up the peak load, total duration and test data; each chip opens the tab that sets it. When something needs fixing, the field is marked where it is and its tab gets a red dot.
 5. Click **Save**. A new test is an **Unsaved draft**: even with autosave on, it reaches the collection only when you save it. Saved tests are listed in a **Load tests** group at the end of their collection; its **+** button starts another test.

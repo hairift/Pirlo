@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { collectionRow } from './support/actions';
 import { ALL_THEMES, applyTheme, contrastRatio, paints } from './support/contrast';
 import { reviewShot } from './support/reviewShot';
 import { tabKey } from './support/layout';
 
 async function setup(page: Page) {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     workspaces: [{ id: 'workspace-e2e', name: 'Commerce' }, { id: 'other', name: 'Other workspace' }],
     collections: [
       { id: 'auth', workspaceId: 'workspace-e2e', name: 'Authentication', collapsed: true },
@@ -43,7 +43,7 @@ async function openPicker(page: Page, name = 'Orders API', context = false) {
 test('collection icons preview on every surface, persist locally and reset to a compact tree', async ({ page }) => {
   await setup(page);
   await expect(page.locator('.collection-glyph')).toHaveCount(0);
-  const original = await page.evaluate(() => window.__kurloE2E.store.collections);
+  const original = await page.evaluate(() => window.__pirloE2E.store.collections);
   const picker = await openPicker(page);
   await picker.getByRole('button', { name: 'Box', exact: true }).click();
   await picker.getByRole('button', { name: 'Blue' }).click();
@@ -52,7 +52,7 @@ test('collection icons preview on every surface, persist locally and reset to a 
   await expect(glyph(page, 'Authentication')).toHaveAttribute('data-icon', 'Folder');
   await picker.getByRole('button', { name: 'Done' }).click();
   await expect(picker).toHaveCount(0);
-  expect(await page.evaluate(() => window.__kurloE2E.store.collections)).toEqual(original);
+  expect(await page.evaluate(() => window.__pirloE2E.store.collections)).toEqual(original);
   await page.reload();
   await expect(glyph(page)).toHaveAttribute('data-icon', 'Box');
   await expect(glyph(page)).toHaveAttribute('data-color', 'blue');
@@ -95,7 +95,7 @@ test('collection icon keyboard, cancellation and filtering preserve the selected
   await search.fill('List orders');
   await expect(collectionRow(page, 'Orders API')).toBeVisible();
   await expect(collectionRow(page, 'Authentication')).toHaveCount(0);
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
 });
 
 test('collection icons keep independent colors across workspaces and fit both themes', async ({ page }) => {
@@ -112,7 +112,7 @@ test('collection icons keep independent colors across workspaces and fit both th
         await page.emulateMedia({ colorScheme });
         await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
         await page.mouse.move(0, 0);
-        await reviewShot(page, { path: join(tmpdir(), `kurlo-collection-icon-picker-${colorScheme}.png`), animations: 'disabled' });
+        await reviewShot(page, { path: join(tmpdir(), `pirlo-collection-icon-picker-${colorScheme}.png`), animations: 'disabled' });
       }
     }
     await picker.getByRole('button', { name: 'Done' }).click();
@@ -142,7 +142,7 @@ test('collection icon swatches stay distinct and readable across themes', async 
 });
 
 test('collection icon picker fits a small window at high zoom and scrolls to Done', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('kurlo.uiScale.v1', '1.5'));
+  await page.addInitScript(() => localStorage.setItem('pirlo.uiScale.v1', '1.5'));
   await setup(page);
   const picker = await openPicker(page);
   await picker.getByRole('button', { name: 'Pink' }).click();
@@ -165,7 +165,7 @@ test('collection icons recover from blocked storage without losing the saved sel
   await page.evaluate(() => {
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith('kurlo.collection-icons.')) throw new DOMException('Storage full', 'QuotaExceededError');
+      if (key.startsWith('pirlo.collection-icons.')) throw new DOMException('Storage full', 'QuotaExceededError');
       set.call(this, key, value);
     };
   });
@@ -208,7 +208,7 @@ test('collection icons survive rename, collapse and undo without changing other 
 
 test('collection icon preview follows the list and is discarded when the row scrolls away', async ({ page }) => {
   const collections = Array.from({ length: 100 }, (_, i) => ({ id: 'api-' + i, name: 'Service ' + i, workspaceId: 'workspace-e2e', collapsed: true }));
-  await installKurloBridge(page, '', 'darwin/e2e', false, { collections });
+  await installPirloBridge(page, '', 'darwin/e2e', false, { collections });
   await page.goto('/');
   const list = page.locator('.collection-list');
   const picker = await openPicker(page, 'Service 5');
@@ -251,7 +251,7 @@ test('collection icon edits switch cleanly between rows and never send a request
   await page.keyboard.press('Enter');
   await expect(picker).toHaveCount(0);
   await expect(glyph(page, 'Customers')).toHaveAttribute('data-icon', 'Users');
-  expect(await page.evaluate(() => window.__kurloE2E.sentRequests)).toHaveLength(0);
+  expect(await page.evaluate(() => window.__pirloE2E.sentRequests)).toHaveLength(0);
 });
 
 test('collection icons stay off request and folder tabs when the tab strip overflows', async ({ page }) => {
@@ -259,7 +259,7 @@ test('collection icons stay off request and folder tabs when the tab strip overf
   const requests = Array.from({ length: 10 }, (_, i) => ({
     id: 'list-' + i, collectionId: 'orders', name: 'List orders ' + i, method: 'GET', url: 'https://example.test/orders/' + i, folderPath: ['Catalog'],
   }));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'orders', name: 'Orders API', workspaceId: 'workspace-e2e', folderPaths: [['Catalog']] }],
     requests, activeId: requests[0].id, openIds: requests.map(request => request.id),
   });
@@ -290,7 +290,7 @@ test('collection tabs fit short names and keep the close button clear when the s
   const longName = 'Extended financial services for business customers';
   await page.setViewportSize({ width: 1100, height: 760 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await installKurloBridge(page, '', 'darwin/e2e', false, {
+  await installPirloBridge(page, '', 'darwin/e2e', false, {
     collections: [{ id: 'ef', workspaceId: 'workspace-e2e', name: 'EF', collapsed: true }, { id: 'long', workspaceId: 'workspace-e2e', name: longName }],
     requests, activeId: requests[0].id, openIds: requests.map(request => request.id),
   });
@@ -307,7 +307,7 @@ test('collection tabs fit short names and keep the close button clear when the s
   await expect(label).toHaveText('EF');
   await expect(page.getByRole('button', { name: 'All open tabs' })).toBeVisible();
   await page.mouse.move(0, 100);
-  await reviewShot(strip, { path: join(tmpdir(), 'kurlo-collection-tab.png'), animations: 'disabled' });
+  await reviewShot(strip, { path: join(tmpdir(), 'pirlo-collection-tab.png'), animations: 'disabled' });
   const before = (await tab.boundingBox())!;
   const text = (await label.boundingBox())!;
   expect(before.x + before.width - text.x - text.width).toBeLessThan(38);
@@ -315,7 +315,7 @@ test('collection tabs fit short names and keep the close button clear when the s
   await expect(close).toHaveCSS('opacity', '1');
   expect(await tab.boundingBox()).toEqual(before);
   expect((await close.boundingBox())!.x).toBeGreaterThan(text.x + text.width);
-  await reviewShot(strip, { path: join(tmpdir(), 'kurlo-collection-tab-hover.png'), animations: 'disabled' });
+  await reviewShot(strip, { path: join(tmpdir(), 'pirlo-collection-tab-hover.png'), animations: 'disabled' });
   await page.setViewportSize({ width: 880, height: 700 });
   await expect(label).toHaveText('EF');
   await expect.poll(async () => (await tab.boundingBox())!.width).toBeLessThan(95);
@@ -323,7 +323,7 @@ test('collection tabs fit short names and keep the close button clear when the s
   await expect(label).toHaveText(longName);
   expect(await label.evaluate(node => node.scrollWidth > node.clientWidth && node.clientWidth > 40)).toBe(true);
   await tab.hover();
-  await reviewShot(strip, { path: join(tmpdir(), 'kurlo-collection-tab-long.png'), animations: 'disabled' });
+  await reviewShot(strip, { path: join(tmpdir(), 'pirlo-collection-tab-long.png'), animations: 'disabled' });
   await close.click();
   await expect(tab).toHaveCount(0);
 });

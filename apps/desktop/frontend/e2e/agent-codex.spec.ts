@@ -2,7 +2,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { installLongAgentHistory, visibleHistoryAnchor } from './support/agent';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT } from './support/config';
 
@@ -15,12 +15,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 test.describe('Codex agent connection', () => {
-  test('connects an existing account and separates Codex chats from the Kurlo agent', async ({ page }, testInfo) => {
+  test('connects an existing account and separates Codex chats from the Pirlo agent', async ({ page }, testInfo) => {
     await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void };
       const usage = { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 0 };
       const status = { installed: true, connected: false, authenticated: true, path: '/usr/local/bin/codex', version: 'codex-cli 0.166.0', account: 'user@example.test · plus', authType: 'chatgpt', model: 'codex-test', models: [{ id: 'codex-test', name: 'Codex test', recommended: true, weakTools: false, efforts: ['low', 'medium', 'high', 'xhigh'], defaultEffort: 'medium' }, { id: 'small-test', name: 'Small test', recommended: false, weakTools: false, efforts: ['low'], defaultEffort: 'low' }], authUrl: '', waiting: false, rateLimits: [{ limitId: 'codex', limitName: 'Codex', primary: { usedPercent: 25, windowDurationMins: 300, resetsAt: 1800000000 }, secondary: { usedPercent: 40, windowDurationMins: 10080 } }] };
       const chats: Array<Record<string, unknown>> = [{ id: 'api-chat', workspaceId: 'workspace-e2e', title: 'API conversation', driver: '', createdAt: Date.now(), updatedAt: Date.now() }];
@@ -57,7 +57,7 @@ test.describe('Codex agent connection', () => {
     await expect(connection).toContainText('user@example.test');
     await expect(connection.locator('.agent-brand-glyph')).toHaveCount(1);
     await expect(connection).not.toContainText('Cx');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-codex-connect.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-codex-connect.png'), animations: 'disabled' });
     await captureDocsScreenshot(page, 'agent-codex-connect');
     await connection.getByRole('button', { name: 'Use this account', exact: true }).click();
     await page.getByRole('button', { name: 'Close settings' }).click();
@@ -76,7 +76,7 @@ test.describe('Codex agent connection', () => {
     await efforts.getByRole('option', { name: 'High', exact: true }).click();
     await expect(effortPicker).toHaveAccessibleName('Effort: High');
     await expect(page.getByRole('dialog', { name: 'Choose agent and model' })).toHaveCount(0);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-model-effort-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-model-effort-${testInfo.project.name}.png`), animations: 'disabled' });
     await picker.click();
     const agentPanel = page.getByRole('dialog', { name: 'Choose agent and model' });
     await expect(agentPanel).toContainText('Add a model');
@@ -88,7 +88,7 @@ test.describe('Codex agent connection', () => {
     await modelSearch.fill('small');
     await expect(codexModels.getByRole('radio')).toHaveCount(1);
     expect(Math.abs(await codexModels.evaluate(element => element.getBoundingClientRect().top) - listTop)).toBeLessThanOrEqual(1);
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-agent-picker.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-agent-picker.png'), animations: 'disabled' });
     await codexModels.getByRole('radio', { name: /^Small test/ }).click();
     await expect(agentPanel).toHaveCount(0);
     await expect(picker).toHaveAccessibleName('Agent: Codex · Small test');
@@ -112,8 +112,8 @@ test.describe('Codex agent connection', () => {
     await input.press('Enter');
     await expect(page.locator('.agent-text')).toContainText('Codex checked the collection.');
     await expect(sidebar.getByRole('button', { name: /Codex.*Check collection/ })).toHaveAttribute('aria-current', 'page');
-    await expect(sidebar.getByRole('button', { name: /Kurlo agent.*API conversation/ })).toBeVisible();
-    expect(await page.evaluate(() => (window.__kurloE2E as unknown as { codexSent: Record<string, string> }).codexSent)).toMatchObject({ driver: 'codex', text: 'Check collection', effort: 'high' });
+    await expect(sidebar.getByRole('button', { name: /Pirlo agent.*API conversation/ })).toBeVisible();
+    expect(await page.evaluate(() => (window.__pirloE2E as unknown as { codexSent: Record<string, string> }).codexSent)).toMatchObject({ driver: 'codex', text: 'Check collection', effort: 'high' });
     await expect(page.locator('.agent-header .agent-usage')).toHaveCount(0);
     await expect(page.locator('.agent-composer .agent-usage')).toContainText('10 in');
     const details = page.getByRole('complementary', { name: 'Chat details' });
@@ -130,11 +130,11 @@ test.describe('Codex agent connection', () => {
     await expect(details.locator('.agent-limit-resets').first()).toContainText('resets');
     await details.getByRole('region', { name: 'Context' }).getByRole('button', { name: /^Context/ }).click();
     await expect(details).toContainText('Effort');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-codex-chat.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-codex-chat.png'), animations: 'disabled' });
     await captureDocsScreenshot(page, 'agent-codex-chat');
     await toggle.click();
     await expect(details).toHaveCount(0);
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.agentDetails.v1'))).toBe('0');
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.agentDetails.v1'))).toBe('0');
     await page.locator('.agent-plan-mini').click();
     await expect(details).toBeVisible();
     await toggle.click();
@@ -177,10 +177,10 @@ test.describe('Codex agent connection', () => {
     await expect(page.locator('[title]:not(iframe)')).toHaveCount(0);
   });
   test('guides installation and completes sign-in through the CLI', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
       const status = { installed: false, connected: false, authenticated: false, path: '', version: '', account: '', authType: '', model: '', models: [] as unknown[], authUrl: '', waiting: false };
       let signingIn = false;
       app.CodexStatus = async () => {
@@ -204,9 +204,9 @@ test.describe('Codex agent connection', () => {
     await expect(page.getByRole('textbox', { name: 'Codex executable' })).toHaveValue('/custom/codex');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Cancel sign-in', exact: true })).toBeVisible();
-    expect(await page.evaluate(() => (window.__kurloE2E as unknown as { codexAuthURL: string }).codexAuthURL)).toBe('https://auth.openai.com/test');
+    expect(await page.evaluate(() => (window.__pirloE2E as unknown as { codexAuthURL: string }).codexAuthURL)).toBe('https://auth.openai.com/test');
     await page.getByRole('button', { name: 'Cancel sign-in', exact: true }).click();
-    expect(await page.evaluate(() => (window.__kurloE2E as unknown as { codexLoginCancelled: boolean }).codexLoginCancelled)).toBe(true);
+    expect(await page.evaluate(() => (window.__pirloE2E as unknown as { codexLoginCancelled: boolean }).codexLoginCancelled)).toBe(true);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Use this account', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Use this account', exact: true }).click();
@@ -217,7 +217,7 @@ test.describe('Codex agent connection', () => {
   });
 
   test('keeps CLI detection separate from a failed model list and retries it', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
       let attempts = 0;
@@ -237,7 +237,7 @@ test.describe('Codex agent connection', () => {
     await expect(connection.getByRole('textbox', { name: 'Codex executable' })).toHaveValue('/usr/local/bin/codex');
     await expect(connection.getByRole('alert')).toContainText('Could not load Codex models');
     await expect(connection.getByRole('button', { name: 'Use this account', exact: true })).toBeDisabled();
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-codex-model-error.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-codex-model-error.png'), animations: 'disabled' });
     await connection.getByRole('button', { name: 'Check again', exact: true }).click();
     await expect(connection.getByRole('alert')).toHaveCount(0);
     await expect(connection.getByRole('button', { name: 'Use this account', exact: true })).toBeEnabled();
@@ -247,7 +247,7 @@ test.describe('Codex agent connection', () => {
 });
 
 test('reconnects a saved Codex connection after a routing failure and retries the first message', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
     let checks = 0;
@@ -278,7 +278,7 @@ test('reconnects a saved Codex connection after a routing failure and retries th
   await expect(connection.getByRole('alert')).toContainText('Could not reach the provider');
   await connection.getByText('Technical details', { exact: true }).click();
   await expect(connection.getByRole('alert')).toContainText('workspace routing discovery failed');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-codex-network-error.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-codex-network-error.png'), animations: 'disabled' });
   await connection.getByRole('button', { name: 'Reconnect', exact: true }).click();
   await expect(connection.getByRole('alert')).toHaveCount(0);
   await expect(connection.locator('.settings-pill')).toHaveText('Connected');
@@ -289,7 +289,7 @@ test('reconnects a saved Codex connection after a routing failure and retries th
   await input.press('Enter');
   await expect(page.locator('.agent-workspace').getByRole('alert')).toContainText('Could not reach the provider');
   await expect(input).toHaveValue('Check connection');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-agent-network-error.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-agent-network-error.png'), animations: 'disabled' });
   await page.getByRole('button', { name: 'Reconnect and retry', exact: true }).click();
   await expect(page.locator('.agent-workspace').getByRole('alert')).toContainText('Could not reach the provider');
   await expect(page.getByRole('button', { name: /^Agent:/ })).toHaveAccessibleName(/^Agent: Codex/);
@@ -317,12 +317,12 @@ test('pages and virtualizes a long Codex chat while preserving the reading posit
   const rows = page.locator('.virtual-agent-row');
   expect(await rows.count()).toBeLessThan(20);
   for (let index = 0; index < 4; index++) {
-    await page.evaluate(() => { (window.__kurloE2E as unknown as Record<string, unknown>).deferEarlier = true; });
+    await page.evaluate(() => { (window.__pirloE2E as unknown as Record<string, unknown>).deferEarlier = true; });
     await chat.evaluate(element => { element.scrollTop = 30; });
-    await expect.poll(() => page.evaluate(() => Boolean((window.__kurloE2E as unknown as Record<string, unknown>).releaseHistory))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Boolean((window.__pirloE2E as unknown as Record<string, unknown>).releaseHistory))).toBe(true);
     const anchor = await visibleHistoryAnchor(page);
     await page.evaluate(() => {
-      const e2e = window.__kurloE2E as unknown as { releaseHistory?: () => void; deferEarlier: boolean };
+      const e2e = window.__pirloE2E as unknown as { releaseHistory?: () => void; deferEarlier: boolean };
       e2e.deferEarlier = false;
       e2e.releaseHistory?.();
       delete e2e.releaseHistory;
@@ -334,10 +334,10 @@ test('pages and virtualizes a long Codex chat while preserving the reading posit
     }).toBeLessThan(2);
     expect(await rows.count()).toBeLessThan(25);
   }
-  const calls = await page.evaluate(() => (window.__kurloE2E as unknown as { historyRequests: Array<{ before: number; count: number }> }).historyRequests);
+  const calls = await page.evaluate(() => (window.__pirloE2E as unknown as { historyRequests: Array<{ before: number; count: number }> }).historyRequests);
   expect(calls.map(call => call.before)).toEqual([-1, 19920, 19840, 19760, 19680]);
   expect(calls.every(call => call.count === 80)).toBe(true);
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-long-history-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-long-history-${testInfo.project.name}.png`), animations: 'disabled' });
   await page.setViewportSize({ width: 800, height: 620 });
   await expect.poll(() => rows.count()).toBeGreaterThan(0);
   expect(await rows.count()).toBeLessThan(25);
@@ -349,7 +349,7 @@ test('loads earlier history when the keyboard scrolls to the top', async ({ page
   await installLongAgentHistory(page);
   const chat = page.locator('.agent-main > .agent-chat');
   await chat.focus();
-  const requests = () => page.evaluate(() => (window.__kurloE2E as unknown as { historyRequests: unknown[] }).historyRequests.length);
+  const requests = () => page.evaluate(() => (window.__pirloE2E as unknown as { historyRequests: unknown[] }).historyRequests.length);
   for (let press = 0; press < 80 && (await requests()) < 2; press++) {
     await page.keyboard.press('PageUp');
     await page.waitForTimeout(50);
@@ -361,7 +361,7 @@ test('fills a short first page of history up to the window by itself', async ({ 
   await page.addInitScript(() => { (window as unknown as { __shortFirstPage: boolean }).__shortFirstPage = true; });
   await installLongAgentHistory(page);
   const chat = page.locator('.agent-main > .agent-chat');
-  const requests = () => page.evaluate(() => (window.__kurloE2E as unknown as { historyRequests: Array<{ before: number }> }).historyRequests.map(request => request.before));
+  const requests = () => page.evaluate(() => (window.__pirloE2E as unknown as { historyRequests: Array<{ before: number }> }).historyRequests.map(request => request.before));
   await expect.poll(requests).toEqual([-1, 19998]);
   await expect.poll(() => chat.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(160);
   await expect(page.locator('.agent-text').last()).toContainText('Answer 9999');
@@ -370,16 +370,16 @@ test('fills a short first page of history up to the window by itself', async ({ 
 
 test('keeps paged history failures and delayed pages separate from another chat', async ({ page }) => {
   await installLongAgentHistory(page);
-  await page.evaluate(() => { (window.__kurloE2E as unknown as Record<string, unknown>).failEarlier = true; });
+  await page.evaluate(() => { (window.__pirloE2E as unknown as Record<string, unknown>).failEarlier = true; });
   await page.locator('.agent-main > .agent-chat').evaluate(element => { element.scrollTop = 0; });
   await expect(page.locator('.agent-main > .agent-chat').getByRole('alert')).toHaveText('History temporarily unavailable');
   await expect(page.locator('.agent-text').first()).toContainText('Answer 9960');
-  await page.evaluate(() => { (window.__kurloE2E as unknown as Record<string, unknown>).deferEarlier = true; });
+  await page.evaluate(() => { (window.__pirloE2E as unknown as Record<string, unknown>).deferEarlier = true; });
   await page.locator('.agent-main > .agent-chat').getByRole('button', { name: 'Retry', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => Boolean((window.__kurloE2E as unknown as Record<string, unknown>).releaseHistory))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean((window.__pirloE2E as unknown as Record<string, unknown>).releaseHistory))).toBe(true);
   await page.locator('.agent-sidebar').getByRole('button', { name: /Small chat/ }).click();
   await expect(page.locator('.agent-text')).toHaveText('Small answer');
-  await page.evaluate(() => { (window.__kurloE2E as unknown as { releaseHistory: () => void }).releaseHistory(); });
+  await page.evaluate(() => { (window.__pirloE2E as unknown as { releaseHistory: () => void }).releaseHistory(); });
   await expect(page.locator('.agent-text')).toHaveText('Small answer');
   await expect(page.getByRole('textbox', { name: 'Chat name' })).toHaveValue('Small chat');
 });
@@ -389,19 +389,19 @@ test('shows Codex compaction, ignores unrelated events and does not jump during 
   const input = page.getByRole('textbox', { name: 'Message the agent' });
   await input.fill('Continue');
   await input.press('Enter');
-  await expect.poll(() => page.evaluate(() => Boolean((window.__kurloE2E as unknown as Record<string, unknown>).longInput))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean((window.__pirloE2E as unknown as Record<string, unknown>).longInput))).toBe(true);
   const emitCompaction = async (active: boolean, unrelated = false) => page.evaluate(({ active, unrelated }) => {
-    const e2e = window.__kurloE2E as unknown as { emit: (name: string, payload: unknown) => void; longInput: { turnId: string } };
+    const e2e = window.__pirloE2E as unknown as { emit: (name: string, payload: unknown) => void; longInput: { turnId: string } };
     e2e.emit('agent:compaction', { chatId: 'long-history', turnId: unrelated ? 'old-turn' : e2e.longInput.turnId, active });
   }, { active, unrelated });
   await emitCompaction(true, true);
   await expect(page.getByText('Compacting context…', { exact: true })).toHaveCount(0);
   await emitCompaction(true);
   await expect(page.getByText('Compacting context…', { exact: true })).toBeVisible();
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-codex-compacting-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-codex-compacting-${testInfo.project.name}.png`), animations: 'disabled' });
   const chat = page.locator('.agent-main > .agent-chat');
   const movement = await chat.evaluate(async element => {
-    const e2e = window.__kurloE2E as unknown as { emit: (name: string, payload: unknown) => void; longInput: { turnId: string } };
+    const e2e = window.__pirloE2E as unknown as { emit: (name: string, payload: unknown) => void; longInput: { turnId: string } };
     const holdScroll = (event: Event) => event.stopImmediatePropagation();
     element.addEventListener('scroll', holdScroll, true);
     element.scrollTop -= 1600;
@@ -416,7 +416,7 @@ test('shows Codex compaction, ignores unrelated events and does not jump during 
   expect(movement).toBeLessThan(2);
   const anchor = await visibleHistoryAnchor(page);
   await page.evaluate(() => {
-    const e2e = window.__kurloE2E as unknown as { emit: (name: string, payload: unknown) => void; longInput: { turnId: string } };
+    const e2e = window.__pirloE2E as unknown as { emit: (name: string, payload: unknown) => void; longInput: { turnId: string } };
     e2e.emit('ai:deltas', { sessionId: 'long-history', turnId: e2e.longInput.turnId, deltas: [{ step: 0, index: 0, type: 'text', text: 'Streaming new text. '.repeat(200) }] });
   });
   await emitCompaction(false);
@@ -426,7 +426,7 @@ test('shows Codex compaction, ignores unrelated events and does not jump during 
     return current.id === anchor.id ? Math.abs(current.top - anchor.top) : 9999;
   }).toBeLessThan(2);
   await emitCompaction(true);
-  await page.evaluate(() => { (window.__kurloE2E as unknown as { finishLongTurn: () => void }).finishLongTurn(); });
+  await page.evaluate(() => { (window.__pirloE2E as unknown as { finishLongTurn: () => void }).finishLongTurn(); });
   await expect(page.getByText('Compacting context…', { exact: true })).toHaveCount(0);
   await page.locator('.agent-main > .agent-chat').evaluate(element => { element.scrollTop = element.scrollHeight; });
   await expect(page.locator('.agent-text').last()).toContainText('New answer finished');
@@ -452,7 +452,7 @@ test('keeps the running Codex chat visible after a disconnected status refresh',
   await page.getByRole('button', { name: 'Close settings' }).click();
   await expect(stop).toBeVisible();
   await expect(page.getByText('Keep this Codex turn visible', { exact: true })).toBeVisible();
-  await page.evaluate(() => (window.__kurloE2E as unknown as { finishLongTurn: () => void }).finishLongTurn());
+  await page.evaluate(() => (window.__pirloE2E as unknown as { finishLongTurn: () => void }).finishLongTurn());
   await expect(stop).toHaveCount(0);
 });
 
@@ -462,7 +462,7 @@ test('returns to the bottom of a running chat after visiting another chat', asyn
   const composer = page.getByRole('textbox', { name: 'Message the agent' });
   await composer.fill('Think about the orders');
   await composer.press('Enter');
-  await expect.poll(() => page.evaluate(() => Boolean((window.__kurloE2E as unknown as Record<string, unknown>).longInput))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean((window.__pirloE2E as unknown as Record<string, unknown>).longInput))).toBe(true);
   await page.locator('.agent-sidebar').getByRole('button', { name: /Small chat/ }).click();
   await expect(page.locator('.agent-text')).toHaveText('Small answer');
   await page.locator('.agent-sidebar').getByRole('button', { name: /Ten thousand exchanges/ }).click();
@@ -471,18 +471,18 @@ test('returns to the bottom of a running chat after visiting another chat', asyn
   await expect.poll(gap).toBeLessThan(48);
   await page.waitForTimeout(400);
   expect(await gap()).toBeLessThan(48);
-  const requests = await page.evaluate(() => (window.__kurloE2E as unknown as { historyRequests: Array<{ before: number }> }).historyRequests.map(request => request.before));
+  const requests = await page.evaluate(() => (window.__pirloE2E as unknown as { historyRequests: Array<{ before: number }> }).historyRequests.map(request => request.before));
   expect(requests.filter(before => before >= 0)).toEqual([]);
-  await page.evaluate(() => { (window.__kurloE2E as unknown as { finishLongTurn: () => void }).finishLongTurn(); });
+  await page.evaluate(() => { (window.__pirloE2E as unknown as { finishLongTurn: () => void }).finishLongTurn(); });
   await expect(page.locator('.agent-text').last()).toContainText('New answer finished');
   await expect.poll(gap).toBeLessThan(48);
 });
 
 test('keeps a short running chat at the bottom after visiting another chat', async ({ page }, testInfo) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-    const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+    const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
     const usage = { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 0 };
     const base = { workspaceId: 'workspace-e2e', driver: 'codex', model: 'test-model', collection: '', environment: '', createdAt: Date.now(), updatedAt: Date.now(), usage, allowedTools: [] };
     const answer = Array.from({ length: 14 }, (_, index) => `- **Point ${index}** — a longer explanation of what the agent can do here.`).join('\n');
@@ -513,7 +513,7 @@ test('keeps a short running chat at the bottom after visiting another chat', asy
   const composer = page.getByRole('textbox', { name: 'Message the agent' });
   await composer.fill('Are you there?');
   await composer.press('Enter');
-  await expect.poll(() => page.evaluate(() => Boolean((window.__kurloE2E as unknown as Record<string, unknown>).runningInput))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean((window.__pirloE2E as unknown as Record<string, unknown>).runningInput))).toBe(true);
   const chat = page.locator('.agent-main > .agent-chat');
   const gap = () => chat.evaluate(element => element.scrollHeight - element.scrollTop - element.clientHeight);
   await expect.poll(gap).toBeLessThan(48);
@@ -525,16 +525,16 @@ test('keeps a short running chat at the bottom after visiting another chat', asy
   await page.waitForTimeout(400);
   expect(await gap()).toBeLessThan(48);
   const emitRetry = (active: boolean) => page.evaluate(active => {
-    const e2e = window.__kurloE2E as unknown as { emit: (name: string, payload: unknown) => void; runningInput: { turnId: string } };
+    const e2e = window.__pirloE2E as unknown as { emit: (name: string, payload: unknown) => void; runningInput: { turnId: string } };
     e2e.emit('agent:retry', { chatId: 'running', turnId: e2e.runningInput.turnId, active, message: 'Reconnecting... 1/5' });
   }, active);
   await emitRetry(true);
   const retry = page.locator('.agent-composer').getByRole('status');
   await expect(retry).toHaveText('The provider is busy. Codex will retry on its own.');
-  await reviewShot(page, { path: join(tmpdir(), `kurlo-codex-retry-${testInfo.project.name}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), `pirlo-codex-retry-${testInfo.project.name}.png`), animations: 'disabled' });
   await emitRetry(false);
   await expect(retry).toHaveCount(0);
-  await page.evaluate(() => { (window.__kurloE2E as unknown as { finishRunning: () => void }).finishRunning(); });
+  await page.evaluate(() => { (window.__pirloE2E as unknown as { finishRunning: () => void }).finishRunning(); });
   await expect(page.locator('.agent-text').last()).toContainText('Still here');
   await expect.poll(gap).toBeLessThan(48);
 });

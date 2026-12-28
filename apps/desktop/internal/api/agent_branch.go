@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func agentCheckEditIndex(chat model.AgentChat, index int) error {
@@ -35,7 +35,7 @@ func (a *App) BranchAgentChat(id, workspaceID string, before int) (model.AgentCh
 		return model.AgentChat{}, err
 	}
 	if source.Driver != "" {
-		return model.AgentChat{}, errors.New("Only Kurlo agent chats can be branched.")
+		return model.AgentChat{}, errors.New("Only Pirlo agent chats can be branched.")
 	}
 	if err := agentCheckEditIndex(source, before); err != nil {
 		return model.AgentChat{}, err

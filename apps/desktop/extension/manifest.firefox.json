@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Kurlo Cookie Sync",
+  "name": "Pirlo Cookie Sync",
   "version": "1.0.0",
-  "description": "Pushes browser cookies for the domains you allowlist in Kurlo into Kurlo's cookie jar.",
+  "description": "Pushes browser cookies for the domains you allowlist in Pirlo into Pirlo's cookie jar.",
   "permissions": [
     "cookies",
     "storage",
@@ -22,7 +22,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Kurlo Cookie Sync",
+    "default_title": "Pirlo Cookie Sync",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -37,7 +37,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "cookie-sync@kurlo.dev",
+      "id": "cookie-sync@hairift.github.io",
       "strict_min_version": "128.0"
     }
   }

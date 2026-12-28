@@ -35,7 +35,7 @@ describe('screen states', () => {
 
   it('keeps the loader of a content area out of buttons', () => {
     expect(offenders(/<button(?:(?!<\/button>)[\s\S])*<BirdLoader/g, /\.svelte$/)).toEqual([]);
-    expect(offenders(/<KurloBird mode="flying"/g, /\.svelte$/, ['BirdLoader.svelte', 'BirdSpinner.svelte'])).toEqual([]);
+    expect(offenders(/<PirloBird mode="flying"/g, /\.svelte$/, ['BirdLoader.svelte', 'BirdSpinner.svelte'])).toEqual([]);
   });
 
   it('times transitions with the duration tokens', () => {

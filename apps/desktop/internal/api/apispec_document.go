@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/protospec"
+	"github.com/hairift/Pirlo/apps/desktop/internal/protospec"
 )
 
 const (

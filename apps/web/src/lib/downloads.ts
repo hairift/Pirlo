@@ -4,9 +4,9 @@ import { apps, type Platform } from './receipts';
 
 export type Os = 'mac' | 'windows' | 'linux';
 
-const kurlo = apps[0];
+const pirlo = apps[0];
 
-export const RELEASE_VERSION = kurlo.version;
+export const RELEASE_VERSION = pirlo.version;
 export const RELEASE_PAGE = `${GITHUB_RELEASES}/tag/v${RELEASE_VERSION}`;
 
 export const PORTABLE_SINCE = '3.1.0';
@@ -23,7 +23,7 @@ export function versionAtLeast(version: string, minimum: string): boolean {
 
 export const releaseHasPortable = versionAtLeast(RELEASE_VERSION, PORTABLE_SINCE);
 
-export const assetName = (suffix: string) => `kurlo-${RELEASE_VERSION}${suffix}`;
+export const assetName = (suffix: string) => `pirlo-${RELEASE_VERSION}${suffix}`;
 export const assetUrl = (suffix: string) => `${GITHUB_RELEASES}/download/v${RELEASE_VERSION}/${assetName(suffix)}`;
 
 const primary: Record<Os, { suffix: string; platform: Platform; kind: string }> = {
@@ -34,7 +34,7 @@ const primary: Record<Os, { suffix: string; platform: Platform; kind: string }> 
 
 export const primaryDownloads = (Object.keys(primary) as Os[]).map(os => {
   const { suffix, platform, kind } = primary[os];
-  const size = formatSize(kurlo.downloads[platform].bytes);
+  const size = formatSize(pirlo.downloads[platform].bytes);
   return { os, suffix, size, url: assetUrl(suffix), tag: size ? `${kind} · ${size}` : kind };
 });
 
@@ -43,6 +43,6 @@ export function portableDownload(arch: 'amd64' | 'arm64') {
     const suffix = `-windows-${arch}-portable.exe`;
     return { match: suffix, name: assetName(suffix), url: assetUrl(suffix) };
   }
-  const name = `kurlo-windows-${arch}.exe`;
+  const name = `pirlo-windows-${arch}.exe`;
   return { match: name, name, url: `${GITHUB_RELEASES}/download/v${RELEASE_VERSION}/${name}` };
 }

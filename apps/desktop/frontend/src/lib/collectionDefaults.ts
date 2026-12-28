@@ -280,7 +280,7 @@ export function mergeCollectionSettings(
   return merged;
 }
 
-export const SCRIPT_LEVEL_SEPARATOR = '"kurlo:next-script";';
+export const SCRIPT_LEVEL_SEPARATOR = '"pirlo:next-script";';
 
 function joinScripts(...scripts: string[]) {
   const parts = scripts.map(script => script.trim()).filter(Boolean);

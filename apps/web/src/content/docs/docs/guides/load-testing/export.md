@@ -3,7 +3,7 @@ title: "Export to k6"
 description: "Export a load test as a standalone k6 script or folder, and see what carries over."
 ---
 
-Kurlo turns a load test into an ordinary k6 script. Export it to read what will run, keep it in another repository, or run it with your own k6 setup.
+Pirlo turns a load test into an ordinary k6 script. Export it to read what will run, keep it in another repository, or run it with your own k6 setup.
 
 Click the arrow beside **Run with k6** and choose **Export k6 script** to inspect the generated JavaScript and see what carries over. Choose:
 
@@ -20,7 +20,7 @@ password='your-test-password' k6 run checkout-flow.k6.js
 
 For a secret defined in a request’s **Pre Request Vars**, use the environment variable name shown for that request in the export dialog. This lets two requests use different secrets with the same variable name.
 
-For a folder export, run `k6 run script.k6.js` from that folder. When Kurlo starts k6 itself, it supplies the selected secret variable values through the child process's environment.
+For a folder export, run `k6 run script.k6.js` from that folder. When Pirlo starts k6 itself, it supplies the selected secret variable values through the child process's environment.
 
 **Write into the script** includes secret values in the exported file. Do not commit or share that file. Data files are also included in exports, so use test data you intend to share.
 

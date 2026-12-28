@@ -13,9 +13,9 @@ func TestCookieTimestampsStayOutOfWorkspaceFiles(t *testing.T) {
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
 
-	first := kurloSaveFlowPayload("https://api.example.test", "token", []string{"req-main"}, "abc")
+	first := pirloSaveFlowPayload("https://api.example.test", "token", []string{"req-main"}, "abc")
 	first = strings.Replace(first, `"session":true}`, `"session":true,"createdAt":1791388997652,"updatedAt":1791388997652}`, 1)
-	if err := saveKurloStorePayload(local, root, first); err != nil {
+	if err := savePirloStorePayload(local, root, first); err != nil {
 		t.Fatal(err)
 	}
 	workspaceFile := filepath.Join(root, "workspaces", "Main", "workspace.yml")
@@ -28,7 +28,7 @@ func TestCookieTimestampsStayOutOfWorkspaceFiles(t *testing.T) {
 	}
 
 	touched := strings.Replace(first, `"updatedAt":1791388997652`, `"updatedAt":1791390576182`, 1)
-	if err := saveKurloStorePayload(local, root, touched); err != nil {
+	if err := savePirloStorePayload(local, root, touched); err != nil {
 		t.Fatal(err)
 	}
 	after, err := os.ReadFile(workspaceFile)

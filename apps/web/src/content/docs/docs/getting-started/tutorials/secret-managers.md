@@ -1,6 +1,6 @@
 ---
 title: "Use secret managers locally and in CI"
-description: "Link environment variables to Vault, 1Password, or AWS so secrets stay out of Git and resolve automatically in Kurlo and kurlo run."
+description: "Link environment variables to Vault, 1Password, or AWS so secrets stay out of Git and resolve automatically in Pirlo and pirlo run."
 ---
 
 By the end of this tutorial, your team shares one environment file in Git without copying API keys, and CI fetches the same secrets with its own credentials. It takes about ten minutes.
@@ -14,7 +14,7 @@ You will need a [Git-backed workspace](/docs/guides/git-workspaces/), one suppor
 3. Under **On this device**, enter your local sign-in token or profile.
 4. Click **Save**, then **Test connection**.
 
-Kurlo writes the non-secret provider definition to `workspace.yml` and keeps your personal credentials encrypted on this computer. See [Set up and link variables](/docs/guides/environments/secret-managers/setup/#add-a-provider).
+Pirlo writes the non-secret provider definition to `workspace.yml` and keeps your personal credentials encrypted on this computer. See [Set up and link variables](/docs/guides/environments/secret-managers/setup/#add-a-provider).
 
 ## 2. Link a variable to the vault
 
@@ -28,17 +28,17 @@ The row now shows **Linked** and stores only a `secretRef` in the environment YA
 ## 3. Send a request and verify redaction
 
 1. Use `{{apiToken}}` in a request header or [Authorization](/docs/guides/authentication/) tab and press **Send**.
-2. Kurlo fetches the value on demand, sends it to the API, and caches it in memory for the provider's TTL.
+2. Pirlo fetches the value on demand, sends it to the API, and caches it in memory for the provider's TTL.
 3. Check the response timeline, history, and script logs: the real value is replaced with `[secret]`.
 
 ## 4. Commit and let teammates trust the provider
 
 1. Open the Git screen, review `workspace.yml` and the environment `.yml` file to confirm no secret values are present, then commit and push.
-2. When a teammate pulls the workspace, Kurlo blocks requests that use the new provider until they open **Secret providers**, inspect the settings, and click **Review and trust**.
+2. When a teammate pulls the workspace, Pirlo blocks requests that use the new provider until they open **Secret providers**, inspect the settings, and click **Review and trust**.
 
 ## 5. Run the same workspace in CI
 
-In CI, authenticate to your vault in an earlier step and run `kurlo run` without changing any variable links:
+In CI, authenticate to your vault in an earlier step and run `pirlo run` without changing any variable links:
 
 ```yaml
 - uses: hashicorp/vault-action@v3
@@ -47,10 +47,10 @@ In CI, authenticate to your vault in an earlier step and run `kurlo run` without
     method: jwt
     role: ci
     exportToken: true
-- run: npx -y @kurlo/cli run ./workspace --env Staging --reporter junit > results.xml
+- run: npx -y @pirlo/cli run ./workspace --env Staging --reporter junit > results.xml
 ```
 
-`kurlo run` resolves every linked variable used by the selected requests before sending the first call and exits with code `2` if any secret cannot be fetched. See [CLI, CI, Runner, and load tests](/docs/guides/environments/secret-managers/ci-and-automation/) for AWS, GCP, Azure, 1Password, and `--secret-providers=off`.
+`pirlo run` resolves every linked variable used by the selected requests before sending the first call and exits with code `2` if any secret cannot be fetched. See [CLI, CI, Runner, and load tests](/docs/guides/environments/secret-managers/ci-and-automation/) for AWS, GCP, Azure, 1Password, and `--secret-providers=off`.
 
 ## Next steps
 

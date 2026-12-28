@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/nats-io/nkeys"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const natsDefaultServer = "nats://127.0.0.1:4222"
@@ -163,7 +163,7 @@ func natsContextSecret(value, label string) (string, string) {
 		if secret := os.Getenv(name); secret != "" {
 			return secret, ""
 		}
-		return "", fmt.Sprintf("The %s comes from the environment variable %s, which Kurlo cannot see. Enter it in Auth.", label, name)
+		return "", fmt.Sprintf("The %s comes from the environment variable %s, which Pirlo cannot see. Enter it in Auth.", label, name)
 	}
 	return "", fmt.Sprintf("The %s is stored outside the context. Enter it in Auth.", label)
 }
@@ -251,10 +251,10 @@ func natsContextSettings(file natsContextFile) model.NatsContextSettings {
 		note("The SOCKS proxy was not imported. Set it in Settings → Proxy.")
 	}
 	if file.Domain != "" || file.APIPrefix != "" {
-		note("Kurlo does not use a JetStream domain or API prefix.")
+		note("Pirlo does not use a JetStream domain or API prefix.")
 	}
 	if file.CertStore != "" {
-		note("Kurlo does not use the Windows certificate store for client certificates.")
+		note("Pirlo does not use the Windows certificate store for client certificates.")
 	}
 	return out
 }

@@ -230,7 +230,7 @@ func TestAPISpecRepoErrorsAreFriendly(t *testing.T) {
 	if info := repos.inspect("--upload-pack=touch /tmp/x", "", "", false); !strings.Contains(info.Error, "not a repository address") {
 		t.Fatalf("an option must be refused: %+v", info)
 	}
-	if info := repos.inspect("ext::sh -c touch% /tmp/pwned", "", "", false); !strings.Contains(info.Error, "Kurlo can fetch") {
+	if info := repos.inspect("ext::sh -c touch% /tmp/pwned", "", "", false); !strings.Contains(info.Error, "Pirlo can fetch") {
 		t.Fatalf("ext transport must be refused: %+v", info)
 	}
 	missing := filepath.Join(t.TempDir(), "nope")

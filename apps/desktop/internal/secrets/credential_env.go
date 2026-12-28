@@ -1,6 +1,6 @@
 package secrets
 
-const GCPServiceAccountKeyEnv = "KURLO_GCP_SERVICE_ACCOUNT_KEY"
+const GCPServiceAccountKeyEnv = "PIRLO_GCP_SERVICE_ACCOUNT_KEY"
 
 type CredentialEnv struct {
 	Credential string `json:"credential"`

@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/kafkaschema"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/kafkaschema"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"github.com/twmb/franz-go/pkg/kgo"
 	"github.com/twmb/franz-go/pkg/sr"
 	"github.com/twmb/franz-go/pkg/sr/srfake"
@@ -183,7 +183,7 @@ func TestSchemaRegistryPasswordIsVaulted(t *testing.T) {
 	}}
 	secrets := map[string]string{}
 	settings := nestedMap(sanitizeRequestsForFilesystem(requests, map[string]string{}, secrets)[0], "settings")
-	if _, ok := kurloSecretKeyFromPlaceholder(stringFromAny(settings["schemaRegistryPassword"])); !ok || settings["schemaRegistryUrl"] != "https://registry" {
+	if _, ok := pirloSecretKeyFromPlaceholder(stringFromAny(settings["schemaRegistryPassword"])); !ok || settings["schemaRegistryUrl"] != "https://registry" {
 		t.Errorf("written settings: %v", settings)
 	}
 	if secrets[requestSettingSecretKey("r1", "schemaRegistryPassword")] != "registry-secret" {

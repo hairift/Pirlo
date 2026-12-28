@@ -15,7 +15,7 @@ Click a folder's name in the sidebar, or open its `...` menu and choose **Settin
 
 Variables and transport settings stay at the collection level.
 
-Renaming a folder keeps its settings; deleting it removes them along with its requests. A refreshed OAuth 2.0 token for an inherited auth is saved to the folder or collection that supplies it. Requests in the folder show what they inherit in their Settings tab. The CLI, the collection runner, load tests, and `kurlo mcp` apply folder defaults the same way the app does.
+Renaming a folder keeps its settings; deleting it removes them along with its requests. A refreshed OAuth 2.0 token for an inherited auth is saved to the folder or collection that supplies it. Requests in the folder show what they inherit in their Settings tab. The CLI, the collection runner, load tests, and `pirlo mcp` apply folder defaults the same way the app does.
 
 ## Saving and resetting
 
@@ -30,6 +30,6 @@ Collection defaults are saved with the collection:
 - Local profile data is inside encrypted `requests.json`.
 - Folder and Git workspaces store shareable defaults in YAML.
 - Folder defaults are saved in `collection.yml` under `folderDefaults`.
-- Kurlo/OpenCollection export preserves supported collection and folder defaults.
+- Pirlo/OpenCollection export preserves supported collection and folder defaults.
 
-Real secret values remain in Kurlo's encrypted local profile when shared YAML uses `{{kurloSecret:...}}` placeholders. See [Kurlo YAML format](/docs/reference/kurlo-yaml-format/) for the storage contract.
+Real secret values remain in Pirlo's encrypted local profile when shared YAML uses `{{pirloSecret:...}}` placeholders. See [Pirlo YAML format](/docs/reference/pirlo-yaml-format/) for the storage contract.

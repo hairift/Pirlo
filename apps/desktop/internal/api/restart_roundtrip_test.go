@@ -205,7 +205,7 @@ func TestEveryOperationSurvivesARestart(t *testing.T) {
 	local := filepath.Join(dir, "requests.json")
 
 	var store map[string]any
-	if err := json.Unmarshal([]byte(kurloSaveFlowPayload("https://api.example.test/v1", "main-bearer", []string{"req-main"}, "")), &store); err != nil {
+	if err := json.Unmarshal([]byte(pirloSaveFlowPayload("https://api.example.test/v1", "main-bearer", []string{"req-main"}, "")), &store); err != nil {
 		t.Fatal(err)
 	}
 	for _, op := range restartOps() {
@@ -215,10 +215,10 @@ func TestEveryOperationSurvivesARestart(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := saveKurloStorePayload(local, root, string(payload)); err != nil {
+		if err := savePirloStorePayload(local, root, string(payload)); err != nil {
 			t.Fatalf("%s: save: %v", op.name, err)
 		}
-		loadedPayload, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+		loadedPayload, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 		if err != nil {
 			t.Fatalf("%s: load: %v", op.name, err)
 		}
@@ -237,7 +237,7 @@ func TestEveryOperationSurvivesARestart(t *testing.T) {
 		}
 
 		before := workspaceTreeForTest(t, root)
-		if err := saveKurloStorePayload(local, root, loadedPayload); err != nil {
+		if err := savePirloStorePayload(local, root, loadedPayload); err != nil {
 			t.Fatalf("%s: resave after restart: %v", op.name, err)
 		}
 		if after := workspaceTreeForTest(t, root); !reflect.DeepEqual(before, after) {

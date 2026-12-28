@@ -1,6 +1,6 @@
 export type SidebarSection = 'collections' | 'specs';
 
-const STORAGE_KEY = 'kurlo.sidebar.collapsedSections.v1';
+const STORAGE_KEY = 'pirlo.sidebar.collapsedSections.v1';
 
 function readCollapsed(): SidebarSection[] {
   try {

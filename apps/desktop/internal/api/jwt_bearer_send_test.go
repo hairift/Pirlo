@@ -14,8 +14,8 @@ import (
 	"sync"
 	"testing"
 
-	authpkg "github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	authpkg "github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func verifiedHS256Claims(t *testing.T, token, secret string) map[string]any {

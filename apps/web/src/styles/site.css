@@ -962,12 +962,12 @@ code {
   background: color-mix(in srgb, var(--ink) 26%, transparent);
 }
 
-.k-bar-kurlo > div i {
+.k-bar-pirlo > div i {
   background: var(--accent);
 }
 
-.k-bar-kurlo span,
-.k-bar-kurlo b {
+.k-bar-pirlo span,
+.k-bar-pirlo b {
   color: var(--accent-text);
   font-weight: 700;
 }
@@ -1265,7 +1265,7 @@ code {
   color: var(--ink-3);
 }
 
-.k-compare thead th.k-col-kurlo {
+.k-compare thead th.k-col-pirlo {
   color: var(--accent-text);
 }
 
@@ -1313,7 +1313,7 @@ code {
   font-size: 0.8125rem;
 }
 
-.k-col-kurlo .k-cell > span {
+.k-col-pirlo .k-cell > span {
   font-weight: 600;
 }
 

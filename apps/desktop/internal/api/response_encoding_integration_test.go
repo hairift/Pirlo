@@ -8,7 +8,7 @@ import (
 
 	"github.com/andybalholm/brotli"
 	"github.com/klauspost/compress/zstd"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestSendRequestDecodesBrotli(t *testing.T) {
@@ -70,7 +70,7 @@ func TestSendRequestDecodesZstd(t *testing.T) {
 }
 
 func TestSendRequestReportsHeaderAndEncodedBodySizes(t *testing.T) {
-	payload := bytes.Repeat([]byte(`{"name":"kurlo","ok":true},`), 64)
+	payload := bytes.Repeat([]byte(`{"name":"pirlo","ok":true},`), 64)
 	var compressed bytes.Buffer
 	bw := brotli.NewWriter(&compressed)
 	if _, err := bw.Write(payload); err != nil {

@@ -21,15 +21,15 @@ While a request from that collection or its settings are open:
 
 - The switcher lists **No environment**, then the pinned environments. The rest of the workspace sits under **Other environments**, collapsed. You can still pick one from there.
 - Opening the collection selects its default environment, unless the active one is already pinned to it. A short message says which environment is now in use.
-- If you pick another environment while you stay in the collection, Kurlo keeps your choice.
-- When you move on to a collection without pinned environments or to a new request, Kurlo switches back to the environment you had before you opened the pinned collection. If you picked an environment from **Other environments** while inside, it stays.
+- If you pick another environment while you stay in the collection, Pirlo keeps your choice.
+- When you move on to a collection without pinned environments or to a new request, Pirlo switches back to the environment you had before you opened the pinned collection. If you picked an environment from **Other environments** while inside, it stays.
 
 Collections without pinned environments list every environment, as before. An environment can be pinned to several collections. Deleting an environment unpins it everywhere.
 
-Pins are saved in `collection.yml` as `environmentIds` and `defaultEnvironmentId`. They only change the app's switcher: `kurlo run` and `kurlo mcp` still use the environment you name.
+Pins are saved in `collection.yml` as `environmentIds` and `defaultEnvironmentId`. They only change the app's switcher: `pirlo run` and `pirlo mcp` still use the environment you name.
 
 ## See also
 
 - [Manage and switch environments](/docs/guides/environments/manage/)
 - [Configure collection defaults](/docs/guides/collection-defaults/configure/)
-- [Collection file](/docs/reference/kurlo-yaml-format/collection/)
+- [Collection file](/docs/reference/pirlo-yaml-format/collection/)

@@ -60,10 +60,10 @@ export async function captureDocsScreenshot(page: Page, name: string, cropTo?: L
 export async function tourPause(page: Page, label: string) {
   if (!Number.isFinite(stepPauseMs) || stepPauseMs <= 0) return;
   await page.evaluate((text) => {
-    let node = document.getElementById('kurlo-e2e-tour-label');
+    let node = document.getElementById('pirlo-e2e-tour-label');
     if (!node) {
       node = document.createElement('div');
-      node.id = 'kurlo-e2e-tour-label';
+      node.id = 'pirlo-e2e-tour-label';
       Object.assign(node.style, {
         position: 'fixed',
         zIndex: '2147483647',

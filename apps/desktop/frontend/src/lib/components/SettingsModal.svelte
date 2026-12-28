@@ -8,8 +8,8 @@
   import CertificatesSettings from './CertificatesSettings.svelte';
   import Keycaps from './Keycaps.svelte';
   import Select from './Select.svelte';
-  import { KURLO_BOOSTY_URL, KURLO_BUG_REPORT_URL, KURLO_DISCUSSIONS_URL, KURLO_TIP_URL, openExternalURL } from '../externalLinks';
-  import { KURLO_REPO_URL } from '../starPrompt';
+  import { PIRLO_BOOSTY_URL, PIRLO_BUG_REPORT_URL, PIRLO_DISCUSSIONS_URL, PIRLO_TIP_URL, openExternalURL } from '../externalLinks';
+  import { PIRLO_REPO_URL } from '../starPrompt';
   import { vm } from '../stores/app.svelte';
   import { untrack } from 'svelte';
   import { tabListKeyboard, trapFocus } from '../a11y';
@@ -188,7 +188,7 @@
     onShowWhatsNew?: () => void;
   } = $props();
 
-  const UPDATE_READY_KEY = 'kurlo:update-ready';
+  const UPDATE_READY_KEY = 'pirlo:update-ready';
 
   const _pendingRestart = localStorage.getItem(UPDATE_READY_KEY);
   const _initialUpdate = untrack(() => startupUpdateInfo);
@@ -722,7 +722,7 @@
 
       {#if settingsTab === 'proxy'}
         <div class="settings-body settings-proxy" id="settings-panel-proxy" role="tabpanel">
-          {@render pageHead('Proxy', 'Applied to every request Kurlo sends, and to AI connections, secret managers and update checks. A request or collection proxy URL overrides it.')}
+          {@render pageHead('Proxy', 'Applied to every request Pirlo sends, and to AI connections, secret managers and update checks. A request or collection proxy URL overrides it.')}
           <section class="settings-block">
             <div class="settings-group">
               <div class="settings-row">
@@ -835,7 +835,7 @@
 
       {#if settingsTab === 'general'}
         <div class="settings-body general-tab" id="settings-panel-general" role="tabpanel">
-          {@render pageHead('General', 'Choose how Kurlo saves your work, what it opens first, and where it stores new files.')}
+          {@render pageHead('General', 'Choose how Pirlo saves your work, what it opens first, and where it stores new files.')}
 
           {#if matchesQuery('Saving', 'autosave', 'manual save', 'Autosave delay', 'interval', 'Preview tabs', 'temporary reuse double click keep', 'On launch', 'startup start screen open request overview restore')}
             <section class="settings-block">
@@ -906,7 +906,7 @@
             </section>
           {/if}
 
-          {#if matchesQuery('Default Location', 'workspace collection folder path documents kurlo')}
+          {#if matchesQuery('Default Location', 'workspace collection folder path documents pirlo')}
             <section class="settings-block">
               <h4 class="settings-group-label">Files</h4>
               <div class="settings-group">
@@ -975,12 +975,12 @@
 
       {#if settingsTab === 'support'}
         <div class="settings-body support-tab" id="settings-panel-support" role="tabpanel">
-          {@render pageHead('Help & support', 'Get help with Kurlo or help it grow.')}
+          {@render pageHead('Help & support', 'Get help with Pirlo or help it grow.')}
 
           <section class="settings-block" aria-labelledby="support-help-label">
             <h4 class="settings-group-label" id="support-help-label">Help</h4>
             <div class="settings-group support-actions">
-              <button class="settings-row support-link-card" type="button" onclick={() => openExternalURL(KURLO_BUG_REPORT_URL)}>
+              <button class="settings-row support-link-card" type="button" onclick={() => openExternalURL(PIRLO_BUG_REPORT_URL)}>
                 <span class="support-link-icon" aria-hidden="true">
                   <svg width="1.0625rem" height="1.0625rem" viewBox="0 0 18 18" fill="none">
                     <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.4"/>
@@ -997,7 +997,7 @@
                 </svg>
               </button>
 
-              <button class="settings-row support-link-card" type="button" onclick={() => openExternalURL(KURLO_DISCUSSIONS_URL)}>
+              <button class="settings-row support-link-card" type="button" onclick={() => openExternalURL(PIRLO_DISCUSSIONS_URL)}>
                 <span class="support-link-icon" aria-hidden="true">
                   <svg width="1.0625rem" height="1.0625rem" viewBox="0 0 18 18" fill="none">
                     <path d="M3 4.6c0-.9.7-1.6 1.6-1.6h8.8c.9 0 1.6.7 1.6 1.6v6c0 .9-.7 1.6-1.6 1.6H8.2L5 14.8v-2.6h-.4c-.9 0-1.6-.7-1.6-1.6v-6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
@@ -1026,7 +1026,7 @@
                     {:else if logFolderError}
                       {logFolderError}
                     {:else}
-                      Version, platform, Git, storage and kurlo.log for a bug report
+                      Version, platform, Git, storage and pirlo.log for a bug report
                     {/if}
                   </span>
                 </span>
@@ -1038,35 +1038,35 @@
             </div>
           </section>
 
-          <section class="settings-block" aria-labelledby="support-kurlo-label">
-            <h4 class="settings-group-label" id="support-kurlo-label">Support Kurlo</h4>
-            <p class="settings-group-note">Kurlo is free and open source, with no paid plan.</p>
+          <section class="settings-block" aria-labelledby="support-pirlo-label">
+            <h4 class="settings-group-label" id="support-pirlo-label">Support Pirlo</h4>
+            <p class="settings-group-note">Pirlo is free and open source, with no paid plan.</p>
             <div class="support-tiles">
-              <button class="support-tile" type="button" onclick={() => { openExternalURL(KURLO_REPO_URL); vm.closeStarPrompt(); }}>
+              <button class="support-tile" type="button" onclick={() => { openExternalURL(PIRLO_REPO_URL); vm.closeStarPrompt(); }}>
                 <span class="support-link-icon" aria-hidden="true">
                   <svg width="1.0625rem" height="1.0625rem" viewBox="0 0 16 16" fill="none">
                     <path d="M8 1.9l1.85 3.75 4.15.6-3 2.92.71 4.13L8 11.35l-3.71 1.95.71-4.13-3-2.92 4.15-.6L8 1.9z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
                   </svg>
                 </span>
                 <span class="support-link-copy">
-                  <span class="support-link-title">Star Kurlo on GitHub</span>
-                  <span class="support-link-meta">Helps other people find Kurlo</span>
+                  <span class="support-link-title">Star Pirlo on GitHub</span>
+                  <span class="support-link-meta">Helps other people find Pirlo</span>
                 </span>
               </button>
 
-              <button class="support-tile" type="button" onclick={() => openExternalURL(KURLO_BOOSTY_URL)}>
+              <button class="support-tile" type="button" onclick={() => openExternalURL(PIRLO_BOOSTY_URL)}>
                 <span class="support-link-icon" aria-hidden="true">
                   <svg width="1.0625rem" height="1.0625rem" viewBox="0 0 16 16" fill="none">
                     <path d="M8 13.6S2.4 10.3 2.4 6.3c0-1.9 1.4-3.3 3.1-3.3 1.1 0 2 .6 2.5 1.5.5-.9 1.4-1.5 2.5-1.5 1.7 0 3.1 1.4 3.1 3.3 0 4-5.6 7.3-5.6 7.3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
                   </svg>
                 </span>
                 <span class="support-link-copy">
-                  <span class="support-link-title">Subscribe on Boosty</span>
-                  <span class="support-link-meta">Monthly, pays for development</span>
+                  <span class="support-link-title">Repositori Pirlo</span>
+                  <span class="support-link-meta">Lihat kode dan riwayat perubahan</span>
                 </span>
               </button>
 
-              <button class="support-tile" type="button" onclick={() => openExternalURL(KURLO_TIP_URL)}>
+              <button class="support-tile" type="button" onclick={() => openExternalURL(PIRLO_TIP_URL)}>
                 <span class="support-link-icon" aria-hidden="true">
                   <svg width="1.0625rem" height="1.0625rem" viewBox="0 0 16 16" fill="none">
                     <rect x="2.5" y="6" width="11" height="7.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/>
@@ -1074,8 +1074,8 @@
                   </svg>
                 </span>
                 <span class="support-link-copy">
-                  <span class="support-link-title">One-time tip</span>
-                  <span class="support-link-meta">Any card, no account</span>
+                  <span class="support-link-title">Panduan pengguna</span>
+                  <span class="support-link-meta">Konfigurasi dan pemecahan masalah</span>
                 </span>
               </button>
             </div>
@@ -1087,7 +1087,7 @@
         <div class="settings-body about-tab" id="settings-panel-about" role="tabpanel">
           <div class="about-hero">
             <AboutNight />
-            <h3 class="about-name">Kurlo</h3>
+            <h3 class="about-name">Pirlo</h3>
             {#if aboutInfo}
               <p class="about-meta">Version {aboutInfo.version} · {aboutInfo.platform}</p>
             {:else}
@@ -1114,13 +1114,13 @@
                     </svg>
                     You're up to date
                   </strong>
-                  <span>Kurlo {currentVersion} is the latest version.</span>
+                  <span>Pirlo {currentVersion} is the latest version.</span>
                 {:else if updateState === 'available' && updateInfo}
-                  <strong>Kurlo {updateInfo.version} is available</strong>
+                  <strong>Pirlo {updateInfo.version} is available</strong>
                   <span>{updateInfo.publishedAt ? `Released ${formatDate(updateInfo.publishedAt)}` : 'A new version is ready to install.'}</span>
                 {:else if updateState === 'installing'}
                   <strong>Installing update…</strong>
-                  <span>Downloading{updateInfo ? ` Kurlo ${updateInfo.version}` : ''} in the background.</span>
+                  <span>Downloading{updateInfo ? ` Pirlo ${updateInfo.version}` : ''} in the background.</span>
                 {:else if updateState === 'ready'}
                   <strong class="updates-inline">
                     <svg width="0.8125rem" height="0.8125rem" viewBox="0 0 15 15" fill="none" aria-hidden="true" class="updates-ok-icon">
@@ -1129,13 +1129,13 @@
                     </svg>
                     Update installed
                   </strong>
-                  <span>Restart Kurlo to apply it.</span>
+                  <span>Restart Pirlo to apply it.</span>
                 {:else if updateState === 'error'}
                   <strong>Couldn't update</strong>
                   <span class="updates-error-text">{updateError}</span>
                 {:else}
                   <strong>Updates</strong>
-                  <span>Check for a new version of Kurlo.</span>
+                  <span>Check for a new version of Pirlo.</span>
                 {/if}
               </span>
               {#if !isDevBuild && !updatesDisabled}
@@ -1163,7 +1163,7 @@
                   {#if updateMirrorError}
                     <span class="updates-error-text">{updateMirrorError}</span>
                   {:else}
-                    <span>{updateMirrorHost} · {updateMirrorSource === 'env' ? 'Set by KURLO_UPDATE_URL.' : 'Managed by system policy.'}</span>
+                    <span>{updateMirrorHost} · {updateMirrorSource === 'env' ? 'Set by PIRLO_UPDATE_URL.' : 'Managed by system policy.'}</span>
                   {/if}
                 </span>
               </div>
@@ -1197,11 +1197,11 @@
           </div>
           {#if !updatesDisabled && isDevBuild}
             <p class="about-update-note">
-              Local <code>make dev</code> or <code>go run</code> builds don't update. Install a release from the <a class="btn-link" href="https://github.com/stormhop/kurlo/releases/latest" onclick={(e) => { e.preventDefault(); openExternalURL('https://github.com/stormhop/kurlo/releases/latest'); }}>releases page</a>.
+              Local <code>make dev</code> or <code>go run</code> builds don't update. Install a release from the <a class="btn-link" href="https://github.com/hairift/Pirlo/releases/latest" onclick={(e) => { e.preventDefault(); openExternalURL('https://github.com/hairift/Pirlo/releases/latest'); }}>releases page</a>.
             </p>
           {:else if updateState === 'available' && updateInfo}
             {#if manualUpdateURL}
-              <p class="about-update-note">Windows keeps the app package read-only, so Kurlo can't update itself. Download the new <code>.msix</code> and open it to upgrade in place.</p>
+              <p class="about-update-note">Windows keeps the app package read-only, so Pirlo can't update itself. Download the new <code>.msix</code> and open it to upgrade in place.</p>
             {/if}
             {#if cleanReleaseNotes(updateInfo.releaseNotes)}
               <div class="updates-notes">
@@ -1212,8 +1212,8 @@
                 {#if releaseNotesTruncated}
                   <a
                     class="updates-notes-link"
-                    href="https://kurlo.dev/changelog/"
-                    onclick={(event) => { event.preventDefault(); openExternalURL('https://kurlo.dev/changelog/'); }}
+                    href="https://github.com/hairift/Pirlo/releases"
+                    onclick={(event) => { event.preventDefault(); openExternalURL('https://github.com/hairift/Pirlo/releases'); }}
                   >
                     Read the full changelog
                     <svg width="0.625rem" height="0.625rem" viewBox="0 0 10 10" fill="none" aria-hidden="true">

@@ -1,7 +1,7 @@
 export const DEFAULT_AUTOSAVE_DELAY_MS = 1200;
 export const MIN_AUTOSAVE_DELAY_MS = 100;
 export const MAX_AUTOSAVE_DELAY_MS = 30000;
-export const AUTOSAVE_DELAY_STORAGE_KEY = 'kurlo.autosaveDelay.v1';
+export const AUTOSAVE_DELAY_STORAGE_KEY = 'pirlo.autosaveDelay.v1';
 
 export function normalizeAutosaveDelay(value: unknown): number {
   const parsed = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;

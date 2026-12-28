@@ -131,7 +131,7 @@
   {#if vm.mcpCatalogError}
     <Notice>{vm.mcpCatalogError}</Notice>
   {:else if needsName && rejection}
-    <Notice>Kurlo will not call this tool: {rejection}</Notice>
+    <Notice>Pirlo will not call this tool: {rejection}</Notice>
   {:else if catalog}
     <p class="mcp-server">
       <span class="mcp-server-name">{catalog.serverName || 'This server'}</span>

@@ -41,7 +41,7 @@ func sortedKeys[V any](m map[string]V) []string {
 }
 
 func TestSchemaEnumsMatchTheValidator(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "schemas", "kurlo-workspace-yaml-v1.schema.json"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "schemas", "pirlo-workspace-yaml-v1.schema.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

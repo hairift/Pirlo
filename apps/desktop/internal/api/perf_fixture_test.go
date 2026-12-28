@@ -11,8 +11,8 @@ import (
 )
 
 func TestPerfFixtureWorkspace(t *testing.T) {
-	storePath := os.Getenv("KURLO_PERF_STORE")
-	root := os.Getenv("KURLO_PERF_WORKSPACE")
+	storePath := os.Getenv("PIRLO_PERF_STORE")
+	root := os.Getenv("PIRLO_PERF_WORKSPACE")
 	if storePath == "" || root == "" {
 		t.Skip("run through npm run perf:fixtures")
 	}
@@ -35,13 +35,13 @@ func TestPerfFixtureWorkspace(t *testing.T) {
 	}
 
 	start := time.Now()
-	if err := saveKurloStorePayload(local, root, string(payload)); err != nil {
+	if err := savePirloStorePayload(local, root, string(payload)); err != nil {
 		t.Fatalf("write workspace: %v", err)
 	}
 	t.Logf("perf fixture: wrote %d requests as YAML in %v", len(source.Requests), time.Since(start).Round(time.Millisecond))
 
 	start = time.Now()
-	loaded, diagnostics, err := loadKurloStorePayloadWithDiagnostics(local, root)
+	loaded, diagnostics, err := loadPirloStorePayloadWithDiagnostics(local, root)
 	if err != nil {
 		t.Fatalf("load workspace: %v", err)
 	}
@@ -78,7 +78,7 @@ func TestPerfFixtureWorkspace(t *testing.T) {
 		}
 	}
 	start = time.Now()
-	if err := saveKurloStorePayload(local, root, loaded); err != nil {
+	if err := savePirloStorePayload(local, root, loaded); err != nil {
 		t.Fatalf("resave workspace: %v", err)
 	}
 	t.Logf("perf fixture: resaved unchanged workspace in %v", time.Since(start).Round(time.Millisecond))

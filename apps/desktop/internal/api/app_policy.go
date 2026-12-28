@@ -11,13 +11,13 @@ import (
 	goruntime "runtime"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const (
-	disableUpdatesEnvVar   = "KURLO_DISABLE_UPDATES"
-	updateURLEnvVar        = "KURLO_UPDATE_URL"
-	extraCACertsEnvVar     = "KURLO_EXTRA_CA_CERTS"
+	disableUpdatesEnvVar   = "PIRLO_DISABLE_UPDATES"
+	updateURLEnvVar        = "PIRLO_UPDATE_URL"
+	extraCACertsEnvVar     = "PIRLO_EXTRA_CA_CERTS"
 	policyFileName         = "policy.json"
 	maxPolicyFileBytes     = 64 * 1024
 	updateDisabledByEnv    = "env"
@@ -190,7 +190,7 @@ func policyCandidatePaths(goos string, getenv func(string) string, exePath, appI
 
 	switch goos {
 	case "darwin":
-		add("/Library/Application Support/Kurlo/" + policyFileName)
+		add("/Library/Application Support/Pirlo/" + policyFileName)
 		if exePath != "" && !strings.Contains(exePath, ".app/Contents/MacOS/") {
 			add(path.Join(path.Dir(exePath), policyFileName))
 		}
@@ -202,14 +202,14 @@ func policyCandidatePaths(goos string, getenv func(string) string, exePath, appI
 		if programData == "" {
 			programData = `C:\ProgramData`
 		}
-		add(strings.TrimRight(programData, `\/`) + `\Kurlo\` + policyFileName)
+		add(strings.TrimRight(programData, `\/`) + `\Pirlo\` + policyFileName)
 		if exePath != "" {
 			if dir := windowsDir(exePath); dir != "" {
 				add(dir + `\` + policyFileName)
 			}
 		}
 	default:
-		add("/etc/kurlo/" + policyFileName)
+		add("/etc/pirlo/" + policyFileName)
 		if appImagePath != "" {
 			add(path.Join(path.Dir(appImagePath), policyFileName))
 		} else if exePath != "" {
@@ -247,7 +247,7 @@ func readPolicyFile(path string) ([]byte, error) {
 
 func updateDisabledMessage(source string) string {
 	if source == updateDisabledByEnv {
-		return "Updates are disabled by KURLO_DISABLE_UPDATES."
+		return "Updates are disabled by PIRLO_DISABLE_UPDATES."
 	}
 	return "Updates are disabled by administrator policy."
 }

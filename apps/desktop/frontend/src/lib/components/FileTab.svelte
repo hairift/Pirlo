@@ -284,7 +284,7 @@
     opacity: 0.65;
   }
 
-  .file-tab-editor :global(.cm-kurlo-field-lock) {
+  .file-tab-editor :global(.cm-pirlo-field-lock) {
     display: inline-block;
     width: 0.75rem;
     height: 0.75rem;

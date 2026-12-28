@@ -252,7 +252,7 @@ export const requestExecutionFeature = {
         ? `This ${kind} goes${where} and can change data.`
         : `${remote.length} of ${requests.length} requests can change data. They go${where || ' to this environment'}.`,
       single ? 'Send' : 'Run',
-      `Don't ask again for ${environmentName} until Kurlo closes`,
+      `Don't ask again for ${environmentName} until Pirlo closes`,
     );
     if (!answer || this.activeRequestId !== requestId || this.activeEnvironmentId !== environmentId) return false;
     if (answer.checked) sendsAllowedUntilClose.add(environmentId);

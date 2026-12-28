@@ -20,8 +20,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/skip2/go-qrcode"
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
-	"github.com/stormhop/kurlo/apps/desktop/internal/systemproxy"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/systemproxy"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -152,7 +152,7 @@ func runProxyCLI(ctx context.Context, args []string, stdout, stderr io.Writer) (
 	if len(args) > 0 && args[0] == "ca" {
 		return runProxyCACLI(args[1:], stdout, stderr)
 	}
-	fs := flag.NewFlagSet("kurlo proxy", flag.ContinueOnError)
+	fs := flag.NewFlagSet("pirlo proxy", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	port := fs.Int("port", 9090, "loopback listening port")
 	include := fs.String("include", "", "capture only this exact hostname")
@@ -162,7 +162,7 @@ func runProxyCLI(ctx context.Context, args []string, stdout, stderr io.Writer) (
 	listen := fs.String("listen", "127.0.0.1", "loopback or private LAN interface IPv4")
 	peer := fs.String("client-ip", "", "client IPv4 allowed on the LAN interface")
 	var sslHosts []string
-	fs.Func("ssl-host", "decrypt HTTPS for this host with the Kurlo CA; repeat or separate with commas", func(value string) error {
+	fs.Func("ssl-host", "decrypt HTTPS for this host with the Pirlo CA; repeat or separate with commas", func(value string) error {
 		sslHosts = append(sslHosts, strings.Split(value, ",")...)
 		return nil
 	})
@@ -257,7 +257,7 @@ func (a *App) ReadProxyResponseFile(path string) (string, error) {
 }
 
 func runProxyCACLI(args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("kurlo proxy ca", flag.ContinueOnError)
+	fs := flag.NewFlagSet("pirlo proxy ca", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	printPEM := fs.Bool("pem", false, "print the certificate PEM instead of its details")
 	if err := fs.Parse(args); err != nil {
@@ -345,7 +345,7 @@ func (a *App) loadCaptureRules() {
 			err = a.capture.SetRules(rules)
 		}
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
-			log.Printf("kurlo: capture rules: %v", err)
+			log.Printf("pirlo: capture rules: %v", err)
 		}
 	})
 }

@@ -57,8 +57,8 @@ class CIChangeTests(unittest.TestCase):
             ".github/workflows/ci.yml",
             "apps/website/index.html",
             "apps/web/package.json",
-            "apps/web/public/schemas/kurlo-workspace-yaml-v1.schema.json",
-            "apps/web/src/content/docs/docs/reference/kurlo-yaml-format/secrets.md",
+            "apps/web/public/schemas/pirlo-workspace-yaml-v1.schema.json",
+            "apps/web/src/content/docs/docs/reference/pirlo-yaml-format/secrets.md",
         ]:
             with self.subTest(path=path):
                 base = self.git("rev-parse", "HEAD")

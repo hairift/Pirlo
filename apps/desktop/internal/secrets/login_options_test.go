@@ -73,7 +73,7 @@ func TestAWSAssumeRoleWithMFA(t *testing.T) {
 		if r.Header.Get("X-Amz-Target") == "" {
 			_ = r.ParseForm()
 			if r.PostForm.Get("Action") == "GetCallerIdentity" {
-				_, _ = w.Write([]byte(`{"GetCallerIdentityResponse":{"GetCallerIdentityResult":{"Arn":"arn:aws:sts::123456789012:assumed-role/payments-read/kurlo"}}}`))
+				_, _ = w.Write([]byte(`{"GetCallerIdentityResponse":{"GetCallerIdentityResult":{"Arn":"arn:aws:sts::123456789012:assumed-role/payments-read/pirlo"}}}`))
 				return
 			}
 			mu.Lock()
@@ -97,7 +97,7 @@ func TestAWSAssumeRoleWithMFA(t *testing.T) {
 	defer server.Close()
 	c := &clock{now: time.Unix(1_800_000_000, 0)}
 	config := mustProvider(t, map[string]any{"id": "aws", "type": "aws-secrets-manager", "region": "eu-central-1", "endpoint": server.URL,
-		"roleArn": "arn:aws:iam::123456789012:role/payments-read", "externalId": "kurlo-ext", "mfaSerial": "arn:aws:iam::123456789012:mfa/ada"})
+		"roleArn": "arn:aws:iam::123456789012:role/payments-read", "externalId": "pirlo-ext", "mfaSerial": "arn:aws:iam::123456789012:mfa/ada"})
 	base := map[string]string{"AWS_ACCESS_KEY_ID": "AKIABASE", "AWS_SECRET_ACCESS_KEY": "base-secret"}
 
 	noCode := NewManager(&fakeSource{configs: []ProviderConfig{config}}, (&fakeTool{}).env(base, nil, c))
@@ -124,7 +124,7 @@ func TestAWSAssumeRoleWithMFA(t *testing.T) {
 		t.Fatalf("AssumeRole calls = %d, want 2: the wrong code, then one session reused", len(assumed))
 	}
 	last := assumed[1]
-	if last.Get("RoleArn") != "arn:aws:iam::123456789012:role/payments-read" || last.Get("ExternalId") != "kurlo-ext" || last.Get("SerialNumber") != "arn:aws:iam::123456789012:mfa/ada" || last.Get("RoleSessionName") != "kurlo" {
+	if last.Get("RoleArn") != "arn:aws:iam::123456789012:role/payments-read" || last.Get("ExternalId") != "pirlo-ext" || last.Get("SerialNumber") != "arn:aws:iam::123456789012:mfa/ada" || last.Get("RoleSessionName") != "pirlo" {
 		t.Fatalf("AssumeRole form = %v", last)
 	}
 }

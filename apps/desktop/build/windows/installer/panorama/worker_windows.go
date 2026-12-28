@@ -15,7 +15,7 @@ import (
 func (w *window) start() {
 	remove := false
 	if w.legacy {
-		answer, _ := windows.MessageBox(windows.HWND(w.hwnd), utf16("An older copy of Kurlo is installed for all users in Program Files. Remove that copy now? Windows will ask for permission once. Your requests, collections and settings are kept."), utf16("Kurlo Setup"), windows.MB_YESNO|windows.MB_ICONQUESTION|windows.MB_DEFBUTTON2)
+		answer, _ := windows.MessageBox(windows.HWND(w.hwnd), utf16("An older copy of Pirlo is installed for all users in Program Files. Remove that copy now? Windows will ask for permission once. Your requests, collections and settings are kept."), utf16("Pirlo Setup"), windows.MB_YESNO|windows.MB_ICONQUESTION|windows.MB_DEFBUTTON2)
 		const idYes = 6
 		remove = answer == idYes
 	}
@@ -31,7 +31,7 @@ func (w *window) start() {
 	}
 	w.legacy = false
 	if !w.uninstall {
-		job.staging = filepath.Join(w.path, ".kurlo-setup-"+strconv.Itoa(cmd.Process.Pid), w.product)
+		job.staging = filepath.Join(w.path, ".pirlo-setup-"+strconv.Itoa(cmd.Process.Pid), w.product)
 	}
 	w.job = job
 	w.show(running)
@@ -85,7 +85,7 @@ func (w *window) activate(id action) {
 	case change:
 		dir, err := pickFolder(w.hwnd, w.path)
 		if err != nil {
-			windows.MessageBox(windows.HWND(w.hwnd), utf16(fmt.Sprintf("Couldn’t open the folder picker. %v", err)), utf16("Kurlo Setup"), windows.MB_ICONERROR)
+			windows.MessageBox(windows.HWND(w.hwnd), utf16(fmt.Sprintf("Couldn’t open the folder picker. %v", err)), utf16("Pirlo Setup"), windows.MB_ICONERROR)
 		} else if dir != "" {
 			w.path = destination(dir)
 		}

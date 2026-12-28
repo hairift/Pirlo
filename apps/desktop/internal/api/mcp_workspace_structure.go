@@ -87,7 +87,7 @@ func mcpTransferFolder(st *mcpStore, arguments json.RawMessage, duplicate bool) 
 		}
 		if duplicate || !same {
 			if err := validateMCPWorkspaceInput(defaults); err != nil {
-				return nil, fmt.Errorf("transfer folder defaults with saved secrets in Kurlo: %w", err)
+				return nil, fmt.Errorf("transfer folder defaults with saved secrets in Pirlo: %w", err)
 			}
 		}
 		next := cloneMap(defaults)
@@ -174,7 +174,7 @@ func mcpEditableEnvironment(st *mcpStore, environment map[string]any) error {
 	chain := append(rawEnvironmentAncestors(st.environments, environment), environment)
 	for _, item := range chain {
 		if boolValue(item["protected"]) {
-			return fmt.Errorf("environment %s is protected; change it in Kurlo", stringValue(item, "name"))
+			return fmt.Errorf("environment %s is protected; change it in Pirlo", stringValue(item, "name"))
 		}
 	}
 	return nil
@@ -296,10 +296,10 @@ func mcpEnvironmentValueRows(raw any) ([]any, error) {
 		}
 		seen[key] = true
 		if item["secretRef"] != nil {
-			return nil, fmt.Errorf("%s links to a secret manager; link secrets in Kurlo", key)
+			return nil, fmt.Errorf("%s links to a secret manager; link secrets in Pirlo", key)
 		}
 		if boolValue(item["secret"]) {
-			return nil, fmt.Errorf("%s is a secret; add secret values in Kurlo", key)
+			return nil, fmt.Errorf("%s is a secret; add secret values in Pirlo", key)
 		}
 		row := make(map[string]any, len(item)+3)
 		for field, value := range item {

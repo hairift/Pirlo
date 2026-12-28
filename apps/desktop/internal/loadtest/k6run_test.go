@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func k6Binary(t *testing.T) string {
@@ -22,12 +22,12 @@ func k6Binary(t *testing.T) string {
 	if testing.Short() {
 		t.Skip("runs k6")
 	}
-	if path := os.Getenv("KURLO_K6"); path != "" {
+	if path := os.Getenv("PIRLO_K6"); path != "" {
 		return path
 	}
 	path, err := exec.LookPath("k6")
 	if err != nil {
-		t.Skip("k6 is not installed; set KURLO_K6 to run the script for real")
+		t.Skip("k6 is not installed; set PIRLO_K6 to run the script for real")
 	}
 	return path
 }
@@ -215,7 +215,7 @@ func TestGeneratedAuthWorksInK6(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if seen["token"] != "client_credentials sync kurlo:s3cret" {
+	if seen["token"] != "client_credentials sync pirlo:s3cret" {
 		t.Errorf("token request = %q", seen["token"])
 	}
 	if !strings.HasPrefix(seen["sync"], "Bearer granted since=") || len(seen["sync"]) <= len("Bearer granted since=") {

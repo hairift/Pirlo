@@ -154,7 +154,7 @@ func TestLoadReadsBrowserHAR(t *testing.T) {
 	}
 }
 
-func TestLoadKeepsKurloDetails(t *testing.T) {
+func TestLoadKeepsPirloDetails(t *testing.T) {
 	r := &Recorder{}
 	defer r.Close()
 	r.next = 1
@@ -317,10 +317,10 @@ func TestHARIdentifiesWireBytesInLegacyAndNewArchives(t *testing.T) {
 		wireFlag string
 		wantWire bool
 	}{
-		{"legacy Kurlo raw", "Kurlo", "", true},
+		{"legacy Pirlo raw", "Pirlo", "", true},
 		{"browser decoded gzip file", "Browser", "", false},
-		{"Kurlo decoded gzip file", "Kurlo", `,"_wireEncoded":false`, false},
-		{"Kurlo raw bytes", "Kurlo", `,"_wireEncoded":true`, true},
+		{"Pirlo decoded gzip file", "Pirlo", `,"_wireEncoded":false`, false},
+		{"Pirlo raw bytes", "Pirlo", `,"_wireEncoded":true`, true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			data := fmt.Sprintf(`{"log":{"creator":{"name":%q},"entries":[{"request":{"method":"GET","url":"https://shop.test/download"},"response":{"status":200,"headers":[{"name":"Content-Encoding","value":"gzip"}],"content":{"size":%d,"encoding":"base64","text":%q%s}}}]}}`, test.creator, packed.Len(), base64.StdEncoding.EncodeToString(packed.Bytes()), test.wireFlag)

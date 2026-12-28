@@ -65,8 +65,8 @@ describe('date and time picker logic', () => {
   });
 
   it('turns a picked value into the cookie expiry the jar stores', () => {
-    const form = { ...blankCookieForm('api.kurlo.test', 'session'), value: 'abc', expires: '2026-11-12T09:05' };
-    const cookie = cookieFromForm(form, 'api.kurlo.test');
+    const form = { ...blankCookieForm('api.pirlo.test', 'session'), value: 'abc', expires: '2026-11-12T09:05' };
+    const cookie = cookieFromForm(form, 'api.pirlo.test');
     expect(cookie.expiresAt).toBe(new Date(2026, 10, 12, 9, 5).getTime());
     expect(cookie.session).toBe(false);
   });

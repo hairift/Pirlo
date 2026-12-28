@@ -19,9 +19,9 @@ collections/
 
 A multi-line body is written as a YAML block, so a JSON body still diffs line by line, and one file per example means a commit can never carry an example without its body.
 
-See the [Kurlo YAML format](/docs/reference/kurlo-yaml-format/) for the field-by-field reference.
+See the [Pirlo YAML format](/docs/reference/pirlo-yaml-format/) for the field-by-field reference.
 
-Kurlo reads every example when a workspace opens, so a broken example file is reported right away, but it hands an example to the editor only when you open its request or export the collection. The mock server lists routes from their method, path and status alone and reads the responses from disk when it starts. A workspace with thousands of imported examples therefore opens about as fast as one without them; the **Examples** tab shows the flying Kurlo bird for the moment it takes the first time.
+Pirlo reads every example when a workspace opens, so a broken example file is reported right away, but it hands an example to the editor only when you open its request or export the collection. The mock server lists routes from their method, path and status alone and reads the responses from disk when it starts. A workspace with thousands of imported examples therefore opens about as fast as one without them; the **Examples** tab shows the flying Pirlo bird for the moment it takes the first time.
 
 ## Examples arrive with your imports
 
@@ -29,7 +29,7 @@ Every import path that carries responses brings them in as examples:
 
 | Source | What arrives |
 |--------|--------------|
-| Postman | `item.response[]`, both directions — Kurlo exports them too |
+| Postman | `item.response[]`, both directions — Pirlo exports them too |
 | HAR | A HAR file *is* a recording of request/response pairs; both halves are imported |
 | OpenAPI / Swagger | Declared `responses`, including a body derived from the response schema when the spec gives no example |
 | OpenCollection / Bruno | Saved responses |

@@ -1,6 +1,6 @@
 ---
 title: Build collection documentation
-description: Generate a portable HTML reference from a Kurlo collection and open it offline or publish it to a static host.
+description: Generate a portable HTML reference from a Pirlo collection and open it offline or publish it to a static host.
 ---
 
 Turn a collection into a single HTML page of API documentation that you can send to the people who use the API or publish on a website. It lists every request with its address, parameters, headers, body and notes, and has its own search.
@@ -8,7 +8,7 @@ Turn a collection into a single HTML page of API documentation that you can send
 1. Save any edits you want to include.
 2. Open the collection's **⋯** menu in the sidebar, or on the collection overview, and choose **Build documentation**.
 3. In **Generate documentation**, keep **All requests**, or choose **Select requests** and check the ones to include. Search by name, method or URL, narrow the list with the folder picker, or use **Select visible**.
-4. Click **Generate** and choose where to save the file. Kurlo suggests `<collection>-documentation.html` and opens the saved file in your browser.
+4. Click **Generate** and choose where to save the file. Pirlo suggests `<collection>-documentation.html` and opens the saved file in your browser.
 
 ![Build documentation in the collection menu](../../../../../assets/screenshots/collection-docs-menu.png)
 
@@ -39,12 +39,12 @@ AI requests show their saved provider, model and generation settings. Use the co
 ## Build a file to share
 
 ```sh
-kurlo docs build "Orders API" --workspace ./api --out ./public/reference
+pirlo docs build "Orders API" --workspace ./api --out ./public/reference
 ```
 
-Point `--workspace` at the directory containing `kurlo.yml`. It defaults to the current directory. Select the collection by name or ID as a positional argument or with `--collection NAME`. With a single collection, you can omit the selector.
+Point `--workspace` at the directory containing `pirlo.yml`. It defaults to the current directory. Select the collection by name or ID as a positional argument or with `--collection NAME`. With a single collection, you can omit the selector.
 
-Pass a filename such as `--out ./public/orders.html` to choose its name. A directory produces `index.html` inside it. The command prints the absolute path to the saved file. The file includes its styles and works offline. Send it as a file or put it on a static host. The default output is `./kurlo-docs/index.html`. Rebuilding to the same destination replaces that HTML file. Add `--open` to open it after building. Use `--docs-base-url https://docs.example.com` to resolve relative links in the notes.
+Pass a filename such as `--out ./public/orders.html` to choose its name. A directory produces `index.html` inside it. The command prints the absolute path to the saved file. The file includes its styles and works offline. Send it as a file or put it on a static host. The default output is `./pirlo-docs/index.html`. Rebuilding to the same destination replaces that HTML file. Add `--open` to open it after building. Use `--docs-base-url https://docs.example.com` to resolve relative links in the notes.
 
 ## Read variable values
 

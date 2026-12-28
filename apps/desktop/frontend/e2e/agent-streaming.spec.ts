@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { agentStore, connection, installAgentBridge } from './support/agent';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 
 test('shows live Markdown between rapid agent updates and matches the prompt typography', async ({ page }) => {
   await page.clock.install();
-  await installKurloBridge(page, '', 'browser/e2e', false, agentStore);
+  await installPirloBridge(page, '', 'browser/e2e', false, agentStore);
   await installAgentBridge(page, [connection]);
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go.api.App;
@@ -14,7 +14,7 @@ test('shows live Markdown between rapid agent updates and matches the prompt typ
       let text = '';
       const addText = (part: string) => {
         text += part;
-        window.__kurloE2E.emit('ai:deltas', { sessionId, turnId, deltas: [{ sessionId, step: 0, index: 0, type: 'text', text: part }] });
+        window.__pirloE2E.emit('ai:deltas', { sessionId, turnId, deltas: [{ sessionId, step: 0, index: 0, type: 'text', text: part }] });
       };
       window.addEventListener('append-text', event => addText((event as CustomEvent<string>).detail));
       addText('First');

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import KurloBird from './KurloBird.svelte';
+  import PirloBird from './PirloBird.svelte';
 
   let {
     label = 'Loading',
@@ -18,7 +18,7 @@
 </script>
 
 <div class="bird-loader {className}" role="status" aria-label={label}>
-  <span class="bird-loader-bird"><KurloBird mode="flying" {envelope} {size} /></span>
+  <span class="bird-loader-bird"><PirloBird mode="flying" {envelope} {size} /></span>
   {@render children?.()}
 </div>
 

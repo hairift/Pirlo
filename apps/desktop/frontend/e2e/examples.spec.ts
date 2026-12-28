@@ -1,7 +1,7 @@
 import type { E2EWindow } from './support/bridge';
 import { chooseRequestType, chooseResponseAction, collectionRow, fillPrompt } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { DOCS_VIEWPORT, docsScreenshotDir } from './support/config';
 
@@ -9,21 +9,21 @@ import { captureDocsScreenshot } from './support/screenshots';
 
 import { expect, test } from '@playwright/test';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('compares a fresh response against a saved example', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.getByLabel('New unsaved request').click();
     await chooseRequestType(page, 'HTTP Request');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     const responseStatus = page.locator('.status-badge');
     await expect(responseStatus).toContainText('200 OK');
     await chooseResponseAction(page, 'Save as example');
     await expect(page.locator('.examples-row')).toHaveCount(1);
 
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders/moved');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders/moved');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(responseStatus).toContainText('200 OK');
 
@@ -47,7 +47,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('saves a response as an example, and keeps it in the store', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New collection').click();
@@ -57,7 +57,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await chooseRequestType(page, 'HTTP Request');
     await page.getByLabel('Request name').fill('Get order');
     await page.getByLabel('Request name').press('Enter');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders/8123');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders/8123');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
 
@@ -87,10 +87,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     await saveButton.click();
     await expect(saveButton).toBeDisabled();
     await expect.poll(async () => {
-      const store = await page.evaluate(() => window.__kurloE2E.store as {
+      const store = await page.evaluate(() => window.__pirloE2E.store as {
         requests: Array<{ url?: string; examples?: Array<{ name: string; response: { statusCode: number } }> }>;
       });
-      const saved = store.requests.find(entry => entry.url === 'https://api.kurlo.test/orders/8123');
+      const saved = store.requests.find(entry => entry.url === 'https://api.pirlo.test/orders/8123');
       return {
         examples: (saved?.examples ?? []).length,
         name: saved?.examples?.[0]?.name ?? '',
@@ -101,7 +101,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('serves a collection from the mock server panel, and logs what a client asked for', async ({ page }) => {
     if (docsScreenshotDir) await page.setViewportSize(DOCS_VIEWPORT);
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New collection').click();
@@ -111,7 +111,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await chooseRequestType(page, 'HTTP Request');
     await page.getByLabel('Request name').fill('Get order');
     await page.getByLabel('Request name').press('Enter');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders/8123');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders/8123');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
     await chooseResponseAction(page, 'Save as example');
@@ -133,7 +133,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await page.evaluate(() => {
       const base = { timestamp: Date.now(), durationMs: 12 };
-      window.__kurloE2E.emit('mock:request', {
+      window.__pirloE2E.emit('mock:request', {
         ...base,
         id: 'mock-1',
         method: 'GET',
@@ -145,7 +145,7 @@ test.describe("Kurlo desktop browser E2E", () => {
         requestName: 'Get order',
         statusCode: 200,
       });
-      window.__kurloE2E.emit('mock:request', {
+      window.__pirloE2E.emit('mock:request', {
         ...base,
         id: 'mock-2',
         method: 'POST',
@@ -164,13 +164,13 @@ test.describe("Kurlo desktop browser E2E", () => {
 
     await panel.getByRole('button', { name: 'Stop', exact: true }).click();
     await expect(panel.locator('.mock-live-label')).toHaveCount(0);
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('StartMockServer')))).toEqual([
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('StartMockServer')))).toEqual([
       'StartMockServer:Orders API:1',
     ]);
   });
 
   test('reloads a running mock after an example changes with the panel closed', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('New collection').click();
@@ -180,7 +180,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await chooseRequestType(page, 'HTTP Request');
     await page.getByLabel('Request name').fill('Get order');
     await page.getByLabel('Request name').press('Enter');
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders/8123');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders/8123');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.getByText('200 OK')).toBeVisible();
     await chooseResponseAction(page, 'Save as example');
@@ -204,7 +204,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.locator('.save-btn:not(.revert-btn)').first()).toBeDisabled();
 
     await expect
-      .poll(() => page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('StartMockServer'))))
+      .poll(() => page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('StartMockServer'))))
       .toEqual(['StartMockServer:Orders API:1', 'StartMockServer:Orders API:2']);
   });
 });
@@ -213,15 +213,15 @@ test('loads saved examples only when a request or the mock server needs them', a
   const lazy = { id: 'lazy-col', workspaceId: 'workspace-e2e', name: 'Lazy API' };
   const example = (id: string, requestId: string, name: string, statusCode: number, path: string) => ({
     id, requestId, name, filesystemName: name, source: 'manual', createdAt: 1,
-    snapshot: { method: 'GET', url: `https://api.kurlo.test${path}`, params: [], headers: [], bodyType: 'none', bodyContent: '' },
+    snapshot: { method: 'GET', url: `https://api.pirlo.test${path}`, params: [], headers: [], bodyType: 'none', bodyContent: '' },
     response: { statusCode, status: String(statusCode), headers: [], body: `{"name":"${name}"}`, bodyMediaType: 'application/json' },
     match: { pathTemplate: path },
   });
   const request = (id: string, name: string, path: string, examples?: unknown[]) => ({
-    id, name, url: `https://api.kurlo.test${path}`, collectionId: lazy.id, collection: lazy.name, requestType: 'http', method: 'GET', auth: { type: 'none' },
+    id, name, url: `https://api.pirlo.test${path}`, collectionId: lazy.id, collection: lazy.name, requestType: 'http', method: 'GET', auth: { type: 'none' },
     ...(examples ? { examples } : {}),
   });
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [lazy],
     requests: [
       request('plain', 'Plain', '/plain'),
@@ -291,7 +291,7 @@ test('loads saved examples only when a request or the mock server needs them', a
   await expect(page.locator('.examples-row')).toHaveCount(2);
   expect(await loads()).toEqual(['orders']);
 
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/orders?page=2');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/orders?page=2');
   const saveButton = page.locator('.save-btn:not(.revert-btn)').first();
   await saveButton.click();
   await expect(saveButton).toBeDisabled();
@@ -303,7 +303,7 @@ test('loads saved examples only when a request or the mock server needs them', a
   expect('examples' in sentUsers).toBe(false);
   expect(sentUsers.exampleCount).toBe(1);
   await expect.poll(() => page.evaluate(() => {
-    const store = window.__kurloE2E.store as { requests: Array<{ id: string; examples?: unknown[] }> };
+    const store = window.__pirloE2E.store as { requests: Array<{ id: string; examples?: unknown[] }> };
     return store.requests.find(req => req.id === 'users')?.examples?.length;
   })).toBe(1);
 
@@ -321,7 +321,7 @@ test('loads saved examples only when a request or the mock server needs them', a
   await row('Users').locator('.collection-request').click();
   await expect(examplesTab).toContainText('1');
   await row('Plain').locator('.collection-request').click();
-  await page.getByLabel('Request URL').fill('https://api.kurlo.test/plain?v=2');
+  await page.getByLabel('Request URL').fill('https://api.pirlo.test/plain?v=2');
   await saveButton.click();
   await expect(saveButton).toBeDisabled();
   payload = await lastPayload();
@@ -337,21 +337,21 @@ test('loads saved examples only when a request or the mock server needs them', a
   await panel.getByRole('button', { name: 'Start server' }).click();
   await expect(panel.locator('.mock-live-label')).toHaveText('Running');
   expect((await loads()).length).toBe(loadsBeforeMock);
-  expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('StartMockServer')))).toEqual(['StartMockServer:Lazy API:1']);
+  expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('StartMockServer')))).toEqual(['StartMockServer:Lazy API:1']);
 });
 
 test('keeps a mock server with thousands of examples to a window of rendered routes', async ({ page }) => {
   const col = { id: 'big-col', workspaceId: 'workspace-e2e', name: 'Big API' };
   const requests = Array.from({ length: 1150 }, (_, r) => ({
-    id: `r${r}`, name: `Operation ${r}`, url: `https://api.kurlo.test/v1/things/${r}`, collectionId: col.id, collection: col.name, requestType: 'http', method: 'GET', auth: { type: 'none' },
+    id: `r${r}`, name: `Operation ${r}`, url: `https://api.pirlo.test/v1/things/${r}`, collectionId: col.id, collection: col.name, requestType: 'http', method: 'GET', auth: { type: 'none' },
     examples: [200, 422, 500].map(code => ({
       id: `e${r}-${code}`, requestId: `r${r}`, name: String(code), filesystemName: String(code), source: 'openapi', createdAt: 1,
-      snapshot: { method: 'GET', url: `https://api.kurlo.test/v1/things/${r}`, params: [], headers: [], bodyType: 'none', bodyContent: '' },
+      snapshot: { method: 'GET', url: `https://api.pirlo.test/v1/things/${r}`, params: [], headers: [], bodyType: 'none', bodyContent: '' },
       response: { statusCode: code, status: String(code), headers: [], body: `{"id":${r}}`, bodyMediaType: 'application/json' },
       match: { pathTemplate: `/v1/things/${r}` },
     })),
   }));
-  await installKurloBridge(page, '', 'browser/e2e', false, { collections: [col], requests, activeId: 'r0', openIds: ['r0'], folderCollapsed: {} });
+  await installPirloBridge(page, '', 'browser/e2e', false, { collections: [col], requests, activeId: 'r0', openIds: ['r0'], folderCollapsed: {} });
   await page.addInitScript(() => {
     const app = (window as E2EWindow).go!.api!.App as Record<string, (...args: unknown[]) => Promise<unknown>>;
     const cache: Record<string, unknown[]> = {};
@@ -382,7 +382,7 @@ test('keeps a mock server with thousands of examples to a window of rendered rou
   await page.goto('/');
   await page.getByLabel('Mock server', { exact: true }).click();
   const panel = page.locator('section[aria-label="Mock server"]');
-  await expect(panel.locator('.mock-route-list').getByRole('status', { name: 'Loading examples' }).locator('.kurlo-bird-flying')).toBeVisible();
+  await expect(panel.locator('.mock-route-list').getByRole('status', { name: 'Loading examples' }).locator('.pirlo-bird-flying')).toBeVisible();
   await expect(panel.locator('.mock-route-list')).toHaveText('');
   await expect(panel.getByText(/Loading|No examples in this collection/)).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { __openExamples: () => void }).__openExamples());
@@ -407,15 +407,15 @@ test('keeps a mock server with thousands of examples to a window of rendered rou
 test('keeps the first visible mock route in place when the sidebar slides away and back', async ({ page }) => {
   const col = { id: 'wrap-col', workspaceId: 'workspace-e2e', name: 'Wrap API' };
   const requests = Array.from({ length: 400 }, (_, r) => ({
-    id: `r${r}`, name: `Получить результат добавления самозанятого по реквизитам ${r}`, url: `https://api.kurlo.test/v1/self-employed/recipients/${r}`, collectionId: col.id, collection: col.name, requestType: 'http', method: 'GET', auth: { type: 'none' },
+    id: `r${r}`, name: `Получить результат добавления самозанятого по реквизитам ${r}`, url: `https://api.pirlo.test/v1/self-employed/recipients/${r}`, collectionId: col.id, collection: col.name, requestType: 'http', method: 'GET', auth: { type: 'none' },
     examples: [200, 400, 401, 403, 422, 500].map(code => ({
       id: `e${r}-${code}`, requestId: `r${r}`, name: String(code), filesystemName: String(code), source: 'openapi', createdAt: 1,
-      snapshot: { method: 'GET', url: `https://api.kurlo.test/v1/self-employed/recipients/${r}`, params: [], headers: [], bodyType: 'none', bodyContent: '' },
+      snapshot: { method: 'GET', url: `https://api.pirlo.test/v1/self-employed/recipients/${r}`, params: [], headers: [], bodyType: 'none', bodyContent: '' },
       response: { statusCode: code, status: String(code), headers: [], body: `{"id":${r}}`, bodyMediaType: 'application/json' },
       match: { pathTemplate: `/v1/self-employed/recipients/${r}` },
     })),
   }));
-  await installKurloBridge(page, '', 'browser/e2e', false, { collections: [col], requests, activeId: 'r0', openIds: ['r0'], folderCollapsed: {} });
+  await installPirloBridge(page, '', 'browser/e2e', false, { collections: [col], requests, activeId: 'r0', openIds: ['r0'], folderCollapsed: {} });
   await page.setViewportSize({ width: 1100, height: 760 });
   await page.goto('/');
   await page.getByLabel('Mock server', { exact: true }).click();

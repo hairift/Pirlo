@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 var variableNamePattern = regexp.MustCompile(`\{\{\s*([\p{L}\p{N}_.:$-]+)\s*\}\}`)
@@ -44,7 +44,7 @@ func unsetVariableWarnings(template, sent model.HttpRequest, values map[string]s
 	for _, text := range sentTemplateTexts(sent) {
 		for _, match := range variableNamePattern.FindAllStringSubmatch(text, -1) {
 			name := model.TemplateVariableKey(match[1])
-			if name != "" && !strings.HasPrefix(name, "kurloSecret:") && !slices.Contains(missing, name) {
+			if name != "" && !strings.HasPrefix(name, "pirloSecret:") && !slices.Contains(missing, name) {
 				missing = append(missing, name)
 			}
 		}

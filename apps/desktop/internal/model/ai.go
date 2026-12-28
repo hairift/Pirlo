@@ -3,7 +3,7 @@ package model
 const (
 	AiProviderOpenAI    = "openai"
 	AiProviderAnthropic = "anthropic"
-	AiProviderKurlo     = "kurlo"
+	AiProviderPirlo     = "pirlo"
 
 	AiBlockText       = "text"
 	AiBlockImage      = "image"
@@ -71,8 +71,8 @@ type AiRequest struct {
 	TurnID      string         `json:"turnId,omitempty"`
 
 	ConnectionID     string `json:"connectionId,omitempty"`
-	KurloTools       bool   `json:"kurloTools,omitempty"`
-	KurloEnvironment string `json:"kurloEnvironment,omitempty"`
+	PirloTools       bool   `json:"pirloTools,omitempty"`
+	PirloEnvironment string `json:"pirloEnvironment,omitempty"`
 }
 
 type AiUsage struct {

@@ -66,5 +66,5 @@ func requestStoreDir() string {
 	if err != nil || dir == "" {
 		dir = "."
 	}
-	return filepath.Join(dir, "Kurlo")
+	return filepath.Join(dir, "Pirlo")
 }

@@ -21,8 +21,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/gorilla/websocket"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const (
@@ -279,7 +279,7 @@ func (m *mqttManager) connect(appCtx context.Context, sessionID string, req mode
 		}
 		defer func() {
 			if r := recover(); r != nil {
-				log.Printf("kurlo: mqtt session %s panicked: %v", sessionID, r)
+				log.Printf("pirlo: mqtt session %s panicked: %v", sessionID, r)
 			}
 			m.mu.Lock()
 			if m.sessions[sessionID] == sess {
@@ -493,7 +493,7 @@ func serveMqtt(ctx context.Context, sess *mqttSession, conn *mqttConn, cfg model
 			code, reason := decodeMqttDisconnect(pkt.Body)
 			return "The broker closed the connection: " + mqttReasonText(code, reason), code == 0
 		case mqttAuth:
-			return "The broker asked for enhanced authentication, which Kurlo does not support", false
+			return "The broker asked for enhanced authentication, which Pirlo does not support", false
 		}
 	}
 }
@@ -822,7 +822,7 @@ func mqttVersionByte(version string) (byte, string, error) {
 func mqttRandomClientID() string {
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)
-	return "kurlo-" + hex.EncodeToString(b)
+	return "pirlo-" + hex.EncodeToString(b)
 }
 
 type mqttTarget struct {
@@ -1067,7 +1067,7 @@ func dialMqttTransport(ctx context.Context, req model.HttpRequest, target mqttTa
 		}
 		dialer.TLSClientConfig = cfg
 	}
-	headers := http.Header{"User-Agent": []string{"Kurlo/" + appVersion}}
+	headers := http.Header{"User-Agent": []string{"Pirlo/" + appVersion}}
 	_, _ = applyUserHeaders(headers, req.Headers)
 	wsURL := cloneURL(target.url)
 	wsURL.Host = target.addr

@@ -4286,8 +4286,8 @@ export namespace model {
 	    maxSteps: number;
 	    turnId?: string;
 	    connectionId?: string;
-	    kurloTools?: boolean;
-	    kurloEnvironment?: string;
+	    pirloTools?: boolean;
+	    pirloEnvironment?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new AiRequest(source);
@@ -4305,8 +4305,8 @@ export namespace model {
 	        this.maxSteps = source["maxSteps"];
 	        this.turnId = source["turnId"];
 	        this.connectionId = source["connectionId"];
-	        this.kurloTools = source["kurloTools"];
-	        this.kurloEnvironment = source["kurloEnvironment"];
+	        this.pirloTools = source["pirloTools"];
+	        this.pirloEnvironment = source["pirloEnvironment"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

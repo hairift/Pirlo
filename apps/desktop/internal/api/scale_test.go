@@ -63,7 +63,7 @@ func TestTenThousandRequestsWithDeepFoldersAndUnicode(t *testing.T) {
 	payload := fixture.payload(t)
 
 	timed(t, "first save", 20*time.Second, func() {
-		if err := saveKurloStorePayload(local, root, payload); err != nil {
+		if err := savePirloStorePayload(local, root, payload); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -72,7 +72,7 @@ func TestTenThousandRequestsWithDeepFoldersAndUnicode(t *testing.T) {
 	timed(t, "load", 20*time.Second, func() {
 		var diagnostics []WorkspaceDiagnostic
 		var err error
-		loadedPayload, diagnostics, err = loadKurloStorePayloadWithDiagnostics(local, root)
+		loadedPayload, diagnostics, err = loadPirloStorePayloadWithDiagnostics(local, root)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -108,7 +108,7 @@ func TestTenThousandRequestsWithDeepFoldersAndUnicode(t *testing.T) {
 
 	before := workspaceTreeForTest(t, root)
 	timed(t, "autosave with no changes", 10*time.Second, func() {
-		if err := saveKurloStorePayload(local, root, loadedPayload); err != nil {
+		if err := savePirloStorePayload(local, root, loadedPayload); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -128,11 +128,11 @@ func TestTenThousandRequestsWithDeepFoldersAndUnicode(t *testing.T) {
 		t.Fatal(err)
 	}
 	timed(t, "autosave after one edit", 10*time.Second, func() {
-		if err := saveKurloStorePayload(local, root, string(edited)); err != nil {
+		if err := savePirloStorePayload(local, root, string(edited)); err != nil {
 			t.Fatal(err)
 		}
 	})
-	reloaded, diagnostics, err := loadKurloStoreWithDiagnostics(local, root)
+	reloaded, diagnostics, err := loadPirloStoreWithDiagnostics(local, root)
 	if err != nil || len(diagnostics) > 0 {
 		t.Fatalf("reload after edit: %v, diagnostics: %v", err, diagnostics)
 	}

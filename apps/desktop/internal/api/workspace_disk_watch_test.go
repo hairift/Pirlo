@@ -17,7 +17,7 @@ func TestAgentWritesLeaveEveryAppSavedFileAlone(t *testing.T) {
 	local := filepath.Join(dir, "requests.json")
 
 	var store map[string]any
-	if err := json.Unmarshal([]byte(kurloSaveFlowPayload("https://api.example.test/v1", "main-bearer", []string{"req-main"}, "sid-cookie")), &store); err != nil {
+	if err := json.Unmarshal([]byte(pirloSaveFlowPayload("https://api.example.test/v1", "main-bearer", []string{"req-main"}, "sid-cookie")), &store); err != nil {
 		t.Fatal(err)
 	}
 	for _, op := range restartOps() {
@@ -26,7 +26,7 @@ func TestAgentWritesLeaveEveryAppSavedFileAlone(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := saveKurloStorePayload(local, root, string(payload)); err != nil {
+		if err := savePirloStorePayload(local, root, string(payload)); err != nil {
 			t.Fatalf("%s: save: %v", op.name, err)
 		}
 		before := workspaceTreeForTest(t, root)
@@ -52,25 +52,25 @@ func TestPureVariableReferencesStayInTheSharedFile(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("https://api.example.test", "{{ apiToken }}", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("https://api.example.test", "{{ apiToken }}", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(filepath.Join(root, "workspaces", "Main", "collections", "Core", "requests", "Main-request.yml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), "{{ apiToken }}") || strings.Contains(string(data), "kurloSecret") {
+	if !strings.Contains(string(data), "{{ apiToken }}") || strings.Contains(string(data), "pirloSecret") {
 		t.Fatalf("a bearer token that only names a variable should be written as is:\n%s", data)
 	}
 
-	if err := saveKurloStorePayload(local, root, kurloSaveFlowPayload("https://api.example.test", "Bearer {{apiToken}}", []string{"req-main"}, "")); err != nil {
+	if err := savePirloStorePayload(local, root, pirloSaveFlowPayload("https://api.example.test", "Bearer {{apiToken}}", []string{"req-main"}, "")); err != nil {
 		t.Fatal(err)
 	}
 	data, err = os.ReadFile(filepath.Join(root, "workspaces", "Main", "collections", "Core", "requests", "Main-request.yml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(data), "Bearer {{apiToken}}") || !strings.Contains(string(data), "kurloSecret") {
+	if strings.Contains(string(data), "Bearer {{apiToken}}") || !strings.Contains(string(data), "pirloSecret") {
 		t.Fatalf("a token with literal text around the variable is still a secret:\n%s", data)
 	}
 }
@@ -79,7 +79,7 @@ func appWorkspaceForTest(t *testing.T) (*App, string) {
 	t.Helper()
 	useTempConfigDir(t, t.TempDir())
 	app := NewApp()
-	if result := app.SaveRequestStoreWithError(kurloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
+	if result := app.SaveRequestStoreWithError(pirloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
 		t.Fatalf("first save: %s", result.Error)
 	}
 	if app.LoadRequestStore() == "" {
@@ -137,7 +137,7 @@ func TestAppSaveKeepsRequestsAnAgentAddedMeanwhile(t *testing.T) {
 		t.Fatal("the same change should be announced once")
 	}
 
-	edited := strings.Replace(kurloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, ""), `"name":"Main request"`, `"name":"Main request edited"`, 1)
+	edited := strings.Replace(pirloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, ""), `"name":"Main request"`, `"name":"Main request edited"`, 1)
 	if result := app.SaveRequestStoreWithError(edited); !result.Ok {
 		t.Fatalf("save with stale memory: %s", result.Error)
 	}
@@ -210,7 +210,7 @@ func TestAppEditWinsOverAnAgentEditOfTheSameRequest(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if result := app.SaveRequestStoreWithError(kurloSaveFlowPayload("https://app.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
+	if result := app.SaveRequestStoreWithError(pirloSaveFlowPayload("https://app.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
 		t.Fatalf("save: %s", result.Error)
 	}
 	data, err := os.ReadFile(filepath.Join(root, "workspaces", "Main", "collections", "Core", "requests", "Main-request.yml"))
@@ -272,7 +272,7 @@ func TestAnAppSaveOverAnAgentWriteKeepsItAndSaysWhoChangedIt(t *testing.T) {
 	app, root := appWorkspaceForTest(t)
 	inAppAgentSaves(t, root, "Orders")
 	var reasons []string
-	edited := strings.Replace(kurloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, ""), `"name":"Main request"`, `"name":"Main request edited"`, 1)
+	edited := strings.Replace(pirloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, ""), `"name":"Main request"`, `"name":"Main request edited"`, 1)
 	before, external, err := workspaceDisk.externalChanges(root)
 	if err != nil || len(external) == 0 {
 		t.Fatalf("external = %v, %v", external, err)
@@ -297,7 +297,7 @@ func TestSwitchingToTheLocalStoreKeepsAgentWritesThere(t *testing.T) {
 	if !folder.Ok {
 		t.Fatalf("open folder workspace: %s", folder.Error)
 	}
-	if result := app.SaveRequestStoreWithError(kurloSaveFlowPayload("https://folder.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
+	if result := app.SaveRequestStoreWithError(pirloSaveFlowPayload("https://folder.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
 		t.Fatalf("save in folder workspace: %s", result.Error)
 	}
 	if switched := app.UseLocalWorkspaceStore(); !switched.Ok || !sameWorkspaceRoot(switched.Root, localRoot) {
@@ -308,7 +308,7 @@ func TestSwitchingToTheLocalStoreKeepsAgentWritesThere(t *testing.T) {
 	if changed, _ := app.workspaceChangedOutside(); !changed {
 		t.Fatal("the app should notice the agent's write in the store it switched to")
 	}
-	if result := app.SaveRequestStoreWithError(kurloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
+	if result := app.SaveRequestStoreWithError(pirloSaveFlowPayload("https://api.example.test", "secret-token", []string{"req-main"}, "")); !result.Ok {
 		t.Fatalf("save with stale memory: %s", result.Error)
 	}
 	if names := loadedRequestNames(t, app); !names["Orders"] {

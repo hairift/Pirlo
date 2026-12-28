@@ -5,11 +5,11 @@
   import AgentGlyph from './AgentGlyph.svelte';
   import { tick } from 'svelte';
   import { vm } from '../stores/app.svelte';
-  import { agentNavigation, agentStoreFor, codexAgentStore, claudeAgentStore, agentStore as kurloAgentStore, switchAgent } from '../stores/agent.svelte';
+  import { agentNavigation, agentStoreFor, codexAgentStore, claudeAgentStore, agentStore as pirloAgentStore, switchAgent } from '../stores/agent.svelte';
   import { claudeConnectionStore as claude } from '../stores/claude.svelte';
   import { codexConnectionStore } from '../stores/codex.svelte';
   import { aiConnectionsStore } from '../stores/aiConnections.svelte';
-  import KurloGlyph from './KurloGlyph.svelte';
+  import PirloGlyph from './PirloGlyph.svelte';
   import AiProviderIcon from './AiProviderIcon.svelte';
 
   let { disabled = false }: { disabled?: boolean } = $props();
@@ -63,10 +63,10 @@
   const lockedMode = $derived(store.activeChatId ? agentNavigation.mode : null);
   const codexModelId = $derived(codexAgentStore.model || codex.model);
   const codexModel = $derived(codex.models.find(model => model.id === codexModelId));
-  const connection = $derived(connections.find(item => item.id === kurloAgentStore.connectionId) ?? aiConnectionsStore.defaultConnection);
+  const connection = $derived(connections.find(item => item.id === pirloAgentStore.connectionId) ?? aiConnectionsStore.defaultConnection);
   const external = $derived(agentNavigation.mode === 'external');
   const usingClaude = $derived(agentNavigation.mode === 'claude');
-  const kurloModel = $derived(kurloAgentStore.model || connection?.model || '');
+  const pirloModel = $derived(pirloAgentStore.model || connection?.model || '');
   let modelQuery = $state('');
   const claudeModelId = $derived(claudeAgentStore.model || claude.status.model);
   const claudeModel = $derived(claude.models.find(model => model.id === claudeModelId));
@@ -96,7 +96,7 @@
     const id = connection.id;
     const models = aiConnectionsStore.models[id] ?? [];
     return {
-      label: connection.label, models, chosen: kurloModel, defaultId: connection.model, pick: pickKurloModel,
+      label: connection.label, models, chosen: pirloModel, defaultId: connection.model, pick: pickPirloModel,
       loading: !models.length && aiConnectionsStore.modelsLoading[id],
       error: !models.length ? aiConnectionsStore.modelsError[id] : '',
       retry: () => void aiConnectionsStore.loadModels(id, true),
@@ -117,7 +117,7 @@
 
   const summary = $derived(external
     ? codexModel?.name || codexModelId || 'Codex'
-    : usingClaude ? claudeModel?.name || claudeModelId || 'Claude Code' : connection ? (kurloModel || connection.label) : 'No model');
+    : usingClaude ? claudeModel?.name || claudeModelId || 'Claude Code' : connection ? (pirloModel || connection.label) : 'No model');
 
   function reveal(item: Element | null | undefined) {
     if (!item) return;
@@ -202,25 +202,25 @@
   }
 
   function pickConnection(id: string) {
-    switchAgent('kurlo');
-    if (kurloAgentStore.connectionId !== id) kurloAgentStore.model = '';
-    kurloAgentStore.connectionId = id;
+    switchAgent('pirlo');
+    if (pirloAgentStore.connectionId !== id) pirloAgentStore.model = '';
+    pirloAgentStore.connectionId = id;
     modelQuery = '';
     void aiConnectionsStore.loadModels(id);
     void focusSearch();
   }
 
-  function pickKurloModel(id: string) {
-    switchAgent('kurlo');
-    if (connection) kurloAgentStore.connectionId = connection.id;
-    kurloAgentStore.model = id === connection?.model ? '' : id;
+  function pickPirloModel(id: string) {
+    switchAgent('pirlo');
+    if (connection) pirloAgentStore.connectionId = connection.id;
+    pirloAgentStore.model = id === connection?.model ? '' : id;
     close();
   }
 
   function manage(intent: '' | 'key' = '') {
     close(false);
     aiConnectionsStore.intent = intent;
-    aiConnectionsStore.reveal = agentNavigation.mode === 'external' ? 'codex' : agentNavigation.mode === 'claude' ? 'claude' : intent ? 'kurlo' : '';
+    aiConnectionsStore.reveal = agentNavigation.mode === 'external' ? 'codex' : agentNavigation.mode === 'claude' ? 'claude' : intent ? 'pirlo' : '';
     vm.openSettings('ai');
   }
 
@@ -280,7 +280,7 @@
     bind:this={trigger}
     aria-haspopup="dialog"
     aria-expanded={open}
-    aria-label={`Agent: ${external ? 'Codex' : usingClaude ? 'Claude Code' : 'Kurlo agent'} · ${summary}`}
+    aria-label={`Agent: ${external ? 'Codex' : usingClaude ? 'Claude Code' : 'Pirlo agent'} · ${summary}`}
     onclick={() => void toggle()}
     {disabled}
   >
@@ -288,7 +288,7 @@
       <span class="agent-glyph agent-glyph-codex" class:agent-glyph-claude={usingClaude} aria-hidden="true"><AgentGlyph driver={usingClaude ? 'claude-code' : 'codex'} /></span>
       <span class="agent-picker-name">{usingClaude ? 'Claude Code' : 'Codex'}</span>
     {:else}
-      <span class="agent-glyph agent-glyph-kurlo" aria-hidden="true"><KurloGlyph size="0.8125rem" /></span>
+      <span class="agent-glyph agent-glyph-pirlo" aria-hidden="true"><PirloGlyph size="0.8125rem" /></span>
     {/if}
     <span class="agent-picker-summary">{summary}</span>
     <Chevron class="agent-picker-chevron" />
@@ -343,16 +343,16 @@
         </div>
 
         <div class="agent-pick-section">
-          <span class="agent-pick-label agent-pick-label-kurlo"><KurloGlyph size="0.75rem" />Kurlo agent · any model</span>
+          <span class="agent-pick-label agent-pick-label-pirlo"><PirloGlyph size="0.75rem" />Pirlo agent · any model</span>
           {#if connections.length}
-            <div role="radiogroup" aria-label="Kurlo agent model">
+            <div role="radiogroup" aria-label="Pirlo agent model">
               {#each connections as item (item.id)}
                 {@const selected = !external && !usingClaude && item.id === connection?.id}
-                <button class="menu-item agent-pick-option agent-pick-connection" class:selected type="button" role="radio" aria-checked={selected} data-pick disabled={lockedMode !== null && lockedMode !== 'kurlo'} onclick={() => pickConnection(item.id)}>
+                <button class="menu-item agent-pick-option agent-pick-connection" class:selected type="button" role="radio" aria-checked={selected} data-pick disabled={lockedMode !== null && lockedMode !== 'pirlo'} onclick={() => pickConnection(item.id)}>
                   <span class="agent-glyph agent-glyph-lg agent-glyph-kind" aria-hidden="true"><AiProviderIcon kind={item.kind} /></span>
                   <span class="agent-pick-text">
                     <span class="agent-pick-title">{item.label}</span>
-                    <span class="agent-pick-meta">{(selected ? kurloModel : item.model) || 'Choose a model'}</span>
+                    <span class="agent-pick-meta">{(selected ? pirloModel : item.model) || 'Choose a model'}</span>
                   </span>
                   {#if item.default}<span class="agent-pick-badge">Default</span>{/if}
                   {#if selected}{@render check()}{/if}
@@ -513,7 +513,7 @@
   .agent-glyph-claude {
     background: var(--claude-tile);
   }
-  .agent-glyph-kurlo {
+  .agent-glyph-pirlo {
     background: var(--accent-dim);
     color: var(--accent-badge-text);
   }
@@ -557,12 +557,12 @@
     font-size: var(--text-caption);
     font-weight: var(--weight-medium);
   }
-  .agent-pick-label-kurlo {
+  .agent-pick-label-pirlo {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1-5);
   }
-  .agent-pick-label-kurlo :global(.kurlo-glyph) {
+  .agent-pick-label-pirlo :global(.pirlo-glyph) {
     color: var(--accent-text);
   }
   .agent-pick-agent {

@@ -10,8 +10,8 @@ func TestLinuxLauncherIconPreservesUserFiles(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", root)
 	path := filepath.Join(root, "app-icon.png")
-	entry := filepath.Join(root, "applications", "kurlo.desktop")
-	link := filepath.Join(root, "icons", "hicolor", "512x512", "apps", "kurlo.png")
+	entry := filepath.Join(root, "applications", "pirlo.desktop")
+	link := filepath.Join(root, "icons", "hicolor", "512x512", "apps", "pirlo.png")
 	if err := os.MkdirAll(filepath.Dir(entry), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +25,7 @@ func TestLinuxLauncherIconPreservesUserFiles(t *testing.T) {
 	if _, err := os.Lstat(link); !os.IsNotExist(err) {
 		t.Fatal("created an icon without a launcher")
 	}
-	if err := os.WriteFile(entry, []byte("[Desktop Entry]\nName=Kurlo\nIcon=kurlo\n"), 0644); err != nil {
+	if err := os.WriteFile(entry, []byte("[Desktop Entry]\nName=Pirlo\nIcon=pirlo\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	set(false)

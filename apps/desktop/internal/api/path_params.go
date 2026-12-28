@@ -3,8 +3,8 @@ package api
 import (
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/util"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/util"
 )
 
 func applyPathParams(rawURL string, rows []model.KeyValue) string {

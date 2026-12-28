@@ -77,9 +77,9 @@ export function agentActivityChangeStatus(change: AgentFileChange): string {
 }
 
 export function agentActivityChatMode(client: string): AgentMode | null {
-  if (client === 'Kurlo agent') return 'kurlo';
-  if (client === 'Codex via Kurlo') return 'external';
-  if (client === 'Claude Code via Kurlo') return 'claude';
+  if (client === 'Pirlo agent') return 'pirlo';
+  if (client === 'Codex via Pirlo') return 'external';
+  if (client === 'Claude Code via Pirlo') return 'claude';
   return null;
 }
 

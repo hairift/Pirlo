@@ -72,12 +72,12 @@
     <div class="secret-trust-body">
       <p id="secret-trust-intro">
         {#if passwork}
-          Check the Passwork address and authentication method in <code>workspace.yml</code>. Kurlo sends no credentials until you trust this provider.
+          Check the Passwork address and authentication method in <code>workspace.yml</code>. Pirlo sends no credentials until you trust this provider.
         {:else}
           {provider.trustChanged
             ? 'The provider settings changed since you trusted it, for example after a git pull.'
             : 'This provider comes from workspace.yml, so anyone who can change the repository chose these settings.'}
-          Until you trust it, Kurlo sends no credentials and {provider.usedBy.length} linked {provider.usedBy.length === 1 ? 'variable stays' : 'variables stay'} unresolved.
+          Until you trust it, Pirlo sends no credentials and {provider.usedBy.length} linked {provider.usedBy.length === 1 ? 'variable stays' : 'variables stay'} unresolved.
         {/if}
       </p>
       {#if passwork && provider.trustChanged}
@@ -90,9 +90,9 @@
         {/each}
       </div>
       <Notice kind="warning">{#if passwork}
-          <span>Kurlo will send {destination.what} to <strong>{destination.where}</strong>. The master key itself is never sent. Only trust this server if you recognize it.</span>
+          <span>Pirlo will send {destination.what} to <strong>{destination.where}</strong>. The master key itself is never sent. Only trust this server if you recognize it.</span>
         {:else}
-          <span>If you trust it, Kurlo will use {destination.what} for <strong>{destination.where}</strong>. Trust it only if you expected these settings.</span>
+          <span>If you trust it, Pirlo will use {destination.what} for <strong>{destination.where}</strong>. Trust it only if you expected these settings.</span>
         {/if}</Notice>
       {#if error}<Notice>{error}</Notice>{/if}
     </div>

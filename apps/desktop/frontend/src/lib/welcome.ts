@@ -1,4 +1,4 @@
-export const WELCOME_SEEN_KEY = 'kurlo:welcome-seen';
+export const WELCOME_SEEN_KEY = 'pirlo:welcome-seen';
 
 export function shouldShowWelcome(state: {
   seen: boolean;

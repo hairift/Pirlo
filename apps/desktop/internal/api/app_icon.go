@@ -60,6 +60,6 @@ func (a *App) restoreAppIcon() {
 		return
 	}
 	if warning := applyAppIcon(id, true); warning != "" {
-		log.Printf("kurlo: %s", warning)
+		log.Printf("pirlo: %s", warning)
 	}
 }

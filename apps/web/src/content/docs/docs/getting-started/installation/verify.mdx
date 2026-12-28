@@ -1,9 +1,9 @@
 ---
 title: "Verify the download"
-description: "Check a downloaded Kurlo file against the published SHA-256 checksums and its minisign signature before you run it."
+description: "Check a downloaded Pirlo file against the published SHA-256 checksums and its minisign signature before you run it."
 ---
 
-Every release on the [releases page](https://github.com/stormhop/kurlo/releases) publishes `SHA256SUMS.txt` with the SHA-256 checksum of each file, and minisign signatures (`.minisig`) made with the Kurlo release key. A checksum shows that the file arrived intact; a signature shows that the Kurlo release job produced it. The in-app updater checks both before it installs an update.
+Every release on the [releases page](https://github.com/hairift/Pirlo/releases) publishes `SHA256SUMS.txt` with the SHA-256 checksum of each file, and minisign signatures (`.minisig`) made with the Pirlo release key. A checksum shows that the file arrived intact; a signature shows that the Pirlo release job produced it. The in-app updater checks both before it installs an update.
 
 ## Check the checksum
 
@@ -17,19 +17,19 @@ shasum -a 256 --check --ignore-missing SHA256SUMS.txt # macOS
 The line for your file must end in `OK`. On Windows, compare the output of the following command with the line for your file in `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\kurlo-<version>-windows-amd64-installer.exe -Algorithm SHA256
+Get-FileHash .\pirlo-<version>-windows-amd64-installer.exe -Algorithm SHA256
 ```
 
 ## Get the release key
 
-The Kurlo release public key, ID `835411806E9EDCBD`:
+The Pirlo release public key, ID `835411806E9EDCBD`:
 
 ```text
 untrusted comment: minisign public key 835411806E9EDCBD
 RWS93J5ugBFUg8mJRoO/qVTFoLmtWBZga3u9eTFHcZ3HB3Ja+iGFT2BH
 ```
 
-Save it as `minisign.pub`, or download it from [kurlo.dev/minisign.pub](/minisign.pub). The same key is built into Kurlo's updater.
+Save it as `minisign.pub`, or download it from [hairift.github.io/minisign.pub](/minisign.pub). The same key is built into Pirlo's updater.
 
 Install [minisign](https://jedisct1.github.io/minisign/) from your package manager (`apt install minisign`, `dnf install minisign`, `brew install minisign`, `scoop install minisign`) or from its releases page.
 
@@ -39,17 +39,17 @@ These release files have their own signature next to them:
 
 | Platform | File | Signature |
 |---|---|---|
-| Linux | `kurlo-<version>-linux-amd64.AppImage` | `kurlo-<version>-linux-amd64.AppImage.minisig` |
-| Windows | `kurlo-<version>-windows-amd64-portable.exe`, `kurlo-<version>-windows-arm64-portable.exe` | the same name with `.minisig` |
-| macOS | `kurlo-darwin-universal.app.zip` | `kurlo-darwin-universal.app.zip.minisig` |
+| Linux | `pirlo-<version>-linux-amd64.AppImage` | `pirlo-<version>-linux-amd64.AppImage.minisig` |
+| Windows | `pirlo-<version>-windows-amd64-portable.exe`, `pirlo-<version>-windows-arm64-portable.exe` | the same name with `.minisig` |
+| macOS | `pirlo-darwin-universal.app.zip` | `pirlo-darwin-universal.app.zip.minisig` |
 
 Download the signature next to the file and run:
 
 ```sh
-minisign -V -p minisign.pub -m kurlo-<version>-linux-amd64.AppImage
+minisign -V -p minisign.pub -m pirlo-<version>-linux-amd64.AppImage
 ```
 
-minisign prints `Signature and comment signature verified` and a trusted comment such as `kurlo v3.3.3 kurlo-3.3.3-linux-amd64.AppImage`. Check that the tag and file name in the comment match what you downloaded.
+minisign prints `Signature and comment signature verified` and a trusted comment such as `pirlo v3.3.3 pirlo-3.3.3-linux-amd64.AppImage`. Check that the tag and file name in the comment match what you downloaded.
 
 ## Check the signature of the checksum list
 
@@ -60,7 +60,7 @@ minisign -V -p minisign.pub -m SHA256SUMS.txt
 sha256sum --check --ignore-missing SHA256SUMS.txt
 ```
 
-Run the checksum check only after the signature is verified; the trusted comment reads `kurlo <tag> SHA256SUMS.txt`.
+Run the checksum check only after the signature is verified; the trusted comment reads `pirlo <tag> SHA256SUMS.txt`.
 
 ## Limits and details
 

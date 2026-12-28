@@ -57,7 +57,7 @@ type oidcCallback struct {
 
 func (p *vaultProvider) oidcLogin(ctx context.Context) ([]byte, error) {
 	if p.env.OpenBrowser == nil {
-		return nil, newError(KindNotAuthenticated, p.config.ID, "OIDC sign-in needs a browser; sign in from the Kurlo app, or use a token here (VAULT_TOKEN)")
+		return nil, newError(KindNotAuthenticated, p.config.ID, "OIDC sign-in needs a browser; sign in from the Pirlo app, or use a token here (VAULT_TOKEN)")
 	}
 	redirect, _ := url.Parse(p.config.Auth.RedirectURI)
 	host := redirect.Hostname()
@@ -99,7 +99,7 @@ func (p *vaultProvider) oidcLogin(ctx context.Context) ([]byte, error) {
 		}
 		query := r.URL.Query()
 		result := oidcCallback{code: query.Get("code"), state: query.Get("state")}
-		message := "Signed in to Vault. You can close this tab and return to Kurlo."
+		message := "Signed in to Vault. You can close this tab and return to Pirlo."
 		if problem := query.Get("error"); problem != "" {
 			result.err = errors.New(strings.TrimSpace(problem + " " + query.Get("error_description")))
 			message = "Sign-in failed: " + result.err.Error()
@@ -108,7 +108,7 @@ func (p *vaultProvider) oidcLogin(ctx context.Context) ([]byte, error) {
 			message = "Sign-in failed: no code was returned."
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = fmt.Fprintf(w, "<!doctype html><meta charset=\"utf-8\"><title>Kurlo</title><p style=\"font:16px system-ui;margin:3em\">%s</p>", html.EscapeString(message))
+		_, _ = fmt.Fprintf(w, "<!doctype html><meta charset=\"utf-8\"><title>Pirlo</title><p style=\"font:16px system-ui;margin:3em\">%s</p>", html.EscapeString(message))
 		select {
 		case outcome <- result:
 		default:

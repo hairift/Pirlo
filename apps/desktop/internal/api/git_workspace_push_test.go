@@ -63,16 +63,16 @@ func TestGitPushWorkspaceUsesLocalRemote(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
-	runGitForTest(t, dir, "config", "user.email", "kurlo@example.test")
-	runGitForTest(t, dir, "config", "user.name", "Kurlo Test")
+	runGitForTest(t, dir, "config", "user.email", "pirlo@example.test")
+	runGitForTest(t, dir, "config", "user.name", "Pirlo Test")
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
 		t.Fatalf("add remote failed: %s\n%s", remoteResult.Error, remoteResult.Output)
 	}
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 
@@ -92,7 +92,7 @@ func TestGitPushNewBranchAfterCommitSetsUpstream(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
@@ -100,7 +100,7 @@ func TestGitPushNewBranchAfterCommitSetsUpstream(t *testing.T) {
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
 		t.Fatalf("add remote failed: %s\n%s", remoteResult.Error, remoteResult.Output)
 	}
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if pushResult := gitPushWorkspaceForRoot(dir, "origin"); !pushResult.Ok {
@@ -109,8 +109,8 @@ func TestGitPushNewBranchAfterCommitSetsUpstream(t *testing.T) {
 	if branchResult := gitCreateBranchForRoot(dir, "feature/new-branch", "main"); !branchResult.Ok {
 		t.Fatalf("branch failed: %s\n%s", branchResult.Error, branchResult.Output)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nformat: kurlo.workspace.yaml.v1\nscenario: new-branch\n"), 0644); err != nil {
-		t.Fatalf("write kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nformat: pirlo.workspace.yaml.v1\nscenario: new-branch\n"), 0644); err != nil {
+		t.Fatalf("write pirlo index: %v", err)
 	}
 	commitResult := gitCommitWorkspaceForRoot(dir, "Update new branch")
 	if !commitResult.Ok {
@@ -159,7 +159,7 @@ func TestGitForcePushWorkspaceUsesForceWithLease(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
@@ -167,17 +167,17 @@ func TestGitForcePushWorkspaceUsesForceWithLease(t *testing.T) {
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
 		t.Fatalf("add remote failed: %s\n%s", remoteResult.Error, remoteResult.Output)
 	}
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if pushResult := gitPushWorkspaceForRoot(dir, "origin"); !pushResult.Ok {
 		t.Fatalf("push failed: %s\n%s", pushResult.Error, pushResult.Output)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nrewritten: true\n"), 0644); err != nil {
-		t.Fatalf("rewrite kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nrewritten: true\n"), 0644); err != nil {
+		t.Fatalf("rewrite pirlo index: %v", err)
 	}
-	runGitForTest(t, dir, "add", "kurlo.yml")
-	runGitForTest(t, dir, "commit", "--amend", "-m", "Rewrite Kurlo workspace")
+	runGitForTest(t, dir, "add", "pirlo.yml")
+	runGitForTest(t, dir, "commit", "--amend", "-m", "Rewrite Pirlo workspace")
 
 	result := gitForcePushWorkspaceForRoot(dir, "origin")
 	if !result.Ok {
@@ -206,11 +206,11 @@ func TestGitForcePushRefusesToDropFetchedTeammateCommits(t *testing.T) {
 	if _, err := gitFetchWorkspaceOnOpen(dir); err != nil {
 		t.Fatalf("fetch: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nrewritten: true\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nrewritten: true\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	runGitForTest(t, dir, "add", "kurlo.yml")
-	runGitForTest(t, dir, "commit", "--amend", "-m", "Rewrite Kurlo workspace")
+	runGitForTest(t, dir, "add", "pirlo.yml")
+	runGitForTest(t, dir, "commit", "--amend", "-m", "Rewrite Pirlo workspace")
 
 	result := gitForcePushWorkspaceForRoot(dir, "origin")
 	if result.Ok {
@@ -222,7 +222,7 @@ func TestGitForcePushRefusesToDropFetchedTeammateCommits(t *testing.T) {
 	}
 }
 
-func TestGitOutgoingChangesShowsOnlyCommittedKurloFiles(t *testing.T) {
+func TestGitOutgoingChangesShowsOnlyCommittedPirloFiles(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
@@ -232,39 +232,39 @@ func TestGitOutgoingChangesShowsOnlyCommittedKurloFiles(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if remoteResult := gitAddRemoteForRoot(dir, "origin", remote); !remoteResult.Ok {
 		t.Fatalf("add remote failed: %s\n%s", remoteResult.Error, remoteResult.Output)
 	}
 	runGitForTest(t, dir, "push", "-u", "origin", "main")
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nformat: kurlo.workspace.yaml.v1\nchanged: true\n"), 0644); err != nil {
-		t.Fatalf("write changed kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nformat: pirlo.workspace.yaml.v1\nchanged: true\n"), 0644); err != nil {
+		t.Fatalf("write changed pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "history.json"), []byte(`{"history":["local-only"]}`+"\n"), 0644); err != nil {
 		t.Fatalf("write history file: %v", err)
 	}
-	runGitForTest(t, dir, "add", "kurlo.yml", "history.json")
-	runGitForTest(t, dir, "commit", "-m", "Update Kurlo workspace")
+	runGitForTest(t, dir, "add", "pirlo.yml", "history.json")
+	runGitForTest(t, dir, "commit", "-m", "Update Pirlo workspace")
 
 	diff := gitOutgoingChangesForWorkspace(dir)
 	if diff.Error != "" {
 		t.Fatalf("unexpected outgoing diff error: %s", diff.Error)
 	}
 	if !strings.Contains(diff.Diff, "changed: true") {
-		t.Fatalf("expected Kurlo file diff, got:\n%s", diff.Diff)
+		t.Fatalf("expected Pirlo file diff, got:\n%s", diff.Diff)
 	}
-	if strings.Contains(diff.Diff, "Outgoing Kurlo workspace changes") || strings.Contains(diff.Diff, "Commits") || strings.Contains(diff.Diff, "Stat") {
+	if strings.Contains(diff.Diff, "Outgoing Pirlo workspace changes") || strings.Contains(diff.Diff, "Commits") || strings.Contains(diff.Diff, "Stat") {
 		t.Fatalf("outgoing diff should only contain the patch:\n%s", diff.Diff)
 	}
 	if strings.Contains(diff.Diff, "history.json") || strings.Contains(diff.Diff, "local-only") {
-		t.Fatalf("outgoing diff included non-Kurlo files:\n%s", diff.Diff)
+		t.Fatalf("outgoing diff included non-Pirlo files:\n%s", diff.Diff)
 	}
 }
 
@@ -273,12 +273,12 @@ func TestGitOutgoingChangesWithoutUpstreamShowsInitialPublishDiff(t *testing.T) 
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 
@@ -286,7 +286,7 @@ func TestGitOutgoingChangesWithoutUpstreamShowsInitialPublishDiff(t *testing.T) 
 	if diff.Error != "" {
 		t.Fatalf("unexpected outgoing diff error: %s", diff.Error)
 	}
-	if !strings.Contains(diff.Diff, "kurlo.yml") {
+	if !strings.Contains(diff.Diff, "pirlo.yml") {
 		t.Fatalf("expected first-publish outgoing diff, got:\n%s", diff.Diff)
 	}
 	if strings.Contains(diff.Diff, "No upstream branch is set") {
@@ -304,7 +304,7 @@ func TestGitTestRemoteUsesConfiguredRemote(t *testing.T) {
 		t.Fatalf("create bare remote dir: %v", err)
 	}
 	initBareRemoteForTest(t, remote)
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}

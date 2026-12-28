@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 )
 
 func folderDefaultsCollection() *cliCollection {
@@ -74,7 +74,7 @@ func TestApplyCollectionDefaultsHonoursAFolderWithoutAuth(t *testing.T) {
 	}
 }
 
-func TestKurloStoreKeepsFolderDefaultSecretsOutOfWorkspaceYAML(t *testing.T) {
+func TestPirloStoreKeepsFolderDefaultSecretsOutOfWorkspaceYAML(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	localPath := filepath.Join(dir, "requests.json")
@@ -101,8 +101,8 @@ func TestKurloStoreKeepsFolderDefaultSecretsOutOfWorkspaceYAML(t *testing.T) {
   "requests": [],
   "environments": []
 }`
-	if err := saveKurloStorePayload(localPath, workspaceRoot, payload); err != nil {
-		t.Fatalf("save kurlo store: %v", err)
+	if err := savePirloStorePayload(localPath, workspaceRoot, payload); err != nil {
+		t.Fatalf("save pirlo store: %v", err)
 	}
 	collectionText, err := os.ReadFile(filepath.Join(workspaceRoot, "workspaces", "Main", "collections", "Core", "collection.yml"))
 	if err != nil {
@@ -115,8 +115,8 @@ func TestKurloStoreKeepsFolderDefaultSecretsOutOfWorkspaceYAML(t *testing.T) {
 		}
 	}
 	for _, expected := range []string{
-		"{{kurloSecret:collection.collection-main.folder.folder-orders.auth.bearerToken}}",
-		"{{kurloSecret:collection.collection-main.folder.folder-orders.headers.row.7.value}}",
+		"{{pirloSecret:collection.collection-main.folder.folder-orders.auth.bearerToken}}",
+		"{{pirloSecret:collection.collection-main.folder.folder-orders.headers.row.7.value}}",
 		"folderDefaults:",
 		"type: none",
 		"application/json",
@@ -126,9 +126,9 @@ func TestKurloStoreKeepsFolderDefaultSecretsOutOfWorkspaceYAML(t *testing.T) {
 		}
 	}
 
-	loaded, err := loadKurloStorePayload(localPath, workspaceRoot)
+	loaded, err := loadPirloStorePayload(localPath, workspaceRoot)
 	if err != nil {
-		t.Fatalf("load kurlo store: %v", err)
+		t.Fatalf("load pirlo store: %v", err)
 	}
 	var store struct {
 		Collections []struct {

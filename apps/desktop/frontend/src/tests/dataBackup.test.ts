@@ -17,7 +17,7 @@ const store = {
   environments: [],
   history: [],
 };
-const backup = { kind: 'kurlo.backup', version: 1, exportedAt: '', store, preferences: {} };
+const backup = { kind: 'pirlo.backup', version: 1, exportedAt: '', store, preferences: {} };
 
 function host(confirm = true) {
   return {
@@ -59,12 +59,12 @@ describe('Import all data', () => {
     const app = host();
     backend.readTextFile.mockResolvedValueOnce('<html>');
     await app.importAllData();
-    expect(app.openAlertDialog).toHaveBeenCalledWith('Import failed', expect.stringContaining('not a Kurlo backup'));
+    expect(app.openAlertDialog).toHaveBeenCalledWith('Import failed', expect.stringContaining('not a Pirlo backup'));
   });
 
   it('shows what is replaced and imports an exported backup', async () => {
     const app = host();
-    backend.readTextFile.mockResolvedValueOnce(JSON.stringify(dataBackupFeature.kurloBackupPayload.call({
+    backend.readTextFile.mockResolvedValueOnce(JSON.stringify(dataBackupFeature.pirloBackupPayload.call({
       shortcutOverrides: {}, currentRequestSettings: () => ({}), proxyConfig: { mode: 'off' },
     } as any, store as any)));
     await app.importAllData();

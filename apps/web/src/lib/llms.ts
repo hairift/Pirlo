@@ -8,11 +8,11 @@ type SidebarItem = { label: string; link: string };
 export type LlmsPage = { group: string; label: string; link: string; url: string; mdPath: string; mdUrl: string; description: string; body: string };
 
 export const LLMS_SUMMARY =
-  'Kurlo is a free, open-source (MIT) desktop API client for HTTP, GraphQL, gRPC, WebSocket, Socket.IO, SSE, Kafka, NATS, RabbitMQ, MQTT, SOAP, MCP, and AI requests. No account, no seats, no cloud, no telemetry: collections are plain YAML files on your disk, and Git is how a team shares them.';
+  'Pirlo is a free, open-source (MIT) desktop API client for HTTP, GraphQL, gRPC, WebSocket, Socket.IO, SSE, Kafka, NATS, RabbitMQ, MQTT, SOAP, MCP, and AI requests. No account, no seats, no cloud, no telemetry: collections are plain YAML files on your disk, and Git is how a team shares them.';
 
 export const LLMS_DETAILS = [
   'It runs Postman `pm.*` scripts as written, links variables to thirteen secret managers (Vault, 1Password, AWS, GCP, Azure, Passwork, KeePassXC, and more), and imports Postman v2/v3, Insomnia v4 and v5, Bruno, OpenAPI, AsyncAPI, WSDL, `.http`, HAR, and cURL. It also includes an intercepting Capture proxy, a local mock server, a collection runner, k6 load testing, OpenAPI sync and API reference, and browser CORS/CSP emulation.',
-  'Inside the app, Agent mode runs and edits requests with your own model, Claude Code, or Codex behind per-change approvals. From the terminal, `kurlo mcp` is an MCP server (`npx -y @kurlo/cli mcp install` configures Claude Code, Cursor, Codex, VS Code, and other clients), while `kurlo run`, `kurlo load`, `kurlo docs`, `kurlo openapi`, and `kurlo proxy` cover CI and automation.',
+  'Inside the app, Agent mode runs and edits requests with your own model, Claude Code, or Codex behind per-change approvals. From the terminal, `pirlo mcp` is an MCP server (`npx -y @pirlo/cli mcp install` configures Claude Code, Cursor, Codex, VS Code, and other clients), while `pirlo run`, `pirlo load`, `pirlo docs`, `pirlo openapi`, and `pirlo proxy` cover CI and automation.',
 ];
 
 export function markdownPath(link: string): string {

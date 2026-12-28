@@ -90,7 +90,7 @@ function rehypeShortcutKeys() {
           return {
             type: 'element',
             tagName: 'span',
-            properties: { className: ['kurlo-keys'] },
+            properties: { className: ['pirlo-keys'] },
             children: keys.map(key => ({ type: 'element', tagName: 'kbd', properties: {}, children: [{ type: 'text', value: key === 'Backslash' ? '\\' : key }] })),
           };
         }
@@ -112,7 +112,7 @@ export default defineConfig({
   },
   integrations: [
     {
-      name: 'kurlo-docs-navigation',
+      name: 'pirlo-docs-navigation',
       hooks: {
         'astro:config:setup': ({ addWatchFile }) => {
           addWatchFile(new URL('./site.astro.mjs', import.meta.url));
@@ -143,24 +143,24 @@ export default defineConfig({
         useStarlightDarkModeSwitch: false,
         styleOverrides: {
           borderRadius: '10px',
-          borderColor: 'var(--kurlo-code-line)',
-          codeBackground: 'var(--kurlo-code-bg)',
+          borderColor: 'var(--pirlo-code-line)',
+          codeBackground: 'var(--pirlo-code-bg)',
           codeFontFamily: 'var(--sl-font-mono)',
           codeFontSize: '0.84rem',
           codeLineHeight: '1.7',
           uiFontFamily: 'var(--sl-font)',
           frames: {
             shadowColor: 'transparent',
-            editorTabBarBackground: 'var(--kurlo-code-bar)',
-            editorActiveTabBackground: 'var(--kurlo-code-bg)',
+            editorTabBarBackground: 'var(--pirlo-code-bar)',
+            editorActiveTabBackground: 'var(--pirlo-code-bg)',
             editorActiveTabIndicatorTopColor: 'transparent',
             editorActiveTabIndicatorBottomColor: 'transparent',
-            editorTabBarBorderBottomColor: 'var(--kurlo-code-line)',
-            terminalBackground: 'var(--kurlo-code-bg)',
-            terminalTitlebarBackground: 'var(--kurlo-code-bar)',
-            terminalTitlebarBorderBottomColor: 'var(--kurlo-code-line)',
+            editorTabBarBorderBottomColor: 'var(--pirlo-code-line)',
+            terminalBackground: 'var(--pirlo-code-bg)',
+            terminalTitlebarBackground: 'var(--pirlo-code-bar)',
+            terminalTitlebarBorderBottomColor: 'var(--pirlo-code-line)',
             terminalTitlebarDotsOpacity: '0.3',
-            inlineButtonBorder: 'var(--kurlo-code-line)',
+            inlineButtonBorder: 'var(--pirlo-code-line)',
           },
         },
       },

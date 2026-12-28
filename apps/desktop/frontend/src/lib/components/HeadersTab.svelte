@@ -152,13 +152,13 @@
     {#if vm.autoRequestHeaders.length}
       <button class="kv-auto-toggle" type="button" aria-expanded={autoHeadersOpen} onclick={() => (autoHeadersOpen = !autoHeadersOpen)}>
         <Chevron direction="right" open={autoHeadersOpen} />
-        {vm.autoRequestHeaders.length} {vm.autoRequestHeaders.length === 1 ? 'header' : 'headers'} added by Kurlo
+        {vm.autoRequestHeaders.length} {vm.autoRequestHeaders.length === 1 ? 'header' : 'headers'} added by Pirlo
         <span class="kv-auto-toggle-keys">{vm.autoRequestHeaders.filter(h => !h.overridden).map(h => h.key).join(', ')}</span>
       </button>
     {/if}
     {#each autoHeadersOpen ? vm.autoRequestHeaders : [] as header, eachIndex (eachIndex)}
       <div class="kv-row kv-row--auto" class:kv-row--overridden={header.overridden}>
-        <span class="kv-auto-badge"><svg width="0.6875rem" height="0.6875rem" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="2.5" y="5.2" width="7" height="5" rx="1.2" stroke="currentColor" stroke-width="1.1"/><path d="M4 5.2V3.9a2 2 0 014 0v1.3" stroke="currentColor" stroke-width="1.1"/></svg><span class="sr-only">Added by Kurlo</span></span>
+        <span class="kv-auto-badge"><svg width="0.6875rem" height="0.6875rem" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="2.5" y="5.2" width="7" height="5" rx="1.2" stroke="currentColor" stroke-width="1.1"/><path d="M4 5.2V3.9a2 2 0 014 0v1.3" stroke="currentColor" stroke-width="1.1"/></svg><span class="sr-only">Added by Pirlo</span></span>
         <span class="kv-cell kv-auto-key">{header.key}</span>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <span

@@ -5,7 +5,7 @@ import (
 	"maps"
 	"strings"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 type passworkLabels struct {

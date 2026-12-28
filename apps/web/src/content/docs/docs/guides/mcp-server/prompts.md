@@ -7,7 +7,7 @@ Ready-made prompts let an assistant do a whole job in one command, such as synci
 
 ## Prompts
 
-The server also offers three [prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts): ready-made instructions that clients show as commands. In Claude Code they are `/mcp__kurlo__sync_collection` and so on.
+The server also offers three [prompts](https://modelcontextprotocol.io/specification/2026-07-28/server/prompts): ready-made instructions that clients show as commands. In Claude Code they are `/mcp__pirlo__sync_collection` and so on.
 
 | Prompt | Arguments | What the assistant does |
 |--------|-----------|-------------------------|

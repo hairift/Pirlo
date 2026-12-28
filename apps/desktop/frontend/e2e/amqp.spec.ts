@@ -2,14 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chooseRequestType, fillCodeEditor } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { captureDocsScreenshot } from './support/screenshots';
 
-const shot = (page: Page, name: string, project: string) => reviewShot(page, { path: join(tmpdir(), `kurlo-amqp-${name}-${project}.png`), animations: 'disabled' });
+const shot = (page: Page, name: string, project: string) => reviewShot(page, { path: join(tmpdir(), `pirlo-amqp-${name}-${project}.png`), animations: 'disabled' });
 
 async function openRabbit(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
@@ -19,7 +19,7 @@ async function openRabbit(page: Page) {
       return { product: 'RabbitMQ', version: '4.4.2', cluster: 'rabbit@shop' };
     };
     bridge.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       const amqp = req.amqp!;
       if (amqp.routingKey === 'order.lost') return { statusCode: 0, status: '', error: 'no queue is bound to exchange "orders" for routing key "order.lost", so the message was dropped', body: '', headers: [], duration: 3 };
       if (amqp.mode === 'consume') return { statusCode: 200, status: 'Received', amqpMessages: true, amqpStopReason: amqp.source === 'queue' ? 'end' : 'records', headers: [], duration: 18, body: JSON.stringify([message(1, 'order.created', '{"id":17,"total":"12.34"}'), message(2, 'order.paid', '{"id":17}'), message(3, 'order.created', '{"id":18,"total":"9.00"}')]) };
@@ -32,7 +32,7 @@ async function openRabbit(page: Page) {
   await page.getByLabel('RabbitMQ URL').fill('amqp://localhost:5672');
 }
 
-const lastSent = (page: Page) => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1));
+const lastSent = (page: Page) => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1));
 
 async function chooseMode(page: Page, from: string, to: string) {
   await page.getByRole('button', { name: `RabbitMQ operation: ${from}` }).click();
@@ -116,7 +116,7 @@ test('watches an exchange, filters messages and restores the saved request', asy
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.requestType === 'amqp' && !r.isDraft)?.amqp)).toMatchObject({ mode: 'consume', exchange: 'orders', bindingKeys: ['order.*'] });
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.requestType === 'amqp' && !r.isDraft)?.amqp)).toMatchObject({ mode: 'consume', exchange: 'orders', bindingKeys: ['order.*'] });
   const tab = page.locator('.saved-request-tab.active');
   await tab.hover();
   await tab.getByLabel('Close tab').click();
@@ -153,7 +153,7 @@ test('streams RabbitMQ messages and keeps them after Stop', async ({ page }) => 
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
     bridge.SendRequest = req => new Promise(resolve => {
-      window.__kurloE2E.emit('amqp:messages:' + req.amqpStreamId, [{ exchange: 'orders', routingKey: 'order.created', value: 'live order', headers: [], properties: {}, timestamp: '2026-01-01T12:00:00Z', size: 10 }]);
+      window.__pirloE2E.emit('amqp:messages:' + req.amqpStreamId, [{ exchange: 'orders', routingKey: 'order.created', value: 'live order', headers: [], properties: {}, timestamp: '2026-01-01T12:00:00Z', size: 10 }]);
       bridge.CancelRequest = async () => { resolve({ error: 'context canceled' }); };
     });
   });
@@ -191,7 +191,7 @@ test('waits for one matching message in every broker', async ({ page }, testInfo
   await page.getByLabel('Exchange', { exact: true }).fill('orders');
   await page.evaluate(() => {
     (window as E2EWindow).go.api.App.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       return { statusCode: 0, status: '', error: 'no message has value.orderId = "o-17" within 4000 ms; other messages read: 1532', body: '[]', amqpMessages: true, headers: [], duration: 4000 };
     };
   });

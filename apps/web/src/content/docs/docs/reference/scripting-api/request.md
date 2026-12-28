@@ -63,12 +63,12 @@ pm.request.headers.set("X-Signature", pm.crypto.hmacSha256(pm.request.body.raw, 
 
 Two things to know:
 
-- A body written onto a request that has **no body** is sent anyway — Kurlo picks `json` or `text` from the content. The same applies to a **binary** request with no file chosen yet.
+- A body written onto a request that has **no body** is sent anyway — Pirlo picks `json` or `text` from the content. The same applies to a **binary** request with no file chosen yet.
 - A **binary** body read from a file is left alone. The script never sees those bytes, so it cannot replace them.
 
 ## Form and urlencoded bodies
 
-Those two modes are sent from their fields, not from raw text, so they are edited as a list. Writing `.raw` on them changes nothing, and Kurlo says so in the script log instead of dropping the write silently.
+Those two modes are sent from their fields, not from raw text, so they are edited as a list. Writing `.raw` on them changes nothing, and Pirlo says so in the script log instead of dropping the write silently.
 
 ```js
 // mode === "urlencoded"

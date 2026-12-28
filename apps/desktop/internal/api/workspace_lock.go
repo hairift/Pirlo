@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/filelock"
+	"github.com/hairift/Pirlo/apps/desktop/internal/filelock"
 )
 
 const workspaceLockWait = 15 * time.Second
@@ -66,28 +66,28 @@ func lockWorkspaceWrites(root string) (func(), error) {
 	if err := filelock.Acquire(ctx, file); err != nil {
 		file.Close()
 		if errors.Is(err, context.DeadlineExceeded) {
-			return nil, fmt.Errorf("another Kurlo process has been saving this workspace for over %s; try again", workspaceLockWait)
+			return nil, fmt.Errorf("another Pirlo process has been saving this workspace for over %s; try again", workspaceLockWait)
 		}
 		return nil, fmt.Errorf("could not lock the workspace: %w", err)
 	}
 	return releaseWorkspaceLock(file), nil
 }
 
-func loadKurloStorePayloadLocked(localStorePath, root string) (string, []WorkspaceDiagnostic, error) {
+func loadPirloStorePayloadLocked(localStorePath, root string) (string, []WorkspaceDiagnostic, error) {
 	unlock, err := lockWorkspaceWrites(root)
 	if err != nil {
 		return "", nil, err
 	}
 	defer unlock()
-	return loadKurloStorePayloadWithDiagnostics(localStorePath, root)
+	return loadPirloStorePayloadWithDiagnostics(localStorePath, root)
 }
 
-func loadKurloStorePayloadRemembering(localStorePath, root string, examplesBroken func()) (string, []WorkspaceDiagnostic, error) {
-	payload, diagnostics, _, err := loadKurloStoreRemembering(localStorePath, root, examplesBroken)
+func loadPirloStorePayloadRemembering(localStorePath, root string, examplesBroken func()) (string, []WorkspaceDiagnostic, error) {
+	payload, diagnostics, _, err := loadPirloStoreRemembering(localStorePath, root, examplesBroken)
 	return payload, diagnostics, err
 }
 
-func loadKurloStoreRemembering(localStorePath, root string, examplesBroken func()) (string, []WorkspaceDiagnostic, int64, error) {
+func loadPirloStoreRemembering(localStorePath, root string, examplesBroken func()) (string, []WorkspaceDiagnostic, int64, error) {
 	unlock, err := lockWorkspaceWrites(root)
 	if err != nil {
 		return "", nil, 0, err
@@ -97,7 +97,7 @@ func loadKurloStoreRemembering(localStorePath, root string, examplesBroken func(
 	if !loadedRequestExamples.needsEagerLoad(root) {
 		deferred = &deferredRequestExamples{}
 	}
-	store, diagnostics, err := loadKurloStoreDeferring(localStorePath, root, deferred)
+	store, diagnostics, err := loadPirloStoreDeferring(localStorePath, root, deferred)
 	var revision int64
 	if hasYAMLWorkspaceStore(root) {
 		workspaceDisk.remember(root)

@@ -1,97 +1,224 @@
 <div align="center">
+<img src="docs/pirlo.svg" alt="Maskot Pirlo, kucing belang berwarna kayu manis" width="116">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/profile-logo-dark.png">
-  <img src=".github/assets/profile-logo-light.png" alt="Kurlo" width="104" height="104">
-</picture>
+# Pirlo
 
-# Kurlo
+**Klien API desktop untuk menyusun, mengirim, dan menguji permintaan dari satu ruang kerja.**
 
-**The fast, free, open-source API client.**<br>
-HTTP, GraphQL, gRPC, Kafka, NATS, RabbitMQ, MQTT and SOAP, saved as YAML in your repo.<br>
-Built-in AI agent, optional. Use your own model, Claude Code or Codex.<br>
-No account, no paid plan, no telemetry.
+[![Versi](https://img.shields.io/badge/versi-1.0.0-99421f)](https://github.com/hairift/Pirlo/releases/tag/v1.0.0)
+[![Windows](https://github.com/hairift/Pirlo/actions/workflows/windows.yml/badge.svg)](https://github.com/hairift/Pirlo/actions/workflows/windows.yml)
+[![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-654c40)](LICENSE)
 
-[![Latest release](https://img.shields.io/github/v/release/stormhop/kurlo)](https://github.com/stormhop/kurlo/releases/latest)
-[![CI](https://github.com/stormhop/kurlo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stormhop/kurlo/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[Unduh untuk Windows](https://github.com/hairift/Pirlo/releases/latest) · [Panduan Indonesia](docs/PANDUAN.md) · [Perubahan](CHANGELOG.md) · [Laporkan masalah](https://github.com/hairift/Pirlo/issues)
 
-**[Download](https://kurlo.dev/download/)** · [Website](https://kurlo.dev/) · [Docs](https://kurlo.dev/docs/) · [All features](https://kurlo.dev/features/) · [Changelog](https://kurlo.dev/changelog/)
-
-<img src="apps/web/src/assets/screenshots/request-editor.png" alt="A POST request in Kurlo with its JSON body, the 200 response and a passing test" width="900">
-
+<img src="docs/galeri/request-editor.png" alt="Editor POST, badan JSON, respons 200 OK dan hasil tes di Pirlo" width="1000">
 </div>
 
-## Fast and small
+## Dari URL ke laporan
 
-Kurlo is built with Go and the system WebView instead of Electron.
+Tempel URL atau cURL lalu tekan Enter. Lihat isi respons, tambahkan pemeriksaan di **Scripts**, lalu simpan permintaan ke koleksi. Jalankan seluruh koleksi melalui **Collection runner** untuk mengetahui permintaan mana yang gagal. Pirlo tidak memerlukan akun atau sinkronisasi awan.
 
-|                 | Kurlo      | Bruno  | Postman | Insomnia |
-|-----------------|------------|--------|---------|----------|
-| Time to open    | **0.66 s** | 1.34 s | 1.69 s  | 2.39 s   |
-| Memory          | **185 MB** | 456 MB | 497 MB  | 704 MB   |
-| Download, macOS | **33 MB**  | 175 MB | 202 MB  | 387 MB   |
+| Fitur | Yang bisa Anda kerjakan |
+| --- | --- |
+| Permintaan | Uji HTTP, GraphQL, SOAP, gRPC, WebSocket, Socket.IO, SSE, MCP dan AI. |
+| Pesan | Kirim dan baca pesan Kafka, NATS, MQTT atau RabbitMQ. |
+| Koleksi | Impor Postman, Insomnia, Bruno, OpenAPI, AsyncAPI, HAR dan WSDL. Tinjau perubahan YAML lewat Git. |
+| Lingkungan | Pilih variabel per lingkungan, kelola cookie, autentikasi, sertifikat dan referensi rahasia. |
+| Pengujian | Gunakan skrip, riwayat, laporan, contoh respons, server tiruan, proksi, pemeriksaan OpenAPI dan pengujian beban k6. |
+| Otomasi | Jalankan koleksi dari CLI, hasilkan dokumentasi statis dan hubungkan alat MCP. |
+| AI opsional | Hubungkan Ptero AI, model lokal, penyedia kompatibel OpenAI, Claude Code atau Codex. |
 
-<sub>Medians of 5 warm starts on a Mac with M4 Pro, 22 December 2026. Memory of all app processes after 15 s.
-Kurlo 3.3.4, Bruno 4.4.0, Postman 12.42.1, Insomnia 13.5.0.</sub>
+## Tampilan Pirlo
 
-## Free for the whole team
+| Susu karamel | Kopi kayu manis |
+| --- | --- |
+| ![Tema terang](docs/galeri/pirlo-terang.png) | ![Tema gelap](docs/galeri/pirlo-gelap.png) |
 
-Every feature is free for a team of any size. You share a workspace through any Git host, and there is nothing to sign up for.
-Compare Kurlo with [Postman](https://kurlo.dev/vs/postman/), [Insomnia](https://kurlo.dev/vs/insomnia/) and [Bruno](https://kurlo.dev/vs/bruno/).
+Tombol setengah lingkaran memindahkan tema dengan efek tinta. Ikon orang membuka pilihan kontras tinggi, palet biru dan jingga untuk buta warna, serta pengurangan gerakan. Pengguna yang mematikan animasi di sistem juga dapat mengganti tema tanpa efek tinta.
 
-## What you get
+## Galeri
 
-- **[Git workspaces](https://kurlo.dev/docs/guides/git-workspaces/).** Every request is a readable YAML file, reviewed in the same pull request as the API change.
-- **[Agent mode](https://kurlo.dev/agent/).** Optional. Use your own model, Claude Code or Codex to run requests, explain failures and write tests. Every change waits for your approval, and the model sees `[secret]` instead of your secret values.
-- **[Every protocol](https://kurlo.dev/docs/guides/request-types/).** HTTP, GraphQL, gRPC, WebSocket, Socket.IO, SSE, Kafka, NATS, RabbitMQ, MQTT, SOAP, MCP and AI requests share the same environments.
-- **[Import](https://kurlo.dev/docs/guides/import-export/).** Bring collections from Postman, Insomnia, Bruno, OpenAPI, HAR or cURL. Postman `pm.*` scripts [keep working](https://kurlo.dev/docs/reference/scripting-api/compatibility/).
-- **[Secret managers](https://kurlo.dev/docs/guides/environments/secret-managers/).** Link variables to Vault, 1Password, AWS, Google Cloud, Azure and others. Git keeps only the reference.
-- **[Mock server](https://kurlo.dev/docs/guides/mock-server/).** Serve saved examples on localhost before the real endpoint exists.
-- **[API specs](https://kurlo.dev/docs/guides/openapi-sync/api-specs/).** Pin the specs you depend on and see what changed before you take a new version.
-- **[Capture proxy](https://kurlo.dev/docs/guides/capture-proxy/).** Record what your browser or phone sends and save it as a request.
-- **[Browser rules](https://kurlo.dev/docs/guides/browser-security/).** Send a request with CORS and CSP checks, the way a browser would.
-- **[Load tests](https://kurlo.dev/docs/guides/load-testing/).** Turn saved requests into a k6 test.
-- **[Code snippets](https://kurlo.dev/docs/guides/code-generation/).** Copy a request as cURL, Python, Go or any of 14 targets.
+Tangkapan berikut berasal dari antarmuka Pirlo di Chromium dengan data simulasi. Status pengujian pada gambar menggambarkan skenario contoh.
 
-## Install
+<details>
+<summary><strong>Buka seluruh 41 tangkapan layar Pirlo</strong></summary>
 
-| Platform               | Get it                                                             |
-|------------------------|--------------------------------------------------------------------|
-| macOS 15 or later      | [`.dmg`](https://kurlo.dev/download/) for Apple Silicon and Intel  |
-| Windows 10/11          | [Installer, `.msix` or portable](https://kurlo.dev/download/), x64 and arm64 |
-| Linux                  | [`.AppImage`](https://kurlo.dev/download/), x64                    |
+### Autentikasi Bearer
 
-Releases are signed. Here is how to [verify a download](https://kurlo.dev/docs/getting-started/installation/verify/).
+![Autentikasi Bearer](docs/galeri/auth-bearer.png)
 
-## In CI and in your terminal
+### Pengambilan token OAuth 2.0
 
-The CLI works without the desktop app. Run a workspace's requests and tests in your pipeline:
+![Pengambilan token OAuth 2.0](docs/galeri/auth-oauth2-token-fetch.png)
 
-```bash
-npx -y @kurlo/cli run ./workspace --env CI
-```
+### Peringatan ekspor cadangan
 
-In GitHub Actions, use [`stormhop/kurlo-action`](https://github.com/marketplace/actions/kurlo-api-tests). It adds a job summary, marks the failed request files and can comment on the pull request.
+![Peringatan ekspor cadangan](docs/galeri/backup-export-warning.png)
 
-Give Claude Code, Codex and Cursor your saved requests, with secrets masked:
+### Keamanan peramban
 
-```bash
-npx -y @kurlo/cli mcp install --env Staging
-```
+![Keamanan peramban](docs/galeri/browser-security.png)
 
-Read more about [CI](https://kurlo.dev/docs/guides/cli-runner/) and the [MCP server](https://kurlo.dev/mcp/).
+### Cuplikan kode
 
-## Contributing
+![Cuplikan kode](docs/galeri/code-snippets.png)
 
-Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers building from source, tests and code style.
-Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+### Pengaturan koleksi
 
-## Support Kurlo
+![Pengaturan koleksi](docs/galeri/collection-defaults.png)
 
-A ⭐ helps other people find Kurlo. You can also [support development](https://kurlo.dev/support/) with a
-[one-time tip](https://www.donationalerts.com/r/evgeny_storm) or a [Boosty subscription](https://boosty.to/kurlo).
+### Hasil pengujian koleksi
 
-## License
+![Hasil pengujian koleksi](docs/galeri/collection-runner-results.png)
 
-[MIT](LICENSE)
+### Penyimpanan cookie
+
+![Penyimpanan cookie](docs/galeri/cookie-jar-populated.png)
+
+### Lingkungan dan variabel
+
+![Lingkungan dan variabel](docs/galeri/environments-panel.png)
+
+### Ruang kerja Git
+
+![Ruang kerja Git](docs/galeri/git-workspace.png)
+
+### Pencarian global
+
+![Pencarian global](docs/galeri/global-search.png)
+
+### Header permintaan
+
+![Header permintaan](docs/galeri/headers-tab.png)
+
+### Detail riwayat
+
+![Detail riwayat](docs/galeri/history-detail.png)
+
+### Riwayat permintaan
+
+![Riwayat permintaan](docs/galeri/history.png)
+
+### Impor Postman
+
+![Impor Postman](docs/galeri/import-postman.png)
+
+### Aksesibilitas
+
+![Aksesibilitas](docs/galeri/pirlo-akses.png)
+
+### Tema gelap
+
+![Tema gelap](docs/galeri/pirlo-gelap.png)
+
+### Tema terang
+
+![Tema terang](docs/galeri/pirlo-terang.png)
+
+### Transisi tinta
+
+![Transisi tinta](docs/galeri/pirlo-tinta.png)
+
+### Editor permintaan
+
+![Editor permintaan](docs/galeri/request-editor.png)
+
+### GraphQL
+
+![GraphQL](docs/galeri/request-graphql.png)
+
+### gRPC
+
+![gRPC](docs/galeri/request-grpc.png)
+
+### Pemilih protokol
+
+![Pemilih protokol](docs/galeri/request-protocol-picker.png)
+
+### Pengaturan permintaan
+
+![Pengaturan permintaan](docs/galeri/request-settings.png)
+
+### Socket.IO
+
+![Socket.IO](docs/galeri/request-socketio.png)
+
+### Server-Sent Events
+
+![Server-Sent Events](docs/galeri/request-sse.png)
+
+### WebSocket
+
+![WebSocket](docs/galeri/request-websocket.png)
+
+### Respons JSON
+
+![Respons JSON](docs/galeri/response-viewer-json.png)
+
+### Pencarian dalam respons
+
+![Pencarian dalam respons](docs/galeri/response-viewer-search.png)
+
+### Hasil pemeriksaan respons
+
+![Hasil pemeriksaan respons](docs/galeri/response-viewer-tests.png)
+
+### Skrip sebelum pengiriman
+
+![Skrip sebelum pengiriman](docs/galeri/scripting-pre-request.png)
+
+### Tentang aplikasi
+
+![Tentang aplikasi](docs/galeri/settings-about.png)
+
+### Pengaturan umum
+
+![Pengaturan umum](docs/galeri/settings-general.png)
+
+### Konfigurasi proksi
+
+![Konfigurasi proksi](docs/galeri/settings-proxy.png)
+
+### Pintasan papan ketik
+
+![Pintasan papan ketik](docs/galeri/settings-shortcuts.png)
+
+### Pemilih tema
+
+![Pemilih tema](docs/galeri/settings-theme.png)
+
+### Pembaruan dalam mode pengembangan
+
+![Pembaruan dalam mode pengembangan](docs/galeri/settings-updates-dev.png)
+
+### Daftar koleksi
+
+![Daftar koleksi](docs/galeri/sidebar-collections.png)
+
+### Status respons
+
+![Status respons](docs/galeri/status-bar.png)
+
+### Ringkasan ruang kerja
+
+![Ringkasan ruang kerja](docs/galeri/workspace-overview.png)
+
+### Peralihan ruang kerja
+
+![Peralihan ruang kerja](docs/galeri/workspace-switcher.png)
+
+</details>
+
+## Instalasi dan AI
+
+Unduh arsip Windows x64 dari [GitHub Releases](https://github.com/hairift/Pirlo/releases/latest), ekstrak dan buka **Pirlo.exe**. Sertakan WebView2 di komputer Anda. Paket juga memuat **pirlo-cli.exe**.
+
+Untuk Ptero, buka **Settings → AI → API key → Ptero AI**, masukkan kunci Anda dan tekan **Test**. Pilih model lalu tekan **Save**. Pirlo menyaring katalog ke enam model yang tercantum di [panduan Ptero](docs/PANDUAN.md#ptero-ai). Kunci pribadi tidak disertakan dalam unduhan.
+
+## Pengembangan
+
+Gunakan Node.js 24, Go 1.26.10 dan Wails 2.16.0. Lihat [panduan kompilasi](docs/PANDUAN.md#pengembangan-lokal) dan [peta sumber](docs/PANDUAN.md#peta-sumber). Antarmuka utama memakai Svelte 5 dan TypeScript. Sumber situs Astro berada di [apps/web](apps/web).
+
+## Asal kode dan lisensi
+
+Pirlo dikembangkan oleh [hairift](https://github.com/hairift) dari [Kurlo](https://github.com/stormhop/kurlo) karya Kurlo, © 2026, berdasarkan [lisensi MIT](LICENSE). Pirlo mempertahankan mesin protokol dan pengujian dari proyek asal. Identitas kucing, pengaturan aksesibilitas, tema, integrasi Ptero dan panduan Indonesia dikembangkan untuk Pirlo.

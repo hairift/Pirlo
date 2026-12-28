@@ -1,6 +1,6 @@
 #import <AppKit/AppKit.h>
 
-int kurloSetAppIcon(const void *bytes, size_t length, const char *path, int startup) {
+int pirloSetAppIcon(const void *bytes, size_t length, const char *path, int startup) {
     @autoreleasepool {
         NSImage *image = nil;
         if (length) {

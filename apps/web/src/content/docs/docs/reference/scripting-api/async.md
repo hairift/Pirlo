@@ -3,14 +3,14 @@ title: "Timers and async code"
 description: "Use setTimeout, promises, async and await in scripts, and write tests that wait."
 ---
 
-Scripts can wait. `async`, `await`, promises and timers work as in Postman, in the app, the Collection Runner, `kurlo run` and the MCP server.
+Scripts can wait. `async`, `await`, promises and timers work as in Postman, in the app, the Collection Runner, `pirlo run` and the MCP server.
 
 ```js
 await new Promise(resolve => setTimeout(resolve, 1000))
 pm.environment.set("startedAt", String(Date.now()))
 ```
 
-`await` can be used at the top level of a script. Kurlo sends the request, or finishes the tests, only after all timers and promises are done.
+`await` can be used at the top level of a script. Pirlo sends the request, or finishes the tests, only after all timers and promises are done.
 
 | Function | Description |
 |---|---|

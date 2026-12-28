@@ -3,7 +3,7 @@ title: "Writing to the workspace"
 description: "How assistants create and change requests, collections and variables in the workspace files."
 ---
 
-Assistants connected through `kurlo mcp` can create and change requests, collections, examples and variables. They write the same files the app does, so every change is visible and reviewable.
+Assistants connected through `pirlo mcp` can create and change requests, collections, examples and variables. They write the same files the app does, so every change is visible and reviewable.
 
 The write tools change the same YAML files the app writes, through the same code, so the result looks exactly as if you had made it in the app. In a [Git-backed workspace](/docs/guides/git-workspaces/) every change shows up in Git, and a deletion can be undone from history. Each result names the file it wrote.
 
@@ -24,13 +24,13 @@ For the HTTP and GraphQL shorthand, `save_request` without `request` creates a r
 
 ## Workspace YAML and partial edits
 
-Pass the `yaml` argument to `save_request` for HTTP (including SSE), GraphQL, WebSocket, Socket.IO, gRPC, MCP or AI requests. Use a single `version: 1` document with a `request` mapping and the fields in the [workspace format](/docs/reference/kurlo-yaml-format/request/). Kurlo can assign the request ID. Pass `collection` to choose the target collection or use `collectionId` in the document. Use `request` to edit an existing request. Call `get_request` with `format: "yaml"` to inspect its workspace fields, including protocol-specific settings. The output omits stored credentials.
+Pass the `yaml` argument to `save_request` for HTTP (including SSE), GraphQL, WebSocket, Socket.IO, gRPC, MCP or AI requests. Use a single `version: 1` document with a `request` mapping and the fields in the [workspace format](/docs/reference/pirlo-yaml-format/request/). Pirlo can assign the request ID. Pass `collection` to choose the target collection or use `collectionId` in the document. Use `request` to edit an existing request. Call `get_request` with `format: "yaml"` to inspect its workspace fields, including protocol-specific settings. The output omits stored credentials.
 
 Pass `request` and a `patch` object to `patch_request`. It merges nested objects, replaces arrays and removes fields set to `null`. For example, `{"request":"Orders/List orders","patch":{"requestNotes":"Returns recent orders"}}` changes only the notes. Use the workspace field names for authentication, client certificate settings and scripts. NTLM uses `auth.type: ntlm`, `basicUser` and `basicPass`.
 
 ## Batch edits
 
-Pass an `operations` array to `apply_changes`. Each entry has a `tool` name and an `arguments` object. Operations run in order, so an edit can refer to a request created earlier in the batch. If validation fails, Kurlo saves none of the edits. In Agent Mode, all affected files appear in one review with one **Apply** button.
+Pass an `operations` array to `apply_changes`. Each entry has a `tool` name and an `arguments` object. Operations run in order, so an edit can refer to a request created earlier in the batch. If validation fails, Pirlo saves none of the edits. In Agent Mode, all affected files appear in one review with one **Apply** button.
 
 ![Agent Mode review showing a request change and a local global change together](../../../../../assets/screenshots/agent-apply-changes.png)
 
@@ -45,9 +45,9 @@ The results from `run_request` and `run_collection` include the logs from collec
 | `duplicate_collection` | `collection` and optional `name`. Copies requests, examples and defaults. |
 | `create_environment`, `patch_environment`, `delete_environment` | Create with `name` and optional `workspace` and `patch`. Update with `environment` and `patch` for `name`, `parentId` or `values`; `values` replaces the whole list. `values` (or `variables`) is a list of `{key, value}` rows with optional `description` and `enabled`, or an object such as `{"baseUrl": "https://api.example.com"}`, so one batch can create many environments with their variables. Rows marked `secret` or linked to a secret manager are refused, and so is an environment that already has them: add secrets and links in the app. Delete with `environment`. |
 | `patch_example`, `delete_example` | `request` and `example` by name or ID. Pass a `patch` object to edit the example. |
-| `edit_global` | `key` and `value` to create or update, `name` to rename, or `delete: true` to remove. Open the workspace in Kurlo first. |
+| `edit_global` | `key` and `value` to create or update, `name` to rename, or `delete: true` to remove. Open the workspace in Pirlo first. |
 
-Globals stay in the encrypted local profile. Agent Mode shows global edits alongside workspace files in the same review. Set secret globals in Kurlo.
+Globals stay in the encrypted local profile. Agent Mode shows global edits alongside workspace files in the same review. Set secret globals in Pirlo.
 
 ## OAuth 2.0 sign-in
 

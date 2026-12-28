@@ -29,13 +29,13 @@ func TestRunCLIUsesTheEnvironmentOfEachRequestsWorkspace(t *testing.T) {
 	defer beta.Close()
 
 	root := writeYAMLWorkspace(t, alpha.URL)
-	kurloPath := filepath.Join(root, "kurlo.yml")
-	kurlo, err := os.ReadFile(kurloPath)
+	pirloPath := filepath.Join(root, "pirlo.yml")
+	pirlo, err := os.ReadFile(pirloPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	kurlo = []byte(strings.Replace(string(kurlo), "  - ws-demo\n", "  - ws-demo\n  - ws-beta\n", 1))
-	if err := os.WriteFile(kurloPath, kurlo, 0o644); err != nil {
+	pirlo = []byte(strings.Replace(string(pirlo), "  - ws-demo\n", "  - ws-demo\n  - ws-beta\n", 1))
+	if err := os.WriteFile(pirloPath, pirlo, 0o644); err != nil {
 		t.Fatal(err)
 	}
 

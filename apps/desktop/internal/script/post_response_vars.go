@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const postResponseVarsPrelude = `var res = (function () {
@@ -37,7 +37,7 @@ const postResponseVarsPrelude = `var res = (function () {
   res.getResponseTime = function () { return res.responseTime; };
   return res;
 })();
-function __kurloPostResponseVar(name, source) {
+function __pirloPostResponseVar(name, source) {
   var value;
   try {
     value = (new Function('res', 'return (' + source + '\n);'))(res);
@@ -64,7 +64,7 @@ func RunPostResponseVars(rows []model.KeyValue, ctx *Context) model.ScriptResult
 		}
 		encodedKey, _ := json.Marshal(key)
 		encodedExpr, _ := json.Marshal(expr)
-		src.WriteString("__kurloPostResponseVar(")
+		src.WriteString("__pirloPostResponseVar(")
 		src.Write(encodedKey)
 		src.WriteString(", ")
 		src.Write(encodedExpr)

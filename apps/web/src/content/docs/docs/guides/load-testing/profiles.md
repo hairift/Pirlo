@@ -43,4 +43,4 @@ A failed threshold makes the run **Failed**, even if the process finishes normal
 
 - [Build a flow](/docs/guides/load-testing/flow/)
 - [Install and run k6](/docs/guides/load-testing/run/)
-- [Load test file](/docs/reference/kurlo-yaml-format/load-test/)
+- [Load test file](/docs/reference/pirlo-yaml-format/load-test/)

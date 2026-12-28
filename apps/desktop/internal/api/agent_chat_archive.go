@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -73,7 +73,7 @@ func agentChatMarkdown(chat model.AgentChat) string {
 		title = "Untitled chat"
 	}
 	title = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", "\\", "\\\\", "[", "\\[", "]", "\\]", "`", "\\`", "*", "\\*", "_", "\\_", "#", "\\#").Replace(title)
-	driver := "Kurlo agent"
+	driver := "Pirlo agent"
 	switch chat.Driver {
 	case "codex":
 		driver = "Codex"

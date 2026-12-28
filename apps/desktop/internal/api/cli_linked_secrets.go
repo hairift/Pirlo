@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 type cliLinkedSecrets struct {
@@ -175,7 +175,7 @@ func linkedOverrideHint(hint, key string) string {
 		return "Check the link and the provider in Secret providers, then run again."
 	}
 	if hint == "variables" {
-		return fmt.Sprintf("Pass a value for %s in variables, or ask the user to send the request in Kurlo.", key)
+		return fmt.Sprintf("Pass a value for %s in variables, or ask the user to send the request in Pirlo.", key)
 	}
 	return fmt.Sprintf("Pass a value with --var %s=… or --env-file.", key)
 }

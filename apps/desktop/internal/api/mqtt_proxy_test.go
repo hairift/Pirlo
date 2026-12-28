@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func pipeMqttProxy(client, upstream net.Conn) {
@@ -130,7 +130,7 @@ func TestMqttTCPConnectsThroughAProxy(t *testing.T) {
 		proxyURL string
 		tunnels  *atomic.Int32
 	}{
-		"http":   {"http://kurlo:proxy@" + httpProxy, httpTunnels},
+		"http":   {"http://pirlo:proxy@" + httpProxy, httpTunnels},
 		"socks5": {"socks5://" + socksProxy, socksTunnels},
 	} {
 		m := newMqttManager()
@@ -149,14 +149,14 @@ func TestMqttTCPConnectsThroughAProxy(t *testing.T) {
 	}
 
 	req := mqttTestRequest("mqtt://"+broker.tcp, "5")
-	req.ProxyMode, req.ProxyURL, req.ProxyBypass = "on", "http://kurlo:proxy@"+httpProxy, "127.0.0.1"
+	req.ProxyMode, req.ProxyURL, req.ProxyBypass = "on", "http://pirlo:proxy@"+httpProxy, "127.0.0.1"
 	connectMqttTest(t, newMqttManager(), "bypass", req)
 	if httpTunnels.Load() != 1 {
 		t.Fatal("a bypassed broker went through the proxy")
 	}
 
 	req = mqttTestRequest("mqtt://"+broker.tcp, "5")
-	req.ProxyMode, req.ProxyURL = "on", "http://kurlo:wrong@"+httpProxy
+	req.ProxyMode, req.ProxyURL = "on", "http://pirlo:wrong@"+httpProxy
 	rec := newMqttRecorder()
 	m := newMqttManager()
 	m.connect(t.Context(), "refused", req, rec.callbacks())

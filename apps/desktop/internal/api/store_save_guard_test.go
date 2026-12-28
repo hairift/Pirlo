@@ -140,8 +140,8 @@ func TestSaveWaitsForWorkspaceWritesBeforeCheckingMissingParents(t *testing.T) {
 	dir := t.TempDir()
 	root := filepath.Join(dir, "workspace")
 	local := filepath.Join(dir, "requests.json")
-	payload := kurloSaveFlowPayload("/saved", "token", []string{"req-main"}, "")
-	if err := saveKurloStorePayload(local, root, payload); err != nil {
+	payload := pirloSaveFlowPayload("/saved", "token", []string{"req-main"}, "")
+	if err := savePirloStorePayload(local, root, payload); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(root, fileStoreWorkspacesDir, "Main", fileStoreRootFileName)
@@ -161,7 +161,7 @@ func TestSaveWaitsForWorkspaceWritesBeforeCheckingMissingParents(t *testing.T) {
 		t.Fatal(err)
 	}
 	result := make(chan error, 1)
-	go func() { result <- saveKurloStorePayload(local, root, payload) }()
+	go func() { result <- savePirloStorePayload(local, root, payload) }()
 	select {
 	case err := <-result:
 		t.Fatalf("save checked an unfinished workspace write: %v", err)

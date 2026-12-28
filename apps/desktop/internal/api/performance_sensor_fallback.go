@@ -5,5 +5,5 @@ package api
 import "os"
 
 func nativePerformanceProcesses() ([]perfRawProcess, bool) {
-	return []perfRawProcess{{pid: os.Getpid(), parentPID: os.Getppid(), name: "Kurlo", started: perfStarted}}, true
+	return []perfRawProcess{{pid: os.Getpid(), parentPID: os.Getppid(), name: "Pirlo", started: perfStarted}}, true
 }

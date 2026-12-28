@@ -10,14 +10,14 @@ const now = new Date('2026-11-04T15:00:00').getTime();
 const hour = 60 * 60 * 1000;
 
 function entry(id: string, patch: Partial<AgentActivitySummary> = {}): AgentActivitySummary {
-  return { id, time: now - hour, client: 'Kurlo agent', tool: 'save_request', status: 'ok', files: [], reverted: false, workspace: '', ...patch };
+  return { id, time: now - hour, client: 'Pirlo agent', tool: 'save_request', status: 'ok', files: [], reverted: false, workspace: '', ...patch };
 }
 
 describe('agent activity', () => {
   const entries = [
-    entry('a', { files: ['workspaces/Demo/collections/Shop/requests/Create-order.yml'], commit: 'abc1234', branch: 'kurlo-agent/orders-1a2b3c' }),
+    entry('a', { files: ['workspaces/Demo/collections/Shop/requests/Create-order.yml'], commit: 'abc1234', branch: 'pirlo-agent/orders-1a2b3c' }),
     entry('b', { client: 'Claude Code', tool: 'list_requests', time: now - 30 * hour }),
-    entry('c', { client: 'Codex via Kurlo', tool: 'git_push', status: 'declined', time: now - 10 * 24 * hour }),
+    entry('c', { client: 'Codex via Pirlo', tool: 'git_push', status: 'declined', time: now - 10 * 24 * hour }),
   ];
 
   it('names an activity file by its request', () => {
@@ -26,7 +26,7 @@ describe('agent activity', () => {
   });
 
   it('lists clients once and groups by day', () => {
-    expect(agentActivityClients(entries)).toEqual(['Claude Code', 'Codex via Kurlo', 'Kurlo agent']);
+    expect(agentActivityClients(entries)).toEqual(['Claude Code', 'Codex via Pirlo', 'Pirlo agent']);
     expect(agentActivityGroups(entries, now).map(group => [group.label, group.entries.map(item => item.id)])).toEqual([
       ['Today', ['a']], ['Yesterday', ['b']], ['Earlier', ['c']],
     ]);
@@ -53,9 +53,9 @@ describe('agent activity', () => {
   });
 
   it('finds the chat of in-app agents only', () => {
-    expect(agentActivityChatMode('Kurlo agent')).toBe('kurlo');
-    expect(agentActivityChatMode('Codex via Kurlo')).toBe('external');
-    expect(agentActivityChatMode('Claude Code via Kurlo')).toBe('claude');
+    expect(agentActivityChatMode('Pirlo agent')).toBe('pirlo');
+    expect(agentActivityChatMode('Codex via Pirlo')).toBe('external');
+    expect(agentActivityChatMode('Claude Code via Pirlo')).toBe('claude');
     expect(agentActivityChatMode('Cursor')).toBeNull();
   });
 

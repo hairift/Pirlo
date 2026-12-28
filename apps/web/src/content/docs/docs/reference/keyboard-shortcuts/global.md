@@ -1,9 +1,9 @@
 ---
 title: "Global shortcuts"
-description: "Keyboard shortcuts that work anywhere in Kurlo, from the command palette to panels."
+description: "Keyboard shortcuts that work anywhere in Pirlo, from the command palette to panels."
 ---
 
-Default keyboard shortcuts available from anywhere in the Kurlo window, including navigation, panels, and interface zoom.
+Default keyboard shortcuts available from anywhere in the Pirlo window, including navigation, panels, and interface zoom.
 
 ## Global
 

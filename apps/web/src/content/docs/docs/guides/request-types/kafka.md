@@ -35,7 +35,7 @@ A key lets the broker client pick a partition consistently; an explicit partitio
 
 ![Kafka consumer with a selected orders topic and its record value](../../../../../assets/screenshots/request-kafka.png)
 
-Click a selected topic to read only some partitions, or to set a starting offset or an exclusive end offset. Kurlo reads those partitions directly and does not commit consumer-group offsets.
+Click a selected topic to read only some partitions, or to set a starting offset or an exclusive end offset. Pirlo reads those partitions directly and does not commit consumer-group offsets.
 
 The header above the records counts them and their size, filters them by topic, searches keys, values and offsets, and clears the list or restores it, as in the WebSocket [message log](/docs/guides/request-types/websocket/#the-message-log).
 
@@ -46,7 +46,7 @@ On a shared broker, set **Stop after** to **Matching record** to pick your recor
 1. In **Field**, enter where to look: a field of the JSON value such as `value.orderId`, `key`, or a header such as `headers.trace`. Leave it empty to search the whole record.
 2. In **Equals**, enter the value, usually a variable such as `{{orderId}}` that an earlier request saved.
 
-Kurlo skips other records, keeps only the first match and stops. If none arrives within **Request timeout**, the request fails and says how many others it read, so you need no test for that. To find a record sent before this request starts, set **Start from** to **Timestamp** with a time saved earlier, or to **Earliest**.
+Pirlo skips other records, keeps only the first match and stops. If none arrives within **Request timeout**, the request fails and says how many others it read, so you need no test for that. To find a record sent before this request starts, set **Start from** to **Timestamp** with a time saved earlier, or to **Earliest**.
 
 ## Decode Avro, Protobuf and JSON Schema
 
@@ -57,11 +57,11 @@ Connect a Schema Registry and a consumer shows Avro and Protobuf records as JSON
 3. In a request, click **Test registry** to check the connection.
 4. Click **Consume**. The **Schema** column shows the type and version, such as `Avro · v3`, and **Metadata** adds the schema ID, subject and message name.
 
-Kurlo finds the schema by the ID inside each record, so one topic can mix versions and types. Keys and values are decoded separately. Any registry with the Confluent API should work.
+Pirlo finds the schema by the ID inside each record, so one topic can mix versions and types. Keys and values are decoded separately. Any registry with the Confluent API should work.
 
 A record that cannot be decoded stays in the list as **Not decoded**, with the reason above its base64 value. The consumer carries on with the next records.
 
-A request with its own registry settings uses none of the collection's: the collection password is never sent to another registry. Kurlo only reads from the registry.
+A request with its own registry settings uses none of the collection's: the collection password is never sent to another registry. Pirlo only reads from the registry.
 
 | Type | Shown as |
 |---|---|
@@ -75,13 +75,13 @@ A request with its own registry settings uses none of the collection's: the coll
 
 1. Connect the registry as above, choose **Produce** and enter the topic.
 2. Pick **Avro**, **Protobuf** or **JSON Schema** as the message format, the key format, or both.
-3. Leave the subject empty to use `<topic>-value` or `<topic>-key`, or choose another one. Choose a version to send with an older schema; otherwise Kurlo takes the latest.
+3. Leave the subject empty to use `<topic>-value` or `<topic>-key`, or choose another one. Choose a version to send with an older schema; otherwise Pirlo takes the latest.
 4. For Protobuf, choose the message type. The first one in the schema is the default.
 5. Click **Insert example** for a message with every field, edit the JSON and click **Produce**.
 
 Write values the way the table shows them: a decoded record can be copied into the message and sent again. Avro also accepts numbers for decimals and timestamps, and fills a missing field from its default in the schema. A key with a plain Avro `string` schema needs no quotes.
 
-A message that breaks the schema is not sent, and the error names the field. Kurlo never registers schemas: add new versions with your own tools.
+A message that breaks the schema is not sent, and the error names the field. Pirlo never registers schemas: add new versions with your own tools.
 
 ### Use schema files without a registry
 
@@ -92,7 +92,7 @@ Many topics carry plain Avro or Protobuf with no schema ID. Link the schema file
 
 When the schema is in a Git repository, add it to **Specs** and choose it in the same field: see [gRPC and AsyncAPI specs](/docs/guides/openapi-sync/proto-asyncapi/).
 
-Kurlo looks for `.proto` imports from the folder of the file upwards, so `import "shop/money.proto"` works from inside `shop/`. An Avro type that the file does not define is taken from the other `.avsc` files in the same folder. Keep the files in the workspace folder to share them through Git.
+Pirlo looks for `.proto` imports from the folder of the file upwards, so `import "shop/money.proto"` works from inside `shop/`. An Avro type that the file does not define is taken from the other `.avsc` files in the same folder. Keep the files in the workspace folder to share them through Git.
 
 Plain Protobuf does not say which message it holds. When the file has several types, choose one; fields that the type does not define are reported on the record.
 
@@ -102,9 +102,9 @@ A topic can use both: records with a schema ID go to the registry, and the file 
 
 **TLS and auth.** Enable TLS in **Settings** for encrypted brokers, and select a client certificate for mutual TLS. In **Auth**, choose SASL credentials for PLAIN or SCRAM, a bearer or OAuth 2.0 access token for OAUTHBEARER, or AWS credentials for MSK IAM.
 
-**AsyncAPI.** To start from a spec, [import an AsyncAPI document](/docs/guides/import-export/asyncapi/): Kurlo builds producers and consumers with example messages and links the document as their schema.
+**AsyncAPI.** To start from a spec, [import an AsyncAPI document](/docs/guides/import-export/asyncapi/): Pirlo builds producers and consumers with example messages and links the document as their schema.
 
-**JSON validation.** Link a local JSON Schema or an AsyncAPI JSON or YAML file to the producer message or to a single subscription. For AsyncAPI, Kurlo matches the topic to the channel and validates the JSON value against its message payload. A producer checks the message before sending it and does not send a message that breaks the schema; unlink the schema to send such a message on purpose. Received records are checked as they arrive and are kept even when they do not match. **Metadata** shows the validation details.
+**JSON validation.** Link a local JSON Schema or an AsyncAPI JSON or YAML file to the producer message or to a single subscription. For AsyncAPI, Pirlo matches the topic to the channel and validates the JSON value against its message payload. A producer checks the message before sending it and does not send a message that breaks the schema; unlink the schema to send such a message on purpose. Received records are checked as they arrive and are kept even when they do not match. **Metadata** shows the validation details.
 
 **Scripts.** Use **Scripts** to prepare a request and assert on the result. A consumer's on-message script runs for each record:
 
@@ -114,7 +114,7 @@ pm.test("order has an id", () => pm.expect(pm.message.value.id).to.exist)
 
 A record decoded with a registry schema arrives as an object, and `pm.message.schema` holds its `id`, `subject`, `version`, `type` and `message`. JavaScript rounds integers above 2^53, so compare large Avro `long` values with care.
 
-After consuming, `pm.response.messages` contains the received records. Save the request to reuse the same settings in the Collection Runner or with `kurlo run`.
+After consuming, `pm.response.messages` contains the received records. Save the request to reuse the same settings in the Collection Runner or with `pirlo run`.
 
 ## Limits and details
 
@@ -122,7 +122,7 @@ After consuming, `pm.response.messages` contains the received records. Save the 
 - **Binary data** that cannot be displayed as UTF-8 appears as base64.
 - **Formats.** Durations are in milliseconds. Timestamps accept RFC 3339 or Unix milliseconds.
 - **Timeout.** The request timeout in **Settings** covers connecting to the brokers and looking up partitions. After that the consumer can wait for new records until its stop condition.
-- **Runs without a Stop button.** In the Collection Runner, `kurlo run` and MCP tools, a consumer that stops after a record count also stops when no record arrives within the request timeout, and keeps what arrived.
-- **Early errors.** Kurlo checks the brokers and the sign-in first, so a wrong address, TLS setting or SASL password is reported at once.
+- **Runs without a Stop button.** In the Collection Runner, `pirlo run` and MCP tools, a consumer that stops after a record count also stops when no record arrives within the request timeout, and keeps what arrived.
+- **Early errors.** Pirlo checks the brokers and the sign-in first, so a wrong address, TLS setting or SASL password is reported at once.
 - **Run size.** A run holds up to 10,000 records and 16 MiB of record data, counted after decoding. The details show the first 256 KB of a larger record; **Copy** takes all of it.
 - **Storage.** Saved records are stored in the request's `kafka` block.

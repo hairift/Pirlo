@@ -69,7 +69,7 @@
         </button>
       {/each}
     </div>
-    <p class="secret-modal-note">Kurlo talks to each service over its API or its official CLI. No credentials go into workspace.yml.</p>
+    <p class="secret-modal-note">Pirlo talks to each service over its API or its official CLI. No credentials go into workspace.yml.</p>
     <div class="modal-foot dialog-actions">
       <button class="btn btn-secondary btn-lg" type="button" onclick={onDismiss}>Cancel</button>
       <button class="btn btn-primary btn-lg" type="button" onclick={() => onChoose(selected)}>Continue</button>

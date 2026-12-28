@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type agentApprovalLog struct {
@@ -625,13 +625,13 @@ func TestSendAgentMessageRunsToolsAsksAndKeepsTheChat(t *testing.T) {
 	first := llm.body(0)
 	messages := first["messages"].([]any)
 	system := messages[0].(map[string]any)["content"].(string)
-	for _, want := range []string{"Kurlo agent", "Smoke (2 requests)", "Environments: Local", "collection Smoke", "environment Local"} {
+	for _, want := range []string{"Pirlo agent", "Smoke (2 requests)", "Environments: Local", "collection Smoke", "environment Local"} {
 		if !strings.Contains(system, want) {
 			t.Errorf("system prompt is missing %q:\n%s", want, system)
 		}
 	}
 	if tools := first["tools"].([]any); len(tools) < 10 {
-		t.Fatalf("the agent should offer Kurlo's tools, got %d", len(tools))
+		t.Fatalf("the agent should offer Pirlo's tools, got %d", len(tools))
 	}
 	if llm.headers[0].Get("Authorization") != "Bearer sk-agent-test-key" {
 		t.Fatalf("authorization = %q", llm.headers[0].Get("Authorization"))

@@ -27,7 +27,7 @@ func newFakeMCPInstallHost(t *testing.T, goos string) *fakeMCPInstallHost {
 		home:       home,
 		cwd:        t.TempDir(),
 		goos:       goos,
-		executable: "/Applications/Kurlo.app/Contents/MacOS/kurlo",
+		executable: "/Applications/Pirlo.app/Contents/MacOS/pirlo",
 		getenv:     func(key string) string { return fake.env[key] },
 		lookPath: func(name string) (string, error) {
 			if path, ok := fake.paths[name]; ok {
@@ -125,8 +125,8 @@ func TestMCPInstallSetsUpEveryClientItFinds(t *testing.T) {
 		t.Errorf("clients that are not installed should not be listed:\n%s", out)
 	}
 
-	self := "/Applications/Kurlo.app/Contents/MacOS/kurlo"
-	if len(host.calls) != 2 || host.calls[1] != "/usr/local/bin/claude mcp add --scope user kurlo -- "+self+" mcp --env Local" {
+	self := "/Applications/Pirlo.app/Contents/MacOS/pirlo"
+	if len(host.calls) != 2 || host.calls[1] != "/usr/local/bin/claude mcp add --scope user pirlo -- "+self+" mcp --env Local" {
 		t.Fatalf("claude calls = %q", host.calls)
 	}
 
@@ -151,7 +151,7 @@ func TestMCPInstallSetsUpEveryClientItFinds(t *testing.T) {
 	}
 
 	codex := readTestFile(t, filepath.Join(codexDir, "config.toml"))
-	if !strings.HasPrefix(codex, codexConfig) || !strings.HasSuffix(codex, "\n\n[mcp_servers.kurlo]\ncommand = \""+self+"\"\nargs = [\"mcp\", \"--env\", \"Local\"]\n") {
+	if !strings.HasPrefix(codex, codexConfig) || !strings.HasSuffix(codex, "\n\n[mcp_servers.pirlo]\ncommand = \""+self+"\"\nargs = [\"mcp\", \"--env\", \"Local\"]\n") {
 		t.Errorf("codex config:\n%s", codex)
 	}
 
@@ -168,7 +168,7 @@ func TestMCPInstallSetsUpEveryClientItFinds(t *testing.T) {
 		t.Fatalf("changed flags should update the entries:\n%s", out)
 	}
 	codex = readTestFile(t, filepath.Join(codexDir, "config.toml"))
-	if strings.Count(codex, "[mcp_servers.kurlo]") != 1 || !strings.Contains(codex, `"Staging", "--read-only"]`) || !strings.Contains(codex, "[profiles.fast]") {
+	if strings.Count(codex, "[mcp_servers.pirlo]") != 1 || !strings.Contains(codex, `"Staging", "--read-only"]`) || !strings.Contains(codex, "[profiles.fast]") {
 		t.Errorf("codex update:\n%s", codex)
 	}
 
@@ -197,7 +197,7 @@ func TestMCPInstallEditsClaudeJSONWhenThereIsNoClaudeCommand(t *testing.T) {
 		t.Fatalf("install (%d):\n%s", code, out)
 	}
 	got := readTestFile(t, path)
-	want := strings.TrimSuffix(original, "\n}\n") + ",\n  \"mcpServers\": {\n    \"kurlo\": {\n      \"type\": \"stdio\",\n      \"command\": \"" + host.executable + "\",\n      \"args\": [\n        \"mcp\"\n      ]\n    }\n  }\n}\n"
+	want := strings.TrimSuffix(original, "\n}\n") + ",\n  \"mcpServers\": {\n    \"pirlo\": {\n      \"type\": \"stdio\",\n      \"command\": \"" + host.executable + "\",\n      \"args\": [\n        \"mcp\"\n      ]\n    }\n  }\n}\n"
 	if got != want {
 		t.Fatalf("only a top-level mcpServers should be added:\n%s\nwant\n%s", got, want)
 	}
@@ -252,7 +252,7 @@ func TestMCPInstallProjectWritesSharedConfigWithNpx(t *testing.T) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\nformat: kurlo.workspace.yaml.v1\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\nformat: pirlo.workspace.yaml.v1\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -266,7 +266,7 @@ func TestMCPInstallProjectWritesSharedConfigWithNpx(t *testing.T) {
 		t.Fatalf("project install (%d):\n%s", code, out)
 	}
 	shared := readTestFile(t, filepath.Join(host.cwd, ".mcp.json"))
-	if !strings.Contains(shared, `"command": "npx"`) || !strings.Contains(shared, `"@kurlo/cli"`) || !strings.Contains(shared, `"api-tests"`) || strings.Contains(shared, host.cwd) {
+	if !strings.Contains(shared, `"command": "npx"`) || !strings.Contains(shared, `"@pirlo/cli"`) || !strings.Contains(shared, `"api-tests"`) || strings.Contains(shared, host.cwd) {
 		t.Errorf(".mcp.json should be portable:\n%s", shared)
 	}
 	if !strings.Contains(out, "Claude Code, VS Code") {
@@ -297,13 +297,13 @@ func TestMCPInstallLauncher(t *testing.T) {
 		return got
 	}
 	if got := launch(mcpInstallOptions{}); got.command != host.executable {
-		t.Errorf("an installed Kurlo should start itself: %+v", got)
+		t.Errorf("an installed Pirlo should start itself: %+v", got)
 	}
-	host.executable = "/home/me/.npm/_npx/abc/node_modules/@kurlo/linux-x64/bin/kurlo"
-	if got := launch(mcpInstallOptions{readOnly: true}); got.command != "npx" || strings.Join(got.args, " ") != "-y @kurlo/cli mcp --read-only" {
-		t.Errorf("a Kurlo run through npx should be started through npx: %+v", got)
+	host.executable = "/home/me/.npm/_npx/abc/node_modules/@pirlo/linux-x64/bin/pirlo"
+	if got := launch(mcpInstallOptions{readOnly: true}); got.command != "npx" || strings.Join(got.args, " ") != "-y @pirlo/cli mcp --read-only" {
+		t.Errorf("a Pirlo run through npx should be started through npx: %+v", got)
 	}
-	app := filepath.Join(t.TempDir(), "kurlo")
+	app := filepath.Join(t.TempDir(), "pirlo")
 	if err := os.WriteFile(app, []byte("bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -311,15 +311,15 @@ func TestMCPInstallLauncher(t *testing.T) {
 	if got := launch(mcpInstallOptions{}); got.command != app {
 		t.Errorf("an installed app beats npx, which GUI clients often cannot find: %+v", got)
 	}
-	if err := os.WriteFile(filepath.Join(host.cwd, "kurlo.yml"), []byte("version: 1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(host.cwd, "pirlo.yml"), []byte("version: 1\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if got := launch(mcpInstallOptions{project: true}); got.command != "npx" {
 		t.Errorf("project config stays portable: %+v", got)
 	}
 	host.apps = nil
-	host.env["APPIMAGE"] = "/home/me/Apps/Kurlo.AppImage"
-	if got := launch(mcpInstallOptions{}); got.command != "/home/me/Apps/Kurlo.AppImage" {
+	host.env["APPIMAGE"] = "/home/me/Apps/Pirlo.AppImage"
+	if got := launch(mcpInstallOptions{}); got.command != "/home/me/Apps/Pirlo.AppImage" {
 		t.Errorf("an AppImage should be started by its file, not its mount: %+v", got)
 	}
 	if got := launch(mcpInstallOptions{command: "npx"}); got.command != "npx" {
@@ -329,13 +329,13 @@ func TestMCPInstallLauncher(t *testing.T) {
 
 func TestParseMCPInstallArgs(t *testing.T) {
 	opts, err := parseMCPInstallArgs([]string{"cursor", "--env", "Local", "Codex"}, false, io.Discard)
-	if err != nil || strings.Join(opts.clients, ",") != "cursor,codex" || opts.env != "Local" || opts.name != "kurlo" {
+	if err != nil || strings.Join(opts.clients, ",") != "cursor,codex" || opts.env != "Local" || opts.name != "pirlo" {
 		t.Fatalf("opts = %+v, %v", opts, err)
 	}
 	if _, err := parseMCPInstallArgs([]string{"notepad"}, false, io.Discard); err == nil {
 		t.Fatal("an unknown client should be refused")
 	}
-	if _, err := parseMCPInstallArgs([]string{"--name", "kurlo prod"}, false, io.Discard); err == nil {
+	if _, err := parseMCPInstallArgs([]string{"--name", "pirlo prod"}, false, io.Discard); err == nil {
 		t.Fatal("a name with a space should be refused")
 	}
 }
@@ -352,7 +352,7 @@ func TestMCPServerResolvesARelativeWorkspaceAgainstTheClaudeProject(t *testing.T
 }
 
 func TestMCPServerInstructionsFitClaudeCodeLimit(t *testing.T) {
-	workspace := "/Users/someone/Library/Application Support/Kurlo/workspaces/" + strings.Repeat("a", 60)
+	workspace := "/Users/someone/Library/Application Support/Pirlo/workspaces/" + strings.Repeat("a", 60)
 	server := newMCPServer(mcpServerOptions{workspace: workspace, env: "Staging-Europe"}, io.Discard)
 	if n := len(server.instructions()); n > 2048 {
 		t.Fatalf("instructions are %d characters; Claude Code cuts them at 2048", n)

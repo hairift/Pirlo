@@ -2,14 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chooseRequestType, fillCodeEditor } from './support/actions';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { captureDocsScreenshot } from './support/screenshots';
 
-const shot = (page: Page, name: string, project: string) => reviewShot(page, { path: join(tmpdir(), `kurlo-nats-${name}-${project}.png`), animations: 'disabled' });
+const shot = (page: Page, name: string, project: string) => reviewShot(page, { path: join(tmpdir(), `pirlo-nats-${name}-${project}.png`), animations: 'disabled' });
 
 async function openNats(page: Page) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
@@ -20,7 +20,7 @@ async function openNats(page: Page) {
       streams: [{ name: 'ORDERS', subjects: ['orders.created', 'orders.paid', 'orders.*.log'], messages: 3 }],
     });
     bridge.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       const nats = req.nats!;
       if (nats.subject === 'orders.missing') return { statusCode: 0, status: '', error: 'nobody is listening on orders.missing: the server is reachable, but no service subscribes to this subject', body: '', headers: [], duration: 2 };
       if (nats.mode === 'publish') return { statusCode: 200, status: 'Stored', body: '{"subject":"orders.created","size":23,"stream":"ORDERS","sequence":4812,"messageId":"order-17"}', headers: [], duration: 6, size: 94 };
@@ -33,7 +33,7 @@ async function openNats(page: Page) {
   await page.getByLabel('NATS server URL').fill('nats://localhost:4222');
 }
 
-const lastSent = (page: Page) => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1));
+const lastSent = (page: Page) => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1));
 
 async function chooseMode(page: Page, from: string, to: string) {
   await page.getByRole('button', { name: `NATS operation: ${from}` }).click();
@@ -118,7 +118,7 @@ test('reads a stream, filters it and restores the saved request', async ({ page 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.requestType === 'nats' && !r.isDraft)?.nats)).toMatchObject({ mode: 'subscribe', stream: 'ORDERS', subjects: ['orders.>'] });
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.requestType === 'nats' && !r.isDraft)?.nats)).toMatchObject({ mode: 'subscribe', stream: 'ORDERS', subjects: ['orders.>'] });
   const tab = page.locator('.saved-request-tab.active');
   await tab.hover();
   await tab.getByLabel('Close tab').click();
@@ -137,7 +137,7 @@ test('streams live messages and keeps them after Stop', async ({ page }) => {
   await page.evaluate(() => {
     const bridge = (window as E2EWindow).go.api.App;
     bridge.SendRequest = req => new Promise(resolve => {
-      window.__kurloE2E.emit('nats:messages:' + req.natsStreamId, [{ subject: 'orders.created', value: 'live order', headers: [{ key: 'X-Trace', value: 'abc' }], timestamp: '2026-01-01T12:00:00Z', size: 10 }]);
+      window.__pirloE2E.emit('nats:messages:' + req.natsStreamId, [{ subject: 'orders.created', value: 'live order', headers: [{ key: 'X-Trace', value: 'abc' }], timestamp: '2026-01-01T12:00:00Z', size: 10 }]);
       bridge.CancelRequest = async () => { resolve({ error: 'context canceled' }); };
     });
   });
@@ -220,7 +220,7 @@ test('decodes a subscription and marks messages that do not fit', async ({ page 
   await page.getByRole('option', { name: 'shop.Order' }).click();
   await page.evaluate(() => {
     (window as E2EWindow).go.api.App.SendRequest = async req => {
-      window.__kurloE2E.sentRequests.push(req);
+      window.__pirloE2E.sentRequests.push(req);
       const base = { subject: 'orders.created', headers: [], timestamp: '2026-01-01T12:00:00Z', size: 8 };
       return { statusCode: 200, status: 'Received', natsMessages: true, natsStopReason: 'records', headers: [], duration: 5, body: JSON.stringify([{ ...base, value: '{"id":"17"}', schema: 'shop.Order' }, { ...base, value: '/2Jyb2tlbg==', encoding: 'base64', issue: 'the message does not match shop.Order' }]) };
     };

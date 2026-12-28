@@ -24,7 +24,7 @@ describe('environment colors', () => {
   it('matches the colors the workspace YAML schema accepts', async () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
-    const schema = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '..', '..', '..', 'schemas', 'kurlo-workspace-yaml-v1.schema.json'), 'utf8'));
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', '..', '..', '..', 'schemas', 'pirlo-workspace-yaml-v1.schema.json'), 'utf8'));
     const text = JSON.stringify(schema);
     expect(text).toContain(JSON.stringify(ENVIRONMENT_COLORS.map(color => color.value)));
   });

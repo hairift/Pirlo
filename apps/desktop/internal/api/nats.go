@@ -20,8 +20,8 @@ import (
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/nats-io/nkeys"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const (
@@ -267,7 +267,7 @@ func connectNats(ctx context.Context, req model.HttpRequest, target natsTarget) 
 	defer stop()
 	dialer := &natsDialer{req: req, session: session, connect: connect, secure: target.secure}
 	options := []nats.Option{
-		nats.Name("kurlo"),
+		nats.Name("pirlo"),
 		nats.Timeout(timeout),
 		nats.NoReconnect(),
 		nats.SkipHostLookup(),
@@ -347,7 +347,7 @@ func (s *natsSession) explain(parent context.Context, err error) error {
 	case errors.Is(err, nats.ErrPermissionViolation):
 		return fmt.Errorf("the account is not allowed to use this subject: %w", err)
 	case errors.Is(err, nats.ErrSlowConsumer):
-		return errors.New("messages arrived faster than Kurlo could read them, so some were dropped; narrow the subjects or simplify the message script")
+		return errors.New("messages arrived faster than Pirlo could read them, so some were dropped; narrow the subjects or simplify the message script")
 	case errors.Is(err, nats.ErrConnectionClosed):
 		return errors.New("the server closed the connection")
 	case errors.Is(err, jetstream.ErrJetStreamNotEnabled), errors.Is(err, jetstream.ErrJetStreamNotEnabledForAccount):

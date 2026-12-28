@@ -2,7 +2,7 @@ import type { E2EWindow, E2EAppBridge } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { collectionRow } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { expect, test } from '@playwright/test';
 
@@ -19,7 +19,7 @@ test.describe('Audit regressions', () => {
     test(`scrolls ${area} with the pointer over a row and opens the last item`, async ({ page }) => {
       const requests = Array.from({ length: 60 }, (_, index) => request(`audit-r-${index}`, `Request ${String(index).padStart(2, '0')} 名`, `https://audit.test/item/${index}`));
       const history = requests.map((item, index) => ({ id: `audit-h-${index}`, request: item, sourceRequestId: item.id, statusCode: 200, status: '200 OK', createdAt: Date.now() - index * 1000, duration: 5, responseSize: 1 }));
-      await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, history, environments: environments() });
+      await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, history, environments: environments() });
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto('/');
       if (area === 'environments') await page.getByRole('button', { name: 'Environments', exact: true }).click();
@@ -41,7 +41,7 @@ test.describe('Audit regressions', () => {
         : area === 'collections' ? list.getByRole('button', { name: /Request 59/ })
         : list.locator('.history-entry-main').filter({ hasText: '/item/59' });
       await expect(target).toBeInViewport();
-      await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-${area}-last-row.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-${area}-last-row.png`), animations: 'disabled' });
       await target.click();
       if (area === 'environments' || area === 'switcher') await expect(page.locator('.environment-select')).toContainText('Environment 29');
       else if (area === 'collections') await expect(page.getByLabel('Request URL')).toHaveValue('https://audit.test/item/59');
@@ -52,7 +52,7 @@ test.describe('Audit regressions', () => {
   test('sizes history day headers like the rows they render, so a long history scrolls without jumps', async ({ page }) => {
     const requests = Array.from({ length: 900 }, (_, index) => request(`days-r-${index}`, `Request ${index}`, `https://days.test/item/${index}`));
     const history = requests.map((item, index) => ({ id: `days-h-${index}`, request: item, sourceRequestId: item.id, statusCode: 200, status: '200 OK', createdAt: Date.now() - index * 900_000, duration: 5, responseSize: 1 }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, history });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, history });
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/');
     await page.getByRole('button', { name: 'History', exact: true }).click();
@@ -81,7 +81,7 @@ test.describe('Audit regressions', () => {
       ...request(`idle-r-${index}`, `Request ${String(index).padStart(4, '0')}`, `https://idle.test/item/${index}`),
       folderPath: [`Folder ${String(Math.floor(index / 8)).padStart(3, '0')}`],
     }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, folderCollapsed: {} });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, folderCollapsed: {} });
     await page.addInitScript(() => {
       const observer = new MutationObserver(() => {
         const rows = [...document.querySelectorAll<HTMLElement>('.collection-list .sidebar-vrow')];
@@ -129,7 +129,7 @@ test.describe('Audit regressions', () => {
       ...request(`fling-r-${index}`, `Request ${String(index).padStart(4, '0')}`, `https://fling.test/item/${index}`),
       folderPath: [`Folder ${String(Math.floor(index / 25)).padStart(3, '0')}`],
     }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests });
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/');
     const list = page.locator('.collection-list');
@@ -160,7 +160,7 @@ test.describe('Audit regressions', () => {
       expect(sample.below).toBeGreaterThanOrEqual(Math.min(sample.contentBelow, buffer) - 1);
       expect(sample.rows).toBeLessThan(700);
     }
-    await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `fling-collection-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `fling-collection-${testInfo.project.name}.png`), animations: 'disabled' });
 
     await list.evaluate((node) => {
       node.scrollTop = 0;
@@ -199,12 +199,12 @@ test.describe('Audit regressions', () => {
   });
 
   test('keeps a background HTTP response in its source tab without replacing the visible response', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [request('audit-a', 'Alpha', 'https://alpha.test/ping'), request('audit-b', 'Beta', 'https://beta.test/ping')], activeId: 'audit-a', openIds: ['audit-a', 'audit-b'] });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [request('audit-a', 'Alpha', 'https://alpha.test/ping'), request('audit-b', 'Beta', 'https://beta.test/ping')], activeId: 'audit-a', openIds: ['audit-a', 'audit-b'] });
     await page.addInitScript(() => {
       const app = (window as E2EWindow).go.api.App;
       const original = app.SendRequest;
       const gate = { ready: false, release: () => {} };
-      Object.assign(window.__kurloE2E, { responseGate: gate });
+      Object.assign(window.__pirloE2E, { responseGate: gate });
       app.SendRequest = async (sent) => {
         const response = await original(sent);
         if (!sent.url.includes('alpha.test')) return response;
@@ -213,25 +213,25 @@ test.describe('Audit regressions', () => {
     });
     await page.goto('/');
     await page.locator('.send-split .btn-send').click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.responseGate!.ready)).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.responseGate!.ready)).toBe(true);
     await page.getByRole('tab', { name: 'GET Beta', exact: true }).click();
     await page.locator('.send-split .btn-send').click();
     await page.locator('.response-area').getByRole('tab', { name: 'Body', exact: true }).click();
     const body = page.getByRole('textbox', { name: 'Response body', exact: true });
     await expect(body).toContainText('beta.test');
-    await page.evaluate(() => window.__kurloE2E.responseGate!.release());
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.history.some(entry => entry.sourceRequestId === 'audit-a'))).toBe(true);
+    await page.evaluate(() => window.__pirloE2E.responseGate!.release());
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.history.some(entry => entry.sourceRequestId === 'audit-a'))).toBe(true);
     await expect(body).toContainText('beta.test');
     await expect(page.locator('.response-area').getByRole('tab', { name: 'Body', exact: true })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tab', { name: 'GET Alpha', exact: true }).click();
     await expect(page.locator('.response-status-bar .status-badge')).toContainText('200');
     await page.locator('.response-area').getByRole('tab', { name: 'Body', exact: true }).click();
     await expect(body).toContainText('alpha.test');
-    await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'audit-background-response.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'audit-background-response.png'), animations: 'disabled' });
   });
 
   test('refits an open environment pin picker when its available space changes', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [request('audit-r', 'Ping', 'https://audit.test/ping')], environments: environments() });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [request('audit-r', 'Ping', 'https://audit.test/ping')], environments: environments() });
     await page.setViewportSize({ width: 1400, height: 1000 });
     await page.goto('/');
     const row = collectionRow(page, 'Audit');
@@ -245,7 +245,7 @@ test.describe('Audit regressions', () => {
     await expect(picker).toBeInViewport();
     const inside = () => menu.evaluate(node => { const rect = node.getBoundingClientRect(); const panel = node.closest('.collection-workspace')!.getBoundingClientRect(); return rect.top >= Math.max(0, panel.top) && rect.bottom <= Math.min(innerHeight, panel.bottom); });
     await expect.poll(inside).toBe(true);
-    await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'audit-picker-resized.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'audit-picker-resized.png'), animations: 'disabled' });
     const list = menu.locator('.search-picker-list');
     const label = (await list.locator('.search-picker-option-label').nth(3).boundingBox())!;
     await page.mouse.move(label.x + label.width / 2, label.y + label.height / 2);
@@ -257,8 +257,8 @@ test.describe('Audit regressions', () => {
   });
 
   test('keeps collection notes usable at the minimum window and largest UI scale', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [request('audit-r', 'Ping', 'https://audit.test/ping')] });
-    await page.addInitScript(() => localStorage.setItem('kurlo.uiScale.v1', '1.5'));
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [request('audit-r', 'Ping', 'https://audit.test/ping')] });
+    await page.addInitScript(() => localStorage.setItem('pirlo.uiScale.v1', '1.5'));
     await page.setViewportSize({ width: 1120, height: 680 });
     await page.goto('/');
     const row = collectionRow(page, 'Audit');
@@ -272,10 +272,10 @@ test.describe('Audit regressions', () => {
     expect(subtitle).toBeLessThan(80);
     await notes.fill('Collection notes at 150%');
     await page.locator('.page-header-actions').getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.collections.find(item => item.id === 'audit-c')?.description)).toBe('Collection notes at 150%');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.collections.find(item => item.id === 'audit-c')?.description)).toBe('Collection notes at 150%');
     await expect(page.locator('.page-header-actions').getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Revert unsaved changes', exact: true })).toBeDisabled();
-    await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'audit-collection-scaled.png'), animations: 'disabled' });
+    await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), 'audit-collection-scaled.png'), animations: 'disabled' });
   });
 });
 
@@ -286,21 +286,21 @@ test.describe('Audit followup regressions', () => {
   for (const scale of [1, 1.5]) {
     test(`runs only checked requests after opening the runner from the rail at ${scale}`, async ({ page }) => {
       const requests = ['Alpha', 'Beta'].map(name => ({ ...request(name, name, `https://audit.test/${name}`), method: 'POST' }));
-      await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, activeId: 'Alpha', openIds: ['Alpha'] });
-      await page.addInitScript(value => localStorage.setItem('kurlo.uiScale.v1', String(value)), scale);
+      await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, activeId: 'Alpha', openIds: ['Alpha'] });
+      await page.addInitScript(value => localStorage.setItem('pirlo.uiScale.v1', String(value)), scale);
       await page.goto('/');
       await page.getByRole('button', { name: 'Collection runner', exact: true }).click();
       await page.getByRole('checkbox', { name: 'Select Beta', exact: true }).uncheck();
       await page.getByRole('button', { name: 'Run 1 request', exact: true }).click();
-      await expect.poll(() => page.evaluate(() => Boolean(window.__kurloE2E.store.collectionRuns?.['audit-c']))).toBe(true);
-      expect(await page.evaluate(() => window.__kurloE2E.sentRequests.map(sent => sent.url))).toEqual(['https://audit.test/Alpha']);
-      await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-runner-subset-${scale}.png`), animations: 'disabled' });
+      await expect.poll(() => page.evaluate(() => Boolean(window.__pirloE2E.store.collectionRuns?.['audit-c']))).toBe(true);
+      expect(await page.evaluate(() => window.__pirloE2E.sentRequests.map(sent => sent.url))).toEqual(['https://audit.test/Alpha']);
+      await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-runner-subset-${scale}.png`), animations: 'disabled' });
     });
 
     test(`scrolls both matrix axes over a cell and saves the last value at ${scale}`, async ({ page }) => {
       const environments = Array.from({ length: 16 }, (_, i) => ({ id: `e-${i}`, workspaceId: 'workspace-e2e', name: `Env-${i}`, values: Array.from({ length: 30 }, (_, j) => ({ id: `v-${i}-${j}`, key: `key${j}`, value: `value-${i}-${j}`, enabled: true })) }));
-      await installKurloBridge(page, '', 'browser/e2e', false, { environments });
-      await page.addInitScript(value => localStorage.setItem('kurlo.uiScale.v1', String(value)), scale);
+      await installPirloBridge(page, '', 'browser/e2e', false, { environments });
+      await page.addInitScript(value => localStorage.setItem('pirlo.uiScale.v1', String(value)), scale);
       await page.setViewportSize({ width: 1120, height: 680 });
       await page.goto('/');
       await page.getByRole('button', { name: 'Environments', exact: true }).click();
@@ -321,14 +321,14 @@ test.describe('Audit followup regressions', () => {
       await expect(last).toBeInViewport();
       await last.fill('matrix-edge-saved');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.environments.find(env => env.id === 'e-15')!.values.find(row => row.key === 'key29')!.value)).toBe('matrix-edge-saved');
-      await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-matrix-edge-${scale}.png`), animations: 'disabled' });
+      await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.environments.find(env => env.id === 'e-15')!.values.find(row => row.key === 'key29')!.value)).toBe('matrix-edge-saved');
+      await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-matrix-edge-${scale}.png`), animations: 'disabled' });
     });
   }
 
   test('fills the matrix in the same frame as a wheel scroll across 38 environments', async ({ page }) => {
     const environments = Array.from({ length: 38 }, (_, i) => ({ id: `w-${i}`, workspaceId: 'workspace-e2e', name: i === 0 ? 'big' : `env-${String(i).padStart(2, '0')}`, values: Array.from({ length: 175 }, (_, j) => ({ id: `wv-${i}-${j}`, key: `VAR_${j}`, value: i % 3 === 0 ? `value-${i}-${j}` : '', enabled: true })).filter(row => row.value || i === 0) }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { environments, activeEnvironmentId: 'w-0' });
+    await installPirloBridge(page, '', 'browser/e2e', false, { environments, activeEnvironmentId: 'w-0' });
     await page.setViewportSize({ width: 1300, height: 860 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Environments', exact: true }).click();
@@ -377,7 +377,7 @@ test.describe('Audit followup regressions', () => {
 
   test('keeps every typed character when filling a matrix cell that was not set', async ({ page }) => {
     const environments = ['big', 'empty'].map((name, i) => ({ id: `t-${i}`, workspaceId: 'workspace-e2e', name, values: i === 0 ? [{ id: 'tv-0', key: 'TOKEN', value: 'one', enabled: true }] : [] }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { environments, activeEnvironmentId: 't-0' });
+    await installPirloBridge(page, '', 'browser/e2e', false, { environments, activeEnvironmentId: 't-0' });
     await page.goto('/');
     await page.getByRole('button', { name: 'Environments', exact: true }).click();
     await page.locator('.environment-item-main').filter({ hasText: 'big' }).click();
@@ -388,12 +388,12 @@ test.describe('Audit followup regressions', () => {
     await expect(cell).toHaveValue('typed-by-hand');
     await expect(cell).toBeFocused();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.environments.find(env => env.id === 't-1')!.values.find(row => row.key === 'TOKEN')?.value)).toBe('typed-by-hand');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.environments.find(env => env.id === 't-1')!.values.find(row => row.key === 'TOKEN')?.value)).toBe('typed-by-hand');
   });
 
   test('draws only the matrix rows in view and saves a rename when its row scrolls away', async ({ page }) => {
     const environments = Array.from({ length: 6 }, (_, i) => ({ id: `m-${i}`, workspaceId: 'workspace-e2e', name: i === 0 ? 'big' : `env-${i}`, values: i === 0 ? Array.from({ length: 200 }, (_, j) => ({ id: `mv-${j}`, key: `VAR_${j}`, value: `http://20.52.251.237/${j}`, enabled: true })) : [] }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { environments, activeEnvironmentId: 'm-0' });
+    await installPirloBridge(page, '', 'browser/e2e', false, { environments, activeEnvironmentId: 'm-0' });
     await page.setViewportSize({ width: 1200, height: 760 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Environments', exact: true }).click();
@@ -413,7 +413,7 @@ test.describe('Audit followup regressions', () => {
     await page.waitForTimeout(300);
     expect(await grid.evaluate(node => node.scrollTop)).toBeGreaterThan(5000);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.environments.find(env => env.id === 'm-0')!.values.some(row => row.key === 'RENAMED_0'))).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.environments.find(env => env.id === 'm-0')!.values.some(row => row.key === 'RENAMED_0'))).toBe(true);
 
     await grid.evaluate(node => { node.scrollTop = 0; });
     await expect(page.getByLabel('Name of RENAMED_0', { exact: true })).toBeInViewport();
@@ -422,7 +422,7 @@ test.describe('Audit followup regressions', () => {
 
   test('scrolls request tabs over protocol text and opens the last identity', async ({ page }) => {
     const requests = Array.from({ length: 45 }, (_, i) => request(`r${i}`, `Long tab ${i} Unicode 🚀`, `https://audit.test/${i}`));
-    await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, activeId: 'r0', openIds: requests.map(req => req.id) });
+    await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests, activeId: 'r0', openIds: requests.map(req => req.id) });
     await page.goto('/');
     const list = page.locator('.saved-request-tabs');
     const label = (await list.locator('.request-kind-text').first().boundingBox())!;
@@ -437,7 +437,7 @@ test.describe('Audit followup regressions', () => {
 
   test('scrolls workspaces over names and selects the final identity', async ({ page }) => {
     const workspaces = Array.from({ length: 15 }, (_, i) => ({ id: i ? `w-${i}` : 'workspace-e2e', name: `Workspace-${String(i).padStart(2, '0')} 日本語` }));
-    await installKurloBridge(page, '', 'browser/e2e', false, { workspaces, collections: [], requests: [], environments: [] });
+    await installPirloBridge(page, '', 'browser/e2e', false, { workspaces, collections: [], requests: [], environments: [] });
     await page.goto('/');
     await page.getByRole('button', { name: 'Workspace switcher' }).click();
     const menu = page.locator('.workspace-menu');
@@ -453,7 +453,7 @@ test.describe('Audit followup regressions', () => {
   });
 
   test('replaces only what the find results show while the query is still settling', async ({ page }) => {
-    await installKurloBridge(page, '', undefined, undefined, {
+    await installPirloBridge(page, '', undefined, undefined, {
       collections: [collection],
       requests: [request('audit-fr-1', 'Orders', 'https://staging.audit.test/v1/orders'), request('audit-fr-2', 'Users', 'https://staging.audit.test/v1/users')],
     });
@@ -483,7 +483,7 @@ test.describe('Audit followup regressions', () => {
   for (const kind of ['error', 'sse', 'mcp', 'grpc']) {
     test(`retains a background ${kind} result in its source tab`, async ({ page }) => {
       const source = { ...request('source', 'Source', 'https://audit.test/source'), requestType: kind === 'grpc' || kind === 'mcp' ? kind : 'http', mcpMethod: 'tools/call', mcpName: 'audit', mcpArguments: '{}', grpcMethod: 'audit.Service/Call', bodyContent: '{}' };
-      await installKurloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [source, request('control', 'Control', 'https://audit.test/control')], activeId: 'source', openIds: ['source', 'control'] });
+      await installPirloBridge(page, '', 'browser/e2e', false, { collections: [collection], requests: [source, request('control', 'Control', 'https://audit.test/control')], activeId: 'source', openIds: ['source', 'control'] });
       await page.addInitScript(kind => {
         const app = (window as E2EWindow).go.api.App;
         const method = kind === 'grpc' ? 'SendGrpcRequest' : kind === 'mcp' ? 'SendMcpRequest' : 'SendRequest';
@@ -491,7 +491,7 @@ test.describe('Audit followup regressions', () => {
         type BackgroundResponse = Awaited<ReturnType<E2EAppBridge[typeof method]>>;
         const original = app[method] as (sent: BackgroundRequest) => Promise<BackgroundResponse>;
         const gate = { ready: false, done: false, release: () => {} };
-        Object.assign(window.__kurloE2E, { followupGate: gate });
+        Object.assign(window.__pirloE2E, { followupGate: gate });
         const delayed = async (sent: BackgroundRequest) => {
           let result = await original(sent);
           if (!('url' in sent ? sent.url : sent.target).includes('/source')) return result;
@@ -503,21 +503,21 @@ test.describe('Audit followup regressions', () => {
       }, kind);
       await page.goto('/');
       await page.locator('.request-bar .btn-send').click();
-      await expect.poll(() => page.evaluate(() => window.__kurloE2E.followupGate!.ready)).toBe(true);
+      await expect.poll(() => page.evaluate(() => window.__pirloE2E.followupGate!.ready)).toBe(true);
       await page.getByRole('tab', { name: 'GET Control', exact: true }).click();
       await page.locator('.request-bar .btn-send').click();
       await page.locator('.response-area').getByRole('tab', { name: 'Body', exact: true }).click();
       await expect(page.getByRole('textbox', { name: 'Response body', exact: true })).toContainText('/control');
-      await page.evaluate(() => window.__kurloE2E.followupGate!.release());
-      if (kind === 'sse') await expect.poll(() => page.evaluate(() => window.__kurloE2E.sseConnects.some(call => call.sessionId === 'source'))).toBe(true);
-      await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.history.some(entry => entry.sourceRequestId === 'source'))).toBe(true);
+      await page.evaluate(() => window.__pirloE2E.followupGate!.release());
+      if (kind === 'sse') await expect.poll(() => page.evaluate(() => window.__pirloE2E.sseConnects.some(call => call.sessionId === 'source'))).toBe(true);
+      await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.history.some(entry => entry.sourceRequestId === 'source'))).toBe(true);
       await expect(page.getByRole('textbox', { name: 'Response body', exact: true })).toContainText('/control');
       await page.getByRole('tab', { name: /Source/ }).click();
       if (kind === 'error') await expect(page.locator('.request-error-shell')).toContainText('local connection closed');
       else if (kind === 'sse') await expect(page.locator('.sse-panel')).toBeVisible();
       else if (kind === 'mcp') await expect(page.locator('.mcp-result-panel')).toContainText('It is 21C and clear.');
       else await expect(page.locator('.grpc-response-area')).toContainText('OK');
-      await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-background-${kind}-fixed.png`), animations: 'disabled' });
+      await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `audit-background-${kind}-fixed.png`), animations: 'disabled' });
     });
   }
 });

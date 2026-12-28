@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
 )
 
-var errTrustUnsupported = errors.New("Kurlo cannot change the trusted certificates on this system. Export the certificate and add it to your system or browser trust store")
+var errTrustUnsupported = errors.New("Pirlo cannot change the trusted certificates on this system. Export the certificate and add it to your system or browser trust store")
 
 var runTrustCommand = func(ctx context.Context, name string, args ...string) error {
 	output, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
@@ -75,7 +75,7 @@ func (a *App) TrustProxyCertificate() (proxycapture.AuthorityInfo, error) {
 		err = errTrustUnsupported
 	}
 	if err != nil {
-		return info, fmt.Errorf("could not trust the Kurlo certificate: %w", err)
+		return info, fmt.Errorf("could not trust the Pirlo certificate: %w", err)
 	}
 	return authority.Info(), nil
 }
@@ -100,7 +100,7 @@ func (a *App) UntrustProxyCertificate() (proxycapture.AuthorityInfo, error) {
 		err = errTrustUnsupported
 	}
 	if err != nil {
-		return info, fmt.Errorf("could not remove the Kurlo certificate: %w", err)
+		return info, fmt.Errorf("could not remove the Pirlo certificate: %w", err)
 	}
 	return authority.Info(), nil
 }

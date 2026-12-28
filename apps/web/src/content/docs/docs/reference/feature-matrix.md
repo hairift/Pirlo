@@ -1,13 +1,13 @@
 ---
 title: Feature matrix
-description: Compare what works across the desktop app, Collection Runner, kurlo run, Agent mode, and kurlo mcp.
+description: Compare what works across the desktop app, Collection Runner, pirlo run, Agent mode, and pirlo mcp.
 ---
 
-Kurlo shares one workspace format across the desktop editor, the Collection Runner, the `kurlo` CLI, Agent mode, and `kurlo mcp`, but each mode has different execution constraints. Use this matrix to check where a protocol, script feature, or tool is supported.
+Pirlo shares one workspace format across the desktop editor, the Collection Runner, the `pirlo` CLI, Agent mode, and `pirlo mcp`, but each mode has different execution constraints. Use this matrix to check where a protocol, script feature, or tool is supported.
 
 ## Request types by execution mode
 
-| Request type | Desktop Send | Collection Runner | `kurlo run` (CLI) | `kurlo mcp` | Agent mode |
+| Request type | Desktop Send | Collection Runner | `pirlo run` (CLI) | `pirlo mcp` | Agent mode |
 |---|---|---|---|---|---|
 | HTTP / REST / SOAP | Yes | Yes | Yes | Yes | Yes |
 | GraphQL (query & mutation) | Yes | Yes | Yes | Yes | Yes |
@@ -27,7 +27,7 @@ Kurlo shares one workspace format across the desktop editor, the Collection Runn
 
 ## Scripting, assertions, and automation
 
-| Capability | Desktop Send | Collection Runner | `kurlo run` (CLI) | `kurlo mcp` |
+| Capability | Desktop Send | Collection Runner | `pirlo run` (CLI) | `pirlo mcp` |
 |---|---|---|---|---|
 | Pre-request and test scripts (`pm.*`) | Yes | Yes | Yes | Yes |
 | Code-free assertions | Yes | Yes | Yes | Yes |
@@ -44,7 +44,7 @@ Kurlo shares one workspace format across the desktop editor, the Collection Runn
 
 ## Authentication, secrets, and safety
 
-| Capability | Desktop app | `kurlo run` (CLI) | `kurlo mcp` / Agent mode |
+| Capability | Desktop app | `pirlo run` (CLI) | `pirlo mcp` / Agent mode |
 |---|---|---|---|
 | Bearer, Basic, Digest, NTLM, API Key, JWT, OAuth 1.0a, AWS SigV4 | Yes | Yes | Yes |
 | OAuth 2.0 Client Credentials & Password | Yes | Yes | Yes |
@@ -57,19 +57,19 @@ Kurlo shares one workspace format across the desktop editor, the Collection Runn
 
 ## Workspace tools
 
-| Tool | Desktop app | CLI command | `kurlo mcp` / Agent mode |
+| Tool | Desktop app | CLI command | `pirlo mcp` / Agent mode |
 |---|---|---|---|
-| Collection Runner | Built-in | `kurlo run` | `run_collection` |
-| k6 load testing | Builder, export, local run | `kurlo load list\|export\|run` | `start_load_test`, `compare_load_runs`, … |
+| Collection Runner | Built-in | `pirlo run` | `run_collection` |
+| k6 load testing | Builder, export, local run | `pirlo load list\|export\|run` | `start_load_test`, `compare_load_runs`, … |
 | Mock server (from examples) | Built-in | — | `start_mock_server`, `mock_server_log`, `stop_mock_server` |
-| Capture proxy | Built-in (**Capture**) | `kurlo proxy` | Live capture (Agent mode) or `--capture-har` (`kurlo mcp`) |
-| OpenAPI sync & drift check | Built-in review & 3-way merge | `kurlo openapi check` | `check_openapi_sync` |
-| Static HTML collection docs | **Build documentation** | `kurlo docs build` | `get_docs`, `save_docs` (Markdown docs) |
+| Capture proxy | Built-in (**Capture**) | `pirlo proxy` | Live capture (Agent mode) or `--capture-har` (`pirlo mcp`) |
+| OpenAPI sync & drift check | Built-in review & 3-way merge | `pirlo openapi check` | `check_openapi_sync` |
+| Static HTML collection docs | **Build documentation** | `pirlo docs build` | `get_docs`, `save_docs` (Markdown docs) |
 | Git operations (status, diff, branch, commit, push, PR) | Built-in **Git** panel | Use `git` | Git tools (with approvals in Agent mode) |
 
 ## See also
 
 - [Choose a request type](/docs/guides/request-types/choose/)
 - [Import and export by protocol](/docs/guides/request-types/portability/)
-- [CLI (kurlo)](/docs/guides/cli-runner/)
+- [CLI (pirlo)](/docs/guides/cli-runner/)
 - [MCP tools](/docs/guides/mcp-server/tools/)

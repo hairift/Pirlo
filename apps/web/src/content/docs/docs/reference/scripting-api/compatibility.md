@@ -1,13 +1,13 @@
 ---
 title: "Bundled modules and compatibility"
-description: "Modules scripts can require, and the Postman and JetBrains HTTP Client globals Kurlo supports."
+description: "Modules scripts can require, and the Postman and JetBrains HTTP Client globals Pirlo supports."
 ---
 
-Kurlo's JavaScript sandbox ships with stand-ins for common Postman `require()` libraries and supports legacy Postman and JetBrains HTTP Client globals so imported scripts keep working.
+Pirlo's JavaScript sandbox ships with stand-ins for common Postman `require()` libraries and supports legacy Postman and JetBrains HTTP Client globals so imported scripts keep working.
 
 ## `require`
 
-JavaScript scripts can `require` a small set of stand-ins so imported Postman collections keep working. These are Kurlo implementations, not the npm packages.
+JavaScript scripts can `require` a small set of stand-ins so imported Postman collections keep working. These are Pirlo implementations, not the npm packages.
 
 | Module | What you get |
 |--------|--------------|
@@ -20,7 +20,7 @@ JavaScript scripts can `require` a small set of stand-ins so imported Postman co
 
 `_`, `tv4`, `Ajv`, `atob`, and `btoa` are also available as globals, and a script may shadow any of them (`const _ = require("lodash")` works).
 
-Anything outside that list fails with a message naming what was asked for — including an unsupported lodash member, so a missing helper surfaces as `lodash.debounce is not available in Kurlo's script sandbox` rather than a confusing `undefined is not a function`.
+Anything outside that list fails with a message naming what was asked for — including an unsupported lodash member, so a missing helper surfaces as `lodash.debounce is not available in Pirlo's script sandbox` rather than a confusing `undefined is not a function`.
 
 ## Postman legacy globals
 
@@ -54,7 +54,7 @@ Scripts imported from `.http` files, written for the JetBrains HTTP Client, run 
 | `response.headers.valueOf(name)` / `valuesOf(name)` | A response header |
 | `response.contentType.mimeType` / `charset` | The parsed `Content-Type` header |
 
-A script may declare its own `client`, `request` or `response` (`const response = pm.response.json()` works). `client.exit()` throws, because Kurlo cannot stop a script part-way.
+A script may declare its own `client`, `request` or `response` (`const response = pm.response.json()` works). `client.exit()` throws, because Pirlo cannot stop a script part-way.
 
 ## See also
 

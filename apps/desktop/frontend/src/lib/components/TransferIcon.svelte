@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import kurlo from '../assets/kurlo-mark.png';
+  import pirlo from '../assets/pirlo-mark.png';
   import asyncapi from '../assets/transfer/asyncapi.svg';
   import bruno from '../assets/transfer/bruno.png';
   import insomnia from '../assets/transfer/insomnia.svg';
@@ -52,9 +52,9 @@
 {/snippet}
 
 {#if direction}
-  <span class="transfer-icon" role="img" aria-label={direction === 'import' ? `${entry.name} to Kurlo` : `Kurlo to ${entry.name}`}>
+  <span class="transfer-icon" role="img" aria-label={direction === 'import' ? `${entry.name} to Pirlo` : `Pirlo to ${entry.name}`}>
     {#if direction === 'import'}{@render symbol()}{@render arrow()}{/if}
-    <img src={kurlo} alt="" draggable="false" />
+    <img src={pirlo} alt="" draggable="false" />
     {#if direction === 'export'}{@render arrow()}{@render symbol()}{/if}
   </span>
 {:else}

@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/extension"
+	"github.com/hairift/Pirlo/apps/desktop/extension"
 )
 
 type BrowserExtensionResult struct {

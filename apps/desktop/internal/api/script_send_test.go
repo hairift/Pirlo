@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/state"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/script"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/state"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/script"
 )
 
 func TestScriptSenderDisabledReturnsNil(t *testing.T) {
@@ -547,7 +547,7 @@ func TestSendRequestPostmanFormBodiesReachTheServer(t *testing.T) {
 			pm.sendRequest({ url: base + "/form", method: "POST", header: "Accept: application/json",
 				body: { mode: "urlencoded", urlencoded: [{ key: "grant_type", value: "password" }, { key: "username", value: "a b" }] } },
 				(err, res) => pm.request.headers.add({ key: "X-Form", value: err ? "error" : res.code + ":" + res.text() }))
-			pm.sendRequest({ url: base + "/multipart", method: "POST", body: { mode: "formdata", formdata: [{ key: "client", value: "kurlo" }] } },
+			pm.sendRequest({ url: base + "/multipart", method: "POST", body: { mode: "formdata", formdata: [{ key: "client", value: "pirlo" }] } },
 				(err, res) => pm.request.headers.add({ key: "X-Multipart", value: err ? "error" : res.code + ":" + res.text() }))
 			pm.sendRequest({ url: base + "/json", method: "POST", body: { mode: "raw", raw: "{}", options: { raw: { language: "json" } } } },
 				(err, res) => pm.request.headers.add({ key: "X-Json", value: err ? "error" : res.code + ":" + res.text() }))
@@ -558,7 +558,7 @@ func TestSendRequestPostmanFormBodiesReachTheServer(t *testing.T) {
 	if resp.Error != "" {
 		t.Fatalf("unexpected error: %s", resp.Error)
 	}
-	want := []string{`200:{"access_token":"form-password-a b"}`, `200:{"access_token":"multi-kurlo"}`, `200:{"access_token":"json"}`}
+	want := []string{`200:{"access_token":"form-password-a b"}`, `200:{"access_token":"multi-pirlo"}`, `200:{"access_token":"json"}`}
 	if strings.Join(sawAuth, "\n") != strings.Join(want, "\n") {
 		t.Errorf("token calls = %#v, want %#v", sawAuth, want)
 	}

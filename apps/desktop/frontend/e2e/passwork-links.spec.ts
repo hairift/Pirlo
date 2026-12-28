@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { expectNoOverflow, installSecretProviderBridge, openSecretTestWindow } from './support/secretProviders';
 import { captureDocsScreenshot } from './support/screenshots';
 import { reviewShot, reviewShots } from './support/reviewShot';
@@ -11,7 +11,7 @@ test.use({ locale: 'en-US', viewport: { width: 1344, height: 856 } });
 
 for (const theme of ['light', 'dark'] as const) {
   test(`Passwork searches by name, localizes fields and saves the item ID in ${theme} mode`, async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false, {
+    await installPirloBridge(page, '', 'browser/e2e', false, {
       environments: [{
         id: 'env-prod', workspaceId: 'workspace-e2e', name: 'Staging',
         values: [
@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark'] as const) {
       if (!reviewShots) return;
       await page.mouse.move(20, 20);
       await page.evaluate(() => document.fonts.ready);
-      await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `${label}-${theme}.png`), animations: 'disabled', caret: 'hide' });
+      await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `${label}-${theme}.png`), animations: 'disabled', caret: 'hide' });
     };
     const refresh = page.getByLabel('Refresh token', { exact: true });
     const row = page.locator('.settings-row').filter({ has: refresh });
@@ -61,7 +61,7 @@ for (const theme of ['light', 'dark'] as const) {
     if (reviewShots) await page.setViewportSize({ width: 1344, height: 1100 });
     await shot('connection');
     const device = page.locator('.settings-block').filter({ hasText: 'On this device' }).last();
-    await reviewShot(device, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `device-${theme}.png`), animations: 'disabled' });
+    await reviewShot(device, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `device-${theme}.png`), animations: 'disabled' });
     if (reviewShots) await page.setViewportSize({ width: 1344, height: 856 });
     await page.locator('.environment-item-main').filter({ hasText: 'Staging' }).click();
     await page.getByRole('button', { name: 'Link jenkinsPassword to a secret manager' }).click();
@@ -70,7 +70,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(popover.getByRole('button', { name: 'Link', exact: true })).toBeDisabled();
     await expect(popover.getByRole('button', { name: 'Search', exact: true })).toBeDisabled();
     await query.fill('Jenkins');
-    expect(await page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.startsWith('browse:')))).toEqual([]);
+    expect(await page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.startsWith('browse:')))).toEqual([]);
     await query.press('Enter');
     const choices = popover.locator('.passwork-match');
     await expect(choices).toHaveCount(2);
@@ -80,7 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.press('ArrowDown');
     await expect(choices.last()).toBeFocused();
     await shot('search');
-    await reviewShot(popover, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `picker-${theme}.png`), animations: 'disabled' });
+    await reviewShot(popover, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `picker-${theme}.png`), animations: 'disabled' });
     await page.keyboard.press('Enter');
     await expect(popover.locator('.passwork-selected')).toHaveText('Jenkins');
     await expect(popover.getByLabel('Field', { exact: true })).toHaveValue('Пароль');
@@ -94,12 +94,12 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(popover.getByRole('status')).toContainText('15 characters');
     await expect(popover.getByRole('group', { name: 'Suggested fields' }).getByRole('button')).toHaveText(['API_KEY', 'Логин', 'Пароль']);
     await shot('link');
-    await reviewShot(popover, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `dialog-${theme}.png`), animations: 'disabled' });
+    await reviewShot(popover, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `dialog-${theme}.png`), animations: 'disabled' });
     await popover.getByRole('button', { name: 'Link', exact: true }).click();
     await expect(page.locator('.environment-editor-card .secret-chip')).toHaveCount(2);
     if (reviewShots) await expect(page.locator('.env-save-indicator')).toHaveCount(0);
     await expect(page.locator('.secret-chip-path')).toHaveText(['Jenkins#Логин', 'Jenkins#Пароль']);
-    const saved = await page.evaluate(() => window.__kurloE2E.savedStores.at(-1)?.environments[0]?.values.find(row => row.key === 'jenkinsPassword'));
+    const saved = await page.evaluate(() => window.__pirloE2E.savedStores.at(-1)?.environments[0]?.values.find(row => row.key === 'jenkinsPassword'));
     expect(saved?.secretRef).toEqual({ provider: 'passwork', path, field: 'password' });
     expect(saved?.value).toBe('');
     expect(JSON.stringify(saved)).not.toContain('Jenkins');
@@ -113,7 +113,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.mouse.up();
     await expect.poll(valueWidth).toBeCloseTo(before + 88, 0);
     await shot('variables');
-    await reviewShot(page.locator('.environment-editor-card'), { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `table-${theme}.png`), animations: 'disabled' });
+    await reviewShot(page.locator('.environment-editor-card'), { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `table-${theme}.png`), animations: 'disabled' });
     await handle.press('Home');
     await expect.poll(valueWidth).toBe(120);
     const labels = page.locator('.secret-chip-path > span:last-child');
@@ -125,7 +125,7 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 test('resizes environment columns together with inherited rows and remembers them across reloads', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [
       { id: 'base', workspaceId: 'workspace-e2e', name: 'Base', values: [{ id: 1, key: 'host', value: 'localhost', enabled: true }] },
       { id: 'dev', workspaceId: 'workspace-e2e', name: 'Development', parentId: 'base', values: [{ id: 2, key: 'region', value: 'local', enabled: true }] },
@@ -183,7 +183,7 @@ test('resizes environment columns together with inherited rows and remembers the
 });
 
 async function openPassworkLink(page: Page, trusted = true) {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [{ id: 'dev', workspaceId: 'workspace-e2e', name: 'Development', values: [{ id: 1, key: 'secret', value: '', enabled: true }] }],
     activeEnvironmentId: 'dev',
   });
@@ -236,7 +236,7 @@ test('Passwork keeps a custom field called Пароль distinct and supports di
   await dialog.getByRole('button', { name: 'Link', exact: true }).click();
   const linked = page.getByRole('button', { name: /Jenkins.*#Пароль \(custom\)/ });
   await expect(linked).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedStores.at(-1)?.environments[0]?.values[0].secretRef?.field)).toBe('Пароль');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedStores.at(-1)?.environments[0]?.values[0].secretRef?.field)).toBe('Пароль');
   await linked.click();
   await expect(yaml).toContainText('field: "Пароль"');
   await dialog.getByRole('button', { name: 'Change', exact: true }).click();
@@ -249,7 +249,7 @@ test('Passwork keeps a custom field called Пароль distinct and supports di
   await page.locator('.secret-provider-open').filter({ hasText: 'Engineering' }).click();
   await page.getByRole('button', { name: 'Remove refresh token' }).click();
   await expect(page.getByLabel('Refresh token', { exact: true })).toHaveAttribute('placeholder', 'Paste value');
-  expect(await page.evaluate(() => window.__kurloSecrets.providers[0].savedCredentials)).toEqual(['passworkToken', 'passworkMasterKey']);
+  expect(await page.evaluate(() => window.__pirloSecrets.providers[0].savedCredentials)).toEqual(['passworkToken', 'passworkMasterKey']);
 });
 
 test('Passwork ignores a late name search after edits and provider changes', async ({ page }) => {
@@ -287,11 +287,11 @@ test('an untrusted Passwork connection allows offline references without searchi
   await expect(dialog.getByRole('button', { name: 'Test', exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Link', exact: true }).click();
   await expect(page.locator('.secret-chip-untrusted')).toContainText(path);
-  expect(await page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.includes(':passwork')))).toEqual([]);
+  expect(await page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.includes(':passwork')))).toEqual([]);
 });
 
 test('Passwork can link search results by ID without reading the item', async ({ page }) => {
-  await installKurloBridge(page, '', undefined, false, {
+  await installPirloBridge(page, '', undefined, false, {
     environments: [{ id: 'dev', workspaceId: 'workspace-e2e', name: 'Staging', values: [{ id: 1, key: 'apiToken', value: '', enabled: true }] }],
     activeEnvironmentId: 'dev',
   });
@@ -321,9 +321,9 @@ test('Passwork can link search results by ID without reading the item', async ({
   await expect(dialog.getByLabel('Field', { exact: true })).toHaveValue('password');
   await dialog.getByRole('button', { name: 'Link', exact: true }).click();
   await expect(page.locator('.secret-chip-path')).toHaveText('Orders API#password');
-  const calls = await page.evaluate(() => window.__kurloSecrets.calls);
+  const calls = await page.evaluate(() => window.__pirloSecrets.calls);
   expect(calls.filter(call => call.includes(':passwork'))).toEqual(['browse:passwork:Orders']);
-  const ref = await page.evaluate(() => window.__kurloE2E.savedStores.at(-1)?.environments[0]?.values[0].secretRef);
+  const ref = await page.evaluate(() => window.__pirloE2E.savedStores.at(-1)?.environments[0]?.values[0].secretRef);
   expect(ref).toEqual({ provider: 'passwork', path, field: 'password' });
 });
 
@@ -332,7 +332,7 @@ test('Passwork names and field labels remain readable in the editor, inherited r
     id: index + 1, key: index ? 'serviceLogin' : 'servicePassword', value: '', secret: true, enabled: true,
     secretRef: { provider: 'passwork', path: `item-${index}`, field },
   }));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     environments: [
       { id: 'base', workspaceId: 'workspace-e2e', name: 'Base', values },
       { id: 'dev', workspaceId: 'workspace-e2e', name: 'Development', parentId: 'base', values: [] },
@@ -351,16 +351,16 @@ test('Passwork names and field labels remain readable in the editor, inherited r
   const labels = ['CI#Пароль', 'Jenkins#Логин'];
   await expect(page.locator('.secret-chip-path')).toHaveText(labels);
   await expectNoOverflow(page.locator('.secret-chip-provider, .secret-chip-path > span'));
-  await reviewShot(page.locator('.environment-editor-card'), { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `passwork-short-${browserName}.png`), animations: 'disabled' });
+  await reviewShot(page.locator('.environment-editor-card'), { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `passwork-short-${browserName}.png`), animations: 'disabled' });
   await page.locator('.environment-item-main').filter({ hasText: 'Development' }).click();
   await expect(page.locator('.env-inherited-row .secret-chip-path')).toHaveText(labels);
   await expectNoOverflow(page.locator('.env-inherited-row .secret-chip-path > span'));
   await page.getByRole('radio', { name: 'Matrix' }).click();
   await expect(page.locator('.env-matrix-linked .secret-chip-path')).toHaveText(labels);
   await expect(page.locator('.env-matrix-inherited-value')).toHaveText(labels.map(item => 'passwork · ' + item));
-  await reviewShot(page, { path: join(process.env.KURLO_E2E_ARTIFACT_DIR ?? tmpdir(), `passwork-matrix-${browserName}.png`), animations: 'disabled' });
+  await reviewShot(page, { path: join(process.env.PIRLO_E2E_ARTIFACT_DIR ?? tmpdir(), `passwork-matrix-${browserName}.png`), animations: 'disabled' });
   await page.getByRole('button', { name: /Linked to passwork · CI#Пароль/ }).click();
   await expect(page.locator('.passwork-selected')).toHaveText('CI');
   await expect(page.locator('.secret-popover-yaml')).toContainText('path: item-0');
-  expect(await page.evaluate(() => window.__kurloSecrets.calls.filter(call => call.includes(':passwork')))).toEqual([]);
+  expect(await page.evaluate(() => window.__pirloSecrets.calls.filter(call => call.includes(':passwork')))).toEqual([]);
 });

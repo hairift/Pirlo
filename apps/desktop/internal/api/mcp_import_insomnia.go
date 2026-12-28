@@ -212,7 +212,7 @@ func insomniaV5RequestKind(item map[string]any) string {
 func importInsomniaV5(raw map[string]any, fallback string) (workspaceImport, error) {
 	kind := insomniaV5Kind(raw)
 	if kind == "mock" || kind == "mcpclient" {
-		return workspaceImport{}, fmt.Errorf("Kurlo cannot import an Insomnia %s file; export a collection instead", kind)
+		return workspaceImport{}, fmt.Errorf("Pirlo cannot import an Insomnia %s file; export a collection instead", kind)
 	}
 	doc, _ := convertInsomniaDeep(raw).(map[string]any)
 	name := defaultString(stringValue(doc, "name"), fallback)
@@ -268,7 +268,7 @@ func importInsomniaV5(raw map[string]any, fallback string) (workspaceImport, err
 					events = append(events, map[string]any{"key": stringValue(event, "eventName"), "description": stringValue(event, "desc"), "enabled": event["isOpen"] != false})
 				}
 				resource["body"] = map[string]any{}
-				resource["kurlo"] = map[string]any{"requestType": "socketio", "sioEventName": stringValue(body, "eventName"), "sioAck": body["ack"] == true, "sioArgs": args, "sioEvents": events}
+				resource["pirlo"] = map[string]any{"requestType": "socketio", "sioEventName": stringValue(body, "eventName"), "sioAck": body["ack"] == true, "sioArgs": args, "sioEvents": events}
 			}
 			resources = append(resources, resource)
 			items = append(items, map[string]any{"item": item, "variables": variables})

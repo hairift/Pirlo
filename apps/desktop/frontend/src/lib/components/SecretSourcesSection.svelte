@@ -68,7 +68,7 @@
     if (!provider?.valid || !provider.trusted || !supportsSecretSources(provider)) return;
     const id = secretSourceId(source);
     const result = await loadKeysForSource(environment.workspaceId, source);
-    errors = result.ok ? Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id)) : { ...errors, [id]: result.message ?? 'Kurlo could not load the keys.' };
+    errors = result.ok ? Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id)) : { ...errors, [id]: result.message ?? 'Pirlo could not load the keys.' };
   }
 
   async function importSource(source: SecretSource) {

@@ -15,9 +15,9 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 const websocketWriteTimeout = 10 * time.Second
@@ -88,7 +88,7 @@ func (m *websocketManager) connectWithCallbacks(appCtx context.Context, sessionI
 		}
 		defer func() {
 			if r := recover(); r != nil {
-				log.Printf("kurlo: websocket session %s panicked: %v", sessionID, r)
+				log.Printf("pirlo: websocket session %s panicked: %v", sessionID, r)
 			}
 			m.mu.Lock()
 			if sess, ok := m.sessions[sessionID]; ok && sess.id == seq {
@@ -337,7 +337,7 @@ func (m *websocketManager) runConnectionOnceWithCallbacks(ctx context.Context, s
 	if browserSecurityActive(req) {
 		headers.Set("User-Agent", browserLikeUserAgent)
 	} else {
-		headers.Set("User-Agent", "Kurlo/"+appVersion)
+		headers.Set("User-Agent", "Pirlo/"+appVersion)
 	}
 	_, _ = applyUserHeaders(headers, req.Headers)
 	if notice := websocketHandshakeHeaderNotice(dropWebSocketHandshakeHeaders(headers)); notice != "" {
@@ -632,7 +632,7 @@ func websocketHandshakeHeaderNotice(names []string) string {
 	if len(names) == 0 {
 		return ""
 	}
-	return "Not sent: " + strings.Join(names, ", ") + ". Kurlo negotiates these itself during the WebSocket handshake."
+	return "Not sent: " + strings.Join(names, ", ") + ". Pirlo negotiates these itself during the WebSocket handshake."
 }
 
 func websocketReadIdleTimeout(req model.HttpRequest) time.Duration {

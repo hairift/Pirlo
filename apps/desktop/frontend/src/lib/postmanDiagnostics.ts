@@ -31,7 +31,7 @@ function fileIssue(entry: { path: string; reason: string }): PostmanIssue {
     title: missing ? 'This request has no URL' : type ? `${type} request skipped` : reason,
     body: missing ? 'No request was created because the URL is empty.'
       : type ? `The Postman v3 importer can’t read ${type} requests. No request was created.`
-      : unknown ? 'Kurlo couldn’t identify the request type.' : 'Kurlo couldn’t read this file as a YAML mapping.',
+      : unknown ? 'Pirlo couldn’t identify the request type.' : 'Pirlo couldn’t read this file as a YAML mapping.',
     fix: missing ? 'Add a URL to the source file and import it separately, or create the request in its original folder.'
       : type ? `Review the source file and recreate this ${type} request manually if needed.`
       : 'Check the file structure and $kind in the source before importing again.',
@@ -56,7 +56,7 @@ function vaultIssues(uses: VaultUses): PostmanIssue[] {
     return {
       kind: 'review', name: 'Vault reference', where: `${variable} · ${related.length} location${related.length === 1 ? '' : 's'}`,
       path: `${shared} / ${variable}`, title: `Check the ${variable} variable`,
-      body: `Kurlo kept the reference to ${variable}. It reads a variable with this name. The secret itself wasn’t imported.`,
+      body: `Pirlo kept the reference to ${variable}. It reads a variable with this name. The secret itself wasn’t imported.`,
       fix: 'Check the active environment. If the variable is missing, add it and link it to a secret provider.',
       reason: 'Postman Vault reference needs a secret provider', related,
       actions: [{ label: 'Open environment', target: { kind: 'activeEnvironment', id: '', variable } }],
@@ -84,7 +84,7 @@ function checkScripts(fields: ScriptFields, owner: Owner, affected: SavedRequest
     if (!calls) {
       issues.push({
         kind: 'review', name: 'Incomplete script check', where: `${name} · ${phaseName}`, path, source,
-        title: 'This script could not be checked', body: 'Kurlo saved the code but could not analyze its syntax or size.',
+        title: 'This script could not be checked', body: 'Pirlo saved the code but could not analyze its syntax or size.',
         fix: 'Review the script before sending a request.', reason: 'Script could not be checked',
         ownerId: target.id, actions: [{ label: 'Open script', target: script }],
       });
@@ -117,8 +117,8 @@ function checkScripts(fields: ScriptFields, owner: Owner, affected: SavedRequest
         ownerId: target.id, location: `Scripts → ${phaseName}, ${lines.length === 1 ? 'line' : 'lines'} ${lines.join(', ')}`,
         title: network ? 'Script network access is off' : visual ? 'The visualization won’t render' : 'Vault writes are unavailable',
         body: network ? 'At import, Allow pm.sendRequest was off. The saved script cannot make its own HTTP calls with that setting.'
-          : visual ? `The script was saved. Kurlo doesn’t provide pm.visualizer.set, so the call will fail if the script reaches line ${line}.`
-          : `Kurlo saved the script, but ${api} rejects attempts to change secrets.`,
+          : visual ? `The script was saved. Pirlo doesn’t provide pm.visualizer.set, so the call will fail if the script reaches line ${line}.`
+          : `Pirlo saved the script, but ${api} rejects attempts to change secrets.`,
         fix: network ? 'Review the script and its destination. If you trust both, turn on Allow pm.sendRequest in the affected request’s Settings.'
           : visual ? 'Remove the visualization call. Keep the assertions and review the response body directly.'
           : 'Remove this call and manage the secret through its provider.',
@@ -160,7 +160,7 @@ export function createPostmanDiagnostics(source: string) {
       const issue: PostmanIssue = {
         ...shared, kind: 'unsupported', name: ntlm ? 'NTLM authentication' : 'Authentication method', where: `${name} · Auth`,
         title: ntlm ? 'NTLM settings were dropped' : 'Authentication settings were dropped',
-        body: 'Kurlo saved this item with No auth. The Postman importer didn’t carry over the authentication settings.',
+        body: 'Pirlo saved this item with No auth. The Postman importer didn’t carry over the authentication settings.',
         fix: ntlm ? 'Open Auth and configure NTLM again before sending.' : 'Review Auth and choose an authentication method before sending.',
         reason: 'Unsupported authentication import', actions: [{ label: 'Open Auth', target: { ...target, section: 'auth' } }],
       };
@@ -172,7 +172,7 @@ export function createPostmanDiagnostics(source: string) {
         if (!isRecord(row) || row.type !== 'file' || !Array.isArray(row.src) || row.src.length < 2) continue;
         issues.push({
           ...shared, kind: 'skipped', name: 'Additional file paths', where: `${name} · Body · Row ${index + 1}`,
-          title: 'Only the first file path was kept', body: `This field had ${row.src.length} paths. Kurlo kept the first path. The file contents were not included.`,
+          title: 'Only the first file path was kept', body: `This field had ${row.src.length} paths. Pirlo kept the first path. The file contents were not included.`,
           fix: 'Check the first path and add a separate file row with the same field name for each remaining file.',
           reason: 'Extra file path skipped', actions: [{ label: 'Open Body', target: { ...target, section: 'body' } }],
         });
@@ -196,7 +196,7 @@ export function createPostmanDiagnostics(source: string) {
       const missing = reason === 'Request has no URL';
       issues.push({
         kind: 'skipped', name, where: [...parent, reason].join(' · '), path: [...parent, name].join(' / '),
-        title: reason, body: 'Kurlo skipped this entry because it has no usable request or URL.',
+        title: reason, body: 'Pirlo skipped this entry because it has no usable request or URL.',
         fix: 'Correct the source or create the request manually. Reimporting the whole file can create duplicates.',
         reason, source: `${source} · ${position}`, skippedRequest: missing, unknownTotal: !missing,
       });

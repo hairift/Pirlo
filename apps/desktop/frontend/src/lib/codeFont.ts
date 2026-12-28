@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
 
-export const CODE_FONT_STORAGE_KEY = 'kurlo.codeFont.v1';
+export const CODE_FONT_STORAGE_KEY = 'pirlo.codeFont.v1';
 export const CODE_FONT_SIZE_MIN = 10;
 export const CODE_FONT_SIZE_MAX = 24;
 export const DEFAULT_CODE_FONT_SIZE = 12;

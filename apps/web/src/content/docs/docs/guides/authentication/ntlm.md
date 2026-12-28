@@ -11,7 +11,7 @@ Use NTLM for Windows services and intranet sites that sign you in with a domain 
 
 ![An HTTP request configured for NTLM with a password variable](../../../../../assets/screenshots/auth-ntlm.png)
 
-Kurlo negotiates NTLMv2 over one HTTP/1.1 connection and keeps the credentials scoped to the request's origin.
+Pirlo negotiates NTLMv2 over one HTTP/1.1 connection and keeps the credentials scoped to the request's origin.
 
 ## See also
 

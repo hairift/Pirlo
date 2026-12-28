@@ -16,21 +16,21 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 	"github.com/twmb/franz-go/pkg/kfake"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
 func kafkaTestBroker(t *testing.T, opts ...kfake.Opt) (string, string) {
 	t.Helper()
-	if broker := os.Getenv("KURLO_TEST_KAFKA_BROKER"); broker != "" && len(opts) == 0 {
-		topic := os.Getenv("KURLO_TEST_KAFKA_TOPIC")
+	if broker := os.Getenv("PIRLO_TEST_KAFKA_BROKER"); broker != "" && len(opts) == 0 {
+		topic := os.Getenv("PIRLO_TEST_KAFKA_TOPIC")
 		if topic == "" {
-			t.Fatal("set KURLO_TEST_KAFKA_TOPIC to a disposable topic with two partitions")
+			t.Fatal("set PIRLO_TEST_KAFKA_TOPIC to a disposable topic with two partitions")
 		}
 		return broker, topic
 	}
-	topic := "kurlo.orders"
+	topic := "pirlo.orders"
 	cluster, err := kfake.NewCluster(append([]kfake.Opt{kfake.NumBrokers(1), kfake.SeedTopics(2, topic)}, opts...)...)
 	if err != nil {
 		t.Fatal(err)
@@ -152,8 +152,8 @@ func TestKafkaBrokerAuthentication(t *testing.T) {
 	for _, mechanism := range []string{"PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"} {
 		t.Run(mechanism, func(t *testing.T) {
 			_, _, cert := issueCert(t, "localhost")
-			broker, _ := kafkaTestBroker(t, kfake.EnableSASL(), kfake.Superuser(mechanism, "kurlo", "fixture"), kfake.TLS(&tls.Config{Certificates: []tls.Certificate{cert}}))
-			req := model.HttpRequest{URL: broker, TimeoutMs: 4000, Auth: model.AuthConfig{Type: "basic", Username: "kurlo", Password: "fixture"}, Kafka: &model.KafkaRequest{TLS: true, Mechanism: mechanism, Topic: "kurlo.orders", Format: "text"}, Body: "authenticated"}
+			broker, _ := kafkaTestBroker(t, kfake.EnableSASL(), kfake.Superuser(mechanism, "pirlo", "fixture"), kfake.TLS(&tls.Config{Certificates: []tls.Certificate{cert}}))
+			req := model.HttpRequest{URL: broker, TimeoutMs: 4000, Auth: model.AuthConfig{Type: "basic", Username: "pirlo", Password: "fixture"}, Kafka: &model.KafkaRequest{TLS: true, Mechanism: mechanism, Topic: "pirlo.orders", Format: "text"}, Body: "authenticated"}
 			resp := NewApp().SendRequest(req)
 			if resp.Error != "" || resp.Status != "Produced" {
 				t.Fatal(resp.Error, resp.Status)
@@ -196,8 +196,8 @@ func TestKafkaAsyncAPISchema(t *testing.T) {
 }
 
 func TestKafkaRejectsWrongPassword(t *testing.T) {
-	broker, topic := kafkaTestBroker(t, kfake.EnableSASL(), kfake.Superuser("SCRAM-SHA-256", "kurlo", "fixture"))
-	auth := model.AuthConfig{Type: "basic", Username: "kurlo", Password: "wrong"}
+	broker, topic := kafkaTestBroker(t, kfake.EnableSASL(), kfake.Superuser("SCRAM-SHA-256", "pirlo", "fixture"))
+	auth := model.AuthConfig{Type: "basic", Username: "pirlo", Password: "wrong"}
 	for _, kafka := range []*model.KafkaRequest{
 		{Mechanism: "SCRAM-SHA-256", Topic: topic, Format: "text"},
 		{Mechanism: "SCRAM-SHA-256", Mode: "consume", Topics: []model.KafkaTopic{{Name: topic}}, StartFrom: "earliest"},
@@ -288,7 +288,7 @@ func TestKafkaPostmanExtensionImportsAsKafka(t *testing.T) {
 	doc := map[string]any{"info": map[string]any{"name": "Events"}, "item": []any{map[string]any{
 		"name":    "Order created",
 		"request": map[string]any{"method": "POST", "url": "localhost:9092"},
-		"x-kurlo": map[string]any{"requestType": "kafka", "message": `{"id":1}`, "kafka": map[string]any{"mode": "consume", "topics": []any{map[string]any{"name": "orders"}}, "stopAfter": "records", "stopValue": "5"}},
+		"x-pirlo": map[string]any{"requestType": "kafka", "message": `{"id":1}`, "kafka": map[string]any{"mode": "consume", "topics": []any{map[string]any{"name": "orders"}}, "stopAfter": "records", "stopValue": "5"}},
 	}}}
 	out, err := importPostman(doc, "fallback")
 	if err != nil || len(out.requests) != 1 {
@@ -368,7 +368,7 @@ func TestKafkaProducerRefusesAMessageThatBreaksItsSchema(t *testing.T) {
 
 func TestKafkaConsumeStopsAtTheEndOfATransactionalTopic(t *testing.T) {
 	broker, topic := kafkaTestBroker(t)
-	producer, err := kgo.NewClient(kgo.SeedBrokers(strings.Split(broker, ",")...), kgo.TransactionalID("kurlo-test"), kgo.DefaultProduceTopic(topic), kgo.RecordPartitioner(kgo.ManualPartitioner()))
+	producer, err := kgo.NewClient(kgo.SeedBrokers(strings.Split(broker, ",")...), kgo.TransactionalID("pirlo-test"), kgo.DefaultProduceTopic(topic), kgo.RecordPartitioner(kgo.ManualPartitioner()))
 	if err != nil {
 		t.Fatal(err)
 	}

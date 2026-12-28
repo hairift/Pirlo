@@ -13,9 +13,9 @@ class MacSigningTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.app = self.root / "Kurlo.app"
+        self.app = self.root / "Pirlo.app"
         self.out = self.root / "release"
-        binary = self.app / "Contents/MacOS/kurlo"
+        binary = self.app / "Contents/MacOS/pirlo"
         binary.parent.mkdir(parents=True)
         binary.write_text("original")
         shutil.copy(DARWIN / "sign-release.sh", self.root)
@@ -24,10 +24,10 @@ if [[ $1 == --force ]]; then
   target="${!#}"
   if [[ -d "$target" ]]; then
     [[ "$*" == *"--timestamp --options runtime"* ]]
-    echo signed > "$target/Contents/MacOS/kurlo"
+    echo signed > "$target/Contents/MacOS/pirlo"
   else
-    if [[ "${target##*/}" == kurlo ]]; then
-      [[ "$*" == *"--timestamp --options runtime --identifier dev.kurlo.app"* ]]
+    if [[ "${target##*/}" == pirlo ]]; then
+      [[ "$*" == *"--timestamp --options runtime --identifier dev.pirlo.app"* ]]
     fi
     echo signed > "$target"
   fi
@@ -37,7 +37,7 @@ fi
 if [[ "$1" == -x ]]; then
   unzip -q "$3" -d "$4"
 elif [[ "$1" == -c ]]; then
-  (cd "$(dirname "$4")" && zip -qr "$5" Kurlo.app)
+  (cd "$(dirname "$4")" && zip -qr "$5" Pirlo.app)
 else
   cp -R "$1" "$2"
 fi
@@ -47,7 +47,7 @@ fi
 case "$1 $2" in
   'notarytool submit')
     if [[ "$3" == *.zip ]]; then
-      unzip -p "$3" Kurlo.app/Contents/MacOS/kurlo | grep -qx signed
+      unzip -p "$3" Pirlo.app/Contents/MacOS/pirlo | grep -qx signed
     else
       grep -qx signed "$3"
     fi
@@ -66,7 +66,7 @@ esac
 ''')
         self.tool("create-dmg", 'exit 1')
         self.tool("make-dmg.sh", '''
-grep -qx signed "$1/Contents/MacOS/kurlo"
+grep -qx signed "$1/Contents/MacOS/pirlo"
 test ! -f "$1/ticket"
 echo "$3" > volume-name
 touch "$2"
@@ -92,13 +92,13 @@ touch "$2"
     def test_signed_artifacts_include_tickets_and_keep_source_untouched(self):
         result = self.package()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((self.root / "volume-name").read_text().strip(), "Kurlo")
-        self.assertEqual((self.root / "submissions").read_text().splitlines(), ["kurlo-3.4.0-darwin-universal.dmg"])
-        self.assertEqual((self.app / "Contents/MacOS/kurlo").read_text(), "original")
-        self.assertEqual((self.out / "kurlo-darwin-universal").read_text().strip(), "signed")
-        with ZipFile(self.out / "kurlo-darwin-universal.app.zip") as archive:
-            self.assertIn("Kurlo.app/ticket", archive.namelist())
-        self.assertEqual((self.out / "kurlo-3.4.0-darwin-universal.dmg").read_text(), "signed\nticket\n")
+        self.assertEqual((self.root / "volume-name").read_text().strip(), "Pirlo")
+        self.assertEqual((self.root / "submissions").read_text().splitlines(), ["pirlo-3.4.0-darwin-universal.dmg"])
+        self.assertEqual((self.app / "Contents/MacOS/pirlo").read_text(), "original")
+        self.assertEqual((self.out / "pirlo-darwin-universal").read_text().strip(), "signed")
+        with ZipFile(self.out / "pirlo-darwin-universal.app.zip") as archive:
+            self.assertIn("Pirlo.app/ticket", archive.namelist())
+        self.assertEqual((self.out / "pirlo-3.4.0-darwin-universal.dmg").read_text(), "signed\nticket\n")
         checks = (self.root / "checks").read_text()
         self.assertIn("--type execute", checks)
         self.assertIn("--type open", checks)
@@ -107,15 +107,15 @@ touch "$2"
         result = self.package(dmg=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.root / "submissions").read_text().splitlines(), ["submit.zip"])
-        for name in ("kurlo-darwin-universal.app.zip", "kurlo-3.4.0-darwin-universal.zip"):
+        for name in ("pirlo-darwin-universal.app.zip", "pirlo-3.4.0-darwin-universal.zip"):
             with ZipFile(self.out / name) as archive:
-                self.assertIn("Kurlo.app/ticket", archive.namelist())
+                self.assertIn("Pirlo.app/ticket", archive.namelist())
         self.assertNotIn("--type open", (self.root / "checks").read_text())
 
     def test_missing_app_ticket_stops_release_without_resubmitting(self):
         result = self.package(fail_app=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual((self.root / "submissions").read_text().splitlines(), ["kurlo-3.4.0-darwin-universal.dmg"])
+        self.assertEqual((self.root / "submissions").read_text().splitlines(), ["pirlo-3.4.0-darwin-universal.dmg"])
         self.assertFalse(list(self.out.iterdir()))
 
     def test_rejection_stops_the_release(self):

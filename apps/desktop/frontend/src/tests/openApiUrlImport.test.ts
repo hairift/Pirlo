@@ -74,14 +74,14 @@ describe('parseOpenApiResponse', () => {
 
   it('rejects junk that no parser makes sense of', () => {
     expect(() => parseOpenApiResponse('{ this is not: valid ]', 'application/json'))
-      .toThrow(/not a spec Kurlo can import/);
+      .toThrow(/not a spec Pirlo can import/);
     expect(() => parseOpenApiResponse('just some words', 'text/plain'))
-      .toThrow(/not a spec Kurlo can import/);
+      .toThrow(/not a spec Pirlo can import/);
   });
 
   it('rejects a document of the wrong shape entirely', () => {
     expect(() => parseOpenApiResponse('[1, 2, 3]', 'application/json'))
-      .toThrow(/not a spec Kurlo can import/);
+      .toThrow(/not a spec Pirlo can import/);
   });
 });
 
@@ -187,7 +187,7 @@ describe('OpenAPI import persistence', () => {
     host.linkImportedOpenApiCollection.mockResolvedValueOnce(false);
     vi.mocked(sendHttpRequest).mockResolvedValueOnce({ statusCode: 200, body: minimalSpec } as never);
     await expect(importExportFeature.importOpenApiFromUrl.call(host as never, 'https://api.example.test/openapi.json', { keepInSync: true }))
-      .rejects.toThrow('Kurlo could not save its OpenAPI sync settings or spec snapshot.');
+      .rejects.toThrow('Pirlo could not save its OpenAPI sync settings or spec snapshot.');
   });
 });
 

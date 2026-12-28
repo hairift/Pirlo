@@ -25,7 +25,7 @@ func TestAuthorityPersistsAndIssuesHostCertificates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if first.Info().Fingerprint != again.Info().Fingerprint || !strings.HasPrefix(first.Info().Subject, "Kurlo Capture CA ") {
+	if first.Info().Fingerprint != again.Info().Fingerprint || !strings.HasPrefix(first.Info().Subject, "Pirlo Capture CA ") {
 		t.Fatal(first.Info(), again.Info())
 	}
 	_, keyPath := AuthorityPaths(dir)
@@ -142,7 +142,7 @@ func TestDecryptionReportsUntrustedClientAndUpstream(t *testing.T) {
 	client.CloseIdleConnections()
 	r.Stop()
 	rows := r.Entries()
-	if len(rows) != 2 || rows[0].Method != "CONNECT" || !strings.Contains(rows[0].Error, "rejected the Kurlo certificate") || rows[1].Error != "Upstream connection failed" {
+	if len(rows) != 2 || rows[0].Method != "CONNECT" || !strings.Contains(rows[0].Error, "rejected the Pirlo certificate") || rows[1].Error != "Upstream connection failed" {
 		t.Fatal(rows)
 	}
 }

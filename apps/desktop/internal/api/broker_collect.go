@@ -9,7 +9,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 	brokerPendingBytes = 64 << 20
 )
 
-var errBrokerReader = errors.New("Kurlo could not read a message; see kurlo.log in Settings → Help & support")
+var errBrokerReader = errors.New("Pirlo could not read a message; see pirlo.log in Settings → Help & support")
 
 type brokerItem[T any] struct {
 	message T
@@ -224,7 +224,7 @@ func bufferItems[M, T any](ctx context.Context, incoming <-chan M, items chan<- 
 
 func recoverItems[T any](ctx context.Context, items chan<- brokerItem[T]) {
 	if r := recover(); r != nil {
-		log.Printf("kurlo: message reader panicked: %v\n%s", r, debug.Stack())
+		log.Printf("pirlo: message reader panicked: %v\n%s", r, debug.Stack())
 		sendItem(ctx, items, brokerItem[T]{err: errBrokerReader})
 	}
 }

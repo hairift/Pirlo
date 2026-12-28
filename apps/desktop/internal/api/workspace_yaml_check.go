@@ -129,7 +129,7 @@ func checkWorkspaceYAML(path, content string) WorkspaceYAMLCheckResult {
 		if node := yamlMappingKey(top, "version"); node != nil {
 			line = node.Line
 		}
-		return yamlCheckFailure(line, fmt.Sprintf("File format version %d is newer than this Kurlo reads (%d).", version, fileStoreVersion))
+		return yamlCheckFailure(line, fmt.Sprintf("File format version %d is newer than this Pirlo reads (%d).", version, fileStoreVersion))
 	}
 	if section == "" {
 		return WorkspaceYAMLCheckResult{Ok: true}

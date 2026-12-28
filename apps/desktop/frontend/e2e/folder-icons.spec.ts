@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { collectionRow, fillPrompt, openRecentlyDeleted } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 
 async function setup(page: Page) {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     workspaces: [{ id: 'workspace-e2e', name: 'Commerce' }, { id: 'other', name: 'Other' }],
     collections: [
       { id: 'api', workspaceId: 'workspace-e2e', name: 'Shop API', folderPaths: [['Orders'], ['Orders', 'Drafts'], ['Orders', 'Archive'], ['Payments'], ['Payments', 'Refunds'], ['Authentication']] },
@@ -77,7 +77,7 @@ async function createOrders(page: Page) {
 
 test('folder icons align only direct siblings and stay local to the workspace', async ({ page }) => {
   await setup(page);
-  const original = await page.evaluate(() => window.__kurloE2E.store.collections);
+  const original = await page.evaluate(() => window.__pirloE2E.store.collections);
   await expect(page.locator('.folder-glyph')).toHaveCount(0);
   await customize(page, 'Drafts', 'Flask', 'Purple');
   await expect(glyph(page, 'Archive')).toHaveAttribute('data-icon', 'Folder');
@@ -87,7 +87,7 @@ test('folder icons align only direct siblings and stay local to the workspace', 
   await expect(glyph(page, 'Internal')).toHaveCount(0);
   await expect(glyph(page, 'Refunds')).toHaveCount(0);
   await expect(page.locator('.collection-glyph')).toHaveCount(0);
-  expect(await page.evaluate(() => window.__kurloE2E.store.collections)).toEqual(original);
+  expect(await page.evaluate(() => window.__pirloE2E.store.collections)).toEqual(original);
   for (const name of ['Other', 'Commerce']) {
     await page.getByRole('button', { name: 'Workspace switcher' }).click();
     await page.locator('.workspace-menu-select').filter({ hasText: name }).click();
@@ -110,7 +110,7 @@ test('inline rename of a long name shows its beginning with the whole name selec
     start: node.selectionStart, end: node.selectionEnd, scroll: node.scrollLeft, overflow: node.scrollWidth > node.clientWidth,
   }));
   await expect.poll(state).toEqual({ start: 0, end: longName.length, scroll: 0, overflow: true });
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-folder-rename-long.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-folder-rename-long.png'), animations: 'disabled' });
   await input.press('Escape');
 });
 
@@ -129,7 +129,7 @@ test('request rows are highlighted across the whole row, like folders', async ({
   for (const colorScheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-    await reviewShot(page.locator('.sidebar'), { path: join(tmpdir(), `kurlo-sidebar-request-highlight-${colorScheme}.png`), animations: 'disabled' });
+    await reviewShot(page.locator('.sidebar'), { path: join(tmpdir(), `pirlo-sidebar-request-highlight-${colorScheme}.png`), animations: 'disabled' });
   }
 });
 
@@ -147,7 +147,7 @@ test('folder picker previews, cancels and resets a single level after reload', a
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
     await page.mouse.move(0, 0);
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-folder-icons-${colorScheme}.png`), animations: 'disabled' });
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-folder-icons-${colorScheme}.png`), animations: 'disabled' });
   }
   await page.keyboard.press('Escape');
   await expect(glyph(page, 'Drafts')).toHaveAttribute('data-icon', 'Folder');
@@ -178,11 +178,11 @@ test('folder rename moves the entire branch, active settings and requests withou
   await fillPrompt(page, 'Rename folder', 'Ready');
   await expect(glyph(page, 'Ready')).toHaveAttribute('data-color', 'green');
   await expect(page.locator('.collection-settings-tab')).toContainText('Ready');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'list')?.folderPath)).toEqual(['Fulfillment', 'Ready']);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'list')?.folderPath)).toEqual(['Fulfillment', 'Ready']);
   await createOrders(page);
   await expect(glyph(page, 'Orders')).toHaveAttribute('data-color', 'default');
-  const saved = await page.evaluate(() => window.__kurloE2E.store);
-  await page.addInitScript(store => { window.__kurloE2E.store = store; }, saved);
+  const saved = await page.evaluate(() => window.__pirloE2E.store);
+  await page.addInitScript(store => { window.__pirloE2E.store = store; }, saved);
   await page.reload();
   await expect(glyph(page, 'Orders')).toHaveAttribute('data-icon', 'Folder');
   await expect(glyph(page, 'Fulfillment')).toHaveAttribute('data-icon', 'Box');
@@ -215,7 +215,7 @@ test('folder icons survive Undo and Recently deleted, including empty children',
   await expect(glyph(page, 'Orders')).toHaveAttribute('data-icon', 'Box');
   await expect(glyph(page, 'Archive')).toHaveAttribute('data-color', 'amber');
   await expect(glyph(page, 'Drafts')).toHaveAttribute('data-color', 'green');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.filter(r => r.id === 'list').length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.filter(r => r.id === 'list').length)).toBe(1);
 });
 
 test('folder restore keeps the replacement icon and brings back missing child icons', async ({ page }) => {
@@ -242,7 +242,7 @@ test('folder icons and requests return under a renamed parent when a deleted chi
   await restore(page, 'Drafts');
   await expect(folder(page, 'Orders')).toHaveCount(0);
   await expect(glyph(page, 'Drafts')).toHaveAttribute('data-icon', 'Cart');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'list')?.folderPath)).toEqual(['Sales', 'Drafts']);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'list')?.folderPath)).toEqual(['Sales', 'Drafts']);
 });
 
 test('folder icons survive deleting the whole collection and restoring it before a separately deleted folder', async ({ page }) => {
@@ -264,7 +264,7 @@ test('folder icons survive deleting the whole collection and restoring it before
 });
 
 test('folder rename keeps unsaved changes out of storage until manual save', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('kurlo.autosave.v1', 'false'));
+  await page.addInitScript(() => localStorage.setItem('pirlo.autosave.v1', 'false'));
   await setup(page);
   await customize(page, 'Drafts', 'Flask', 'Red');
   const url = page.getByLabel('Request URL');
@@ -273,7 +273,7 @@ test('folder rename keeps unsaved changes out of storage until manual save', asy
   await expect(tab).toHaveClass(/unsaved/);
   await action(page, 'Orders', 'Rename');
   await fillPrompt(page, 'Rename folder', 'Sales');
-  const stored = () => page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.id === 'list'));
+  const stored = () => page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.id === 'list'));
   await expect.poll(stored).toMatchObject({ folderPath: ['Sales', 'Drafts'], url: 'https://example.test/orders' });
   await expect(tab).toHaveClass(/unsaved/);
   await expect(url).toHaveValue('https://example.test/unsaved');
@@ -283,7 +283,7 @@ test('folder rename keeps unsaved changes out of storage until manual save', asy
 });
 
 test('folder icons stay on an expanded fourth-level branch after renaming its root', async ({ page }) => {
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'api', workspaceId: 'workspace-e2e', name: 'API', folderPaths: [['Orders', 'Public', 'Version', 'Drafts'], ['Orders', 'Public', 'Version', 'Sent']] }],
     folderCollapsed: { 'api:Orders/Public': false, 'api:Orders/Public/Version': false },
   });
@@ -300,7 +300,7 @@ test('folder icons stay on an expanded fourth-level branch after renaming its ro
 test('folder icons keep the last saved path if a workspace rename cannot be written', async ({ page }) => {
   await setup(page);
   await customize(page, 'Drafts', 'Cart', 'Purple');
-  await page.evaluate(() => { window.__kurloE2E.failSaves = true; });
+  await page.evaluate(() => { window.__pirloE2E.failSaves = true; });
   await rename(page, 'Orders', 'Sales');
   await expect(page.getByText(/changes could not be saved/i)).toBeVisible();
   await expect(glyph(page, 'Drafts')).toHaveAttribute('data-icon', 'Cart');
@@ -312,8 +312,8 @@ test('folder icons keep the last saved path if a workspace rename cannot be writ
 test('folder icons stay usable on long names at high zoom without moving the count and menu', async ({ page }) => {
   const name = 'Order reporting and failed payments in the European region';
   await page.setViewportSize({ width: 900, height: 610 });
-  await page.addInitScript(() => localStorage.setItem('kurlo.uiScale.v1', '1.5'));
-  await installKurloBridge(page, '', 'browser/e2e', false, {
+  await page.addInitScript(() => localStorage.setItem('pirlo.uiScale.v1', '1.5'));
+  await installPirloBridge(page, '', 'browser/e2e', false, {
     collections: [{ id: 'api', workspaceId: 'workspace-e2e', name: 'API', folderPaths: [[name], ['Returns']] }],
   }, { preserveStorage: true });
   await page.goto('/');

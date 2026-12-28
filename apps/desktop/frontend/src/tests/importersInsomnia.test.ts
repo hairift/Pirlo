@@ -129,7 +129,7 @@ describe('insomniaRequestsFromResources', () => {
     });
   });
 
-  it('round-trips all Kurlo request types through Insomnia export metadata', () => {
+  it('round-trips all Pirlo request types through Insomnia export metadata', () => {
     const exported = buildInsomniaExport('Mixed API', '', [
       testRequest({ id: 'req-http', name: 'HTTP', requestType: 'http', url: 'https://api.example.test/ping' }),
       testRequest({

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { chooseRequestSection, fillCodeEditor, fillPrompt } from './support/actions';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { captureDocsScreenshot } from './support/screenshots';
 import { DOCS_VIEWPORT } from './support/config';
 
@@ -20,7 +20,7 @@ async function saveBody(page: Page, name: string) {
 
 test('edits, sends and reopens named bodies of one HTTP request', async ({ page, context }) => {
   const url = 'https://api.example.test/orders';
-  await installKurloBridge(page, '', undefined, false, {
+  await installPirloBridge(page, '', undefined, false, {
     collections: [{ id: 'shop', workspaceId: 'workspace-e2e', name: 'Shop' }],
     activeId: 'orders', openIds: ['orders'],
     requests: [{
@@ -50,19 +50,19 @@ test('edits, sends and reopens named bodies of one HTTP request', async ({ page,
       await page.getByRole('button', { name: 'Send', exact: true }).click();
     }
     await expect(page.getByTestId('request-body-editor').locator('.cm-content')).toHaveText(body);
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.at(-1))).toMatchObject({
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.at(-1))).toMatchObject({
       method: 'POST', url, body, auth: { token: 'dummy' }, headers: expect.arrayContaining([expect.objectContaining({ key: 'X-Shop', value: 'main' })]),
       testScript: 'pm.test("Created", () => {});',
     });
   }
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests[0].bodyVariants?.length)).toBe(2);
-  const saved = await page.evaluate(() => window.__kurloE2E.store);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests[0].bodyVariants?.length)).toBe(2);
+  const saved = await page.evaluate(() => window.__pirloE2E.store);
   const reopened = await context.newPage();
-  await installKurloBridge(reopened, '', 'browser/e2e', false, saved, { preserveStorage: true });
+  await installPirloBridge(reopened, '', 'browser/e2e', false, saved, { preserveStorage: true });
   await reopened.addInitScript(() => {
-    localStorage.setItem('kurlo.autosave.v1', 'true');
-    localStorage.setItem('kurlo.autosaveDelay.v1', '1000');
+    localStorage.setItem('pirlo.autosave.v1', 'true');
+    localStorage.setItem('pirlo.autosaveDelay.v1', '1000');
   });
   await reopened.setViewportSize({ width: 820, height: 780 });
   await reopened.goto('/');
@@ -93,7 +93,7 @@ test('edits, sends and reopens named bodies of one HTTP request', async ({ page,
     return rect.width <= 17 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 1 &&
       rect.left >= 0 && rect.right <= window.innerWidth && node.scrollWidth <= node.clientWidth;
   })).toBe(true);
-  if (process.env.KURLO_E2E_SHOT) await menu.screenshot({ path: process.env.KURLO_E2E_SHOT });
+  if (process.env.PIRLO_E2E_SHOT) await menu.screenshot({ path: process.env.PIRLO_E2E_SHOT });
   await menu.getByRole('button', { name: 'Rename Full' }).click();
   await fillPrompt(reopened, 'Rename body variant', 'Complete');
   await openSavedBodies(reopened);
@@ -101,7 +101,7 @@ test('edits, sends and reopens named bodies of one HTTP request', async ({ page,
   await menu.getByRole('button', { name: 'Delete Complete' }).click();
   await reopened.getByRole('dialog', { name: 'Delete body variant' }).getByRole('button', { name: 'Delete', exact: true }).click();
   await saveBody(reopened, 'Replacement');
-  await expect.poll(() => reopened.evaluate(() => window.__kurloE2E.store.requests[0].activeBodyVariant)).toBe('Replacement');
+  await expect.poll(() => reopened.evaluate(() => window.__pirloE2E.store.requests[0].activeBodyVariant)).toBe('Replacement');
   await openSavedBodies(reopened);
   await expect(menu.getByRole('button', { name: 'Save current' })).toBeDisabled();
   await expect(menu.getByRole('button', { name: 'Load Complete' })).toHaveCount(0);

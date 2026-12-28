@@ -65,7 +65,7 @@
     </div>
     <div class="secret-trust-body">
       {#if passwork}
-        <p id="secret-env-intro">Kurlo CLI reads these protected variables directly from your CI secrets. The host must match the provider address in <code>workspace.yml</code>.</p>
+        <p id="secret-env-intro">Pirlo CLI reads these protected variables directly from your CI secrets. The host must match the provider address in <code>workspace.yml</code>.</p>
         <div class="secret-trust-config secret-ci-config">
           <div class="secret-trust-config-head">CI secrets · {provider.name || provider.id}</div>
           <div class="secret-trust-config-row"><span>PASSWORK_HOST</span><span>{passwork.address}</span></div>
@@ -74,13 +74,13 @@
             <div class="secret-trust-config-row"><span>PASSWORK_MASTER_KEY</span><span>Protected master key</span></div>
           {/if}
         </div>
-        <p>Use a separate access token for CI. Renewing a pair in the app invalidates its previous tokens. Kurlo does not export your saved Passwork credentials.</p>
+        <p>Use a separate access token for CI. Renewing a pair in the app invalidates its previous tokens. Pirlo does not export your saved Passwork credentials.</p>
       {:else if !preview}
         <p id="secret-env-intro">Reading the credentials of {provider.name || provider.id}…</p>
       {:else if !preview.ok}
         <p id="secret-env-intro">{preview.error}</p>
       {:else}
-        <p id="secret-env-intro"><code>kurlo run</code> and <code>kurlo load run</code> read these variables from the environment of the CI job. Add each one as a CI secret, or load the file before the run.</p>
+        <p id="secret-env-intro"><code>pirlo run</code> and <code>pirlo load run</code> read these variables from the environment of the CI job. Add each one as a CI secret, or load the file before the run.</p>
         <div class="secret-trust-config" aria-label="Variables in the file">
           <div class="secret-trust-config-head">{provider.id}.ci.env</div>
           {#each preview.variables as variable (variable.name)}
@@ -91,7 +91,7 @@
           <Notice kind="warning"><span>The file holds {saved.length === 1 ? 'this credential' : 'these credentials'} in plain text. Keep it out of Git and delete it once the CI secrets are set.</span></Notice>
         {/if}
         {#if missing.length}
-          <p class="secret-env-note">Fill in {missing.map(variable => variable.name).join(', ')} yourself: {missing.length === 1 ? 'it is' : 'they are'} not saved in Kurlo on this device.</p>
+          <p class="secret-env-note">Fill in {missing.map(variable => variable.name).join(', ')} yourself: {missing.length === 1 ? 'it is' : 'they are'} not saved in Pirlo on this device.</p>
         {/if}
       {/if}
       {#if error}<Notice>{error}</Notice>{/if}

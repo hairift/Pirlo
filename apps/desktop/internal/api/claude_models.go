@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type claudeModelInfo struct {
@@ -102,7 +102,7 @@ func claudeEffortArg(id, effort string, models []model.AiConnectionModel) string
 func readClaudeModels(base context.Context, path string) ([]model.AiConnectionModel, string, error) {
 	ctx, cancel := context.WithTimeout(base, 8*time.Second)
 	defer cancel()
-	dir, err := os.MkdirTemp("", "kurlo-claude-models-")
+	dir, err := os.MkdirTemp("", "pirlo-claude-models-")
 	if err != nil {
 		return nil, "", err
 	}
@@ -131,7 +131,7 @@ func readClaudeModels(base context.Context, path string) ([]model.AiConnectionMo
 	}()
 	stopReading := context.AfterFunc(ctx, func() { _ = stdout.Close() })
 	defer stopReading()
-	request := map[string]any{"type": "control_request", "request_id": "kurlo-models", "request": map[string]any{"subtype": "initialize"}}
+	request := map[string]any{"type": "control_request", "request_id": "pirlo-models", "request": map[string]any{"subtype": "initialize"}}
 	if err := json.NewEncoder(stdin).Encode(request); err != nil {
 		return nil, "", err
 	}
@@ -149,7 +149,7 @@ func readClaudeModels(base context.Context, path string) ([]model.AiConnectionMo
 				} `json:"response"`
 			} `json:"response"`
 		}
-		if err := json.Unmarshal(scanner.Bytes(), &event); err != nil || event.Type != "control_response" || event.Response.RequestID != "kurlo-models" {
+		if err := json.Unmarshal(scanner.Bytes(), &event); err != nil || event.Type != "control_response" || event.Response.RequestID != "pirlo-models" {
 			continue
 		}
 		if event.Response.Subtype != "success" {

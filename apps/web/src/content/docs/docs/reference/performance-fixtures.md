@@ -3,7 +3,7 @@ title: Performance fixtures
 description: Reproducible large workspaces and responses for local performance checks.
 ---
 
-Kurlo includes a fixture generator for exercising the highest-risk UI and storage paths before a release: large sidebars, deep folder trees, request history, huge responses, and Git/YAML diagnostics.
+Pirlo includes a fixture generator for exercising the highest-risk UI and storage paths before a release: large sidebars, deep folder trees, request history, huge responses, and Git/YAML diagnostics.
 
 Generated files are written to `perf/fixtures/` and are ignored by Git because the default set can be hundreds of megabytes.
 
@@ -32,13 +32,13 @@ Useful options:
 | `--collections` | `5` | Collections in the generated workspace. |
 | `--out` | `perf/fixtures` | Output directory. |
 
-The YAML workspace is written by Kurlo's own Go writer (`TestPerfFixtureWorkspace` in `apps/desktop/internal/api`), so it always matches the current file format. Generation fails if the written workspace has diagnostics or if saving it again would change any file. Generating needs Go on the `PATH`.
+The YAML workspace is written by Pirlo's own Go writer (`TestPerfFixtureWorkspace` in `apps/desktop/internal/api`), so it always matches the current file format. Generation fails if the written workspace has diagnostics or if saving it again would change any file. Generating needs Go on the `PATH`.
 
 Run the generated data through the app UI (Playwright, Chromium and WebKit):
 
 ```bash
 cd apps/desktop/frontend
-KURLO_PERF_FIXTURES=$PWD/../../../perf/fixtures npx playwright test -g "perf fixtures"
+PIRLO_PERF_FIXTURES=$PWD/../../../perf/fixtures npx playwright test -g "perf fixtures"
 ```
 
 It prints first paint, sidebar search, opening a request, the history view and loading the huge response, and fails when first paint takes over 10 s, search over 500 ms or opening a request over 400 ms. On an Apple M-series machine with the default set, opening a request takes about 130 ms and saving the open tabs about 10 ms.
@@ -47,7 +47,7 @@ It prints first paint, sidebar search, opening a request, the history view and l
 
 - `request-store-large.json` - all-data payload with workspaces, collections, folders, requests, environments, history, and cookies.
 - `huge-response.json` - large JSON response body for response viewer rendering, paging, and search.
-- `kurlo-yaml-large/` - Git/YAML workspace written by the Kurlo writer: collections, nested folders, requests with examples and setting overrides, an environment with a secret, and workspace cookies.
+- `pirlo-yaml-large/` - Git/YAML workspace written by the Pirlo writer: collections, nested folders, requests with examples and setting overrides, an environment with a secret, and workspace cookies.
 - `manifest.json` - counts, generated paths, and suggested manual checks.
 
 ## P0 checks
@@ -58,7 +58,7 @@ Use the fixtures to smoke-test these surfaces after storage, sidebar, import/exp
 - Open collections and verify expand/collapse, nested folders, search, and starred rows remain responsive.
 - Open history and verify date collapse/search keep stable layout.
 - Load `huge-response.json` into the response viewer and check raw view, paging, and search.
-- Open `kurlo-yaml-large/` as a Git-backed workspace and confirm diagnostics stay clean.
+- Open `pirlo-yaml-large/` as a Git-backed workspace and confirm diagnostics stay clean.
 - Toggle autosave/manual-save and verify request and environment dirty states behave the same way on large data.
 
 ## See also

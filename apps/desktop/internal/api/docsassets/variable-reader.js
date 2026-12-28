@@ -1,4 +1,4 @@
-globalThis.kurloVariableReader = function (copy, notify) {
+globalThis.pirloVariableReader = function (copy, notify) {
   const popup = document.querySelector('#var-popover');
   const toggle = document.querySelector('#var-toggle');
   const picker = document.querySelector('#var-environment');

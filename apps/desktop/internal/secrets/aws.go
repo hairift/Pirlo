@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api/auth"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api/auth"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 type awsCredentials struct {
@@ -120,7 +120,7 @@ func (p *awsProvider) assumeRole(ctx context.Context, base awsCredentials) (awsC
 	form.Set("Action", "AssumeRole")
 	form.Set("Version", "2011-06-15")
 	form.Set("RoleArn", p.config.RoleARN)
-	form.Set("RoleSessionName", "kurlo")
+	form.Set("RoleSessionName", "pirlo")
 	form.Set("DurationSeconds", "3600")
 	if p.config.ExternalID != "" {
 		form.Set("ExternalId", p.config.ExternalID)

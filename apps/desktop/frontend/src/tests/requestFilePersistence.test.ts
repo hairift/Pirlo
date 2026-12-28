@@ -51,7 +51,7 @@ describe('request file persistence', () => {
     await vm.openNewDraft(vm.blankSavedRequest('', 'http'));
     const draftId = vm.activeRequestId;
     vm.setRequestHeaderName('Retry from File');
-    vm.url = 'https://retry.kurlo.test';
+    vm.url = 'https://retry.pirlo.test';
     await vm.persistActiveRequestNow();
     await vm.requestStorePersistQueue;
     vi.spyOn(vm, 'openSelectDialog').mockResolvedValue(target.collectionId);
@@ -60,7 +60,7 @@ describe('request file persistence', () => {
     bridge.saveRequestStore.mockResolvedValueOnce({ ok: false, error: 'disk unavailable' });
     await vm.closeRequestTab(draftId);
     expect(vm.openRequestIds).toContain(draftId);
-    expect(vm.requestsById.get(draftId)).toMatchObject({ isDraft: true, name: 'Retry from File', url: 'https://retry.kurlo.test' });
+    expect(vm.requestsById.get(draftId)).toMatchObject({ isDraft: true, name: 'Retry from File', url: 'https://retry.pirlo.test' });
     expect(vm.draftTarget(draftId)).toEqual(target);
 
     bridge.saveRequestStore.mockResolvedValueOnce({ ok: false, error: 'disk unavailable' });
@@ -68,7 +68,7 @@ describe('request file persistence', () => {
     expect(bridge.cancelQuit).toHaveBeenCalled();
     expect(bridge.confirmQuit).not.toHaveBeenCalled();
     expect(vm.openRequestIds).toContain(draftId);
-    expect(vm.requestsById.get(draftId)).toMatchObject({ isDraft: true, name: 'Retry from File', url: 'https://retry.kurlo.test' });
+    expect(vm.requestsById.get(draftId)).toMatchObject({ isDraft: true, name: 'Retry from File', url: 'https://retry.pirlo.test' });
     expect(vm.draftTarget(draftId)).toEqual(target);
 
     expect(await vm.saveDraftToCollection(draftId)).toBe(true);
@@ -77,7 +77,7 @@ describe('request file persistence', () => {
       collectionId: target.collectionId,
       folderPath: target.folderPath,
       name: 'Retry from File',
-      url: 'https://retry.kurlo.test',
+      url: 'https://retry.pirlo.test',
     });
     expect(vm.draftTarget(draftId)).toBeUndefined();
     expect(vm.draftRequestIds.has(draftId)).toBe(false);

@@ -1,5 +1,5 @@
 function pinnedTabsKey(root: string) {
-  return 'kurlo.pinned-tabs.v1.' + JSON.stringify([root]);
+  return 'pirlo.pinned-tabs.v1.' + JSON.stringify([root]);
 }
 
 export function readPinnedTabIds(root: string) {

@@ -10,11 +10,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestMCPStdioHelperProcess(t *testing.T) {
-	if os.Getenv("KURLO_MCP_STDIO_HELPER") != "1" {
+	if os.Getenv("PIRLO_MCP_STDIO_HELPER") != "1" {
 		t.Skip("helper process")
 	}
 	scanner := bufio.NewScanner(os.Stdin)
@@ -43,7 +43,7 @@ func TestMCPStdioHelperProcess(t *testing.T) {
 }
 
 func helperStdioServer(name string) model.AgentMcpServer {
-	return model.AgentMcpServer{Name: name, Kind: agentMcpKindStdio, Command: os.Args[0], Args: []string{"-test.run=TestMCPStdioHelperProcess"}, Env: []model.AgentMcpPair{{Key: "KURLO_MCP_STDIO_HELPER", Value: "1"}, {Key: "HELPER_TOKEN", Value: "s3cret"}}, Enabled: true}
+	return model.AgentMcpServer{Name: name, Kind: agentMcpKindStdio, Command: os.Args[0], Args: []string{"-test.run=TestMCPStdioHelperProcess"}, Env: []model.AgentMcpPair{{Key: "PIRLO_MCP_STDIO_HELPER", Value: "1"}, {Key: "HELPER_TOKEN", Value: "s3cret"}}, Enabled: true}
 }
 
 func TestAgentMcpStdioServerListsAndCallsTools(t *testing.T) {
@@ -63,7 +63,7 @@ func TestAgentMcpStdioServerListsAndCallsTools(t *testing.T) {
 		t.Fatal("env values must be stored encrypted")
 	}
 	edited := state.Servers[0]
-	edited.Env = []model.AgentMcpPair{{Key: "KURLO_MCP_STDIO_HELPER", Set: true}, {Key: "HELPER_TOKEN", Set: true}}
+	edited.Env = []model.AgentMcpPair{{Key: "PIRLO_MCP_STDIO_HELPER", Set: true}, {Key: "HELPER_TOKEN", Set: true}}
 	if state = app.SaveAgentMcpServer(edited); state.Error != "" {
 		t.Fatal(state.Error)
 	}

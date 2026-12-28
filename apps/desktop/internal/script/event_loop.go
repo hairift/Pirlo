@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	LevelSeparator        = `"kurlo:next-script";`
+	LevelSeparator        = `"pirlo:next-script";`
 	jsMaxTimers           = 1000
 	jsMaxParallelRequests = 10
 )
@@ -46,7 +46,7 @@ func compileScript(src string) ([]*goja.Program, error) {
 	program, err := goja.Compile("script", src, false)
 	if err != nil && topLevelAwait.MatchString(src) {
 		if waits {
-			src = strings.Join(levels, "\nawait __kurloSettled();\n")
+			src = strings.Join(levels, "\nawait __pirloSettled();\n")
 		}
 		if wrapped, wrappedErr := goja.Compile("script", wrapAsync(src), false); wrappedErr == nil {
 			return []*goja.Program{wrapped}, nil
@@ -68,7 +68,7 @@ func compileLevels(levels []string) []*goja.Program {
 }
 
 func wrapAsync(src string) string {
-	return "__kurloMain((async function () {" + src + "\n})());"
+	return "__pirloMain((async function () {" + src + "\n})());"
 }
 
 type scriptTimer struct {

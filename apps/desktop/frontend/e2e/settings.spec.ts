@@ -1,7 +1,7 @@
 import { collectionRow } from './support/actions';
 import { reviewShot } from './support/reviewShot';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { aboutScreenshotDir } from './support/config';
 
@@ -13,9 +13,9 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('chooses a built-in app icon independently of the theme and restores Classic', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = window.go!.api!.App!;
       app.AppIcon = async () => sessionStorage.getItem('test.appIcon') ?? 'classic';
@@ -58,22 +58,22 @@ test.describe("Kurlo desktop browser E2E", () => {
     const changelogRequests: string[] = [];
     page.on('request', request => {
       const url = decodeURIComponent(request.url());
-      if (url.includes('kurlo-changelog') && !url.includes('kurlo-changelog-meta')) changelogRequests.push(url);
+      if (url.includes('pirlo-changelog') && !url.includes('pirlo-changelog-meta')) changelogRequests.push(url);
     });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      if (!sessionStorage.getItem('kurlo-e2e-updated')) {
-        sessionStorage.setItem('kurlo-e2e-updated', '1');
-        localStorage.setItem('kurlo:last-seen-version', '2.0.2');
+      if (!sessionStorage.getItem('pirlo-e2e-updated')) {
+        sessionStorage.setItem('pirlo-e2e-updated', '1');
+        localStorage.setItem('pirlo:last-seen-version', '2.0.2');
       } else {
-        localStorage.setItem('kurlo:last-seen-version', '2.0.3');
+        localStorage.setItem('pirlo:last-seen-version', '2.0.3');
       }
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.0.3', runtime: 'browser/e2e', goVersion: 'e2e' });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.0.3', runtime: 'browser/e2e', goVersion: 'e2e' });
     });
     await page.goto('/');
 
-    const whatsNew = page.getByRole('dialog', { name: /What's new in Kurlo/ });
+    const whatsNew = page.getByRole('dialog', { name: /What's new in Pirlo/ });
     await expect(whatsNew).toBeVisible();
     await expect(whatsNew).toContainText('2.0.3');
     expect(changelogRequests.length).toBeGreaterThan(0);
@@ -87,25 +87,25 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('introduces Agent mode once after an update to 3.0 and marks the Agent button until it is opened', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      if (!sessionStorage.getItem('kurlo-e2e-agent-mode')) {
-        sessionStorage.setItem('kurlo-e2e-agent-mode', '1');
-        localStorage.setItem('kurlo:last-seen-version', '2.6.1');
-        localStorage.removeItem('kurlo:agent-seen');
+      if (!sessionStorage.getItem('pirlo-e2e-agent-mode')) {
+        sessionStorage.setItem('pirlo-e2e-agent-mode', '1');
+        localStorage.setItem('pirlo:last-seen-version', '2.6.1');
+        localStorage.removeItem('pirlo:agent-seen');
       } else {
-        localStorage.setItem('kurlo:last-seen-version', '3.0.0');
+        localStorage.setItem('pirlo:last-seen-version', '3.0.0');
       }
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '3.0.0', runtime: 'browser/e2e', goVersion: 'e2e' });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '3.0.0', runtime: 'browser/e2e', goVersion: 'e2e' });
     });
     await page.goto('/');
 
     const spotlight = page.getByRole('dialog', { name: 'Meet Agent mode' });
     await expect(spotlight).toBeVisible();
-    await expect(spotlight).toContainText('New in Kurlo 3.0.0');
-    for (const agent of ['Kurlo agent', 'Claude Code', 'Codex']) await expect(spotlight.getByRole('listitem').filter({ hasText: agent })).toBeVisible();
-    await expect(page.getByRole('dialog', { name: /What's new in Kurlo/ })).toHaveCount(0);
+    await expect(spotlight).toContainText('New in Pirlo 3.0.0');
+    for (const agent of ['Pirlo agent', 'Claude Code', 'Codex']) await expect(spotlight.getByRole('listitem').filter({ hasText: agent })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /What's new in Pirlo/ })).toHaveCount(0);
     const newDot = page.getByRole('button', { name: 'Agent', exact: true }).locator('.activity-rail-dot-new');
     await expect(newDot).toBeVisible();
     await captureDocsScreenshot(page, 'agent-spotlight');
@@ -114,94 +114,94 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(spotlight).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Agent', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(newDot).toHaveCount(0);
-    expect(await page.evaluate(() => localStorage.getItem('kurlo:agent-seen'))).toBe('1');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo:last-seen-version'))).toBe('3.0.0');
+    expect(await page.evaluate(() => localStorage.getItem('pirlo:agent-seen'))).toBe('1');
+    expect(await page.evaluate(() => localStorage.getItem('pirlo:last-seen-version'))).toBe('3.0.0');
 
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Agent', exact: true })).toBeVisible();
     await page.waitForTimeout(500);
     await expect(spotlight).toHaveCount(0);
-    await expect(page.getByRole('dialog', { name: /What's new in Kurlo/ })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: /What's new in Pirlo/ })).toHaveCount(0);
   });
 
   test('opens the full release notes in the system browser', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     const palette = page.getByRole('dialog', { name: 'Search requests, chats and commands' });
     await page.locator('.status-search-btn').click();
     await palette.getByRole('combobox', { name: 'Search requests, chats and commands' }).fill("> what's new");
     await palette.getByRole('combobox', { name: 'Search requests, chats and commands' }).press('Enter');
-    const whatsNew = page.getByRole('dialog', { name: /What's new in Kurlo/ });
+    const whatsNew = page.getByRole('dialog', { name: /What's new in Pirlo/ });
     await expect(whatsNew).toBeVisible();
     await whatsNew.getByRole('link', { name: 'Full release notes' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('open:')))).toEqual([
-      expect.stringMatching(/^open:https:\/\/github\.com\/stormhop\/kurlo\/releases\/tag\/v\d/),
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('open:')))).toEqual([
+      expect.stringMatching(/^open:https:\/\/github\.com\/hairift\/pirlo\/releases\/tag\/v\d/),
     ]);
     await expect(page).toHaveURL(/127\.0\.0\.1/);
   });
 
   test('quits without writing the workspace when nothing changed since it was opened', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
 
     await page.evaluate(() => {
-      window.__kurloE2E.calls.length = 0;
-      window.__kurloE2E.emit('kurlo:before-quit', null);
+      window.__pirloE2E.calls.length = 0;
+      window.__pirloE2E.emit('pirlo:before-quit', null);
     });
 
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls)).toContain('ConfirmQuit');
-    const calls = await page.evaluate(() => [...window.__kurloE2E.calls]);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls)).toContain('ConfirmQuit');
+    const calls = await page.evaluate(() => [...window.__pirloE2E.calls]);
     expect(calls.filter(call => call.startsWith('SaveRequestStore'))).toEqual([]);
   });
 
   test('offers to quit without saving when the last save fails', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
 
     await page.evaluate(() => {
-      (window.__kurloE2E as unknown as { failSaves: boolean }).failSaves = true;
+      (window.__pirloE2E as unknown as { failSaves: boolean }).failSaves = true;
     });
     await collectionRow(page, 'Requests').getByLabel('Collapse collection').click();
     await page.evaluate(() => {
-      window.__kurloE2E.calls.length = 0;
-      window.__kurloE2E.emit('kurlo:before-quit', null);
+      window.__pirloE2E.calls.length = 0;
+      window.__pirloE2E.emit('pirlo:before-quit', null);
     });
 
     const dialog = page.getByRole('dialog', { name: 'Quit without saving?' });
     await expect(dialog).toBeVisible();
-    const callsWhileAsking = await page.evaluate(() => [...window.__kurloE2E.calls]);
+    const callsWhileAsking = await page.evaluate(() => [...window.__pirloE2E.calls]);
     expect(callsWhileAsking[0]).toBe('AckQuit');
     expect(callsWhileAsking).not.toContain('ConfirmQuit');
     await dialog.getByRole('button', { name: 'Quit without saving' }).click();
 
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls)).toContain('ConfirmQuit');
-    const calls = await page.evaluate(() => window.__kurloE2E.calls);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls)).toContain('ConfirmQuit');
+    const calls = await page.evaluate(() => window.__pirloE2E.calls);
     expect(calls).not.toContain('CancelQuit');
   });
 
   test('stays open when quitting without saving is declined', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
 
     await page.evaluate(() => {
-      (window.__kurloE2E as unknown as { failSaves: boolean }).failSaves = true;
+      (window.__pirloE2E as unknown as { failSaves: boolean }).failSaves = true;
     });
     await collectionRow(page, 'Requests').getByLabel('Collapse collection').click();
     await page.evaluate(() => {
-      window.__kurloE2E.calls.length = 0;
-      window.__kurloE2E.emit('kurlo:before-quit', null);
+      window.__pirloE2E.calls.length = 0;
+      window.__pirloE2E.emit('pirlo:before-quit', null);
     });
 
     const dialog = page.getByRole('dialog', { name: 'Quit without saving?' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls)).toContain('CancelQuit');
-    const calls = await page.evaluate(() => window.__kurloE2E.calls);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls)).toContain('CancelQuit');
+    const calls = await page.evaluate(() => window.__pirloE2E.calls);
     expect(calls).not.toContain('ConfirmQuit');
   });
 });
@@ -211,7 +211,7 @@ test.describe('Interface size', () => {
   const sidebarWidth = (page: Page) => page.locator('aside.sidebar').evaluate(el => Math.round(el.getBoundingClientRect().width));
 
   test('zooms the whole interface from the keyboard and the View menu', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e');
+    await installPirloBridge(page, '', 'browser/e2e');
     await page.goto('/');
     await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
     expect(await rootFontSize(page)).toBe('16px');
@@ -221,32 +221,32 @@ test.describe('Interface size', () => {
     await page.keyboard.press('Control+=');
     await page.keyboard.press('Control+=');
     await expect.poll(() => rootFontSize(page)).toBe('20px');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.uiScale.v1'))).toBe('1.25');
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.uiScale.v1'))).toBe('1.25');
     await expect.poll(() => sidebarWidth(page)).toBe(Math.round(baseSidebar * 1.25));
     await expect.poll(() => page.getByRole('button', { name: /^Send( |$)/ }).first().evaluate(el => el.getBoundingClientRect().height)).toBeCloseTo(sendHeight * 1.25, 0);
 
     await page.keyboard.press('Control+-');
     await expect.poll(() => rootFontSize(page)).toBe('17.6px');
 
-    await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'out'));
-    await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'out'));
+    await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'out'));
+    await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'out'));
     await expect.poll(() => rootFontSize(page)).toBe('14.4px');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.uiScale.v1'))).toBe('0.9');
-    await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'in'));
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.uiScale.v1'))).toBe('0.9');
+    await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'in'));
     await expect.poll(() => rootFontSize(page)).toBe('16px');
-    await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'in'));
+    await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'in'));
     await expect.poll(() => rootFontSize(page)).toBe('17.6px');
-    await page.evaluate(() => window.__kurloE2E.emit('kurlo:zoom', 'reset'));
+    await page.evaluate(() => window.__pirloE2E.emit('pirlo:zoom', 'reset'));
     await expect.poll(() => rootFontSize(page)).toBe('16px');
 
     await page.keyboard.press('Control+=');
     await page.keyboard.press('Control+0');
     await expect.poll(() => rootFontSize(page)).toBe('16px');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.uiScale.v1'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.uiScale.v1'))).toBeNull();
   });
 
   test('zooms from Appearance settings', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e');
+    await installPirloBridge(page, '', 'browser/e2e');
     await page.goto('/');
     await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
     await page.getByLabel('Settings', { exact: true }).click();
@@ -259,8 +259,8 @@ test.describe('Interface size', () => {
     await zoom.getByRole('button', { name: 'Zoom in' }).click();
     await expect(zoom.locator('output')).toHaveText('110%');
     await expect.poll(() => rootFontSize(page)).toBe('17.6px');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.uiScale.v1'))).toBe('1.1');
-    await reviewShot(page, { path: join(tmpdir(), `kurlo-settings-zoom-${testInfo.project.name}.png`), animations: 'disabled' });
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.uiScale.v1'))).toBe('1.1');
+    await reviewShot(page, { path: join(tmpdir(), `pirlo-settings-zoom-${testInfo.project.name}.png`), animations: 'disabled' });
 
     await page.keyboard.press('Control+=');
     await expect(zoom.locator('output')).toHaveText('125%');
@@ -276,12 +276,12 @@ test.describe('Interface size', () => {
     await reset.click();
     await expect(zoom.locator('output')).toHaveText('100%');
     await expect.poll(() => rootFontSize(page)).toBe('16px');
-    expect(await page.evaluate(() => localStorage.getItem('kurlo.uiScale.v1'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('pirlo.uiScale.v1'))).toBeNull();
   });
 
   test('starts at the saved size', async ({ page }) => {
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.uiScale.v1', '1.25'));
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.uiScale.v1', '1.25'));
     await page.goto('/');
     await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
     expect(await rootFontSize(page)).toBe('20px');
@@ -291,14 +291,14 @@ test.describe('Interface size', () => {
 
 test.describe('Update release notes', () => {
   test('opens links in release notes in the browser', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.2.6', runtime: 'darwin/e2e', goVersion: 'e2e', packaged: false });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.2.6', runtime: 'darwin/e2e', goVersion: 'e2e', packaged: false });
       app.CheckForUpdate = async () => ({
         info: {
           version: '2.3.0',
-          releaseNotes: 'Every change is listed at https://kurlo.dev/changelog/.\n\n### Added\n- **Agent mode.** See the [agent guide](https://kurlo.dev/docs/guides/agent/).',
+          releaseNotes: 'Every change is listed at https://github.com/hairift/Pirlo/releases.\n\n### Added\n- **Agent mode.** See the [agent guide](https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.mdguides/agent/).',
           publishedAt: '2026-10-14T10:00:00Z',
           downloadUrl: '', assetName: '', sha256: '', signatureUrl: '', manualInstallUrl: '',
         },
@@ -309,20 +309,20 @@ test.describe('Update release notes', () => {
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'About', exact: true }).click();
     const notes = page.locator('#settings-panel-about .release-notes');
-    await expect(notes.getByRole('link', { name: 'https://kurlo.dev/changelog/' })).toHaveAttribute('href', 'https://kurlo.dev/changelog/');
-    await expect(notes).toContainText('listed at https://kurlo.dev/changelog/.');
+    await expect(notes.getByRole('link', { name: 'https://github.com/hairift/Pirlo/releases' })).toHaveAttribute('href', 'https://github.com/hairift/Pirlo/releases');
+    await expect(notes).toContainText('listed at https://github.com/hairift/Pirlo/releases.');
     await notes.getByRole('link', { name: 'agent guide' }).click();
-    await notes.getByRole('link', { name: 'https://kurlo.dev/changelog/' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('open:')))).toEqual(['open:https://kurlo.dev/docs/guides/agent/', 'open:https://kurlo.dev/changelog/']);
+    await notes.getByRole('link', { name: 'https://github.com/hairift/Pirlo/releases' }).click();
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('open:')))).toEqual(['open:https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.mdguides/agent/', 'open:https://github.com/hairift/Pirlo/releases']);
   });
 
   test('About truncates long release notes at a complete line and opens the full website changelog', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
       const item = (n: number) => `- **Change ${n}.** ${'A long sentence about what changed and why it matters to you. '.repeat(6)}`;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.2.6', runtime: 'darwin/e2e', goVersion: 'e2e', packaged: false });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.2.6', runtime: 'darwin/e2e', goVersion: 'e2e', packaged: false });
       app.CheckForUpdate = async () => ({
         info: {
           version: '2.3.0',
@@ -333,8 +333,8 @@ test.describe('Update release notes', () => {
             '- **Assertions.** Check a response without code and see the results alongside your tests.',
             ...Array.from({ length: 8 }, (_, i) => item(i)), '### Fixed', item(9)].join('\n'),
           publishedAt: '2026-10-14T10:00:00Z',
-          downloadUrl: 'https://github.com/stormhop/kurlo/releases/download/v2.3.0/kurlo-darwin-universal.app.zip',
-          assetName: 'kurlo-darwin-universal.app.zip',
+          downloadUrl: 'https://github.com/hairift/Pirlo/releases/download/v2.3.0/pirlo-darwin-universal.app.zip',
+          assetName: 'pirlo-darwin-universal.app.zip',
           sha256: 'abc123',
           signatureUrl: '',
           manualInstallUrl: '',
@@ -347,7 +347,7 @@ test.describe('Update release notes', () => {
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'About', exact: true }).click();
     const about = page.locator('#settings-panel-about');
-    await expect(about).toContainText('Kurlo 2.3.0 is available');
+    await expect(about).toContainText('Pirlo 2.3.0 is available');
     await expect(about).toContainText('Change 9');
 
     const row = about.locator('.about-update-row');
@@ -360,7 +360,7 @@ test.describe('Update release notes', () => {
     const preview = about.locator('.updates-notes-preview');
     const link = about.getByRole('link', { name: 'Read the full changelog' });
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute('href', 'https://kurlo.dev/changelog/');
+    await expect(link).toHaveAttribute('href', 'https://github.com/hairift/Pirlo/releases');
     const notes = preview.locator('.release-notes');
     const metrics = await notes.evaluate(element => ({
       height: element.clientHeight,
@@ -393,7 +393,7 @@ test.describe('Update release notes', () => {
     expect(await preview.evaluate(element => element.scrollTop)).toBe(0);
     expect(await about.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThan(160);
     await link.click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls)).toContain('open:https://kurlo.dev/changelog/');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls)).toContain('open:https://github.com/hairift/Pirlo/releases');
 
     if (aboutScreenshotDir) {
       await waitForTransientToasts(page);
@@ -417,10 +417,10 @@ test.describe('Update release notes', () => {
 
   test('About shows short release notes in full without a changelog link', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.2.6', runtime: 'darwin/e2e', goVersion: 'e2e', packaged: false });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.2.6', runtime: 'darwin/e2e', goVersion: 'e2e', packaged: false });
       app.CheckForUpdate = async () => ({
         info: { version: '2.3.0', releaseNotes: '### Fixed\n- Updates install cleanly.', publishedAt: '2026-10-14T10:00:00Z' },
         error: '',
@@ -440,7 +440,7 @@ test.describe('Update release notes', () => {
   });
 
   test('About shows the bird perched on the wire in the night scene', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
 
     await page.getByLabel('Settings', { exact: true }).click();
@@ -453,22 +453,22 @@ test.describe('Update release notes', () => {
     const birdBox = await scene.locator('.about-night-bird').boundingBox();
     expect(birdBox && sceneBox && birdBox.x > sceneBox.x && birdBox.x + birdBox.width < sceneBox.x + sceneBox.width).toBe(true);
     expect(birdBox && sceneBox && birdBox.y > sceneBox.y && birdBox.y + birdBox.height < sceneBox.y + sceneBox.height).toBe(true);
-    await expect(page.locator('#settings-panel-about')).toContainText('Kurlo');
+    await expect(page.locator('#settings-panel-about')).toContainText('Pirlo');
   });
 });
 
 test.describe('Update mode', () => {
   test.beforeEach(async ({ page }) => {
-    await installKurloBridge(page, '', 'darwin/e2e', false, null, { preserveStorage: true });
+    await installPirloBridge(page, '', 'darwin/e2e', false, null, { preserveStorage: true });
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.0.3', runtime: 'darwin/e2e', goVersion: 'e2e' });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.0.3', runtime: 'darwin/e2e', goVersion: 'e2e' });
       app.CheckForUpdate = async () => {
-        window.__kurloE2E.calls.push('CheckForUpdate');
+        window.__pirloE2E.calls.push('CheckForUpdate');
         return { info: { version: '2.1.0' }, error: '' };
       };
       app.ApplyUpdate = async () => {
-        window.__kurloE2E.calls.push('ApplyUpdate');
+        window.__pirloE2E.calls.push('ApplyUpdate');
         return '';
       };
     });
@@ -494,11 +494,11 @@ test.describe('Update mode', () => {
     await openAbout(page);
     await expect(page.getByRole('button', { name: 'Update mode: Manual' })).toBeVisible();
     await page.clock.fastForward(5000);
-    expect(await page.evaluate(() => window.__kurloE2E.calls)).not.toContain('CheckForUpdate');
+    expect(await page.evaluate(() => window.__pirloE2E.calls)).not.toContain('CheckForUpdate');
     await page.getByRole('button', { name: 'Check for updates' }).click();
     const about = page.locator('#settings-panel-about');
     await expect(about.getByRole('button', { name: 'Install', exact: true })).toBeVisible();
-    const calls = await page.evaluate(() => window.__kurloE2E.calls);
+    const calls = await page.evaluate(() => window.__pirloE2E.calls);
     expect(calls.filter(call => call === 'CheckForUpdate')).toHaveLength(1);
     expect(calls).not.toContain('ApplyUpdate');
     await page.getByRole('button', { name: 'Update mode: Manual' }).click();
@@ -507,12 +507,12 @@ test.describe('Update mode', () => {
   });
 
   test('honors the previous automatic install preference on launch', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('kurlo:auto-update-install', 'true'));
+    await page.addInitScript(() => localStorage.setItem('pirlo:auto-update-install', 'true'));
     await page.goto('/');
     await openAbout(page);
     await expect(page.getByRole('button', { name: 'Update mode: Install automatically' })).toBeVisible();
     await expect(page.locator('#settings-panel-about').getByRole('button', { name: 'Restart now' })).toBeVisible();
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'ApplyUpdate'))).toHaveLength(1);
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'ApplyUpdate'))).toHaveLength(1);
   });
 });
 
@@ -523,11 +523,11 @@ test.describe('Update policy', () => {
   }
 
   test('skips startup checks and locks update controls when disabled by policy', async ({ page }) => {
-    await installKurloBridge(page, '', 'darwin/e2e', false);
+    await installPirloBridge(page, '', 'darwin/e2e', false);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
       app.AppInfo = async () => ({
-        name: 'Kurlo',
+        name: 'Pirlo',
         version: '3.3.3',
         runtime: 'darwin/e2e',
         goVersion: 'e2e',
@@ -536,7 +536,7 @@ test.describe('Update policy', () => {
         updatesDisabledSource: 'policy',
       });
       app.CheckForUpdate = async () => {
-        window.__kurloE2E.calls.push('CheckForUpdate');
+        window.__pirloE2E.calls.push('CheckForUpdate');
         return { info: { version: '3.4.0' }, error: '' };
       };
     });
@@ -556,15 +556,15 @@ test.describe('Update policy', () => {
       await page.locator('#boot-screen').waitFor({ state: 'hidden' });
       await page.locator('.settings-modal').screenshot({ path: join(aboutScreenshotDir, 'update-policy-disabled.png'), animations: 'disabled' });
     }
-    expect(await page.evaluate(() => window.__kurloE2E.calls)).not.toContain('CheckForUpdate');
+    expect(await page.evaluate(() => window.__pirloE2E.calls)).not.toContain('CheckForUpdate');
   });
 
-  test('shows the environment variable source when disabled by KURLO_DISABLE_UPDATES', async ({ page }) => {
-    await installKurloBridge(page, '', 'linux/e2e', false);
+  test('shows the environment variable source when disabled by PIRLO_DISABLE_UPDATES', async ({ page }) => {
+    await installPirloBridge(page, '', 'linux/e2e', false);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
       app.AppInfo = async () => ({
-        name: 'Kurlo',
+        name: 'Pirlo',
         version: '3.3.3',
         runtime: 'linux/e2e',
         goVersion: 'e2e',
@@ -587,20 +587,20 @@ test.describe('Update policy', () => {
 
 test.describe('Windows app package updates', () => {
   test('offers the MSIX download instead of replacing a packaged install', async ({ page }) => {
-    const msixUrl = 'https://github.com/stormhop/kurlo/releases/download/v2.1.0/kurlo-2.1.0-windows-amd64.msix';
-    await installKurloBridge(page, '', 'windows/e2e', false);
+    const msixUrl = 'https://github.com/hairift/Pirlo/releases/download/v2.1.0/pirlo-2.1.0-windows-amd64.msix';
+    await installPirloBridge(page, '', 'windows/e2e', false);
     await page.addInitScript((msixUrl) => {
-      const state = (window as any).__kurloE2E;
+      const state = (window as any).__pirloE2E;
       const app = (window as any).go.api.App;
-      localStorage.setItem('kurlo:auto-update-install', 'true');
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.0.2', runtime: 'windows/e2e', goVersion: 'e2e', packaged: true });
+      localStorage.setItem('pirlo:auto-update-install', 'true');
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.0.2', runtime: 'windows/e2e', goVersion: 'e2e', packaged: true });
       app.CheckForUpdate = async () => ({
         info: {
           version: '2.1.0',
           releaseNotes: '### Fixed\n- Packaged installs update cleanly',
           publishedAt: '2026-10-01T10:00:00Z',
-          downloadUrl: 'https://github.com/stormhop/kurlo/releases/download/v2.1.0/kurlo-windows-amd64.exe',
-          assetName: 'kurlo-windows-amd64.exe',
+          downloadUrl: 'https://github.com/hairift/Pirlo/releases/download/v2.1.0/pirlo-windows-amd64.exe',
+          assetName: 'pirlo-windows-amd64.exe',
           sha256: 'abc123',
           signatureUrl: '',
           manualInstallUrl: msixUrl,
@@ -615,74 +615,74 @@ test.describe('Windows app package updates', () => {
     await page.goto('/');
 
     const banner = page.locator('.update-notif');
-    await expect(banner).toContainText('Kurlo 2.1.0 is available');
+    await expect(banner).toContainText('Pirlo 2.1.0 is available');
     await banner.getByRole('button', { name: 'Download' }).click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls)).toContain(`open:${msixUrl}`);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls)).toContain(`open:${msixUrl}`);
 
     await page.getByLabel('Settings', { exact: true }).click();
     await page.getByRole('tab', { name: 'About', exact: true }).click();
     const about = page.locator('#settings-panel-about');
-    await expect(about).toContainText('Kurlo 2.1.0 is available');
+    await expect(about).toContainText('Pirlo 2.1.0 is available');
     await expect(about).toContainText('.msix');
     await expect(about).toContainText('Packaged installs update cleanly');
     await expect(about.getByRole('button', { name: 'Install', exact: true })).toHaveCount(0);
     await about.getByRole('button', { name: 'Download', exact: true }).click();
-    await expect.poll(async () => (await page.evaluate(() => window.__kurloE2E.calls)).filter((call: string) => call === `open:${msixUrl}`).length).toBe(2);
+    await expect.poll(async () => (await page.evaluate(() => window.__pirloE2E.calls)).filter((call: string) => call === `open:${msixUrl}`).length).toBe(2);
 
     await about.getByRole('button', { name: 'Update mode: Notify me' }).click();
     await expect(about.getByRole('option', { name: 'Install automatically' })).toHaveCount(0);
     await about.getByRole('option', { name: 'Manual', exact: true }).click();
     await expect(about.getByRole('button', { name: 'Update mode: Manual' })).toBeVisible();
 
-    const calls = await page.evaluate(() => window.__kurloE2E.calls);
+    const calls = await page.evaluate(() => window.__pirloE2E.calls);
     expect(calls).not.toContain('ApplyUpdate');
   });
 });
 
 test.describe('GitHub star prompt', () => {
   test('shows once after the twentieth send and stays away when closed', async ({ page }) => {
-    const shots = process.env.KURLO_STAR_SHOTS ?? '';
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.starPrompt.v1', JSON.stringify({ sends: 19, done: false })));
+    const shots = process.env.PIRLO_STAR_SHOTS ?? '';
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.starPrompt.v1', JSON.stringify({ sends: 19, done: false })));
     await page.goto('/');
     const prompt = page.getByRole('button', { name: 'Star on GitHub' });
     await expect(prompt).toHaveCount(0);
-    await page.getByLabel('Request URL').fill('https://api.kurlo.test/users');
+    await page.getByLabel('Request URL').fill('https://api.pirlo.test/users');
     await page.getByRole('button', { name: /^Send( |$)/ }).first().click();
     await expect(prompt).toBeVisible();
     if (shots) await page.locator('.status-bar').screenshot({ path: `${shots}/status-light.png` });
     await page.getByRole('button', { name: 'Hide the GitHub star prompt' }).click();
     await expect(prompt).toHaveCount(0);
-    expect(JSON.parse(await page.evaluate(() => localStorage.getItem('kurlo.starPrompt.v1') ?? '{}'))).toEqual({ sends: 20, done: true });
+    expect(JSON.parse(await page.evaluate(() => localStorage.getItem('pirlo.starPrompt.v1') ?? '{}'))).toEqual({ sends: 20, done: true });
     await page.getByRole('button', { name: /^Send( |$)/ }).first().click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.sentRequests.length)).toBe(2);
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.sentRequests.length)).toBe(2);
     await page.waitForTimeout(300);
     await expect(prompt).toHaveCount(0);
   });
 
   test('opens the repository from the status bar and from Help & support', async ({ page }) => {
-    const shots = process.env.KURLO_STAR_SHOTS ?? '';
-    await installKurloBridge(page);
-    await page.addInitScript(() => localStorage.setItem('kurlo.starPrompt.v1', JSON.stringify({ sends: 20, done: false })));
+    const shots = process.env.PIRLO_STAR_SHOTS ?? '';
+    await installPirloBridge(page);
+    await page.addInitScript(() => localStorage.setItem('pirlo.starPrompt.v1', JSON.stringify({ sends: 20, done: false })));
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Star on GitHub' })).toBeVisible();
     if (shots) await page.locator('.status-bar').screenshot({ path: `${shots}/status-dark.png` });
     await page.getByRole('button', { name: 'Star on GitHub' }).click();
     await expect(page.getByRole('button', { name: 'Star on GitHub' })).toHaveCount(0);
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'open:https://github.com/stormhop/kurlo'))).toHaveLength(1);
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'open:https://github.com/hairift/Pirlo'))).toHaveLength(1);
     await page.locator('.version-pill').click();
     await page.getByRole('tab', { name: 'Help & support' }).click();
-    const card = page.getByRole('button', { name: /Star Kurlo on GitHub/ });
+    const card = page.getByRole('button', { name: /Star Pirlo on GitHub/ });
     await expect(card).toBeVisible();
     if (shots) await page.locator('#settings-panel-support').screenshot({ path: `${shots}/support-dark.png` });
     await card.click();
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'open:https://github.com/stormhop/kurlo'))).toHaveLength(2);
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'open:https://github.com/hairift/Pirlo'))).toHaveLength(2);
   });
 
   test('opens Boosty from Help & support', async ({ page }) => {
-    const shots = process.env.KURLO_STAR_SHOTS ?? '';
-    await installKurloBridge(page);
+    const shots = process.env.PIRLO_STAR_SHOTS ?? '';
+    await installPirloBridge(page);
     await page.goto('/');
     await page.locator('.version-pill').click();
     await page.getByRole('tab', { name: 'Help & support' }).click();
@@ -690,54 +690,54 @@ test.describe('GitHub star prompt', () => {
     await expect(card).toBeVisible();
     if (shots) await page.locator('#settings-panel-support').screenshot({ path: `${shots}/support-boosty.png` });
     await card.click();
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'open:https://boosty.to/kurlo'))).toHaveLength(1);
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'open:https://github.com/hairift/Pirlo'))).toHaveLength(1);
   });
 
-  test('groups Help & support into help first and ways to support Kurlo after it', async ({ page }) => {
-    const shots = process.env.KURLO_STAR_SHOTS ?? '';
-    await installKurloBridge(page);
+  test('groups Help & support into help first and ways to support Pirlo after it', async ({ page }) => {
+    const shots = process.env.PIRLO_STAR_SHOTS ?? '';
+    await installPirloBridge(page);
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await page.locator('.version-pill').click();
     await page.getByRole('tab', { name: 'Help & support' }).click();
     const panel = page.locator('#settings-panel-support');
     await expect(panel.getByRole('heading', { name: 'Help & support' })).toBeVisible();
-    await expect(panel.locator('.settings-group-label')).toHaveText(['Help', 'Support Kurlo']);
+    await expect(panel.locator('.settings-group-label')).toHaveText(['Help', 'Support Pirlo']);
     const help = panel.getByRole('region', { name: 'Help' });
-    const supportKurlo = panel.getByRole('region', { name: 'Support Kurlo' });
+    const supportPirlo = panel.getByRole('region', { name: 'Support Pirlo' });
     await expect(help.getByRole('button')).toHaveText([/Report a bug/, /Ask a question/, 'Copy diagnostics', 'Open log folder']);
-    await expect(supportKurlo.getByRole('button')).toHaveText([/Star Kurlo on GitHub/, /Subscribe on Boosty/, /One-time tip/]);
-    await expect(panel).not.toContainText('github.com/stormhop');
+    await expect(supportPirlo.getByRole('button')).toHaveText([/Star Pirlo on GitHub/, /Subscribe on Boosty/, /One-time tip/]);
+    await expect(panel).not.toContainText('github.com/hairift');
     if (shots) await panel.screenshot({ path: `${shots}/support-groups.png` });
 
     await help.getByRole('button', { name: /Report a bug/ }).click();
     await help.getByRole('button', { name: /Ask a question/ }).click();
-    const calls = await page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('open:')));
+    const calls = await page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('open:')));
     expect(calls).toEqual([
-      'open:https://github.com/stormhop/kurlo/issues/new?template=bug_report.yml',
-      'open:https://github.com/stormhop/kurlo/discussions',
+      'open:https://github.com/hairift/Pirlo/issues/new?template=bug_report.yml',
+      'open:https://github.com/hairift/Pirlo/discussions',
     ]);
 
     await page.evaluate(() => {
-      navigator.clipboard.writeText = async (text: string) => { window.__kurloE2E.clipboard = text; };
+      navigator.clipboard.writeText = async (text: string) => { window.__pirloE2E.clipboard = text; };
     });
     await help.getByRole('button', { name: 'Copy diagnostics' }).click();
     await expect(help.getByRole('button', { name: 'Copied' })).toBeVisible();
-    expect(await page.evaluate(() => window.__kurloE2E.clipboard)).toContain('Kurlo');
+    expect(await page.evaluate(() => window.__pirloE2E.clipboard)).toContain('Pirlo');
 
     await help.getByRole('button', { name: 'Open log folder' }).click();
     await expect(help.locator('.support-link-meta.error')).toHaveText('The log folder is only available in the desktop app.');
   });
 
   test('opens the one-time tip page from Help & support', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await page.locator('.version-pill').click();
     await page.getByRole('tab', { name: 'Help & support' }).click();
     const card = page.getByRole('button', { name: /One-time tip/ });
     await expect(card).toBeVisible();
     await card.click();
-    expect(await page.evaluate(() => window.__kurloE2E.calls.filter(call => call === 'open:https://www.donationalerts.com/r/evgeny_storm'))).toHaveLength(1);
+    expect(await page.evaluate(() => window.__pirloE2E.calls.filter(call => call === 'open:https://github.com/hairift/Pirlo'))).toHaveLength(1);
   });
 });
 
@@ -745,15 +745,15 @@ test.describe('UI locale', () => {
   test.use({ locale: 'ru-RU' });
 
   test('shows English dates on a system in another language', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      localStorage.setItem('kurlo:last-seen-version', '2.0.2');
+      localStorage.setItem('pirlo:last-seen-version', '2.0.2');
       const app = (window as any).go.api.App;
-      app.AppInfo = async () => ({ name: 'Kurlo', version: '2.0.3', runtime: 'browser/e2e', goVersion: 'e2e' });
+      app.AppInfo = async () => ({ name: 'Pirlo', version: '2.0.3', runtime: 'browser/e2e', goVersion: 'e2e' });
     });
     await page.goto('/');
 
-    const whatsNew = page.getByRole('dialog', { name: /What's new in Kurlo/ });
+    const whatsNew = page.getByRole('dialog', { name: /What's new in Pirlo/ });
     await expect(whatsNew).toBeVisible();
     await expect(whatsNew).not.toContainText(/октябр|сентябр|ноябр|г\./);
     await expect(whatsNew).toContainText(/(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}/);
@@ -761,7 +761,7 @@ test.describe('UI locale', () => {
 });
 
 test('warms the settings and search dialogs after startup so the first open does not wait for them', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await expect(page.locator('.collection-list')).toBeVisible();
   const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name).filter(name => /\/(SettingsModal|GlobalSearchModal)-[^/]*\.js$/.test(name)).length);
@@ -772,7 +772,7 @@ test('warms the settings and search dialogs after startup so the first open does
 });
 
 test('warms the request editor tabs after startup so switching tabs never shows an empty panel', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await expect(page.locator('.collection-list')).toBeVisible();
   const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name).filter(name => /\/(AuthTab|ScriptsTab|VarsTab|RequestSettingsTab)-[^/]*\.js$/.test(name)).length);
@@ -782,7 +782,7 @@ test('warms the request editor tabs after startup so switching tabs never shows 
 });
 
 test('saves the default location from the field without a separate Save button', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.getByLabel('Settings', { exact: true }).click();
   const field = page.locator('#settings-default-location');
@@ -793,12 +793,12 @@ test('saves the default location from the field without a separate Save button',
 
 test.describe('Restricted networks', () => {
   test('adds and removes CA certificates and sends the app proxy to the backend', async ({ page }) => {
-    await installKurloBridge(page, '', 'darwin/e2e', false, null, { preserveStorage: true });
+    await installPirloBridge(page, '', 'darwin/e2e', false, null, { preserveStorage: true });
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
-      const state = (window as any).__kurloE2E;
+      const state = (window as any).__pirloE2E;
       const known: Record<string, { subject: string; expiresAt: string; expired?: boolean }> = {
-        '/Library/Kurlo/managed-root.pem': { subject: 'Managed Root CA', expiresAt: '2030-05-01T00:00:00Z' },
+        '/Library/Pirlo/managed-root.pem': { subject: 'Managed Root CA', expiresAt: '2030-05-01T00:00:00Z' },
         '/Users/e2e/certs/corp-root.pem': { subject: 'Corp Root CA', expiresAt: '2031-12-18T00:00:00Z' },
         '/Users/e2e/certs/old-issuing.cer': { subject: 'Old Issuing CA', expiresAt: '2026-01-01T00:00:00Z', expired: true },
       };
@@ -811,7 +811,7 @@ test.describe('Restricted networks', () => {
             ? { path, source, certificates: [{ subject: cert.subject, issuer: cert.subject, expiresAt: cert.expiresAt, expired: !!cert.expired }] }
             : { path, source, certificates: [], error: `${path} not found` };
         };
-        return [describe('/Library/Kurlo/managed-root.pem', 'policy'), ...settings.caCertificates.map((path: string) => describe(path, 'user'))];
+        return [describe('/Library/Pirlo/managed-root.pem', 'policy'), ...settings.caCertificates.map((path: string) => describe(path, 'user'))];
       };
       app.ChooseCertificateFile = async () => {
         const index = Number(sessionStorage.getItem('e2e.certPick') ?? '0');
@@ -820,7 +820,7 @@ test.describe('Restricted networks', () => {
       };
     });
     const lastNetworkSettings = async () => {
-      const calls: string[] = await page.evaluate(() => (window as any).__kurloE2E.calls);
+      const calls: string[] = await page.evaluate(() => (window as any).__pirloE2E.calls);
       const last = calls.filter(call => call.startsWith('ApplyNetworkSettings:')).pop();
       return last ? JSON.parse(last.slice('ApplyNetworkSettings:'.length)) : null;
     };
@@ -847,7 +847,7 @@ test.describe('Restricted networks', () => {
     await expect.poll(async () => (await lastNetworkSettings())?.caCertificates).toEqual(['/Users/e2e/certs/corp-root.pem', '/Users/e2e/certs/old-issuing.cer']);
     await page.locator('#boot-screen').waitFor({ state: 'hidden' });
     await page.mouse.move(0, 0);
-    await reviewShot(page.locator('.settings-modal'), { path: join(tmpdir(), 'kurlo-certificates-settings.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.settings-modal'), { path: join(tmpdir(), 'pirlo-certificates-settings.png'), animations: 'disabled' });
     await captureDocsScreenshot(page, 'settings-certificates');
 
     await page.reload();
@@ -873,12 +873,12 @@ test.describe('Restricted networks', () => {
   });
 
   test('shows the internal update mirror in About', async ({ page }) => {
-    await installKurloBridge(page, '', 'linux/e2e', false);
+    await installPirloBridge(page, '', 'linux/e2e', false);
     await page.addInitScript(() => {
       const app = (window as any).go.api.App;
       app.AppInfo = async () => ({
-        name: 'Kurlo', version: '3.3.3', runtime: 'linux/e2e', goVersion: 'e2e', packaged: false,
-        updateMirror: sessionStorage.getItem('e2e.mirror') ?? 'https://repo.corp.test/kurlo/latest.json',
+        name: 'Pirlo', version: '3.3.3', runtime: 'linux/e2e', goVersion: 'e2e', packaged: false,
+        updateMirror: sessionStorage.getItem('e2e.mirror') ?? 'https://repo.corp.test/pirlo/latest.json',
         updateMirrorSource: 'policy',
         updateMirrorError: sessionStorage.getItem('e2e.mirrorError') ?? '',
       });
@@ -891,11 +891,11 @@ test.describe('Restricted networks', () => {
     await expect(row).toContainText('repo.corp.test · Managed by system policy.');
     await expect(page.locator('#settings-panel-about').getByRole('button', { name: 'Check for updates' })).toBeVisible();
     await page.locator('#boot-screen').waitFor({ state: 'hidden' });
-    await reviewShot(page.locator('.settings-modal'), { path: join(tmpdir(), 'kurlo-update-mirror.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.settings-modal'), { path: join(tmpdir(), 'pirlo-update-mirror.png'), animations: 'disabled' });
 
     await page.evaluate(() => {
-      sessionStorage.setItem('e2e.mirror', 'http://repo.corp.test/kurlo/latest.json');
-      sessionStorage.setItem('e2e.mirrorError', 'update mirror "http://repo.corp.test/kurlo/latest.json" must use https');
+      sessionStorage.setItem('e2e.mirror', 'http://repo.corp.test/pirlo/latest.json');
+      sessionStorage.setItem('e2e.mirrorError', 'update mirror "http://repo.corp.test/pirlo/latest.json" must use https');
     });
     await page.reload();
     await page.getByLabel('Settings', { exact: true }).click();

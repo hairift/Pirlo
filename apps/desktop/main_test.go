@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/api"
+	"github.com/hairift/Pirlo/apps/desktop/internal/api"
 	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	winopts "github.com/wailsapp/wails/v2/pkg/options/windows"
@@ -18,8 +18,8 @@ func TestBuildAppOptionsEnablesSingleInstanceLock(t *testing.T) {
 	if opts.SingleInstanceLock == nil {
 		t.Fatalf("expected single instance lock to be configured")
 	}
-	if got := opts.SingleInstanceLock.UniqueId; got != kurloSingleInstanceID {
-		t.Fatalf("expected single instance id %q, got %q", kurloSingleInstanceID, got)
+	if got := opts.SingleInstanceLock.UniqueId; got != pirloSingleInstanceID {
+		t.Fatalf("expected single instance id %q, got %q", pirloSingleInstanceID, got)
 	}
 	if opts.SingleInstanceLock.OnSecondInstanceLaunch == nil {
 		t.Fatalf("expected second instance launch callback to be configured")

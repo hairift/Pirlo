@@ -2,8 +2,8 @@ import { mqttActive } from '../mqtt.svelte';
 import type { SavedRequest } from '../../types/models';
 import { moveOpenTab, orderOpenTabIds, readPinnedTabIds, writePinnedTabIds } from '../../pinnedTabs';
 
-const PREVIEW_TABS_KEY = 'kurlo.previewTabs.v1';
-const PREVIEW_REQUEST_KEY = 'kurlo.previewRequest.v1';
+const PREVIEW_TABS_KEY = 'pirlo.previewTabs.v1';
+const PREVIEW_REQUEST_KEY = 'pirlo.previewRequest.v1';
 
 type RequestTabsHost = {
   previewTabs: boolean;

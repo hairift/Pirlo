@@ -88,9 +88,9 @@ func importPostman(doc map[string]any, fallback string) (workspaceImport, error)
 				req["bodyType"] = "binary"
 				out.warnings = append(out.warnings, "Choose a local body file for imported binary requests.")
 			}
-			extension := nestedMap(item, "x-kurlo")
+			extension := nestedMap(item, "x-pirlo")
 			if extension == nil {
-				extension = nestedMap(source, "x-kurlo")
+				extension = nestedMap(source, "x-pirlo")
 			}
 			importProtocolExtension(req, extension)
 			if profile := nestedMap(item, "protocolProfileBehavior"); profile != nil {
@@ -345,9 +345,9 @@ func importInsomnia(doc map[string]any, fallback string) (workspaceImport, error
 			case strings.HasPrefix(kind, "socketio"):
 				req["requestType"] = "socketio"
 			}
-			extension := nestedMap(item, "kurlo")
+			extension := nestedMap(item, "pirlo")
 			if extension == nil {
-				extension = nestedMap(item, "x-kurlo")
+				extension = nestedMap(item, "x-pirlo")
 			}
 			importProtocolExtension(req, extension)
 			out.requests = append(out.requests, req)

@@ -12,15 +12,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/proxycapture"
-	"github.com/stormhop/kurlo/apps/desktop/internal/systemproxy"
+	"github.com/hairift/Pirlo/apps/desktop/internal/proxycapture"
+	"github.com/hairift/Pirlo/apps/desktop/internal/systemproxy"
 )
 
 func TestProxyCertificateLifecycle(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	app := &App{}
 	info, err := app.ProxyCertificate()
-	if err != nil || info.Exists || !strings.HasSuffix(info.Path, "kurlo-capture-ca.pem") {
+	if err != nil || info.Exists || !strings.HasSuffix(info.Path, "pirlo-capture-ca.pem") {
 		t.Fatal(info, err)
 	}
 	var calls [][]string

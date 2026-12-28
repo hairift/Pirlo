@@ -15,26 +15,26 @@ import (
 	"testing"
 
 	"aead.dev/minisign"
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func TestAppImageFromEnvironmentNeedsTheRunningBinaryInsideTheImage(t *testing.T) {
 	dir := t.TempDir()
-	appImage := filepath.Join(dir, "Kurlo.AppImage")
+	appImage := filepath.Join(dir, "Pirlo.AppImage")
 	if err := os.WriteFile(appImage, []byte("image"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	mount := filepath.Join(t.TempDir(), ".mount_KurloX1")
-	inside := filepath.Join(mount, "usr", "bin", "kurlo")
+	mount := filepath.Join(t.TempDir(), ".mount_PirloX1")
+	inside := filepath.Join(mount, "usr", "bin", "pirlo")
 	if got := appImageFromEnvironment(appImage, mount, inside); got != appImage {
 		t.Fatalf("expected %q, got %q", appImage, got)
 	}
 	for name, c := range map[string][3]string{
 		"no APPIMAGE":            {"", mount, inside},
 		"no APPDIR":              {appImage, "", inside},
-		"relative APPIMAGE":      {"Kurlo.AppImage", mount, inside},
-		"binary outside the img": {appImage, mount, filepath.Join(dir, "bin", "kurlo")},
-		"sibling mount":          {appImage, mount, filepath.Join(mount+"2", "usr", "bin", "kurlo")},
+		"relative APPIMAGE":      {"Pirlo.AppImage", mount, inside},
+		"binary outside the img": {appImage, mount, filepath.Join(dir, "bin", "pirlo")},
+		"sibling mount":          {appImage, mount, filepath.Join(mount+"2", "usr", "bin", "pirlo")},
 		"missing AppImage file":  {filepath.Join(dir, "gone.AppImage"), mount, inside},
 	} {
 		if got := appImageFromEnvironment(c[0], c[1], c[2]); got != "" {
@@ -44,7 +44,7 @@ func TestAppImageFromEnvironmentNeedsTheRunningBinaryInsideTheImage(t *testing.T
 }
 
 func TestUpdatePlatformKeysAskForTheAppImageInsideAnAppImage(t *testing.T) {
-	if got := updatePlatformKeys("linux", "", "/home/u/Kurlo.AppImage", "linux-amd64"); strings.Join(got, ",") != "linux-amd64-appimage" {
+	if got := updatePlatformKeys("linux", "", "/home/u/Pirlo.AppImage", "linux-amd64"); strings.Join(got, ",") != "linux-amd64-appimage" {
 		t.Fatalf("an AppImage must never take the bare binary, got %v", got)
 	}
 	if got := updatePlatformKeys("linux", "", "", "linux-amd64"); strings.Join(got, ",") != "linux-amd64" {
@@ -56,27 +56,27 @@ func TestUpdateInfoFromManifestPicksTheAppImageAsset(t *testing.T) {
 	manifest := &updateManifest{
 		Version: "v9.9.9",
 		Platforms: map[string]updatePlatform{
-			"linux-amd64":          {URL: "https://github.com/stormhop/kurlo/releases/download/v9.9.9/kurlo-linux-amd64", SHA256: "aa"},
-			"linux-amd64-appimage": {URL: "https://github.com/stormhop/kurlo/releases/download/v9.9.9/kurlo-9.9.9-linux-amd64.AppImage", SHA256: "bb", Signature: "https://github.com/stormhop/kurlo/releases/download/v9.9.9/kurlo-9.9.9-linux-amd64.AppImage.minisig"},
+			"linux-amd64":          {URL: "https://github.com/hairift/Pirlo/releases/download/v9.9.9/pirlo-linux-amd64", SHA256: "aa"},
+			"linux-amd64-appimage": {URL: "https://github.com/hairift/Pirlo/releases/download/v9.9.9/pirlo-9.9.9-linux-amd64.AppImage", SHA256: "bb", Signature: "https://github.com/hairift/Pirlo/releases/download/v9.9.9/pirlo-9.9.9-linux-amd64.AppImage.minisig"},
 		},
 	}
-	info, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("linux", "", "/home/u/Kurlo.AppImage", "linux-amd64"))
+	info, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("linux", "", "/home/u/Pirlo.AppImage", "linux-amd64"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.AssetName != "kurlo-9.9.9-linux-amd64.AppImage" || info.SHA256 != "bb" || !isAppImageAsset(info.AssetName) {
+	if info.AssetName != "pirlo-9.9.9-linux-amd64.AppImage" || info.SHA256 != "bb" || !isAppImageAsset(info.AssetName) {
 		t.Fatalf("expected the AppImage asset, got %+v", info)
 	}
 
 	delete(manifest.Platforms, "linux-amd64-appimage")
-	if _, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("linux", "", "/home/u/Kurlo.AppImage", "linux-amd64")); err == nil {
+	if _, err := updateInfoFromManifestFor(manifest, updatePlatformKeys("linux", "", "/home/u/Pirlo.AppImage", "linux-amd64")); err == nil {
 		t.Fatal("an AppImage must not fall back to the bare binary it cannot install")
 	}
 }
 
 func TestApplyAppImageUpdateReplacesTheFileAndKeepsItExecutable(t *testing.T) {
 	dir := t.TempDir()
-	appImage := filepath.Join(dir, "Kurlo.AppImage")
+	appImage := filepath.Join(dir, "Pirlo.AppImage")
 	if err := os.WriteFile(appImage, []byte("old image"), 0750); err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestApplyAppImageUpdateReplacesTheFileAndKeepsItExecutable(t *testing.T) {
 			t.Fatalf("expected the AppImage to stay executable, got %v", info.Mode())
 		}
 	}
-	leftovers, _ := filepath.Glob(filepath.Join(dir, ".kurlo-update-*"))
+	leftovers, _ := filepath.Glob(filepath.Join(dir, ".pirlo-update-*"))
 	if len(leftovers) != 0 {
 		t.Fatalf("expected no staged files left behind, got %v", leftovers)
 	}
@@ -108,7 +108,7 @@ func TestApplyAppImageUpdateExplainsAReadOnlyFolder(t *testing.T) {
 		t.Skip("needs POSIX permissions enforced for this user")
 	}
 	dir := t.TempDir()
-	appImage := filepath.Join(dir, "Kurlo.AppImage")
+	appImage := filepath.Join(dir, "Pirlo.AppImage")
 	if err := os.WriteFile(appImage, []byte("old image"), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func TestDownloadAndApplyInstallsASignedAppImage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	appImage := filepath.Join(t.TempDir(), "Kurlo.AppImage")
+	appImage := filepath.Join(t.TempDir(), "Pirlo.AppImage")
 	if err := os.WriteFile(appImage, []byte("version 1.0.0"), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -175,10 +175,10 @@ func TestDownloadAndApplyInstallsASignedAppImage(t *testing.T) {
 
 	err = downloadAndApply(context.Background(), &model.UpdateInfo{
 		Version:      "2.0.0",
-		DownloadURL:  server.URL + "/kurlo-2.0.0-linux-amd64.AppImage",
-		AssetName:    "kurlo-2.0.0-linux-amd64.AppImage",
+		DownloadURL:  server.URL + "/pirlo-2.0.0-linux-amd64.AppImage",
+		AssetName:    "pirlo-2.0.0-linux-amd64.AppImage",
 		SHA256:       hex.EncodeToString(sum[:]),
-		SignatureURL: server.URL + "/kurlo-2.0.0-linux-amd64.AppImage.minisig",
+		SignatureURL: server.URL + "/pirlo-2.0.0-linux-amd64.AppImage.minisig",
 	})
 	if err != nil {
 		t.Fatalf("expected the AppImage to update, got %v", err)

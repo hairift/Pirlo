@@ -17,7 +17,7 @@ Run one or more reporters with `--reporters` (comma-separated). Each can go to s
 
 ```bash
 # CLI summary on screen, JSON and JUnit written to files
-kurlo run . --env CI --reporters cli,json,junit \
+pirlo run . --env CI --reporters cli,json,junit \
   --reporter-json-export report.json \
   --reporter-junit-export report.xml
 ```
@@ -31,7 +31,7 @@ In the JSON report, `requestId` and `file` name the saved request behind each re
 Write the final variable state (including whatever tests set during the run) to a Postman-compatible file:
 
 ```bash
-kurlo run . --env CI --export-environment final-env.json --export-globals final-globals.json
+pirlo run . --env CI --export-environment final-env.json --export-globals final-globals.json
 ```
 
 The exported file reads back through `--env-file` or `--globals`, and imports into Postman.

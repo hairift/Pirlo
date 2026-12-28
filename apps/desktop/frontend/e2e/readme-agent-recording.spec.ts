@@ -1,9 +1,9 @@
 import { execSync } from 'node:child_process';
 import { test, expect, type Page } from '@playwright/test';
-import { installKurloBridge, type E2EWindow } from './support/bridge';
+import { installPirloBridge, type E2EWindow } from './support/bridge';
 import { installAgentBridge } from './support/agent';
 
-const videoDir = process.env.KURLO_README_AGENT_VIDEO ?? '';
+const videoDir = process.env.PIRLO_README_AGENT_VIDEO ?? '';
 const width = 1280;
 const height = 720;
 
@@ -41,18 +41,18 @@ async function moveTo(page: Page, selector: ReturnType<Page['locator']>) {
 test.describe('README agent recording', () => {
   test.use({ colorScheme: 'dark' });
   test('records the agent adding tests for the README', async ({ browser }) => {
-    test.skip(!videoDir, 'Set KURLO_README_AGENT_VIDEO to record the README agent video');
+    test.skip(!videoDir, 'Set PIRLO_README_AGENT_VIDEO to record the README agent video');
     test.setTimeout(120_000);
     const version = execSync('git describe --tags --abbrev=0', { encoding: 'utf8' }).trim().replace(/^v/, '');
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'dark', recordVideo: { dir: videoDir, size: { width, height } } });
     const page = await context.newPage();
-    await installKurloBridge(page, '', 'darwin/e2e', false, store);
+    await installPirloBridge(page, '', 'darwin/e2e', false, store);
     await installAgentBridge(page, [connection]);
     await installCursor(page);
     await page.addInitScript((version) => {
       const app = (window as E2EWindow).go!.api!.App as Record<string, unknown>;
-      app.AppInfo = async () => ({ name: 'Kurlo', version, runtime: 'darwin/e2e', goVersion: 'e2e' });
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void; store: { workspaces?: Array<{ name: string }> } };
+      app.AppInfo = async () => ({ name: 'Pirlo', version, runtime: 'darwin/e2e', goVersion: 'e2e' });
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown> & { emit: (name: string, payload: unknown) => void; store: { workspaces?: Array<{ name: string }> } };
       for (const workspace of e2e.store.workspaces ?? []) workspace.name = 'Acme';
       app.TestAiConnection = async () => ({ ok: true, models: [{ id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', recommended: true, weakTools: false }] });
       const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -79,14 +79,14 @@ test.describe('README agent recording', () => {
         };
         const intro = "I'll read the Orders folder first, then run it on Local to see real responses.";
         const listCall = { type: 'tool_use', id: 'call_1', name: 'list_requests', input: '{"collection":"Shop API","folder":"Orders"}' };
-        const listResult = { type: 'tool_result', id: 'call_1', name: 'list_requests', server: 'Kurlo', text: '[{"name":"List orders"},{"name":"Get order"},{"name":"Create order"},{"name":"Cancel order"}]' };
+        const listResult = { type: 'tool_result', id: 'call_1', name: 'list_requests', server: 'Pirlo', text: '[{"name":"List orders"},{"name":"Get order"},{"name":"Create order"},{"name":"Cancel order"}]' };
         const runCall = { type: 'tool_use', id: 'call_2', name: 'run_collection', input: '{"collection":"Shop API","folder":"Orders","environment":"Local"}' };
-        const runResult = { type: 'tool_result', id: 'call_2', name: 'run_collection', server: 'Kurlo', text: '{"passed":0,"failed":0,"requests":4}' };
+        const runResult = { type: 'tool_result', id: 'call_2', name: 'run_collection', server: 'Pirlo', text: '{"passed":0,"failed":0,"requests":4}' };
         const middle = 'All four respond. None has a test yet. Cancel order returns **409** for an order that is already shipped, so I\'ll accept both 200 and 409 there.';
         const applyCall = { type: 'tool_use', id: 'call_3', name: 'apply_changes', input: '{"collection":"Shop API"}' };
-        const applyResult = { type: 'tool_result', id: 'call_3', name: 'apply_changes', server: 'Kurlo', text: '{"changed":4}' };
+        const applyResult = { type: 'tool_result', id: 'call_3', name: 'apply_changes', server: 'Pirlo', text: '{"changed":4}' };
         const rerunCall = { type: 'tool_use', id: 'call_4', name: 'run_collection', input: '{"collection":"Shop API","folder":"Orders","environment":"Local"}' };
-        const rerunResult = { type: 'tool_result', id: 'call_4', name: 'run_collection', server: 'Kurlo', text: '{"passed":6,"failed":0,"requests":4}' };
+        const rerunResult = { type: 'tool_result', id: 'call_4', name: 'run_collection', server: 'Pirlo', text: '{"passed":6,"failed":0,"requests":4}' };
         const finalText = 'Done. **6 tests across 4 requests, all passing** on Local.\n\n- Create order now saves `orderId`, so Get and Cancel run in order.\n- The tests are plain `pm.test`, saved in the request YAML files. Review them in your next PR.';
 
         await wait(700);

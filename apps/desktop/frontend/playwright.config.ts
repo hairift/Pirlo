@@ -2,32 +2,32 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 
-const slowMoMs = Number.parseInt(process.env.KURLO_E2E_SLOWMO_MS ?? '0', 10);
+const slowMoMs = Number.parseInt(process.env.PIRLO_E2E_SLOWMO_MS ?? '0', 10);
 const slowMo = Number.isFinite(slowMoMs) && slowMoMs > 0 ? slowMoMs : 0;
 const serialMode = Boolean(
   slowMo ||
   process.env.PWDEBUG ||
-  process.env.KURLO_E2E_STEP_PAUSE_MS ||
-  process.env.KURLO_DOCS_SCREENSHOT_DIR ||
-  process.env.KURLO_README_SCREENSHOT ||
-  process.env.KURLO_E2E_SHOT ||
-  process.env.KURLO_E2E_RESPONSE_SCREENSHOT ||
-  process.env.KURLO_PERF_FIXTURES ||
-  process.env.KURLO_PERF_PROFILE ||
-  process.env.KURLO_ROUNDTRIP_IN,
+  process.env.PIRLO_E2E_STEP_PAUSE_MS ||
+  process.env.PIRLO_DOCS_SCREENSHOT_DIR ||
+  process.env.PIRLO_README_SCREENSHOT ||
+  process.env.PIRLO_E2E_SHOT ||
+  process.env.PIRLO_E2E_RESPONSE_SCREENSHOT ||
+  process.env.PIRLO_PERF_FIXTURES ||
+  process.env.PIRLO_PERF_PROFILE ||
+  process.env.PIRLO_ROUNDTRIP_IN,
 );
-const recordArtifacts = Boolean(process.env.CI || process.env.KURLO_E2E_TRACE === '1');
+const recordArtifacts = Boolean(process.env.CI || process.env.PIRLO_E2E_TRACE === '1');
 const artifactRetention = process.env.CI ? 'on-first-retry' : 'retain-on-failure';
-const useDevServer = process.env.KURLO_E2E_SERVER === 'dev';
+const useDevServer = process.env.PIRLO_E2E_SERVER === 'dev';
 const localWorkers = Math.min(4, Math.max(1, availableParallelism() - 1));
 const workers = serialMode ? 1 : process.env.CI ? 2 : localWorkers;
-const artifactDir = process.env.KURLO_E2E_ARTIFACT_DIR ?? join(tmpdir(), 'kurlo-playwright-artifacts');
+const artifactDir = process.env.PIRLO_E2E_ARTIFACT_DIR ?? join(tmpdir(), 'pirlo-playwright-artifacts');
 const bundleDir = join(artifactDir, 'app');
-const reporter: PlaywrightTestConfig['reporter'] = process.env.CI || process.env.KURLO_E2E_HTML_REPORT === '1'
+const reporter: PlaywrightTestConfig['reporter'] = process.env.CI || process.env.PIRLO_E2E_HTML_REPORT === '1'
   ? [
       ['list'],
       ['./e2e/cleanup-reporter.ts', { artifactDir }],
-      ['html', { open: 'never', outputFolder: process.env.KURLO_E2E_REPORT_DIR ?? join(artifactDir, 'html-report') }],
+      ['html', { open: 'never', outputFolder: process.env.PIRLO_E2E_REPORT_DIR ?? join(artifactDir, 'html-report') }],
     ]
   : [
       ['list'],
@@ -52,11 +52,13 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: recordArtifacts ? artifactRetention : 'off',
     launchOptions: {
+      args: ['--mute-audio'],
+      executablePath: process.env.PIRLO_CHROME,
       slowMo,
     },
   },
   webServer: {
-    command: useDevServer
+    command: process.env.PIRLO_PREVIEW ? 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort' : useDevServer
       ? 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort'
       : `npx vite build --logLevel warn --outDir "${bundleDir}" --emptyOutDir && npx vite preview --outDir "${bundleDir}" --host 127.0.0.1 --port 4173 --strictPort`,
     url: 'http://127.0.0.1:4173',
@@ -68,7 +70,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        deviceScaleFactor: process.env.KURLO_DOCS_SCREENSHOT_DIR || process.env.KURLO_README_SCREENSHOT ? 2 : 1,
+        deviceScaleFactor: process.env.PIRLO_DOCS_SCREENSHOT_DIR || process.env.PIRLO_README_SCREENSHOT ? 2 : 1,
       },
     },
     {
@@ -80,3 +82,5 @@ export default defineConfig({
     },
   ],
 });
+
+

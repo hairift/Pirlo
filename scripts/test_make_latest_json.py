@@ -19,7 +19,7 @@ class ManifestTests(unittest.TestCase):
     def test_partial_default_build_fails_without_overwriting_manifest(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "kurlo-darwin-universal").write_bytes(b"binary")
+            (root / "pirlo-darwin-universal").write_bytes(b"binary")
             manifest = root / "latest.json"
             manifest.write_text("previous")
             result = self.generate(root)
@@ -39,7 +39,7 @@ class ManifestTests(unittest.TestCase):
     def test_explicit_platform_requires_its_signature_when_requested(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "kurlo-darwin-universal").write_bytes(b"binary")
+            (root / "pirlo-darwin-universal").write_bytes(b"binary")
             result = self.generate(root, "--platforms", "darwin-universal", "--require-signature")
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((root / "latest.json").exists())

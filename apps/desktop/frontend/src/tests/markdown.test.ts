@@ -59,14 +59,14 @@ describe('markdown', () => {
   });
 
   it('only links to http, https and mailto, and only shows safe images', () => {
-    expect(parseInline('[docs](https://kurlo.dev "Kurlo")')).toEqual([{ type: 'link', href: 'https://kurlo.dev', children: [{ type: 'text', text: 'docs' }] }]);
+    expect(parseInline('[docs](https://github.com/hairift/Pirlo "Pirlo")')).toEqual([{ type: 'link', href: 'https://github.com/hairift/Pirlo', children: [{ type: 'text', text: 'docs' }] }]);
     expect(parseInline('[click](javascript:alert(1))')).toEqual([{ type: 'text', text: 'click' }]);
     expect(parseInline('![x](javascript:alert(1))')).toEqual([{ type: 'text', text: 'x' }]);
     expect(parseInline('![chart](data:image/png;base64,iVBORw0K)')).toEqual([{ type: 'image', src: 'data:image/png;base64,iVBORw0K', alt: 'chart' }]);
     expect(parseInline('![svg](data:image/svg+xml;base64,PHN2Zz4=)')).toEqual([{ type: 'text', text: 'svg' }]);
-    expect(parseInline('see https://kurlo.dev/docs.')).toEqual([
+    expect(parseInline('see https://github.com/hairift/Pirlo/docs.')).toEqual([
       { type: 'text', text: 'see ' },
-      { type: 'link', href: 'https://kurlo.dev/docs', children: [{ type: 'text', text: 'https://kurlo.dev/docs' }] },
+      { type: 'link', href: 'https://github.com/hairift/Pirlo/docs', children: [{ type: 'text', text: 'https://github.com/hairift/Pirlo/docs' }] },
       { type: 'text', text: '.' },
     ]);
     expect(safeMarkdownURL('mailto:a@b.c')).toBe('mailto:a@b.c');
@@ -78,8 +78,8 @@ describe('markdown', () => {
   });
 
   it('parses autolinks', () => {
-    expect(parseInline('<https://kurlo.dev/docs>')).toEqual([
-      { type: 'link', href: 'https://kurlo.dev/docs', children: [{ type: 'text', text: 'https://kurlo.dev/docs' }] },
+    expect(parseInline('<https://github.com/hairift/Pirlo/docs>')).toEqual([
+      { type: 'link', href: 'https://github.com/hairift/Pirlo/docs', children: [{ type: 'text', text: 'https://github.com/hairift/Pirlo/docs' }] },
     ]);
     expect(parseInline('<mailto:a@b.c>')).toEqual([
       { type: 'link', href: 'mailto:a@b.c', children: [{ type: 'text', text: 'a@b.c' }] },
@@ -98,7 +98,7 @@ describe('markdown', () => {
 
   it('preserves long link labels, link destinations and inline images', () => {
     const label = 'x'.repeat(1200);
-    const href = 'https://kurlo.dev/?q=' + 'y'.repeat(1200);
+    const href = 'https://github.com/hairift/Pirlo/?q=' + 'y'.repeat(1200);
     const src = 'data:image/png;base64,' + 'A'.repeat(1200);
     expect(parseInline(`[${label}](${href})`)).toEqual([
       { type: 'link', href, children: [{ type: 'text', text: label }] },
@@ -107,8 +107,8 @@ describe('markdown', () => {
   });
 
   it('keeps escaped and nested link delimiters inside the label and destination', () => {
-    expect(parseInline('[a [b] \\] `[`](https://kurlo.dev/(a) "title")')).toEqual([
-      { type: 'link', href: 'https://kurlo.dev/(a)', children: [
+    expect(parseInline('[a [b] \\] `[`](https://github.com/hairift/Pirlo/(a) "title")')).toEqual([
+      { type: 'link', href: 'https://github.com/hairift/Pirlo/(a)', children: [
         { type: 'text', text: 'a [b] ] ' },
         { type: 'code', text: '[' },
       ] },
@@ -117,14 +117,14 @@ describe('markdown', () => {
 
   it('bounds inline nesting on deeply nested links', () => {
     const count = 5000;
-    const text = '['.repeat(count) + 'x' + '](https://kurlo.dev)'.repeat(count);
+    const text = '['.repeat(count) + 'x' + '](https://github.com/hairift/Pirlo)'.repeat(count);
     let children = parseInline(text);
     for (let depth = 0; depth < 64; depth++) {
       const [link] = children;
       if (link.type !== 'link') throw new Error('Expected a nested link');
       children = link.children;
     }
-    expect(children).toEqual([{ type: 'text', text: '['.repeat(count - 64) + 'x' + '](https://kurlo.dev)'.repeat(count - 64) }]);
+    expect(children).toEqual([{ type: 'text', text: '['.repeat(count - 64) + 'x' + '](https://github.com/hairift/Pirlo)'.repeat(count - 64) }]);
   });
 
   it('preserves long code delimiters and emphasis spans', () => {

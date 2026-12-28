@@ -6,7 +6,7 @@ import { performanceFeature, perfProcessesForView, perfMetricsForView, perfSerie
 import type { PerformanceSample } from '../lib/wire';
 
 const sample: PerformanceSample = { sampledAt: 1000, intervalMs: 1000, mainPid: 10, mainUptimeSeconds: 4951, totalCpuPercent: 3, totalMemoryBytes: 314572800, sensorLimited: false, processes: [
-  { pid: 10, parentPid: 1, name: 'Kurlo (main)', role: 'Application', kind: 'main', cpuPercent: 1, memoryBytes: 104857600, uptimeSeconds: 4951 },
+  { pid: 10, parentPid: 1, name: 'Pirlo (main)', role: 'Application', kind: 'main', cpuPercent: 1, memoryBytes: 104857600, uptimeSeconds: 4951 },
   { pid: 20, parentPid: 10, name: 'Webview', role: 'Webview', kind: 'webview', cpuPercent: 2, memoryBytes: 209715200, uptimeSeconds: 4950 },
 ] };
 function host() {

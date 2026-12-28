@@ -1,15 +1,15 @@
 ---
 title: Release notes
-description: Notable Kurlo changes and links to the exact notes for each published release.
+description: Notable Pirlo changes and links to the exact notes for each published release.
 tableOfContents:
   maxHeadingLevel: 2
 head:
   - tag: title
-    content: Kurlo changelog and release notes
+    content: Pirlo changelog and release notes
 ---
 
-This page lists the notable changes of every Kurlo release, with every fix and links to the guides. The notes shown
-in the app and attached to each tag on the [Kurlo releases page](https://github.com/stormhop/kurlo/releases) can be
+This page lists the notable changes of every Pirlo release, with every fix and links to the guides. The notes shown
+in the app and attached to each tag on the [Pirlo releases page](https://github.com/hairift/Pirlo/releases) can be
 shorter.
 
 ## 3.4.0
@@ -17,8 +17,8 @@ shorter.
 ### Added
 
 - [Insomnia v5 import](/docs/getting-started/migrating/insomnia/): bring over the YAML files current Insomnia versions export, with folders, inherited auth and scripts, and environments, in the app and through the MCP server.
-- [Ask for a value on send](/docs/guides/environments/ask-on-send/): write `{{?One-time code}}` in a request and Kurlo asks for it when you press **Send**, or once per collection run.
-- [Run a saved request from a script](/docs/reference/scripting-api/context/#pmexecutionrunrequestnameorid-options) with `pm.execution.runRequest("Auth/Login")` in the app, the Collection Runner, `kurlo run` and the MCP server.
+- [Ask for a value on send](/docs/guides/environments/ask-on-send/): write `{{?One-time code}}` in a request and Pirlo asks for it when you press **Send**, or once per collection run.
+- [Run a saved request from a script](/docs/reference/scripting-api/context/#pmexecutionrunrequestnameorid-options) with `pm.execution.runRequest("Auth/Login")` in the app, the Collection Runner, `pirlo run` and the MCP server.
 - [Timers, promises and `async` / `await` in scripts](/docs/reference/scripting-api/async/): wait, poll, send several `pm.sendRequest` calls at once and write tests that wait. A request script waits for the async work of its collection and folder scripts.
 - **Select failed** in the [Collection Runner](/docs/guides/collection-runner/reports/#last-run) selects the requests that failed, and [folder checkboxes](/docs/guides/collection-runner/execution/) select or clear everything in a folder.
 - [Ask before sending changes](/docs/guides/environments/secrets/#asking-before-a-request-changes-data) in an environment such as production.
@@ -27,16 +27,16 @@ shorter.
 - [Compress request bodies](/docs/guides/request-settings/http-transport/#compress-the-request-body) with gzip, and [connect a host to another address](/docs/guides/request-settings/http-transport/#connect-to-another-address) without changing DNS. Pasted cURL commands keep `--resolve` and `--connect-to`.
 - Send `QUERY` and [any method you type](/docs/guides/request-types/http/), such as `PURGE`. OpenAPI and Bruno imports keep them.
 - [View a binary response as hex](/docs/guides/response-viewer/preview/#binary-responses), page by page.
-- [gRPC and AsyncAPI in Specs](/docs/guides/openapi-sync/proto-asyncapi/): add `.proto` and AsyncAPI files from Git, a folder, a file or a URL next to OpenAPI, read them as a reference and create collections from them. gRPC, Kafka and NATS requests take the schema from the pinned version, also in the MCP server and, for Kafka and NATS, in `kurlo run`, and **Review** shows what a new version changes.
-- [NATS requests](/docs/guides/request-types/nats/): call services, publish to a subject or JetStream, and read live subjects or stored streams, with JSON or Protobuf messages. Import the connection from a `nats` CLI context. They work with scripts, the Collection Runner, `kurlo run` and [AsyncAPI import](/docs/guides/import-export/asyncapi/#nats-requests).
-- [RabbitMQ requests](/docs/guides/request-types/rabbitmq/): publish and see whether a queue got the message, call RPC services, watch an exchange, and browse or take messages from a queue. They work with scripts, the Collection Runner, `kurlo run` and [AsyncAPI import](/docs/guides/import-export/asyncapi/#rabbitmq-requests).
+- [gRPC and AsyncAPI in Specs](/docs/guides/openapi-sync/proto-asyncapi/): add `.proto` and AsyncAPI files from Git, a folder, a file or a URL next to OpenAPI, read them as a reference and create collections from them. gRPC, Kafka and NATS requests take the schema from the pinned version, also in the MCP server and, for Kafka and NATS, in `pirlo run`, and **Review** shows what a new version changes.
+- [NATS requests](/docs/guides/request-types/nats/): call services, publish to a subject or JetStream, and read live subjects or stored streams, with JSON or Protobuf messages. Import the connection from a `nats` CLI context. They work with scripts, the Collection Runner, `pirlo run` and [AsyncAPI import](/docs/guides/import-export/asyncapi/#nats-requests).
+- [RabbitMQ requests](/docs/guides/request-types/rabbitmq/): publish and see whether a queue got the message, call RPC services, watch an exchange, and browse or take messages from a queue. They work with scripts, the Collection Runner, `pirlo run` and [AsyncAPI import](/docs/guides/import-export/asyncapi/#rabbitmq-requests).
 - Wait for one message in [Kafka](/docs/guides/request-types/kafka/#wait-for-one-record), [NATS](/docs/guides/request-types/nats/#wait-for-one-message) and [RabbitMQ](/docs/guides/request-types/rabbitmq/#wait-for-one-message): stop at the one with a given field value and skip other traffic.
 - [Read](/docs/guides/request-types/kafka/#decode-avro-protobuf-and-json-schema) and [produce](/docs/guides/request-types/kafka/#produce-with-a-schema) Avro, Protobuf and JSON Schema records in Kafka as JSON by connecting a Schema Registry in the request or collection settings, or by linking [`.avsc` and `.proto` files](/docs/guides/request-types/kafka/#use-schema-files-without-a-registry). Records that cannot be decoded stay in the list with the reason.
 - Use **Duplicate as…** on HTTP requests (`Shift+Cmd/Ctrl+D`, sidebar menu, tab menu, or command palette) to pick a new name and HTTP method in one dialog, while regular **Duplicate** (`Cmd/Ctrl+D`) stays one-click.
 - [OAuth 2.0 on a collection or folder](/docs/guides/authentication/oauth2/#share-one-token-between-requests) has every grant type and gets the token right in the settings. All requests set to **Inherit auth** share it.
 - [OAuth 2.0 profiles](/docs/guides/authentication/oauth2/#oauth-20-profiles): save OAuth 2.0 settings under a name and switch between users on a request, folder or collection. Every environment keeps its own token.
 - [CORS and browser emulation](/docs/guides/browser-security/cors/#samesite-cookies) now checks `SameSite` cookie rules (`Strict`, `Lax`, default-Lax, and `SameSite=None; Secure`) when sending and storing cookies and reports blocked cookies as response warnings.
-- The [JSON report](/docs/guides/cli-runner/reports/) of `kurlo run` names the saved request and its `.yml` file for every result.
+- The [JSON report](/docs/guides/cli-runner/reports/) of `pirlo run` names the saved request and its `.yml` file for every result.
 - [GitHub action](/docs/guides/cli-runner/ci/): run collections in a workflow with a job summary, marks on failed request files and a pull request comment. Moving from Newman? See [which flags to use](/docs/getting-started/migrating/newman/).
 
 ### Changed
@@ -45,7 +45,7 @@ shorter.
 - A [folder](/docs/guides/workspaces/folders/) holds up to 100 requests instead of 50.
 - The [request picker](/docs/guides/request-types/choose/) shows HTTP methods in one row and groups the other protocols by purpose. It works with the arrow keys and scrolls in small windows.
 - **Save as example**, **Save to file**, **Fold all** and **Wrap lines** are now in the **•••** menu of the response, which leaves room for the status in narrow panes.
-- `kurlo run` and `run_collection` in the MCP server [fail a request with a 4xx or 5xx status](/docs/guides/cli-runner/run/#error-statuses) when it has no tests, as the Collection Runner does. A CI job that used to pass may start to fail: add a test for the status you expect.
+- `pirlo run` and `run_collection` in the MCP server [fail a request with a 4xx or 5xx status](/docs/guides/cli-runner/run/#error-statuses) when it has no tests, as the Collection Runner does. A CI job that used to pass may start to fail: add a test for the status you expect.
 - Workspace tool tabs (**Git**, **Mock**, **Capture**, **Cookies**, **Runner**, **Agent**, **History**) now fit their labels instead of reserving the minimum width of request tabs.
 - Loading, errors and empty screens look the same across the app. A screen that failed to load shows its error in one card, warnings and errors above content share one style, and the loading bird appears only when loading takes longer than a moment.
 
@@ -56,14 +56,14 @@ shorter.
 - Switching workspaces brings back the [environment](/docs/guides/environments/manage/) each one used last, also after a restart. It used to reset to **No environment**.
 - `run_collection` in the MCP server, and collection runs of the built-in agent, no longer run out of memory on collections of about 18 requests or more.
 - [Response checks from Postman](/docs/reference/scripting-api/assertions/), such as `pm.response.to.be.ok`, now test the response instead of always passing, and a typo in a check fails the test. Expect some tests to start failing.
-- `kurlo run` and the MCP server respect a setting that a request returns to its default when its collection sets something else. **Follow Authorization header** and **Remove referer header on redirect** work there too.
-- In [Specs](/docs/guides/openapi-sync/api-specs/), the path of a spec appears after a pause, with its full name and any error, instead of covering the list while you scroll. The branch list fits its options, the version list stays above the page and closes with `Esc`, and neither disappears while Kurlo fetches. A spec that could not be read is marked as soon as you add it.
+- `pirlo run` and the MCP server respect a setting that a request returns to its default when its collection sets something else. **Follow Authorization header** and **Remove referer header on redirect** work there too.
+- In [Specs](/docs/guides/openapi-sync/api-specs/), the path of a spec appears after a pause, with its full name and any error, instead of covering the list while you scroll. The branch list fits its options, the version list stays above the page and closes with `Esc`, and neither disappears while Pirlo fetches. A spec that could not be read is marked as soon as you add it.
 - Files changed on disk, for example by `git pull`, load while an unsaved new request is open. It used to block saving, closing the tab and quitting.
 - Large IDs and decimals such as `1.10` keep all their digits in exports, GraphQL variables and JSON data files of the Collection Runner.
 - Bruno imports keep form URL-encoded and multipart bodies.
 - A `pm.test` with an `async` function no longer passes before its checks run, and a rejected promise that nothing handles fails the script instead of being ignored.
 - A new request starts with your [saved default settings](/docs/guides/request-settings/) instead of copying the open tab, so SSL verification turned off by a pasted `curl -k`, a proxy or a client certificate no longer carries over. **Export all data** saves the defaults too.
-- `kurlo.log` records the reason when Kurlo crashes, and an unexpected failure while reading NATS or RabbitMQ messages ends the request instead of closing the app.
+- `pirlo.log` records the reason when Pirlo crashes, and an unexpected failure while reading NATS or RabbitMQ messages ends the request instead of closing the app.
 - A gRPC server that refuses the connection or has an unknown host is reported at once instead of after the request timeout.
 - When a [proxy](/docs/guides/proxy/) is down, the error names the proxy instead of the API address.
 - On Windows, a refused connection shows `ECONNREFUSED` and the address, as on macOS and Linux.
@@ -79,14 +79,14 @@ shorter.
 - Kafka messages no longer disappear when a finished run returns more than 4 MB, and history keeps as many whole messages of such a run as fit.
 - Fast Kafka topics and overloaded MQTT brokers no longer slow the window down, and a very large Kafka message no longer freezes the list.
 - The agent [asks for approval](/docs/guides/agent/approvals/) before it runs a saved request that produces Kafka records.
-- `kurlo run` reports show the name of a Kafka request instead of only the broker address.
+- `pirlo run` reports show the name of a Kafka request instead of only the broker address.
 - In the [Collection Runner](/docs/guides/collection-runner/reports/), a request that expects a 4xx or 5xx status passes when all its tests pass.
 - Small windows and large zoom no longer cut off **Tools** of an AI request, **Save to file** of a binary response, **Browser sync**, the variable matrix toolbar, API reference or the response format menu. Collection and load test tabs that do not fit fade at the edge and scroll with the mouse wheel.
 - Code completion in scripts no longer adds hidden space below the window.
 - Picking a protocol, operation, MQTT version or MCP transport with the mouse no longer leaves the request bar outlined. Keyboard focus stays visible.
 - On macOS, the arrow keys move through a dropdown list opened with the mouse instead of switching to another request in the sidebar.
-- [`kurlo run`](/docs/guides/cli-runner/data/#variables) stops a request whose **Auth** secret is not in the workspace and names the field, instead of sending an internal placeholder to the server.
-- In `kurlo run`, a pre-request script that changes the bearer token variable affects the same request.
+- [`pirlo run`](/docs/guides/cli-runner/data/#variables) stops a request whose **Auth** secret is not in the workspace and names the field, instead of sending an internal placeholder to the server.
+- In `pirlo run`, a pre-request script that changes the bearer token variable affects the same request.
 
 ## 3.3.4
 
@@ -97,11 +97,11 @@ shorter.
 - Install the [signed and notarized macOS app](/docs/getting-started/installation/macos/) without a Gatekeeper exception. Automatic updates include the same notarized app.
 - The [Postman import report](/docs/guides/import-export/postman/#check-the-import-report) recognizes Vault keys with escaped quotes or backslashes and shows the import time in 24-hour format. Filter skipped items, unsupported script calls and settings without autocorrect. Issue counts and selected issues stay readable in every theme.
 - Find [Passwork](/docs/guides/environments/secret-managers/providers/#passwork) items by name or ID and link fields for use in the app and CI. The app shows item names and localized field labels and can renew the token pair automatically.
-- Resize columns in the [environment editor](/docs/guides/environments/manage/) by dragging a divider from any row or using the arrow keys. Kurlo remembers the widths per workspace.
-- Disable update checks centrally with `KURLO_DISABLE_UPDATES=1` or `policy.json` (`{"disableUpdates": true}`), or serve signed updates from an internal mirror, for [air-gapped and restricted networks](/docs/getting-started/installation/air-gapped/).
-- Add [API specs from a local folder](/docs/guides/openapi-sync/api-specs/#specs-from-a-url-a-file-or-a-folder): choose or drop it, and Kurlo lists every OpenAPI and Swagger file inside, subfolders included.
+- Resize columns in the [environment editor](/docs/guides/environments/manage/) by dragging a divider from any row or using the arrow keys. Pirlo remembers the widths per workspace.
+- Disable update checks centrally with `PIRLO_DISABLE_UPDATES=1` or `policy.json` (`{"disableUpdates": true}`), or serve signed updates from an internal mirror, for [air-gapped and restricted networks](/docs/getting-started/installation/air-gapped/).
+- Add [API specs from a local folder](/docs/guides/openapi-sync/api-specs/#specs-from-a-url-a-file-or-a-folder): choose or drop it, and Pirlo lists every OpenAPI and Swagger file inside, subfolders included.
 - Trust a corporate CA for internal servers in [Settings → Certificates](/docs/guides/settings/certificates/) or for every user through `policy.json`.
-- [Verify downloads](/docs/getting-started/installation/verify/) by checksum and minisign signature with the release key from [kurlo.dev/minisign.pub](/minisign.pub); `SHA256SUMS.txt` is now signed too.
+- [Verify downloads](/docs/getting-started/installation/verify/) by checksum and minisign signature with the release key from [hairift.github.io/minisign.pub](/minisign.pub); `SHA256SUMS.txt` is now signed too.
 
 ### Changed
 
@@ -112,8 +112,8 @@ shorter.
 - [Pre-request and test scripts](/docs/guides/scripting/tests/) start about ten times faster and use less memory per run.
 - [Parallel collection runs](/docs/guides/collection-runner/execution/#timing-and-parallelism) reuse up to 64 connections per host instead of reconnecting for most requests.
 - A proxy set in [Settings → Proxy](/docs/guides/settings/proxy/) now also covers AI connections, secret managers, API specs, MCP sign-in, OAuth 2.0 token calls and update checks. With the proxy **Off** they keep following the proxy environment variables.
-- [Settings → AI](/docs/guides/settings/ai/) shows Claude Code, Codex and the Kurlo agent as cards with their status, and each card opens its own page. Connections and MCP servers use compact lists with one **Add** menu, and model lists load ahead, fit the window and close on a second click. The model picker stays in place while you search and stops scrolling at the first and last models. The API key provider menu fits its longest option.
-- [Settings → Help & support](/docs/guides/settings/updates/#support-and-about) puts help first: report a bug, ask a question on GitHub Discussions, or copy diagnostics and open the log folder. Starring, Boosty and a one-time tip follow under **Support Kurlo**.
+- [Settings → AI](/docs/guides/settings/ai/) shows Claude Code, Codex and the Pirlo agent as cards with their status, and each card opens its own page. Connections and MCP servers use compact lists with one **Add** menu, and model lists load ahead, fit the window and close on a second click. The model picker stays in place while you search and stops scrolling at the first and last models. The API key provider menu fits its longest option.
+- [Settings → Help & support](/docs/guides/settings/updates/#support-and-about) puts help first: report a bug, ask a question on GitHub Discussions, or copy diagnostics and open the log folder. Starring, Boosty and a one-time tip follow under **Support Pirlo**.
 
 ### Fixed
 
@@ -144,7 +144,7 @@ shorter.
 
 ### Added
 
-- **Title bar.** The Kurlo bird sits on a branch above the sidebar when there's room beside the workspace name.
+- **Title bar.** The Pirlo bird sits on a branch above the sidebar when there's room beside the workspace name.
 - **Code font and Beautify for scripts.** Pick the [code font and its size](/docs/guides/settings/appearance/#code-font) for code editors and response bodies, and format scripts and bodies with **Beautify** or `Cmd/Ctrl B`.
 - **Script editor navigation.** `Cmd/Ctrl` + click or `F12` jumps to a function or variable's declaration and a shortcut jumps back, other occurrences of the selected name are highlighted, and long scripts reopen at the same line after you switch tabs or requests. [Work in long scripts](/docs/guides/scripting/#work-in-long-scripts).
 - **Syntax errors in scripts** are [marked on their line as you type](/docs/guides/scripting/#work-in-long-scripts), not only after the request is sent.
@@ -154,7 +154,7 @@ shorter.
 - **Collection and folder icons.** Pick an [icon and color for each collection or folder](/docs/guides/workspaces/collections/#collection-menu) on this device without changing shared files.
 - **App icons.** Choose from five new icons in [Settings → Appearance](/docs/guides/settings/appearance/) or return to Classic. Your choice stays on this device.
 - **API specs and reference.** List the workspace's OpenAPI specs, read only, from a Git repository, a URL or a file path relative to the workspace or with `{{variables}}`; list them by `info.title`, skip files without operations and ignore templates for the team; pin each to a version from `info.version`, a tag or a branch; browse it as an API reference and try any operation. [API specs and reference](/docs/guides/openapi-sync/api-specs/).
-- **`setNextRequest` in collection runs.** Scripts choose the request that runs next with `pm.execution.setNextRequest(nameOrId)` or `postman.setNextRequest(...)`, in the Collection Runner, `kurlo run` and `run_collection`, and the editor completes request names. [Choose the next request](/docs/guides/collection-runner/execution/#choose-the-next-request).
+- **`setNextRequest` in collection runs.** Scripts choose the request that runs next with `pm.execution.setNextRequest(nameOrId)` or `postman.setNextRequest(...)`, in the Collection Runner, `pirlo run` and `run_collection`, and the editor completes request names. [Choose the next request](/docs/guides/collection-runner/execution/#choose-the-next-request).
 - **Local MCP servers.** An MCP request can start a server as a command and talk to it over stdio, with its stderr in **Server log** and a **Restart server** button. [Start a local server](/docs/guides/request-types/mcp/#start-a-local-server).
 
 ### Changed
@@ -195,8 +195,8 @@ shorter.
 - **MCP requests in Postman collections** keep their method, tool and arguments when exported to Postman v2.1.
 - **MCP errors** are shown in the response panel instead of an empty result.
 - **MCP request bar.** **Send** is the same size as for HTTP and no longer has a **Send and download** arrow that did nothing. The HTTP and stdio switch stops looking selected after you choose one.
-- **Agent MCP servers started as a command** find `npx` and similar tools on macOS and Linux when Kurlo is opened from the Dock or a launcher.
-- **Git and storage screen.** The **Refresh** button is gone from the screen of a workspace without Git: Kurlo notices a repository created outside the app, such as with `git init` in a terminal, when you switch back to its window. [Open or clone a workspace](/docs/guides/git-workspaces/open/#starting-a-folder-workspace).
+- **Agent MCP servers started as a command** find `npx` and similar tools on macOS and Linux when Pirlo is opened from the Dock or a launcher.
+- **Git and storage screen.** The **Refresh** button is gone from the screen of a workspace without Git: Pirlo notices a repository created outside the app, such as with `git init` in a terminal, when you switch back to its window. [Open or clone a workspace](/docs/guides/git-workspaces/open/#starting-a-folder-workspace).
 
 ## 3.3.2
 
@@ -220,7 +220,7 @@ shorter.
 
 ### Added
 
-- **Capture proxy** (new radar icon in the activity bar) records traffic from any browser through the system proxy, decrypts HTTPS for the hosts you choose, searches URLs, headers and bodies, keeps saved Map local and Rewrite rules with URL patterns, breaks each exchange's time into DNS, connection, TLS, waiting and download, speaks HTTP/2 to clients on decrypted hosts, lets the agent read captured headers and bodies, works on several selected rows, turns calls into requests and examples, exports HAR from the desktop or CLI, and opens HAR files from Kurlo, browsers, Charles or Proxyman with multipart fields, response sizes, status text and upload timings. The Events view reads gzip, Brotli and zstd streams. Saving a response as an example requires complete text. See [Capture proxy](/docs/guides/capture-proxy/).
+- **Capture proxy** (new radar icon in the activity bar) records traffic from any browser through the system proxy, decrypts HTTPS for the hosts you choose, searches URLs, headers and bodies, keeps saved Map local and Rewrite rules with URL patterns, breaks each exchange's time into DNS, connection, TLS, waiting and download, speaks HTTP/2 to clients on decrypted hosts, lets the agent read captured headers and bodies, works on several selected rows, turns calls into requests and examples, exports HAR from the desktop or CLI, and opens HAR files from Pirlo, browsers, Charles or Proxyman with multipart fields, response sizes, status text and upload timings. The Events view reads gzip, Brotli and zstd streams. Saving a response as an example requires complete text. See [Capture proxy](/docs/guides/capture-proxy/).
 - **Split view** shows a second request next to the editor, dimmed and with its open section and response. Drag the line between them to adjust their widths. [Two requests side by side](/docs/guides/settings/start-and-tabs/#two-requests-side-by-side).
 - **Response fields.** Right-click a field in a JSON response to extract it to a variable or add an assertion for its current value. [Use a field from the response](/docs/guides/response-viewer/body/#use-a-field-from-the-response).
 - **Active request in the sidebar.** Switching tabs opens the collection and folders of the request and scrolls the tree to it. **Show in sidebar** in the command palette does the same at any time. [Find the open request in the sidebar](/docs/guides/settings/start-and-tabs/#find-the-open-request-in-the-sidebar).
@@ -234,15 +234,15 @@ shorter.
 - **Record** starts the local proxy for browsers using the configured proxy address. [Connect a browser or device](/docs/guides/capture-proxy/#connect-a-single-browser-or-device).
 - **Workspace files.** Replacing a collection, request or environment with one whose name differs only in letter case no longer deletes the new files on macOS and Windows.
 - **OpenAPI sync.** Renaming a workspace or moving a collection to another one keeps the saved base specification.
-- **Secret providers.** Saved credentials are no longer overwritten when Kurlo could not read them. A damaged file is backed up first.
+- **Secret providers.** Saved credentials are no longer overwritten when Pirlo could not read them. A damaged file is backed up first.
 - **Request bodies.** Text, XML and HTML bodies are sent and exported exactly as written. Lines starting with `#` or `//` and XML or HTML comments used to be removed.
 - **Closing tabs.** A request tab stays open when saving it fails, and closing a background tab keeps the latest edits of the active request.
-- **YAML editor.** Saving works again right after a damaged `kurlo.yml` is repaired in the built-in editor.
+- **YAML editor.** Saving works again right after a damaged `pirlo.yml` is repaired in the built-in editor.
 - **HTML preview.** Images, styles and frames in a previewed response can no longer load anything from the network.
 - **Basic auth secrets** are masked in sent requests and history, including API keys used as a user name without a password.
 - **Sign-in pages.** OAuth 2.0 and Vault sign-in open only `http://` and `https://` addresses.
 - **Mock server.** Requests addressed to a public host name are refused, so a website cannot read recorded responses through DNS rebinding.
-- **Crashes.** A self-referencing JSON Schema, a malformed Socket.IO or Anthropic response, an MQTT connection lost while subscribing and a Vault OIDC redirect address without a path no longer crash Kurlo.
+- **Crashes.** A self-referencing JSON Schema, a malformed Socket.IO or Anthropic response, an MQTT connection lost while subscribing and a Vault OIDC redirect address without a path no longer crash Pirlo.
 - **Cookies.** A deleted cookie no longer comes back, `Max-Age` takes priority over `Expires`, and cookies with a relative `Path` are kept.
 - **Digest auth** works when the server offers several authentication schemes or algorithms.
 - **OAuth 2.0 token requests** use the proxy from the environment.
@@ -250,8 +250,8 @@ shorter.
 - **`CryptoJS`.** `enc.Utf8.parse` returns bytes, so Base64 encoding of a string works, and a digest can be used as a key or as the input of another digest.
 - **cURL.** Copied `GET` requests with a body stay `GET`, empty credentials are no longer printed as `undefined`, and import encodes `-G --data-urlencode` values and keeps line breaks inside quotes.
 - **Basic auth previews and code snippets** encode non-ASCII credentials as UTF-8, as the request does.
-- **Import all data** accepts only Kurlo backups. Any JSON file with a list such as `history` used to replace everything. The confirmation compares the number of requests, and the replaced data is copied to the `import-backups` folder first. [Undo an import](/docs/guides/backup-recovery/restore/#undo-an-import).
-- **`--var` in the CLI** wins over request variables with the same name in `kurlo run` and load tests, as do `variables` in MCP calls. [Variable priority](/docs/guides/cli-runner/data/#variables).
+- **Import all data** accepts only Pirlo backups. Any JSON file with a list such as `history` used to replace everything. The confirmation compares the number of requests, and the replaced data is copied to the `import-backups` folder first. [Undo an import](/docs/guides/backup-recovery/restore/#undo-an-import).
+- **`--var` in the CLI** wins over request variables with the same name in `pirlo run` and load tests, as do `variables` in MCP calls. [Variable priority](/docs/guides/cli-runner/data/#variables).
 - **Data files.** Request variables built from a column, such as `{{tenant}}`, use the current row even when the environment has the same name, in the Collection Runner, the CLI and MCP.
 - **Stop in the Collection Runner** no longer sends the request that was waiting for an OAuth 2.0 token refresh.
 - **gRPC in the Collection Runner.** Scripts get `pm.iterationData`, the iteration number and the iteration count.
@@ -264,17 +264,17 @@ shorter.
 - **Reorder request tabs.** Drag a request tab along the tab bar to move it. The other tabs slide aside to make room as you drag, and the new order is kept after a restart. [Reorder tabs](/docs/guides/workspaces/requests/#reorder-tabs).
 - **Tab scroll arrows.** When the open tabs do not fit, arrows on both sides of the tab row scroll it left and right without a trackpad or a horizontal wheel. An arrow at the end of the row dims and does nothing. The arrows appear only when the row has room for at least one tab beside them, so the workspace switcher next to the tabs on Windows and Linux keeps its place. [Reorder tabs](/docs/guides/workspaces/requests/#reorder-tabs).
 - **Interactive gRPC client and bidirectional streaming.** **Invoke** on a client-streaming or bidirectional method opens the stream and sends nothing yet. **Send** in the **Message** tab, or the send shortcut in the editor, sends the editor's JSON as the next message, with `{{variables}}` resolved, and **End stream** half-closes the call so the server can finish. Replies of a bidirectional call appear in the message log as they arrive, between your sends. Invalid JSON stays in the editor with its error marked, a message the method cannot accept is shown as an error in the log and the stream stays open, and **Cancel** ends the call at once. The request timeout in **Settings** limits only connecting, so a stream you keep open is not cut off while you type the next message. The Collection Runner still sends every JSON object in the message and then ends the stream. [Interactive streaming](/docs/guides/request-types/grpc/#interactive-streaming).
-- **GraphQL subscriptions.** When the selected operation in a GraphQL request is a `subscription`, the button beside the URL reads **Subscribe**. Kurlo opens a WebSocket to the request URL (`http` becomes `ws`, `https` becomes `wss`) with the request's auth, headers, cookies, proxy and certificates, speaks the `graphql-transport-ws` protocol of the `graphql-ws` library, and falls back to the older `subscriptions-transport-ws` protocol (`graphql-ws` subprotocol) when the server picks it. Put the `connection_init` payload, such as an auth token for Apollo Server or Hasura, in **Query → Connection payload**; it accepts `{{variables}}` and is saved with the request. Sent and received frames appear live in the WebSocket message log, protocol pings are answered for you, and **Unsubscribe** sends `complete` before closing. The request timeout in **Settings** limits the WebSocket handshake, and the tab shows only the settings that apply to a subscription. The subscription ends when the server completes it or returns an error, and a server that does not send `connection_ack` within 30 seconds is reported. The Collection Runner, `kurlo run` and MCP tools skip subscriptions instead of sending them as HTTP requests. [GraphQL subscriptions](/docs/guides/request-types/graphql/#subscriptions).
+- **GraphQL subscriptions.** When the selected operation in a GraphQL request is a `subscription`, the button beside the URL reads **Subscribe**. Pirlo opens a WebSocket to the request URL (`http` becomes `ws`, `https` becomes `wss`) with the request's auth, headers, cookies, proxy and certificates, speaks the `graphql-transport-ws` protocol of the `graphql-ws` library, and falls back to the older `subscriptions-transport-ws` protocol (`graphql-ws` subprotocol) when the server picks it. Put the `connection_init` payload, such as an auth token for Apollo Server or Hasura, in **Query → Connection payload**; it accepts `{{variables}}` and is saved with the request. Sent and received frames appear live in the WebSocket message log, protocol pings are answered for you, and **Unsubscribe** sends `complete` before closing. The request timeout in **Settings** limits the WebSocket handshake, and the tab shows only the settings that apply to a subscription. The subscription ends when the server completes it or returns an error, and a server that does not send `connection_ack` within 30 seconds is reported. The Collection Runner, `pirlo run` and MCP tools skip subscriptions instead of sending them as HTTP requests. [GraphQL subscriptions](/docs/guides/request-types/graphql/#subscriptions).
 - **Variable hover card.** Hover over a `{{variable}}` in a request field or the body editor to see where its value comes from: the environment, collection, globals or the request's **Vars**. Edit the value in the card and press **Save**, clear it and press **Remove** to delete the variable from that scope, or give an undefined variable a value with **Add to** the active environment, or to globals when no environment is selected. With several enabled rows of the same name in one scope, the card edits the last, which requests use, and it says **Not saved** when the change cannot be written. Secrets stay masked, and values read from a secret provider are read-only. [Variable scopes](/docs/guides/environments/scopes/#check-a-variable-from-a-field).
 - **Manual update checks.** Choose **Manual** in **Settings → About → Update mode** to check only when you press **Check for updates**.
-- **MQTT requests.** Connect to an MQTT 3.1, 3.1.1 or 5 broker over TCP, TLS or WebSocket, directly or through an HTTP, HTTPS or SOCKS5 proxy. Subscribe to topics with wildcards and QoS, publish text, JSON, Base64 or hexadecimal messages with the retain flag and MQTT 5 properties, and keep saved messages. Set username and password, connect properties, a last will, the client ID, clean session, keep alive and auto reconnect. Received and sent messages appear live with a colour per topic, filters and search. The Collection Runner and `kurlo run` skip MQTT requests, as they skip WebSocket requests. [MQTT requests](/docs/guides/request-types/mqtt/).
-- **Kafka requests.** Produce a record or stream records from selected topics and partitions. The request timeout covers connecting to the brokers and looking up partitions for a consumer, which can then wait for records until its stop condition. In the Collection Runner, `kurlo run` and MCP tools, a consumer that stops after a record count also stops when no record arrives within the request timeout. A rejected SASL sign-in is reported at once. Inspect values, headers and offsets, with the selected record below the list when the response pane is narrow, validate JSON against a local schema, which stops a producer from sending a message that breaks it, choose the compression of produced batches, and run saved Kafka requests in collections or with `kurlo run`.
+- **MQTT requests.** Connect to an MQTT 3.1, 3.1.1 or 5 broker over TCP, TLS or WebSocket, directly or through an HTTP, HTTPS or SOCKS5 proxy. Subscribe to topics with wildcards and QoS, publish text, JSON, Base64 or hexadecimal messages with the retain flag and MQTT 5 properties, and keep saved messages. Set username and password, connect properties, a last will, the client ID, clean session, keep alive and auto reconnect. Received and sent messages appear live with a colour per topic, filters and search. The Collection Runner and `pirlo run` skip MQTT requests, as they skip WebSocket requests. [MQTT requests](/docs/guides/request-types/mqtt/).
+- **Kafka requests.** Produce a record or stream records from selected topics and partitions. The request timeout covers connecting to the brokers and looking up partitions for a consumer, which can then wait for records until its stop condition. In the Collection Runner, `pirlo run` and MCP tools, a consumer that stops after a record count also stops when no record arrives within the request timeout. A rejected SASL sign-in is reported at once. Inspect values, headers and offsets, with the selected record below the list when the response pane is narrow, validate JSON against a local schema, which stops a producer from sending a message that breaks it, choose the compression of produced batches, and run saved Kafka requests in collections or with `pirlo run`.
 - **Kafka and MQTT collections from AsyncAPI.** Choose **AsyncAPI** in **Import collection**, or drop an AsyncAPI 2.x or 3.x JSON/YAML file onto the window. MQTT servers give one MQTT session: a subscription for every channel the service writes, with `{parameter}` levels as `+`, a saved message with an example for every channel it reads, the broker as a `{{mqttBroker}}` variable, the MQTT version, client ID, clean session, keep alive and last will from the server, and user name and password variables. Kafka servers give Kafka producers and consumers for its operations, with one folder per channel. Producers carry the message's example, or one built from its payload schema, plus the key and headers. Servers become a `{{brokers}}` variable with the other clusters switched off, and a channel that names its server in a document with several Kafka clusters connects to that server through its own `{{brokers_<server>}}` variable, with that server's TLS and sign-in. Server names that give the same variable, such as `qa-east` and `qa_east`, get numbered variables, so each channel still reaches its own cluster. `kafka-secure` turns on TLS, and SASL schemes set PLAIN, SCRAM or OAUTHBEARER auth that reads collection variables. Channel parameters become variables. An imported file is linked as the message schema, so producers refuse messages that break it. [Import AsyncAPI](/docs/guides/import-export/asyncapi/).
-- **SOAP requests from WSDL.** Choose **WSDL / SOAP** in **Import collection**, drop a `.wsdl` file onto the window, or choose **WSDL from URL** and paste a `?wsdl` link. Kurlo reads a WSDL 1.1 document and builds a `POST` request for each operation of each SOAP 1.1 and SOAP 1.2 port, with the `SOAPAction` or `action` header and a sample envelope built from the schema: `soap:Header` parts, `document` and `rpc` styles, qualified namespaces, enumeration and default values, and comments on optional elements and choices. Kurlo follows `wsdl:import`, `xsd:import` and `xsd:include` from the URL, relative to where a redirect ends, or from files next to the WSDL, so WCF `?wsdl` links work, and adds `wsa:Action` and `wsa:To` headers for bindings that use WS-Addressing, such as `wsHttpBinding`. A service with several ports gets a folder for each. [Import WSDL](/docs/guides/import-export/wsdl/).
-- **KeePassXC secret provider.** Link a variable to a KeePassXC entry by its URL. Kurlo reads it from the running KeePassXC app through `keepassxc-proxy`, like the browser extension: click **Connect to KeePassXC** once and approve the connection in KeePassXC. **Field** picks the user name, password, TOTP or a `KPH:` attribute, and **Entry** picks one entry when several match. `kurlo run` reads `KEEPASSXC_ASSOCIATION_ID` and `KEEPASSXC_ASSOCIATION_KEY`. [KeePassXC](/docs/guides/environments/secret-managers/#keepassxc).
+- **SOAP requests from WSDL.** Choose **WSDL / SOAP** in **Import collection**, drop a `.wsdl` file onto the window, or choose **WSDL from URL** and paste a `?wsdl` link. Pirlo reads a WSDL 1.1 document and builds a `POST` request for each operation of each SOAP 1.1 and SOAP 1.2 port, with the `SOAPAction` or `action` header and a sample envelope built from the schema: `soap:Header` parts, `document` and `rpc` styles, qualified namespaces, enumeration and default values, and comments on optional elements and choices. Pirlo follows `wsdl:import`, `xsd:import` and `xsd:include` from the URL, relative to where a redirect ends, or from files next to the WSDL, so WCF `?wsdl` links work, and adds `wsa:Action` and `wsa:To` headers for bindings that use WS-Addressing, such as `wsHttpBinding`. A service with several ports gets a folder for each. [Import WSDL](/docs/guides/import-export/wsdl/).
+- **KeePassXC secret provider.** Link a variable to a KeePassXC entry by its URL. Pirlo reads it from the running KeePassXC app through `keepassxc-proxy`, like the browser extension: click **Connect to KeePassXC** once and approve the connection in KeePassXC. **Field** picks the user name, password, TOTP or a `KPH:` attribute, and **Entry** picks one entry when several match. `pirlo run` reads `KEEPASSXC_ASSOCIATION_ID` and `KEEPASSXC_ASSOCIATION_KEY`. [KeePassXC](/docs/guides/environments/secret-managers/#keepassxc).
 - **Named body variants.** Use **Body → Saved** to create, rename, load and send up to five payloads of an HTTP request. Variants share the request’s URL, auth, headers and tests. The request YAML stores each payload and the selected name. [Switch between body variants](/docs/guides/request-types/http/#switch-between-body-variants).
 - **Rename folders in place.** Double-click a folder name in the sidebar to rename it, as with collections. Enter saves, Escape cancels. [Collections](/docs/guides/workspaces/collections/).
-- **Sort requests by name.** Choose **Collections → ⋯ → By name** to list requests alphabetically at each level. **Manual** restores the saved order. Kurlo remembers your choice on this device, and the Collection Runner uses the collection’s saved order in either view. The same menu includes **Import collection…**. [Reordering requests](/docs/guides/workspaces/requests/#reordering-requests).
+- **Sort requests by name.** Choose **Collections → ⋯ → By name** to list requests alphabetically at each level. **Manual** restores the saved order. Pirlo remembers your choice on this device, and the Collection Runner uses the collection’s saved order in either view. The same menu includes **Import collection…**. [Reordering requests](/docs/guides/workspaces/requests/#reordering-requests).
 - **Work on several requests at once.** In the sidebar, Cmd-click (Ctrl-click on Windows and Linux) adds or removes a request, Shift-click selects a range and Cmd/Ctrl+A selects every visible request. Drag the selection onto a folder or a collection header to move it there in one step, including into another collection of the workspace, or onto a request to place it next to that request in its order. With **By name** sorting, dropping onto a request moves the selection into that request's folder. A place that cannot take the selection shows the not-allowed cursor, and a successful move clears the selection. Right-click a selected request to duplicate, star, load test or delete them together. Backspace and the duplicate shortcut act on the selection, a deletion asks once and lands in **Recently deleted** as one entry, and Escape clears the selection. [Working with several requests](/docs/guides/workspaces/requests/#working-with-several-requests).
 
 - **Saved messages for gRPC and Kafka.** The **Saved** menu in the gRPC **Message** tab keeps messages with the request, as in WebSocket requests. Sending one invokes the method with it; on a client-streaming or bidirectional method it opens the stream and sends the message, or sends it on the stream that is already open. In a Kafka producer, **Saved** keeps the topic, the key and the value with their formats, and produces a saved record straight away. The Kafka value also gets **Beautify**. [gRPC](/docs/guides/request-types/grpc/), [Kafka](/docs/guides/request-types/kafka/).
@@ -293,13 +293,13 @@ shorter.
 - **Wider page tabs.** The Runner, Mock, Cookies, Agent, Git, History and load test tabs are as wide as request tabs, so the close button no longer covers their name on hover.
 - **One response panel for every protocol.** Before the first send, every response panel shows the bird, what to do and the shortcut, such as **Connect to see messages** or **Invoke a method to see the response**, in the app font instead of the monospaced line of WebSocket, Socket.IO, MQTT and SSE. WebSocket, Socket.IO, SSE, MQTT, gRPC and Kafka share one header: the status, the message count and size, **Messages** with its count, a second tab for headers (Socket.IO now shows the handshake headers, MQTT a **Connection** tab with the broker, client ID, version and subscriptions), and the same filter, search, clear and **Restore** buttons. The filter offers **Received**, **Sent** and **Connection events**, SSE gets a filter, a search with no match offers **Clear filter**, and gRPC and Kafka can clear and restore their list. A cleared gRPC stream shows only the messages that arrive after the clear. A gRPC stream shows 200 messages at a time with **Show 200 older**, and older messages you opened stay shown as new ones arrive. Kafka calls its list **Messages**, its test results **Scripts**, and switches **Value**, **Key**, **Headers** and **Metadata** with the same tabs as the rest of the app. An opened message wraps long lines to the width of the panel instead of scrolling sideways, and at its end the wheel moves on through the log. [The message log](/docs/guides/request-types/websocket/#the-message-log).
 - **Narrower gRPC method picker.** The method picker beside the gRPC target is at most 22.5rem wide and its label starts at the left, so the target gets the rest of the row.
-- **Protocol of saved requests.** A saved request with a URL, or an AI request that uses a Kurlo AI connection, keeps its protocol again, as before 3.2.0. Switching it dropped settings that belong to the old protocol, such as assertions, the GraphQL body, unsupported auth or the MQTT and Kafka configuration. Drafts and saved requests without a URL can still switch, the picker still changes the method of an HTTP request, and **File** still lets you edit `requestType` in the YAML. [Choose a request type](/docs/guides/request-types/choose/).
+- **Protocol of saved requests.** A saved request with a URL, or an AI request that uses a Pirlo AI connection, keeps its protocol again, as before 3.2.0. Switching it dropped settings that belong to the old protocol, such as assertions, the GraphQL body, unsupported auth or the MQTT and Kafka configuration. Drafts and saved requests without a URL can still switch, the picker still changes the method of an HTTP request, and **File** still lets you edit `requestType` in the YAML. [Choose a request type](/docs/guides/request-types/choose/).
 
 - **Load test layout.** **Export k6 script** moved into the arrow beside **Run with k6**, and the environment picker names the active environment, such as **Active · Dev**. The peak load, duration and test data chips sit beside the tabs, which already count steps and pass criteria. In **Flow**, drag a step by its handle or focus the handle and press ↑ or ↓ to reorder it; the wait after a step is shown between it and the next step, and the buttons to open, replace or remove the selected step are at the top of its settings. [Build the flow](/docs/guides/load-testing/flow/).
 - **Import dialog in two columns.** **Import collection** lists its eleven sources in two columns, with related sources side by side: Postman and Postman v3, OpenAPI from a file and from a URL, Insomnia and Bruno, WSDL from a file and from a URL. [Import & export](/docs/guides/import-export/).
 - **Protocol icons.** Requests other than HTTP show an icon for their protocol instead of a short label such as `SIO` or `GQL`, in the sidebar, request tabs, search, collection docs and the Collection Runner. The protocol picker shows the same icons. HTTP requests keep their coloured method. [Choose a request type](/docs/guides/request-types/choose/).
 - **Variables that use a secret provider.** When more than eight variables are linked to a provider, its page groups them by environment with a count for each, and shows the first 20 of an environment until you click **Show all**. Saved credentials are listed by name, such as **Secret access key**, instead of their internal keys.
-- **Consistent controls.** Auth type, raw body type, WebSocket and Socket.IO message types, binary encoding, the message filter and the snippet language use the same dropdown as the rest of the app, with the same size, keyboard navigation and closing behaviour. Close buttons, checkmarks and chevrons are drawn with one set of icons, the YAML and `kurlo-agent.md` editors open over the same backdrop as other dialogs, and the Browser sync switch matches the other switches.
+- **Consistent controls.** Auth type, raw body type, WebSocket and Socket.IO message types, binary encoding, the message filter and the snippet language use the same dropdown as the rest of the app, with the same size, keyboard navigation and closing behaviour. Close buttons, checkmarks and chevrons are drawn with one set of icons, the YAML and `pirlo-agent.md` editors open over the same backdrop as other dialogs, and the Browser sync switch matches the other switches.
 - **Editor errors.** The line with a JSON, GraphQL or YAML error has its number marked in red and a wavy underline in the theme's colour. Hovering shows the message with its line in the app font. When the line is scrolled out of view, a note in the corner names it and takes you there. MCP arguments that are not a JSON object are marked in the editor instead of a second message below it, and the File tab and YAML editor show a syntax error once, in the editor.
 - **File fields.** A **File** row in **Form data** and the OpenAPI spec source take a dropped file, keep the path relative to the workspace, accept `{{variables}}` and mark a file that is not found, like the binary body and certificate fields. [Send a file as the body](/docs/guides/request-types/http/#send-a-file-as-the-body).
 - **MCP tab order.** **Examples** comes before **File** and **Settings**, as in HTTP and GraphQL requests.
@@ -316,7 +316,7 @@ shorter.
 
 ### Fixed
 
-- **Fast gRPC streams no longer freeze the app.** A server stream sending hundreds of messages a second, such as 5,000 messages 5 ms apart, made the window stop responding: every message reached the interface on its own. Kurlo now delivers them in small batches, as it already did for WebSocket, Socket.IO, SSE and MQTT.
+- **Fast gRPC streams no longer freeze the app.** A server stream sending hundreds of messages a second, such as 5,000 messages 5 ms apart, made the window stop responding: every message reached the interface on its own. Pirlo now delivers them in small batches, as it already did for WebSocket, Socket.IO, SSE and MQTT.
 - **Workspace overview from the switcher.** The last item of the workspace menu is now called **Workspace overview**: it opens the overview of the current workspace, while the menu itself already lists every workspace.
 - **Kafka and MQTT forms line up.** An opened topic in **Topics to stream** keeps the rounded corners of the table and the line above the next topic, and the message properties of an MQTT request fill their columns.
 - **Message counts on long streams.** WebSocket, Socket.IO and SSE keep the latest 3,000 messages, and the header used to stop at 3,000. It now counts every message that arrived, and hovering the count or reading the line at the end of the log tells you how many are kept. A burst of more than 1,000 messages at once no longer cuts the log down to 1,000.
@@ -325,8 +325,8 @@ shorter.
 - **`AltGr` and AZERTY keyboards.** On Windows and Linux, a character typed with `AltGr`, such as `\` on a German keyboard or `€` and `ę`, no longer triggers the shortcut bound to `Ctrl Alt` and that key, such as toggling the right sidebar. `Ctrl 1` … `Ctrl 9`, and `Cmd 1` … `Cmd 9` on a Mac, switch tabs on AZERTY keyboards, where the digit row types `&`, `é` and the like, while `Ctrl -` still zooms out. [Request editor shortcuts](/docs/reference/keyboard-shortcuts/requests/).
 - **gRPC status names.** The response shows the standard gRPC status names, such as `CANCELLED` and `DEADLINE_EXCEEDED`, in the colour of their kind, and a failed call shows its error message in the log instead of **Operation failed**. Before, cancelled calls read **Canceled** in the colour of a client error.
 - **Client certificates for WebSocket and Socket.IO.** A `wss://` connection presents the client certificate set in **Settings**, which now has the certificate fields for WebSocket and Socket.IO requests. Before, the certificate was ignored and servers that require mutual TLS refused the connection. [WebSocket](/docs/guides/request-types/websocket/).
-- **SSE settings.** An SSE request follows redirects as set in **Settings**, with the maximum number of redirects, the Authorization header and Referer options, and the request timeout limits how long Kurlo waits for the server to answer, after which the stream runs until it ends. Before, SSE always followed up to 10 redirects and waited for an answer indefinitely. Settings that do not apply to SSE, such as the script timeout, are no longer shown. [SSE](/docs/guides/request-types/sse/).
-- **Linked variables after agent and MCP calls.** After an AI agent or MCP call, Kurlo no longer writes the internal reference of a variable linked to a secret manager into the environment as its value. Before, every later HTTP, gRPC or Kafka request in that environment tried to read all linked secrets, including ones it does not use, and failed with **linked variables could not be resolved** when one of them was unavailable. Environments that already hold such a value are repaired when the workspace opens. [Secret managers](/docs/guides/environments/secret-managers/).
+- **SSE settings.** An SSE request follows redirects as set in **Settings**, with the maximum number of redirects, the Authorization header and Referer options, and the request timeout limits how long Pirlo waits for the server to answer, after which the stream runs until it ends. Before, SSE always followed up to 10 redirects and waited for an answer indefinitely. Settings that do not apply to SSE, such as the script timeout, are no longer shown. [SSE](/docs/guides/request-types/sse/).
+- **Linked variables after agent and MCP calls.** After an AI agent or MCP call, Pirlo no longer writes the internal reference of a variable linked to a secret manager into the environment as its value. Before, every later HTTP, gRPC or Kafka request in that environment tried to read all linked secrets, including ones it does not use, and failed with **linked variables could not be resolved** when one of them was unavailable. Environments that already hold such a value are repaired when the workspace opens. [Secret managers](/docs/guides/environments/secret-managers/).
 - **Cancelling a gRPC call while it connects.** **Cancel** pressed before the connection to the server is up now reports the call as cancelled, with the `CANCELLED` status, instead of a connection error.
 - **Readable switches and disabled buttons in every theme.** The knob of a switch that is off now takes the window background, so it stands out from the grey track in dark themes such as Nord and High contrast dark, where the white knob almost disappeared. A disabled primary button, such as **Run** in the Collection Runner with nothing selected, keeps a faint accent fill and a readable label instead of fading the whole button.
 - **Switching away from GraphQL.** A GraphQL request whose example query was never edited no longer brings that query along when you switch it to WebSocket, Socket.IO or HTTP; the message or body starts empty. A query you wrote is still carried over as a JSON message or body.
@@ -334,10 +334,10 @@ shorter.
 - **Disconnect while connecting.** Pressing **Disconnect** on a Socket.IO request that is still getting ready stops it. Before, the connection opened anyway once it was ready.
 - **Encoded parameter names.** Editing only the value of a parameter such as `filter%5Bstatus%5D` in **Params** keeps its name as written. Before, the name was encoded a second time and sent as `filter%255Bstatus%255D`.
 - **Saved menu next to a short editor.** The **Saved** menu of HTTP body variants and WebSocket, Socket.IO and MQTT messages opens above or below its button, wherever there is more room in the window, and stays on top of the response panel. Before, when the response panel was dragged up, the menu was cut off by the editor and its list could not be reached.
-- **Startup colours.** Kurlo starts in the colours of your theme with every current theme, including GitHub, JetBrains, Flexoki, One Dark, Tokyo Night, Everforest and High Contrast. Before, these themes showed the default light or dark startup screen and then changed colour when the app opened.
+- **Startup colours.** Pirlo starts in the colours of your theme with every current theme, including GitHub, JetBrains, Flexoki, One Dark, Tokyo Night, Everforest and High Contrast. Before, these themes showed the default light or dark startup screen and then changed colour when the app opened.
 - **Cookie table header.** When you scroll a long list of cookies, the column header stays at the top edge of the page. Before, it stopped a little below the edge and rows scrolled into the gap above it.
 - **Accent buttons in light themes.** Hovering a primary button, or opening its menu, uses the theme's own darker accent. Before, light themes showed a violet shade on hover.
-- **Response status in a narrow pane.** When the response pane is too narrow for the whole status, Kurlo drops the reason phrase, then the code, and keeps the coloured dot. Before, the status was cut in the middle.
+- **Response status in a narrow pane.** When the response pane is too narrow for the whole status, Pirlo drops the reason phrase, then the code, and keeps the coloured dot. Before, the status was cut in the middle.
 - **Renaming with manual save.** Renaming a request in the sidebar, by double-clicking its name or with **Rename**, saves the new name at once. Before, the request stayed unsaved until you opened it and saved it. Other unsaved edits of that request still wait for **Save**.
 - **Folder limit when copying.** Duplicating requests or pasting a copied request into a folder that already holds 50 requests is refused with a message, as moving and creating requests already were. Before, copies could push a folder past the limit.
 - **Folder names that already exist.** Renaming a folder to the name of another folder at the same level is refused with a message instead of merging the two folders.
@@ -356,11 +356,11 @@ shorter.
 
 ### Added
 
-- **Secret managers.** Link environment variables to Vault, 1Password, AWS Secrets Manager or Parameter Store, Google Secret Manager, Azure Key Vault, Bitwarden, Doppler, Infisical or a command such as `pass`, and browse a provider to pick a secret. Only the reference goes into Git; values are fetched on send and stay in memory. An environment can import every key of a secret as variables. `kurlo run`, load tests and AI agents use linked values too, masked in reports and results. The Collection Runner checks the selected requests before sending any of them and stops on missing or empty secrets. The provider form checks each field and credential before saving. Vault signs in with LDAP or userpass too, AWS providers can assume a role with MFA, and pasting an ARN, `op://` URI, Azure or Vault URL fills in the link. **Export for CI…** saves the provider's credentials as a `.env` file for `kurlo run`. Cache time can be any duration up to 24 hours, and scripts can use `await pm.vault.get()`. Postman-style `{{vault:name}}` works in every field, with suggestions after `{{vault:`. [Secret managers guide](/docs/guides/environments/secret-managers/).
+- **Secret managers.** Link environment variables to Vault, 1Password, AWS Secrets Manager or Parameter Store, Google Secret Manager, Azure Key Vault, Bitwarden, Doppler, Infisical or a command such as `pass`, and browse a provider to pick a secret. Only the reference goes into Git; values are fetched on send and stay in memory. An environment can import every key of a secret as variables. `pirlo run`, load tests and AI agents use linked values too, masked in reports and results. The Collection Runner checks the selected requests before sending any of them and stops on missing or empty secrets. The provider form checks each field and credential before saving. Vault signs in with LDAP or userpass too, AWS providers can assume a role with MFA, and pasting an ARN, `op://` URI, Azure or Vault URL fills in the link. **Export for CI…** saves the provider's credentials as a `.env` file for `pirlo run`. Cache time can be any duration up to 24 hours, and scripts can use `await pm.vault.get()`. Postman-style `{{vault:name}}` works in every field, with suggestions after `{{vault:`. [Secret managers guide](/docs/guides/environments/secret-managers/).
 
-- **File tab.** Edit a request’s YAML with wrapped lines, collapsible sections and protected metadata. Change the name, URL, method or protocol from the address bar and see it update in the YAML. Changing the URL back restores its original YAML. Choose suggested fields and values as you type, preview the save format with Beautify, hover over underlined fields to read validation errors, and review changes made on disk. Editor sections are remembered locally. Generated YAML keeps disabled rows and omits default row fields. [Request file guide](/docs/reference/kurlo-yaml-format/request/).
+- **File tab.** Edit a request’s YAML with wrapped lines, collapsible sections and protected metadata. Change the name, URL, method or protocol from the address bar and see it update in the YAML. Changing the URL back restores its original YAML. Choose suggested fields and values as you type, preview the save format with Beautify, hover over underlined fields to read validation errors, and review changes made on disk. Editor sections are remembered locally. Generated YAML keeps disabled rows and omits default row fields. [Request file guide](/docs/reference/pirlo-yaml-format/request/).
 
-- **File bodies.** Drop a file onto **Body → Binary** or choose one, and see its size and type, a **File not found** warning and a one-click `Content-Type` header. Files inside the workspace folder are saved with relative paths, so binary and form-data requests work after a Git clone and in `kurlo run`. [HTTP guide](/docs/guides/request-types/http/#send-a-file-as-the-body).
+- **File bodies.** Drop a file onto **Body → Binary** or choose one, and see its size and type, a **File not found** warning and a one-click `Content-Type` header. Files inside the workspace folder are saved with relative paths, so binary and form-data requests work after a Git clone and in `pirlo run`. [HTTP guide](/docs/guides/request-types/http/#send-a-file-as-the-body).
 
 - **Response viewer.** JSON, XML and HTML sent as plain text or without a `Content-Type` are formatted, with a format menu to choose **JSON**, **XML**, **HTML** or **Text**. Fold blocks from the line numbers or with **Fold all**, turn off line wrapping, hover the status and size for details, and see the cookies a response sets in a **Cookies** tab. [Response body guide](/docs/guides/response-viewer/body/).
 
@@ -413,13 +413,13 @@ shorter.
   [Workspaces](/docs/guides/workspaces/).
 - **PFX/P12 client certificates** for mTLS over HTTP and gRPC, with a password and certificate chain. See
   [Request settings](/docs/guides/request-settings/).
-- **Performance dock**: CPU, memory and Kurlo's processes from the status bar gauge or Cmd/Ctrl Alt P. See
+- **Performance dock**: CPU, memory and Pirlo's processes from the status bar gauge or Cmd/Ctrl Alt P. See
   [Performance dock](/docs/reference/performance/).
 
 ### Fixed
 
 - **cURL paste keeps what the command sends**: uploads, Bearer, Digest, NTLM and AWS auth, `--url-query` and combined
-  flags like `-sSLo out.json` come across; options Kurlo cannot import stop the paste with a message.
+  flags like `-sSLo out.json` come across; options Pirlo cannot import stop the paste with a message.
 - **YAML imports read multi-line `[...]` and `{...}`**, and several `---` documents in one file are rejected instead of
   merged.
 - **No false unsaved changes** after renaming a collection in manual-save mode.
@@ -427,7 +427,7 @@ shorter.
 - **Responses and chats stay on their request**, and restored AI requests keep their chat.
 - **Requests and connections always end**: unconfirmed cancels, unanswered WebSocket closes and deleted workspaces.
 - **Lower memory use** for long gRPC streams, interrupted downloads and large signed file bodies.
-- **Fewer places secrets show** in MCP `get_request` and `kurlo run` output.
+- **Fewer places secrets show** in MCP `get_request` and `pirlo run` output.
 - **Scripts behave the same everywhere**: runaway regexes time out, MCP logs appear once, `$isoTimestamp` has
   milliseconds in the CLI.
 - **Faster with large workspaces**: big Git diffs, the JSON filter, the sidebar filter and typing in long requests.
@@ -452,7 +452,7 @@ shorter.
 ### Changed
 
 - **Less JavaScript on the first load**: the code editor is not loaded at start-up, which removes about 350 KB of
-  JavaScript before the window is ready. Kurlo warms it in the background right after the first paint, so the first
+  JavaScript before the window is ready. Pirlo warms it in the background right after the first paint, so the first
   visit to the Body or Scripts tab does not wait.
 
 ### Fixed
@@ -470,10 +470,10 @@ shorter.
 - **Idle windows stop burning CPU**: the perched bird and the status indicators settle after a few moves instead of
   redrawing the window every frame.
 - **Imported names keep their slashes**: `Billing / Invoices` stays one request instead of becoming a folder.
-- **`kurlo run` fixes**: flags around the workspace folder, environments scoped to their workspace, `--export-globals`
+- **`pirlo run` fixes**: flags around the workspace folder, environments scoped to their workspace, `--export-globals`
   with script values, UTF-8 BOM in data files, `--verbose` script output and masked secrets in reports. See
   [CLI runner](/docs/guides/cli-runner/).
-- **`kurlo mcp` fixes**: combined curl flags import, echoed secret headers are masked, and `kurlo mcp install` rejects
+- **`pirlo mcp` fixes**: combined curl flags import, echoed secret headers are masked, and `pirlo mcp install` rejects
   an unknown `--env`. See [MCP server](/docs/guides/mcp-server/).
 
 ## 3.1.2
@@ -481,7 +481,7 @@ shorter.
 ### Fixed
 
 - **No Documents permission prompt on macOS**: 3.1.1 watched every folder above the workspace, so macOS asked again for
-  access to Documents at start-up. Kurlo now watches only the workspace folder.
+  access to Documents at start-up. Pirlo now watches only the workspace folder.
 
 ## 3.1.1
 
@@ -496,13 +496,13 @@ shorter.
 ### Changed
 
 - **One loader everywhere**: every wait in the app — responses, gRPC and MCP calls, diffs, history, cookies, examples,
-  the mock server, model lists, settings checks and the Cancel button — shows the flying Kurlo bird instead of spinners
+  the mock server, model lists, settings checks and the Cancel button — shows the flying Pirlo bird instead of spinners
   and *Loading…* captions.
-- **Claude Code models stay current**: models, the default and effort levels come from your installed CLI. Kurlo keeps
+- **Claude Code models stay current**: models, the default and effort levels come from your installed CLI. Pirlo keeps
   the last successful list for temporary failures and preserves the model in existing chats.
-- **Saving an edit writes only what changed**: from the first edit after opening, Kurlo sends and rewrites just the
+- **Saving an edit writes only what changed**: from the first edit after opening, Pirlo sends and rewrites just the
   edited requests, so an autosave in a workspace with 1,300 requests takes about 20 ms instead of 280 ms. Structural
-  changes and files edited outside Kurlo still use the full save.
+  changes and files edited outside Pirlo still use the full save.
 - **Large workspaces open and save faster**: examples are read in the background after a workspace opens, so a
   1,300-request workspace opens in about 190 ms instead of 430 ms; the full save takes about 170 ms instead of 290 ms,
   and typing no longer rebuilds the sidebar.
@@ -512,7 +512,7 @@ shorter.
 
 ### Fixed
 
-- **Edits save on the first launch**: on a new installation Kurlo refused every save with *changes could not be saved*,
+- **Edits save on the first launch**: on a new installation Pirlo refused every save with *changes could not be saved*,
   so nothing reached the disk. An empty profile now counts as a fresh start.
 - **`.http` import keeps scripts out of requests**: pre-request scripts no longer make a request disappear, response
   handlers no longer land in the body, and XML bodies starting with `<` are kept.
@@ -545,27 +545,27 @@ shorter.
 
 ### Added
 
-- **OpenAPI sync**: keep a collection linked to its spec URL or file, with no sync limit. Kurlo checks it in the
+- **OpenAPI sync**: keep a collection linked to its spec URL or file, with no sync limit. Pirlo checks it in the
   background, shows new, changed, conflicting and removed endpoints for review, and merges three ways so your edits,
   scripts and tests stay. See [OpenAPI sync](/docs/guides/openapi-sync/).
-- **`kurlo openapi check`**: flag spec drift in CI with exit code `1`, or ask an agent through the `check_openapi_sync`
-  MCP tool. See [Contract drift](/docs/guides/cli-runner/openapi/#contract-drift-with-kurlo-openapi-check).
+- **`pirlo openapi check`**: flag spec drift in CI with exit code `1`, or ask an agent through the `check_openapi_sync`
+  MCP tool. See [Contract drift](/docs/guides/cli-runner/openapi/#contract-drift-with-pirlo-openapi-check).
 - **Request variables**: a **Vars** tab on every request with Pre Request variables that override the environment and
   Post Response variables taken from the response with expressions such as `res.body.token`. Imported from Bruno and
   Insomnia folders. See [Request variables](/docs/guides/environments/request-variables/).
-- **JWT Bearer auth**: Kurlo signs a fresh JWT on every send from a secret or a private key, with claims, an optional
+- **JWT Bearer auth**: Pirlo signs a fresh JWT on every send from a secret or a private key, with claims, an optional
   lifetime and a token preview. See [JWT Bearer](/docs/guides/authentication/jwt/).
 - **Assertions**: check the status, time, size, a header or a JSON field of a response without code, in **Scripts →
-  Assertions**. Results show with the tests and count in the runner, `kurlo run` and `kurlo mcp`.
+  Assertions**. Results show with the tests and count in the runner, `pirlo run` and `pirlo mcp`.
   See [Assertions](/docs/guides/scripting/assertions/).
 - **Undo deletes**: a deleted request, folder, collection or environment can be brought back with **Undo** or from *
-  *Recently deleted** until you quit Kurlo.
+  *Recently deleted** until you quit Pirlo.
   See [Restoring deleted items](/docs/guides/workspaces/starred/#restoring-deleted-items).
 - **Environment colors**: mark an environment red, amber, green, blue or gray, and the title bar switcher, environment
   lists and pickers show it. See [Coloring an environment](/docs/guides/environments/secrets/#coloring-an-environment).
 - **Reorder requests by dragging** above or below another request in the same collection or folder.
   See [Reordering requests](/docs/guides/workspaces/requests/#reordering-requests).
-- **Autosave delay**: choose how long Kurlo waits after an edit before saving.
+- **Autosave delay**: choose how long Pirlo waits after an edit before saving.
   See [Saving](/docs/guides/settings/saving/).
 - **Skip TLS check on URL import** for specs served with a self-signed or internal certificate.
   See [From a URL](/docs/guides/import-export/openapi/#from-a-url).
@@ -573,7 +573,7 @@ shorter.
   See [The request ⋯ menu](/docs/guides/workspaces/requests/#the-request--menu).
 - **Edit menu in text fields**: right-click a field or a code editor for Cut, Copy, Paste and Select all.
   See [Keyboard shortcuts](/docs/reference/keyboard-shortcuts/).
-- **Kurlo docs in search**: the search palette offers the documentation first, and with a query it searches the docs in
+- **Pirlo docs in search**: the search palette offers the documentation first, and with a query it searches the docs in
   your browser. See [Command palette](/docs/guides/workspaces/command-palette/).
 
 ### Performance
@@ -591,7 +591,7 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 
 ### Changed
 
-- **Portable app for Windows**: the standalone `.exe` is now named `kurlo-<version>-windows-<arch>-portable.exe` and is
+- **Portable app for Windows**: the standalone `.exe` is now named `pirlo-<version>-windows-<arch>-portable.exe` and is
   on the download page. See [Installation](/docs/getting-started/installation/windows/).
 - **OpenAPI servers import like Bruno**: requests use `{{baseUrl}}`; document servers become a collection variable, path
   and operation servers go into the request's **Vars** tab, and alternatives such as Sandbox are switched-off rows you
@@ -614,7 +614,7 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 
 ### Fixed
 
-- **Protection against wiping a workspace**: Kurlo will not save over a workspace it could not read, or save a state
+- **Protection against wiping a workspace**: Pirlo will not save over a workspace it could not read, or save a state
   that drops every workspace in the folder.
 - **Locked workspaces explain themselves**: a missing workspace or collection file locks only its own workspace, and the
   overview shows which file needs fixing.
@@ -652,11 +652,11 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 
 ### Changed
 
-- **Supported macOS is now 15 Sequoia or later.** Kurlo still starts on macOS 12–14, but those versions are no longer
+- **Supported macOS is now 15 Sequoia or later.** Pirlo still starts on macOS 12–14, but those versions are no longer
   tested. Windows and Linux are unchanged.
 - Environments open one at a time; the **Matrix** is one click away, lets you pick its columns and stays smooth with
   hundreds of variables. See [Comparing environments](/docs/guides/environments/manage/#comparing-environments).
-- Cookies open as a sidebar section with a page per domain and Kurlo's own date and time picker for **Expires**.
+- Cookies open as a sidebar section with a page per domain and Pirlo's own date and time picker for **Expires**.
 - Workspace **Notes** became a **README**, kept as `README.md` in the workspace folder.
 - Clearer workspace and collection overviews with rename in place and a **•••** menu.
 - Environments, global variables, collection and folder settings and the README use the same **Revert** and **Save**
@@ -733,12 +733,12 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 
 ### Added
 
-- **Agent mode.** Ask the Kurlo agent on your own model, Claude Code or Codex in plain words to run requests, explain
+- **Agent mode.** Ask the Pirlo agent on your own model, Claude Code or Codex in plain words to run requests, explain
   failures, write tests and import specs. It asks before every change, can follow an approved plan, work on its own Git
   branch and use your MCP servers, and keeps chats on this computer. See [Agent](/docs/guides/agent/).
 
-- **Kurlo tools in AI requests.** Give an AI request's model Kurlo's read and run tools for the workspace, and pick
-  which AI connection a **Kurlo connection** request uses. See [Kurlo tools](/docs/guides/request-types/ai/#kurlo-tools).
+- **Pirlo tools in AI requests.** Give an AI request's model Pirlo's read and run tools for the workspace, and pick
+  which AI connection a **Pirlo connection** request uses. See [Pirlo tools](/docs/guides/request-types/ai/#pirlo-tools).
 
 - **Create PR from the Git screen.** Open a pull or merge request page for a pushed branch.
   See [Daily Git flow](/docs/guides/git-workspaces/workflow/).
@@ -777,7 +777,7 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
   and **Raw** modes. The **Sync** tab uses Settings-style cards.
   See [Managing cookies](/docs/guides/cookies/manage/#managing-cookies).
 
-- **Linux window without the system title bar.** Kurlo draws its own title bar on Linux, like on Windows, and drops the
+- **Linux window without the system title bar.** Pirlo draws its own title bar on Linux, like on Windows, and drops the
   GTK menu bar. `Ctrl Q` quits and zoom is in **Settings → Appearance**.
 
 ### Fixed
@@ -785,11 +785,11 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 - **No scroll bars on a short AI prompt.** The **Prompt** field of an AI request fits a short request panel and scrolls
   only when its text does not fit. See [AI](/docs/guides/request-types/ai/#ai).
 
-- **A clear message when an AI request's saved key is missing.** Kurlo says the key from the Auth tab is not on this
+- **A clear message when an AI request's saved key is missing.** Pirlo says the key from the Auth tab is not on this
   computer instead of showing an internal reference. See [AI](/docs/guides/request-types/ai/#ai).
 
 - **Open Settings → AI goes to the connections and models.** The model box and the request bar of an AI request open
-  Settings → AI on **Kurlo agent**. See [AI](/docs/guides/request-types/ai/#ai).
+  Settings → AI on **Pirlo agent**. See [AI](/docs/guides/request-types/ai/#ai).
 
 - **Close tab closes the Mock tab.** `Cmd+W` closes the Mock server tab like the other tabs.
   See [Mock server](/docs/guides/mock-server/start/#starting-it).
@@ -810,7 +810,7 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 - **Workspace cookies.** Pending cookie updates cannot overwrite another workspace's jar after switching.
 
 - **Cookies without their secret.** A workspace cookie whose secret value is missing on this computer is no longer sent
-  as `{{kurloSecret:…}}` text; the Cookies window marks it *no value*.
+  as `{{pirloSecret:…}}` text; the Cookies window marks it *no value*.
 
 - **Saved runner results.** Totals and verdicts cover the full run; the 500 retained details prioritize failures, and
   limited details are labelled in the runner and HTML report.
@@ -823,10 +823,10 @@ Large workspaces, such as an OpenAPI import of 500 requests with 3,400 examples,
 
 - **cURL `--data-raw '@…'`.** The body is imported as text instead of a file.
 
-- **AI requests in Git workspaces.** Workspace YAML accepts provider strings, so requests using the default Kurlo
+- **AI requests in Git workspaces.** Workspace YAML accepts provider strings, so requests using the default Pirlo
   connection or a custom provider can load.
 
-- **Owner-only variable exports.** `kurlo run --export-environment` and `--export-globals` write owner-only files on
+- **Owner-only variable exports.** `pirlo run --export-environment` and `--export-globals` write owner-only files on
   Unix, including when replacing an earlier export.
 
 - **What's new dialog and update flow.** The dialog closes with Escape, and blocked browser storage no longer breaks the

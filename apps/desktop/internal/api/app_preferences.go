@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const appPreferencesFileName = "preferences.json"
@@ -134,9 +134,9 @@ func saveAppPreferences(preferences appPreferences) error {
 func defaultUserWorkspaceLocationPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil || strings.TrimSpace(home) == "" {
-		return filepath.Join(requestStoreDir(), "Documents", "Kurlo")
+		return filepath.Join(requestStoreDir(), "Documents", "Pirlo")
 	}
-	return filepath.Join(home, "Documents", "Kurlo")
+	return filepath.Join(home, "Documents", "Pirlo")
 }
 
 func configuredDefaultWorkspaceLocation() string {

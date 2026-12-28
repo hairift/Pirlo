@@ -4,7 +4,7 @@
   import { floatingMenu } from '../floatingMenu';
   import Chevron from './Chevron.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
-  import KurloBird from './KurloBird.svelte';
+  import PirloBird from './PirloBird.svelte';
   import MenuIcon from './MenuIcon.svelte';
   import { vm as apiSpecVm } from '../stores/app.svelte';
   import ProxyIcon from './ProxyIcon.svelte';
@@ -642,7 +642,7 @@
   <div class="workspace-searchbar-left">
     <div class="workspace-switcher" use:dockToShell={switcherDocked}>
       {#if switcherDocked}
-        <div class="workspace-mark"><KurloBird mode="still" branch size="2.75rem" /></div>
+        <div class="workspace-mark"><PirloBird mode="still" branch size="2.75rem" /></div>
       {/if}
       <button class="btn btn-ghost workspace-switcher-trigger" type="button" onclick={toggleWorkspaceMenu} aria-label="Workspace switcher" aria-expanded={workspaceMenuOpen}>
         <svg width="0.9375rem" height="0.9375rem" viewBox="0 0 15 15" fill="none" aria-hidden="true">

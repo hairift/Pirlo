@@ -24,7 +24,7 @@ All notable changes are documented here.
 
 ### Added
 - Client certificates (mutual TLS).
-- \`kurlo run\` — a CLI runner for CI.
+- \`pirlo run\` — a CLI runner for CI.
   - Data-driven runs with \`--data\`.
 
 ### Fixed
@@ -151,7 +151,7 @@ describe('formatSectionBlocks', () => {
   it('keeps a nested bullet as a child of its parent', () => {
     const blocks = formatSectionBlocks(parseChangelog(CHANGELOG)[0].body);
     expect(blocks[0].items[1]).toEqual({
-      text: '`kurlo run` — a CLI runner for CI.',
+      text: '`pirlo run` — a CLI runner for CI.',
       children: ['Data-driven runs with `--data`.'],
     });
   });
@@ -175,8 +175,8 @@ describe('formatSectionBlocks', () => {
 
 describe('stripInlineMarkdown', () => {
   it('removes code ticks, bold, and link syntax', () => {
-    expect(stripInlineMarkdown('`kurlo run` is **new**, see [docs](https://x.dev)'))
-      .toBe('kurlo run is new, see docs');
+    expect(stripInlineMarkdown('`pirlo run` is **new**, see [docs](https://x.dev)'))
+      .toBe('pirlo run is new, see docs');
   });
 });
 
@@ -198,7 +198,7 @@ describe('release notes from a tag annotation', () => {
 
 describe('sectionIntro', () => {
   it('reads the prose above the first heading', () => {
-    expect(sectionIntro('Kurlo 2.0 is a new look.\nIt needs macOS 12.\n\n### Added\n- Palette')).toBe('Kurlo 2.0 is a new look. It needs macOS 12.');
+    expect(sectionIntro('Pirlo 2.0 is a new look.\nIt needs macOS 12.\n\n### Added\n- Palette')).toBe('Pirlo 2.0 is a new look. It needs macOS 12.');
   });
 
   it('is empty when a section starts with a heading or a bullet', () => {
@@ -229,18 +229,18 @@ describe('shouldSpotlightAgentMode', () => {
 
 describe('inlineSegments', () => {
   it('turns bare URLs into links without trailing punctuation', () => {
-    expect(inlineSegments('Notes at https://kurlo.dev/changelog/.')).toEqual([
+    expect(inlineSegments('Notes at https://github.com/hairift/Pirlo/releases.')).toEqual([
       { text: 'Notes at ' },
-      { text: 'https://kurlo.dev/changelog/', url: 'https://kurlo.dev/changelog/' },
+      { text: 'https://github.com/hairift/Pirlo/releases', url: 'https://github.com/hairift/Pirlo/releases' },
       { text: '.' },
     ]);
   });
 
   it('turns markdown links into links and strips emphasis', () => {
-    expect(inlineSegments('**Agent mode.** See the [agent guide](https://kurlo.dev/docs/guides/agent/) and `kurlo run`.')).toEqual([
+    expect(inlineSegments('**Agent mode.** See the [agent guide](https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.mdguides/agent/) and `pirlo run`.')).toEqual([
       { text: 'Agent mode. See the ' },
-      { text: 'agent guide', url: 'https://kurlo.dev/docs/guides/agent/' },
-      { text: ' and kurlo run.' },
+      { text: 'agent guide', url: 'https://github.com/hairift/Pirlo/blob/main/docs/PANDUAN.mdguides/agent/' },
+      { text: ' and pirlo run.' },
     ]);
   });
 

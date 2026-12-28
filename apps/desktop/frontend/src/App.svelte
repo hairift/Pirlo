@@ -1,12 +1,12 @@
 <script lang="ts">
   import { loadRunKey } from './lib/loadTests';
   import type { RequestSelection } from './lib/sidebarSelection';
-  import { kurloChangedFiles } from './lib/gitFiles';
+  import { pirloChangedFiles } from './lib/gitFiles';
   import { onMount, untrack } from 'svelte';
   import { docsRelativeLinkScopes, getAppInfo, checkForUpdate, applyUpdate, restartApp, clipboardSet, ackQuit } from './lib/backend';
   import { loadUpdateMode, UPDATE_MODE_KEY, type UpdateMode } from './lib/updateMode';
   import type { MockRequestLog, OAuth2DevicePrompt, UpdateInfo } from './lib/backend';
-  import { hasReleaseNotes } from 'virtual:kurlo-changelog-meta';
+  import { hasReleaseNotes } from 'virtual:pirlo-changelog-meta';
   import { isReleaseVersion, latestReleaseNotes, normalizeVersion, releaseNotesFor, shouldShowWhatsNew, shouldSpotlightAgentMode, type ChangelogSection } from './lib/whatsNew';
   import WhatsNewModal from './lib/components/WhatsNewModal.svelte';
   import UpdateBanner from './lib/components/UpdateBanner.svelte';
@@ -47,7 +47,7 @@
   import type { SnippetLanguage } from './lib/stores/ui';
   import type { SavedRequest } from './lib/types/models';
   import type { LoadTest } from './lib/wire';
-  import { KURLO_DOCS_URL, openExternalURL } from './lib/externalLinks';
+  import { PIRLO_DOCS_URL, openExternalURL } from './lib/externalLinks';
   import { shouldVirtualizeResponseBody, type ResponseRenderMode } from './lib/response-render';
   import { tallyCollectionRun } from './lib/collectionRuns';
   import { announceShellResize } from './lib/shellResize';
@@ -100,9 +100,9 @@
     }
   }
 
-  const UPDATE_READY_KEY = 'kurlo:update-ready';
-  const LAST_SEEN_VERSION_KEY = 'kurlo:last-seen-version';
-  const AGENT_SEEN_KEY = 'kurlo:agent-seen';
+  const UPDATE_READY_KEY = 'pirlo:update-ready';
+  const LAST_SEEN_VERSION_KEY = 'pirlo:last-seen-version';
+  const AGENT_SEEN_KEY = 'pirlo:agent-seen';
 
   let whatsNewSection = $state<ChangelogSection | null>(null);
   let whatsNewSpotlight = $state(false);
@@ -233,7 +233,7 @@
   const LAZY_WARM_DELAY_MS = 2500;
 
   async function loadChangelog(): Promise<string> {
-    return (await import('virtual:kurlo-changelog')).default;
+    return (await import('virtual:pirlo-changelog')).default;
   }
 
   async function checkWhatsNew(version: string) {
@@ -582,7 +582,7 @@
     const uninstallFileDrop = installFileDrop(window.runtime, vm.importDroppedFiles);
     vm.startOpenApiScheduler();
     let uninstallQuitShortcut = () => {};
-    const offBeforeQuit = window.runtime?.EventsOn?.('kurlo:before-quit', () => {
+    const offBeforeQuit = window.runtime?.EventsOn?.('pirlo:before-quit', () => {
       void ackQuit();
       void vm.reviewDraftsBeforeQuit();
     });
@@ -592,7 +592,7 @@
     const offMockRequest = window.runtime?.EventsOn?.<MockRequestLog>('mock:request', entry => {
       vm.recordMockRequest(entry);
     });
-    const offZoom = window.runtime?.EventsOn?.<string>('kurlo:zoom', action => {
+    const offZoom = window.runtime?.EventsOn?.<string>('pirlo:zoom', action => {
       if (action === 'in') vm.zoomIn();
       else if (action === 'out') vm.zoomOut();
       else if (action === 'reset') vm.resetZoom();
@@ -826,6 +826,7 @@
   />
 
   <ActivityRail
+    gantiTema={(mode) => vm.setThemeMode(mode)}
     bind:sidebarView={vm.sidebarView}
     bind:sidebarHidden={vm.sidebarHidden}
     topView={vm.topView}
@@ -1001,7 +1002,7 @@
       closeLoadTestTab={() => void vm.closeLoadTestTab()}
       mockRunning={vm.mockServer.running}
       proxyRecording={vm.proxyRecording}
-      gitChangeCount={kurloChangedFiles(vm.gitStatus).length}
+      gitChangeCount={pirloChangedFiles(vm.gitStatus).length}
       workspaceBlocked={vm.workspaceBlocked}
       toggleWorkspaceMenu={vm.toggleWorkspaceMenu}
       createWorkspace={vm.createWorkspace}
@@ -1043,7 +1044,7 @@
         onOpenWorkspace={() => void welcomeOpenWorkspace()}
         onSetUpAgent={() => vm.openSettings('ai')}
         onExample={() => void welcomeExample()}
-        onDocumentation={() => openExternalURL(KURLO_DOCS_URL)}
+        onDocumentation={() => openExternalURL(PIRLO_DOCS_URL)}
         onDismiss={dismissWelcome}
       />
     {:else if vm.topView === 'overview'}

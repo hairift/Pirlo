@@ -16,7 +16,7 @@ function isSection(value: unknown): value is RequestSection {
 }
 
 function preferenceKey(root: string, workspaceId: string, requestId: string) {
-  return 'kurlo.request-section.v1.' + JSON.stringify([root, workspaceId, requestId]);
+  return 'pirlo.request-section.v1.' + JSON.stringify([root, workspaceId, requestId]);
 }
 
 export function requestSectionPreference(root: string, workspaceId: string, requestId: string): RequestSection | undefined {

@@ -3,7 +3,7 @@ import { listenRuntime } from '../../runtimeEvents';
 import type { PerformanceProcess, PerformanceSample } from '../../wire';
 
 export type PerformanceView = 'all' | 'main' | 'webview' | 'children';
-export const PERFORMANCE_STORAGE_KEY = 'kurlo.performanceDock.v1';
+export const PERFORMANCE_STORAGE_KEY = 'pirlo.performanceDock.v1';
 
 export function perfProcessesForView(sample: PerformanceSample | null, view: PerformanceView): PerformanceProcess[] {
   return (sample?.processes ?? []).filter(process => view === 'all' || process.kind === (view === 'children' ? 'child' : view));

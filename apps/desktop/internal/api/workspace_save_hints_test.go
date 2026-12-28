@@ -13,7 +13,7 @@ import (
 func saveFlowStoreForTest(t *testing.T) map[string]any {
 	t.Helper()
 	var store map[string]any
-	if err := json.Unmarshal([]byte(kurloSaveFlowPayload("https://api.example.test/v1", "main-bearer", []string{"req-main"}, "sid-cookie")), &store); err != nil {
+	if err := json.Unmarshal([]byte(pirloSaveFlowPayload("https://api.example.test/v1", "main-bearer", []string{"req-main"}, "sid-cookie")), &store); err != nil {
 		t.Fatal(err)
 	}
 	return store
@@ -149,7 +149,7 @@ func TestAFileWithAKnownHashIsNeitherReadNorRewritten(t *testing.T) {
 	}
 }
 
-func TestAFileChangedOutsideKurloIsReadBeforeTheNextSave(t *testing.T) {
+func TestAFileChangedOutsidePirloIsReadBeforeTheNextSave(t *testing.T) {
 	app, root := appWorkspaceForTest(t)
 	store := saveFlowStoreForTest(t)
 	saveAppStoreForTest(t, app, store, "first")
@@ -169,7 +169,7 @@ func TestAFileChangedOutsideKurloIsReadBeforeTheNextSave(t *testing.T) {
 	app.SaveRequestStoreWithError(string(payload))
 
 	if _, err := os.Stat(broken); err != nil {
-		t.Fatalf("a file Kurlo cannot read must be left alone: %v", err)
+		t.Fatalf("a file Pirlo cannot read must be left alone: %v", err)
 	}
 	if workspaceDisk.saveHints(root).disk != nil {
 		t.Fatal("a workspace with a broken file should not be saved from remembered state")

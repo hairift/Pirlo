@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/netcfg"
+	"github.com/hairift/Pirlo/apps/desktop/internal/netcfg"
 )
 
 type Config struct {
@@ -133,7 +133,7 @@ func (s *session) serveDecrypted(w http.ResponseWriter, outer *http.Request, aut
 			return
 		}
 		x.Entry.Status = 200
-		x.Entry.Error = "The client rejected the Kurlo certificate. Trust the Kurlo CA or remove " + host + " from SSL proxying."
+		x.Entry.Error = "The client rejected the Pirlo certificate. Trust the Pirlo CA or remove " + host + " from SSL proxying."
 		if s.identifyProcess {
 			x.Entry.Process = s.processes.source(s.ctx, s.addr, outer.RemoteAddr)
 		}

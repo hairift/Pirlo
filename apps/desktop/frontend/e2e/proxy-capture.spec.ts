@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 import { expectResizeHandle, expectUnobstructed, zoomToMaximum } from './support/layout';
 import { reviewShot } from './support/reviewShot';
 import { connection, installAgentBridge } from './support/agent';
 import type { ProxyConfig, ProxyEntry, ProxyRule } from '../src/lib/wire';
 
 async function installSaveCapture(page: import('@playwright/test').Page, content: Record<string, unknown>) {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(responseContent => {
@@ -35,7 +35,7 @@ async function installSaveCapture(page: import('@playwright/test').Page, content
 }
 
 test('capture, inspect a tunnel and save an HTTP request with its example', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -82,14 +82,14 @@ test('capture, inspect a tunnel and save an HTTP request with its example', asyn
   await expect(page.getByText('Content-Type').first()).toBeVisible();
   await page.getByRole('tab', { name: /^Response/ }).click();
   await page.getByLabel('Filter traffic').fill('');
-  const screenshot = process.env.KURLO_PROXY_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
   await page.getByRole('button', { name: 'Stop capture' }).click();
   await page.getByRole('button', { name: 'Save as request' }).click();
   await page.getByLabel('Request name').fill('Captured orders');
   await page.getByRole('button', { name: 'Save request', exact: true }).click();
   await expect(page.getByRole('tab', { name: /Captured orders/ })).toBeVisible();
-  const saved = await page.evaluate(() => window.__kurloE2E.store.requests.find(r => r.name === 'Captured orders'));
+  const saved = await page.evaluate(() => window.__pirloE2E.store.requests.find(r => r.name === 'Captured orders'));
   expect(saved?.folderPath).toEqual(['Captured']);
   expect(saved?.url).toBe('http://shop.test/orders');
   expect(saved?.examples?.[0]?.response.body).toBe('{"total":42}');
@@ -130,11 +130,11 @@ test('refuses Save as request for binary responses and keeps HAR export availabl
   await dialog.getByRole('button', { name: 'Save request', exact: true }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('alert')).toContainText('binary response');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.length)).toBe(0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Export HAR', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.savedFiles.length)).toBe(1);
-  const exported = await page.evaluate(() => window.__kurloE2E.savedFiles[0]?.content ?? '');
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.savedFiles.length)).toBe(1);
+  const exported = await page.evaluate(() => window.__pirloE2E.savedFiles[0]?.content ?? '');
   expect(exported).toContain('"encoding":"base64"');
   expect(exported).toContain('AAE=');
 });
@@ -143,26 +143,26 @@ test('refuses Create collection for incomplete responses without importing a par
   await installSaveCapture(page, { mimeType: 'text/plain', text: 'partial preview', _incomplete: true });
   await page.getByRole('button', { name: 'Create collection', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('incomplete response');
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.length)).toBe(0);
 });
 
 test('opens a captured request with a binary response without creating an empty example', async ({ page }) => {
   await installSaveCapture(page, { mimeType: 'application/octet-stream', text: 'AAE=', encoding: 'base64' });
   await page.getByRole('button', { name: 'Open in editor', exact: true }).click();
   await expect(page.getByLabel('Request URL')).toHaveValue('https://shop.test/orders');
-  const examples = await page.evaluate(() => window.__kurloE2E.store.requests.at(-1)?.examples ?? []);
+  const examples = await page.evaluate(() => window.__pirloE2E.store.requests.at(-1)?.examples ?? []);
   expect(examples).toEqual([]);
 });
 
-test('decrypt a tunnelled host with the trusted Kurlo certificate', async ({ page }) => {
-  await installKurloBridge(page);
+test('decrypt a tunnelled host with the trusted Pirlo certificate', async ({ page }) => {
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
     document.documentElement.dataset.platform = 'darwin';
     let running = false;
     let config: ProxyConfig = { port: 9090, listenIP: '127.0.0.1', clientIP: '', include: '', service: '', certificate: '', key: '', identifyProcess: false, sslHosts: [], systemProxy: false };
-    const certificate = { exists: false, trusted: false, path: '/tmp/kurlo-capture-ca.pem', subject: '', fingerprint: '', notAfter: '' };
+    const certificate = { exists: false, trusted: false, path: '/tmp/pirlo-capture-ca.pem', subject: '', fingerprint: '', notAfter: '' };
     const calls: string[][] = [];
     (window as unknown as { proxyCalls: string[][] }).proxyCalls = calls;
     const rows: ProxyEntry[] = [{ id: 1, started: '2026-11-18T14:32:00Z', duration: 40, sent: 512, received: 4096, host: 'api.shop.test:443', url: '', path: '', method: 'CONNECT', status: 200 }];
@@ -176,8 +176,8 @@ test('decrypt a tunnelled host with the trusted Kurlo certificate', async ({ pag
       StopProxyCapture: async () => { running = false; return status(); },
       SetProxySSLHosts: async (hosts: string[]) => { calls.push(['hosts', ...hosts]); config = { ...config, sslHosts: hosts }; return status(); },
       ProxyCertificate: async () => ({ ...certificate }),
-      ProxyCertificatePEM: async () => { certificate.exists = true; certificate.subject = 'Kurlo Capture CA 1A2B3C4D'; certificate.fingerprint = 'AB:CD:EF:01:23:45:67:89:AB:CD:EF'; return '-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n'; },
-      TrustProxyCertificate: async () => { calls.push(['trust']); Object.assign(certificate, { exists: true, trusted: true, subject: 'Kurlo Capture CA 1A2B3C4D', fingerprint: 'AB:CD:EF:01:23:45:67:89:AB:CD:EF' }); return { ...certificate }; }
+      ProxyCertificatePEM: async () => { certificate.exists = true; certificate.subject = 'Pirlo Capture CA 1A2B3C4D'; certificate.fingerprint = 'AB:CD:EF:01:23:45:67:89:AB:CD:EF'; return '-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n'; },
+      TrustProxyCertificate: async () => { calls.push(['trust']); Object.assign(certificate, { exists: true, trusted: true, subject: 'Pirlo Capture CA 1A2B3C4D', fingerprint: 'AB:CD:EF:01:23:45:67:89:AB:CD:EF' }); return { ...certificate }; }
     });
   });
   await page.getByRole('button', { name: 'Capture proxy' }).click();
@@ -187,30 +187,30 @@ test('decrypt a tunnelled host with the trusted Kurlo certificate', async ({ pag
   await decryption.getByRole('button', { name: 'Add host' }).click();
   await expect(decryption.getByRole('listitem').filter({ hasText: '*.payments.test' })).toBeVisible();
   await expect(decryption.getByText('A wildcard decrypts every matching site')).toBeVisible();
-  await decryption.getByRole('button', { name: 'Trust Kurlo certificate…' }).click();
+  await decryption.getByRole('button', { name: 'Trust Pirlo certificate…' }).click();
   await expect(decryption.getByText('Certificate trusted')).toBeVisible();
   await expect(decryption.getByRole('button', { name: 'Remove trust…' })).toBeVisible();
   await page.getByRole('button', { name: 'Record', exact: true }).click();
   await page.getByRole('button', { name: 'api.shop.test:443' }).click();
   await expect(page.getByText('HTTPS tunnel · metadata only')).toBeVisible();
-  const hintScreenshot = process.env.KURLO_PROXY_SSL_HINT_SCREENSHOT;
+  const hintScreenshot = process.env.PIRLO_PROXY_SSL_HINT_SCREENSHOT;
   if (hintScreenshot) await page.screenshot({ path: hintScreenshot, animations: 'disabled' });
   await page.getByRole('button', { name: 'Decrypt api.shop.test' }).click();
   await expect(page.getByRole('button', { name: 'Decrypt api.shop.test' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Capture settings' }).click();
   await expect(decryption.getByRole('listitem').filter({ hasText: 'api.shop.test' })).toBeVisible();
-  const screenshot = process.env.KURLO_PROXY_SSL_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_SSL_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
   await decryption.getByRole('button', { name: 'Stop decrypting *.payments.test' }).click();
   await expect(decryption.getByRole('listitem')).toHaveCount(1);
   expect(await page.evaluate(() => (window as unknown as { proxyCalls: string[][] }).proxyCalls)).toEqual([
     ['trust'], ['start', '*.payments.test'], ['hosts', '*.payments.test', 'api.shop.test'], ['hosts', 'api.shop.test']
   ]);
-  expect(await page.evaluate(() => localStorage.getItem('kurlo.proxy.sslHosts'))).toBe('["api.shop.test"]');
+  expect(await page.evaluate(() => localStorage.getItem('pirlo.proxy.sslHosts'))).toBe('["api.shop.test"]');
 });
 
 test('record through the system proxy and turn it off for the next session', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -236,7 +236,7 @@ test('record through the system proxy and turn it off for the next session', asy
   await expect(option).toBeChecked();
   await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.locator('.capture .mock-head').getByText('System proxy', { exact: true })).toBeVisible();
-  const screenshot = process.env.KURLO_PROXY_SYSTEM_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_SYSTEM_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
   await expect(page.locator('.empty-state').getByText('Open or reload a site in any browser.')).toBeVisible();
   await page.getByRole('button', { name: 'Stop capture' }).click();
@@ -246,7 +246,7 @@ test('record through the system proxy and turn it off for the next session', asy
   await page.getByRole('button', { name: 'Record', exact: true }).click();
   await expect(page.locator('.empty-state').getByText('Open or reload a site in your configured browser.')).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { proxyStarts: boolean[] }).proxyStarts)).toEqual([true, false]);
-  expect(await page.evaluate(() => localStorage.getItem('kurlo.proxy.systemProxy'))).toBe('0');
+  expect(await page.evaluate(() => localStorage.getItem('pirlo.proxy.systemProxy'))).toBe('0');
 });
 
 async function installSlowCapture(page: import('@playwright/test').Page, statusDelay: number) {
@@ -286,7 +286,7 @@ function sampleFrames(page: import('@playwright/test').Page, action: string) {
 }
 
 test('switching captured rows never shows the previous response', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await installSlowCapture(page, 0);
   await page.getByRole('button', { name: 'Capture proxy' }).click();
@@ -305,10 +305,10 @@ test('switching captured rows never shows the previous response', async ({ page 
 });
 
 test('highlights only Capture proxy in the rail while switching sidebar panels', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await installSlowCapture(page, 0);
-  const rail = page.getByRole('navigation', { name: 'Kurlo' });
+  const rail = page.getByRole('navigation', { name: 'Pirlo' });
   const active = rail.locator('.activity-rail-btn.active');
   const expectCaptureActive = async (panel: string) => {
     await expect(active).toHaveCount(1);
@@ -320,7 +320,7 @@ test('highlights only Capture proxy in the rail while switching sidebar panels',
   await expect(active).toHaveAccessibleName('Environments');
   await rail.getByRole('button', { name: 'Capture proxy' }).click();
   await expectCaptureActive('Environments');
-  await reviewShot(page, { path: join(tmpdir(), 'kurlo-capture-rail.png'), animations: 'disabled' });
+  await reviewShot(page, { path: join(tmpdir(), 'pirlo-capture-rail.png'), animations: 'disabled' });
   for (const name of ['Collections', 'History']) {
     await rail.getByRole('button', { name }).click();
     await expectCaptureActive(name);
@@ -332,7 +332,7 @@ test('highlights only Capture proxy in the rail while switching sidebar panels',
 });
 
 test('opening the capture tab does not flash an empty screen', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await installSlowCapture(page, 150);
   const first = await sampleFrames(page, '[aria-label="Capture proxy"]');
@@ -346,7 +346,7 @@ test('opening the capture tab does not flash an empty screen', async ({ page }) 
 });
 
 test('search captured bodies and clear the list while recording', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const bodies: Record<number, string> = { 1: '{"invoice":"INV-42"}', 2: '{"items":[]}', 3: '{"user":"ada"}' };
@@ -377,7 +377,7 @@ test('search captured bodies and clear the list while recording', async ({ page 
   await expect(page.locator('.capture-row')).toHaveCount(1);
   await expect(page.locator('.capture-row')).toContainText('/orders');
   await expect(page.locator('.capture-row .capture-match')).toHaveText('in response body');
-  const shot = process.env.KURLO_PROXY_SEARCH_SCREENSHOT;
+  const shot = process.env.PIRLO_PROXY_SEARCH_SCREENSHOT;
   if (shot) await page.screenshot({ path: shot, animations: 'disabled' });
   await page.getByLabel('Filter traffic').fill('/cart');
   await expect(page.locator('.capture-row')).toHaveCount(1);
@@ -397,7 +397,7 @@ test('search captured bodies and clear the list while recording', async ({ page 
 });
 
 test('search starts while capture events continue arriving', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const config: ProxyConfig = { port: 9090, listenIP: '127.0.0.1', clientIP: '', include: '', service: '', certificate: '', key: '', identifyProcess: false, sslHosts: [], systemProxy: false };
@@ -420,7 +420,7 @@ test('search starts while capture events continue arriving', async ({ page }) =>
   await expect(page.locator('.capture-row')).toHaveCount(1);
   await page.getByLabel('Filter traffic').fill('fixed-query');
   await page.evaluate(() => {
-    const state = window.__kurloE2E;
+    const state = window.__pirloE2E;
     const timer = window.setInterval(() => state.emit('proxy:changed', {}), 80);
     window.setTimeout(() => window.clearInterval(timer), 1300);
   });
@@ -429,7 +429,7 @@ test('search starts while capture events continue arriving', async ({ page }) =>
 });
 
 test('a newer search wins while capture traffic continues', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const config: ProxyConfig = { port: 9090, listenIP: '127.0.0.1', clientIP: '', include: '', service: '', certificate: '', key: '', identifyProcess: false, sslHosts: [], systemProxy: false };
@@ -454,7 +454,7 @@ test('a newer search wins while capture traffic continues', async ({ page }) => 
   await filter.fill('first-query');
   await expect.poll(() => page.evaluate(() => (window as unknown as { proxySearchCalls: string[] }).proxySearchCalls.includes('first-query'))).toBe(true);
   await page.evaluate(() => {
-    const state = window.__kurloE2E;
+    const state = window.__pirloE2E;
     const timer = window.setInterval(() => state.emit('proxy:changed', {}), 80);
     window.setTimeout(() => window.clearInterval(timer), 1400);
   });
@@ -466,7 +466,7 @@ test('a newer search wins while capture traffic continues', async ({ page }) => 
 });
 
 test('Map local copies the complete text body of an archived response', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const body = 'x'.repeat(20 * 1024) + 'ARCHIVE_TAIL_MARKER';
@@ -492,7 +492,7 @@ test('Map local copies the complete text body of an archived response', async ({
   await detail.getByRole('button', { name: 'Map local' }).click();
   const editor = page.getByRole('dialog', { name: 'New Map local rule' });
   await expect(editor.getByRole('status')).toHaveCount(0);
-  const screenshot = process.env.KURLO_PROXY_ARCHIVED_RULE_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_ARCHIVED_RULE_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
   await editor.getByRole('button', { name: 'Add rule' }).click();
   const saved = await page.evaluate(() => (window as unknown as { archiveRuleWrites: ProxyRule[][] }).archiveRuleWrites.at(-1)?.[0].local.body ?? '');
@@ -500,7 +500,7 @@ test('Map local copies the complete text body of an archived response', async ({
 });
 
 test('warns and omits binary, incomplete, and oversized archived bodies', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -540,7 +540,7 @@ test('warns and omits binary, incomplete, and oversized archived bodies', async 
 });
 
 test('does not use the preview of an incomplete unarchived response', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.goto('/');
   await page.evaluate(() => {
     const config: ProxyConfig = { port: 9090, listenIP: '127.0.0.1', clientIP: '', include: '', service: '', certificate: '', key: '', identifyProcess: false, sslHosts: [], systemProxy: false };
@@ -564,7 +564,7 @@ test('does not use the preview of an incomplete unarchived response', async ({ p
 });
 
 test('does not open an archived rule after the selected exchange changes', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -596,7 +596,7 @@ test('does not open an archived rule after the selected exchange changes', async
 });
 
 test('Load file replaces the body with the selected empty file', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await installRulesCapture(page);
@@ -618,12 +618,12 @@ test('Load file replaces the body with the selected empty file', async ({ page }
   await body.fill('old response body');
   await editor.getByRole('button', { name: 'Load file…' }).click();
   await expect(body.locator('.cm-placeholder')).toBeVisible();
-  const screenshot = process.env.KURLO_PROXY_EMPTY_FILE_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_EMPTY_FILE_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
 });
 
 test('Use a saved example fills the local response status, type and body', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1120, height: 680 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -643,7 +643,7 @@ test('Use a saved example fills the local response status, type and body', async
   });
   await page.getByRole('button', { name: 'Capture proxy' }).click();
   await page.getByRole('button', { name: 'Create collection', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.length)).toBe(1);
   await page.getByRole('tab', { name: /Capture/ }).click();
   await page.getByRole('button', { name: 'Capture rules' }).click();
   await page.getByRole('button', { name: 'Add Map local' }).click();
@@ -656,7 +656,7 @@ test('Use a saved example fills the local response status, type and body', async
   await expect(editor.getByLabel('Status')).toHaveValue('201');
   await expect(editor.getByLabel('Content-Type')).toHaveValue('text/plain');
   await expect(editor.getByLabel('Local response body').locator('.cm-content')).toContainText('saved example body');
-  const screenshot = process.env.KURLO_PROXY_SAVED_EXAMPLE_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_SAVED_EXAMPLE_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
 });
 
@@ -690,7 +690,7 @@ async function installRulesCapture(page: import('@playwright/test').Page) {
 }
 
 test('create, edit, order and remove capture rules', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await installRulesCapture(page);
@@ -730,7 +730,7 @@ test('create, edit, order and remove capture rules', async ({ page }) => {
   await expect(drawer.getByRole('listitem')).toHaveCount(2);
   await expect(drawer.getByRole('listitem').nth(1)).toContainText('to http://localhost:3000 · 1 request header change');
 
-  const shot = process.env.KURLO_PROXY_RULES_SCREENSHOT;
+  const shot = process.env.PIRLO_PROXY_RULES_SCREENSHOT;
   if (shot) await page.screenshot({ path: shot, animations: 'disabled' });
 
   await drawer.getByRole('button', { name: 'Move https://shop.test/api/* up' }).click();
@@ -750,7 +750,7 @@ test('create, edit, order and remove capture rules', async ({ page }) => {
 });
 
 test('edit a Map local rule returned with null rewrite header arrays', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1120, height: 680 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -771,12 +771,12 @@ test('edit a Map local rule returned with null rewrite header arrays', async ({ 
   await drawer.locator('.capture-rule-main').filter({ hasText: 'Audit local' }).click();
   const editor = page.getByRole('dialog', { name: 'Edit Map local rule' });
   await expect(editor.getByLabel('Local response body').locator('.cm-line')).toHaveText(['saved response']);
-  const screenshot = process.env.KURLO_PROXY_NULL_REWRITE_SCREENSHOT;
+  const screenshot = process.env.PIRLO_PROXY_NULL_REWRITE_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot, animations: 'disabled' });
 });
 
 test('create a collection without dropping requests that differ by query parameters', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -794,11 +794,11 @@ test('create a collection without dropping requests that differ by query paramet
   await page.getByRole('button', { name: 'Capture proxy' }).click();
   await expect(page.locator('.capture-row')).toHaveCount(2);
   await page.getByRole('button', { name: 'Create collection', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => window.__kurloE2E.store.requests.filter(request => request.url.startsWith('https://shop.test/orders')).map(request => request.params.map(param => [param.key, param.value])))).toEqual([[['page', '1']], [['page', '2']]]);
+  await expect.poll(() => page.evaluate(() => window.__pirloE2E.store.requests.filter(request => request.url.startsWith('https://shop.test/orders')).map(request => request.params.map(param => [param.key, param.value])))).toEqual([[['page', '1']], [['page', '2']]]);
 });
 
 test('select several captured rows and act on them', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await installRulesCapture(page);
@@ -823,7 +823,7 @@ test('select several captured rows and act on them', async ({ page }) => {
   await expect(page.locator('.capture-selection')).toHaveCount(0);
   await row('/orders/2').click();
   await row('/profile').click({ modifiers: ['Shift'] });
-  const shot = process.env.KURLO_PROXY_SELECT_SCREENSHOT;
+  const shot = process.env.PIRLO_PROXY_SELECT_SCREENSHOT;
   if (shot) await page.screenshot({ path: shot, animations: 'disabled' });
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.locator('.capture-row')).toHaveCount(1);
@@ -834,11 +834,11 @@ test('select several captured rows and act on them', async ({ page }) => {
 });
 
 test('open a HAR session and reopen it from recent sessions', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
-    localStorage.setItem('kurlo.proxy.recentSessions', JSON.stringify(['/Users/me/sessions/gone.har']));
+    localStorage.setItem('pirlo.proxy.recentSessions', JSON.stringify(['/Users/me/sessions/gone.har']));
     let rows: ProxyEntry[] = [];
     let source = '';
     const opened: string[] = [];
@@ -876,7 +876,7 @@ test('open a HAR session and reopen it from recent sessions', async ({ page }) =
   const middles = await page.locator('.mock-status').evaluate(node => [...node.querySelectorAll('.mock-status-state, .capture-pill, .capture-status-text')].map(el => { const r = el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
   expect(new Set(middles).size).toBe(1);
   await expect(page.locator('.capture-detail-wrap')).toContainText('"ok"');
-  const shot = process.env.KURLO_PROXY_SESSION_SCREENSHOT;
+  const shot = process.env.PIRLO_PROXY_SESSION_SCREENSHOT;
   if (shot) await page.screenshot({ path: shot, animations: 'disabled' });
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.locator('.mock-status')).toContainText('Stopped');
@@ -884,11 +884,11 @@ test('open a HAR session and reopen it from recent sessions', async ({ page }) =
   await recentSessions.getByRole('button', { name: /^shop\.har/ }).click();
   await expect(page.locator('.capture-row')).toHaveCount(2);
   expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual(['/Users/me/sessions/gone.har', '/Users/me/sessions/shop.har', '/Users/me/sessions/shop.har']);
-  expect(await page.evaluate(() => localStorage.getItem('kurlo.proxy.recentSessions'))).toBe(JSON.stringify(['/Users/me/sessions/shop.har']));
+  expect(await page.evaluate(() => localStorage.getItem('pirlo.proxy.recentSessions'))).toBe(JSON.stringify(['/Users/me/sessions/shop.har']));
 });
 
 test('show timing phases and the client protocol of a captured exchange', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -920,7 +920,7 @@ test('show timing phases and the client protocol of a captured exchange', async 
   await expect(popover).toContainText('Send');
   await expect(popover).toContainText('5 ms');
   await expect(popover).toContainText('36 ms');
-  const shot = process.env.KURLO_PROXY_TIMING_SCREENSHOT;
+  const shot = process.env.PIRLO_PROXY_TIMING_SCREENSHOT;
   if (shot) await page.screenshot({ path: shot, animations: 'disabled' });
   await page.mouse.move(0, 0);
   await expect(popover).toBeHidden();
@@ -931,7 +931,7 @@ test('show timing phases and the client protocol of a captured exchange', async 
 });
 
 test('format a long event stream response', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.evaluate(() => {
@@ -966,7 +966,7 @@ test('format a long event stream response', async ({ page }) => {
   await expect(viewer).toContainText('event: put');
   await expect(viewer).toContainText('"flag-0": {');
   await expect(detail.locator('.capture-headers summary')).toBeVisible();
-  const shot = process.env.KURLO_PROXY_SSE_SCREENSHOT;
+  const shot = process.env.PIRLO_PROXY_SSE_SCREENSHOT;
   if (shot) await page.screenshot({ path: shot, animations: 'disabled' });
   const scroll = await viewer.locator('.response-body-viewer, .response-body').first().evaluate(node => ({ scroll: node.scrollWidth, client: node.clientWidth }));
   expect(scroll.scroll).toBeLessThan(scroll.client * 1.5);
@@ -977,7 +977,7 @@ test('format a long event stream response', async ({ page }) => {
 });
 
 test('ask the agent about selected captured exchanges by id', async ({ page }) => {
-  await installKurloBridge(page);
+  await installPirloBridge(page);
   await installAgentBridge(page, [connection]);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');

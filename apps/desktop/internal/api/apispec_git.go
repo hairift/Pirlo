@@ -25,7 +25,7 @@ const (
 	apiSpecFollowTag       = "tag"
 	apiSpecFollowBranch    = "branch"
 	apiSpecCacheDirName    = "api-spec-cache"
-	apiSpecFetchedFile     = "kurlo-fetched"
+	apiSpecFetchedFile     = "pirlo-fetched"
 	apiSpecNetworkTimeout  = 5 * time.Minute
 	apiSpecLocalTimeout    = time.Minute
 	apiSpecMaxScanFiles    = 400
@@ -128,7 +128,7 @@ func normalizeAPISpecRepo(repo string) (string, error) {
 		return "", fmt.Errorf("%q is not a repository address", repo)
 	}
 	if strings.HasPrefix(strings.ToLower(repo), "ext::") || strings.HasPrefix(strings.ToLower(repo), "fd::") {
-		return "", fmt.Errorf("%q is not a repository address Kurlo can fetch", repo)
+		return "", fmt.Errorf("%q is not a repository address Pirlo can fetch", repo)
 	}
 	return repo, nil
 }
@@ -232,7 +232,7 @@ func friendlyAPISpecGitError(output string) string {
 	case strings.Contains(lower, "repository not found") || strings.Contains(lower, "does not appear to be a git repository") || strings.Contains(lower, "not found") && strings.Contains(lower, "repository"):
 		return "The repository was not found, or your account cannot read it."
 	case strings.Contains(lower, "authentication failed") || strings.Contains(lower, "permission denied") || strings.Contains(lower, "could not read username") || strings.Contains(lower, "could not read password") || strings.Contains(lower, "access denied") || strings.Contains(lower, "403"):
-		return "Git could not sign in to the repository. Kurlo uses your own git access: an SSH key, a token saved in Kurlo's Git sign-in, or your credential helper. Read access is enough."
+		return "Git could not sign in to the repository. Pirlo uses your own git access: an SSH key, a token saved in Pirlo's Git sign-in, or your credential helper. Read access is enough."
 	case strings.Contains(lower, "host key verification failed"):
 		return "The repository host is not in your known_hosts yet. Connect to it once with git or ssh in a terminal, then try again."
 	}

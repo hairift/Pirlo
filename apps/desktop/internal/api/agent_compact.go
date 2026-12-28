@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -15,7 +15,7 @@ const (
 	agentCompactToolTokens    = 400
 )
 
-const agentCompactPrompt = `You compact the history of a chat between a user and the Kurlo agent, an assistant that works on API requests, collections and environments in the Kurlo API client.
+const agentCompactPrompt = `You compact the history of a chat between a user and the Pirlo agent, an assistant that works on API requests, collections and environments in the Pirlo API client.
 Write a summary that lets the agent continue the work without the original messages. Keep:
 - what the user asked for and every decision or preference they stated;
 - what was done: requests, collections, environments and files created or changed, with their exact names;
@@ -110,7 +110,7 @@ func (a *App) CompactAgentChat(id, workspaceID string) (model.AgentChat, error) 
 		return model.AgentChat{}, errors.New("This chat belongs to another workspace.")
 	}
 	if chat.Driver != "" {
-		return model.AgentChat{}, errors.New("Only Kurlo agent chats can be compacted; Codex and Claude Code manage their own history.")
+		return model.AgentChat{}, errors.New("Only Pirlo agent chats can be compacted; Codex and Claude Code manage their own history.")
 	}
 	if chat.ArchivedAt != 0 {
 		return model.AgentChat{}, errors.New("Restore this chat before compacting it.")

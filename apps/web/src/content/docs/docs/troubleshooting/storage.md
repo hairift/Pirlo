@@ -10,21 +10,21 @@ Locate missing workspaces, resolve local profile decryption errors, and fix file
 First, don't panic and don't reinstall — your data is on disk, not in the app bundle. Check whether:
 
 - You're in a different workspace than you remember. Switch via the workspace dropdown in the title bar.
-- You signed into a different OS user / Profile and Kurlo is reading another directory.
+- You signed into a different OS user / Profile and Pirlo is reading another directory.
 
 Find your data manually:
 
 | Platform | Location |
 |----------|----------|
-| macOS    | `~/Library/Application Support/Kurlo/` |
-| Windows  | `%AppData%\Kurlo\` |
-| Linux    | `~/.config/Kurlo/` |
+| macOS    | `~/Library/Application Support/Pirlo/` |
+| Windows  | `%AppData%\Pirlo\` |
+| Linux    | `~/.config/Pirlo/` |
 
-The `requests.json` file is an AES-256-GCM encrypted JSON envelope containing local profile state and secrets. If it's present but Kurlo can't read it, see "Decryption failed" below.
+The `requests.json` file is an AES-256-GCM encrypted JSON envelope containing local profile state and secrets. If it's present but Pirlo can't read it, see "Decryption failed" below.
 
 ## "Decryption failed" or empty on startup
 
-Kurlo couldn't decrypt `requests.json` with any available key copy. Kurlo normally keeps `request-store.key` in the app-data directory as a `0600` recovery copy and also stores the key in Keychain, DPAPI, or libsecret when available.
+Pirlo couldn't decrypt `requests.json` with any available key copy. Pirlo normally keeps `request-store.key` in the app-data directory as a `0600` recovery copy and also stores the key in Keychain, DPAPI, or libsecret when available.
 
 Common causes:
 
@@ -36,4 +36,4 @@ Restore `requests.json` and its matching `request-store.key` together. If no mat
 
 ## "Warning: changes could not be saved"
 
-Disk full, or Kurlo's data directory is no longer writable (permissions changed, drive unmounted). Free up space or fix permissions and the next save will succeed.
+Disk full, or Pirlo's data directory is no longer writable (permissions changed, drive unmounted). Free up space or fix permissions and the next save will succeed.

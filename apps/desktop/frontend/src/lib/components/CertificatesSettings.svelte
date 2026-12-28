@@ -7,7 +7,7 @@
 
   const SOURCE_LABELS: Record<string, string> = {
     policy: 'System policy',
-    env: 'KURLO_EXTRA_CA_CERTS',
+    env: 'PIRLO_EXTRA_CA_CERTS',
   };
 
   const managedFiles = $derived(networkStore.files.filter(file => file.source !== 'user'));
@@ -51,7 +51,7 @@
   <header class="settings-page-head">
     <div class="settings-page-head-text">
       <h3 class="settings-page-title">Certificates</h3>
-      <p class="settings-page-desc">Root certificates Kurlo trusts in addition to your system's, for internal servers signed by a corporate CA.</p>
+      <p class="settings-page-desc">Root certificates Pirlo trusts in addition to your system's, for internal servers signed by a corporate CA.</p>
     </div>
   </header>
 

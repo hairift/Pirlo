@@ -6,7 +6,7 @@
   import { openExternalURL } from '../externalLinks';
   import { normalizeVersion } from '../whatsNew';
   import AgentGlyph from './AgentGlyph.svelte';
-  import KurloGlyph from './KurloGlyph.svelte';
+  import PirloGlyph from './PirloGlyph.svelte';
 
   let {
     section,
@@ -21,7 +21,7 @@
   } = $props();
 
   const agents = [
-    { id: 'kurlo', name: 'Kurlo agent', text: 'Use OpenRouter, RouterAI, your own API key or a local model.' },
+    { id: 'pirlo', name: 'Pirlo agent', text: 'Use OpenRouter, RouterAI, your own API key or a local model.' },
     { id: 'claude-code', name: 'Claude Code', text: 'The CLI you already use, signed in with your Claude plan.' },
     { id: 'codex', name: 'Codex', text: 'The CLI you already use, signed in with your ChatGPT plan.' },
   ];
@@ -33,7 +33,7 @@
     return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
-  let releaseURL = $derived(`https://github.com/stormhop/kurlo/releases/tag/v${normalizeVersion(section.version)}`);
+  let releaseURL = $derived(`https://github.com/hairift/Pirlo/releases/tag/v${normalizeVersion(section.version)}`);
 
   function onWindowKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape' && !event.defaultPrevented) {
@@ -51,7 +51,7 @@
       <button type="button" class="btn btn-ghost btn-icon dialog-close agent-spotlight-close" onclick={onDismiss} aria-label="Close dialog"><AddCloseIcon /></button>
       <div class="whats-new-body agent-spotlight-body">
         <div class="agent-spotlight-hero">
-          <span class="agent-spotlight-badge">New in Kurlo {section.version}</span>
+          <span class="agent-spotlight-badge">New in Pirlo {section.version}</span>
           <h2 class="agent-spotlight-title" id="agent-spotlight-title">Meet Agent mode</h2>
           <p class="agent-spotlight-lead">Ask in plain words. The agent runs your requests, explains failures and writes tests, and every change waits for your Apply.</p>
         </div>
@@ -59,7 +59,7 @@
           {#each agents as agent (agent.id)}
             <li>
               <span class="agent-spotlight-glyph agent-spotlight-glyph-{agent.id}" aria-hidden="true">
-                {#if agent.id === 'kurlo'}<KurloGlyph size="1.125rem" />{:else}<AgentGlyph driver={agent.id} size="1.125rem" />{/if}
+                {#if agent.id === 'pirlo'}<PirloGlyph size="1.125rem" />{:else}<AgentGlyph driver={agent.id} size="1.125rem" />{/if}
               </span>
               <span class="agent-spotlight-agent"><b>{agent.name}</b><span>{agent.text}</span></span>
             </li>
@@ -82,7 +82,7 @@
     <div class="modal whats-new-modal" role="dialog" aria-modal="true" aria-labelledby="whats-new-title" tabindex="-1" use:trapFocus>
       <div class="modal-head dialog-head whats-new-head">
         <div class="whats-new-title-group">
-          <h2 class="modal-title" id="whats-new-title">What's new in Kurlo {section.version}</h2>
+          <h2 class="modal-title" id="whats-new-title">What's new in Pirlo {section.version}</h2>
           {#if section.date}
             <span class="whats-new-date">{formatDate(section.date)}</span>
           {/if}

@@ -404,7 +404,7 @@
               {:else if running}
                 <p class="method-menu-note">Stop the running request to change its protocol.</p>
               {:else}
-                <p class="method-menu-note">{isAI && aiProvider === 'kurlo' ? 'The protocol is fixed once a request using a Kurlo AI connection is saved.' : 'The protocol is fixed once a saved request has a URL.'} Create a new request to use another protocol.</p>
+                <p class="method-menu-note">{isAI && aiProvider === 'pirlo' ? 'The protocol is fixed once a request using a Pirlo AI connection is saved.' : 'The protocol is fixed once a saved request has a URL.'} Create a new request to use another protocol.</p>
               {/if}
             </div>
           </div>
@@ -426,7 +426,7 @@
       {#if requestType === 'mcp'}
         <McpTransport value={mcpTransport} disabled={loading || (!!fileDraft && !fileDraft.ready)} onChange={setMcpTransport} />
       {/if}
-      {#if isAI && aiProvider === 'kurlo'}
+      {#if isAI && aiProvider === 'pirlo'}
       <button class="field url-input ai-connection-url" type="button" aria-label={connectionId ? 'AI connection' : 'Default AI connection'} onclick={() => { aiConnectionsStore.reveal = 'models'; vm.openSettings('ai'); }}>
         <span class="ai-connection-url-label" class:missing={connectionId && !chosenAiConnection}>{connectionId ? chosenAiConnection?.label ?? 'Removed connection' : aiConnectionsStore.defaultConnection?.label ?? 'No AI connection yet'}</span>
         <span class="ai-connection-url-hint">Settings → AI</span>

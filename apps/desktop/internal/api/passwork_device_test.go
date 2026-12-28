@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 const passworkDeviceRefresh = "pw-refresh-v1-0983"

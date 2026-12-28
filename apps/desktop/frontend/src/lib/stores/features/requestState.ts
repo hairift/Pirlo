@@ -144,7 +144,7 @@ type RequestStateHost = {
   aiThinking: string;
   aiStream: boolean;
   aiToolRequestIds: string[];
-  aiKurloTools: boolean;
+  aiPirloTools: boolean;
   aiConnectionId: string;
   grpcProtoFileName: string;
   grpcProtoFilePath: string;
@@ -291,7 +291,7 @@ export const requestStateFeature = {
       aiProvider: this.aiProvider, aiModel: this.aiModel, aiSystem: this.aiSystem, aiPrompt: this.aiPrompt,
       aiTemperature: this.aiTemperature, aiTopP: this.aiTopP, aiMaxTokens: this.aiMaxTokens, aiMaxSteps: this.aiMaxSteps, aiIdleTimeoutSec: this.aiIdleTimeoutSec,
       aiThinking: this.aiThinking, aiStream: this.aiStream, aiToolRequestIds: this.aiToolRequestIds,
-      aiKurloTools: this.aiKurloTools, aiConnectionId: this.aiConnectionId,
+      aiPirloTools: this.aiPirloTools, aiConnectionId: this.aiConnectionId,
       graphqlOperationName: this.graphqlOperationName,
       examples: this.requestExamples.map(
         example => `${example.id}:${example.name}:${example.response.statusCode}:${example.response.body.length}:${example.notes ?? ''}`,
@@ -323,7 +323,7 @@ export const requestStateFeature = {
     const settings = defaultRequestSettings();
     const id = newRequestId();
     const aiAuth = aiDefaultAuthFor();
-    return { id, name: 'New Request', filesystemName: filesystemNameFromName('New Request', id), nameAuto: true, requestType: normalizedType, collectionId: resolved, collection: this.collectionNameById(resolved), folderPath: [], method: isGraphQL || isGrpc || isMcp || isAi ? 'POST' : 'GET', url: isAi ? AI_DEFAULT_PRESET.url : '', requestTab: normalizedType === 'kafka' || normalizedType === 'mqtt' || normalizedType === 'nats' || normalizedType === 'amqp' || isMcp || isGrpc || isAi ? 'body' : isRealtime ? 'body' : isGraphQL ? 'query' : 'params', params: [], pathParams: [], headers: [], auth: isAi ? { ...emptyAuthState(), ...aiAuth } : resolved ? inheritAuthState() : emptyAuthState(), bodyType: bodyDefaults.bodyType, rawBodyType: bodyDefaults.rawBodyType, bodyContent: bodyDefaults.bodyContent, bodyFilePath: bodyDefaults.bodyFilePath, bodyFileName: bodyDefaults.bodyFileName, formRows: bodyDefaults.formRows, graphqlSchema: '', preRequestScriptJs: '', testScriptJs: '', requestNotes: '', settings, settingsOverrides: {}, sioEvents: [], sioEventName: '', sioArgs: defaultSocketIOArgs(), sioAck: false, savedMessages: [], grpcMethod: '', mcpMethod: isMcp ? 'tools/list' : '', mcpName: '', mcpArguments: '', mcpProtocolVersion: '', aiProvider: isAi ? AI_DEFAULT_PRESET.provider : '', aiModel: '', aiSystem: '', aiPrompt: '', aiTemperature: '', aiTopP: '', aiMaxTokens: '', aiMaxSteps: '', aiIdleTimeoutSec: '', aiThinking: '', aiStream: true, aiToolRequestIds: [], aiKurloTools: false, aiConnectionId: '', grpcMetadata: [], grpcUseReflection: settings.grpcUseReflection, grpcProtoFilePath: '', grpcProtoFileName: '', grpcProtoImportPaths: [], ...(normalizedType === 'mqtt' ? { mqtt: newMqttConfig() } : {}) };
+    return { id, name: 'New Request', filesystemName: filesystemNameFromName('New Request', id), nameAuto: true, requestType: normalizedType, collectionId: resolved, collection: this.collectionNameById(resolved), folderPath: [], method: isGraphQL || isGrpc || isMcp || isAi ? 'POST' : 'GET', url: isAi ? AI_DEFAULT_PRESET.url : '', requestTab: normalizedType === 'kafka' || normalizedType === 'mqtt' || normalizedType === 'nats' || normalizedType === 'amqp' || isMcp || isGrpc || isAi ? 'body' : isRealtime ? 'body' : isGraphQL ? 'query' : 'params', params: [], pathParams: [], headers: [], auth: isAi ? { ...emptyAuthState(), ...aiAuth } : resolved ? inheritAuthState() : emptyAuthState(), bodyType: bodyDefaults.bodyType, rawBodyType: bodyDefaults.rawBodyType, bodyContent: bodyDefaults.bodyContent, bodyFilePath: bodyDefaults.bodyFilePath, bodyFileName: bodyDefaults.bodyFileName, formRows: bodyDefaults.formRows, graphqlSchema: '', preRequestScriptJs: '', testScriptJs: '', requestNotes: '', settings, settingsOverrides: {}, sioEvents: [], sioEventName: '', sioArgs: defaultSocketIOArgs(), sioAck: false, savedMessages: [], grpcMethod: '', mcpMethod: isMcp ? 'tools/list' : '', mcpName: '', mcpArguments: '', mcpProtocolVersion: '', aiProvider: isAi ? AI_DEFAULT_PRESET.provider : '', aiModel: '', aiSystem: '', aiPrompt: '', aiTemperature: '', aiTopP: '', aiMaxTokens: '', aiMaxSteps: '', aiIdleTimeoutSec: '', aiThinking: '', aiStream: true, aiToolRequestIds: [], aiPirloTools: false, aiConnectionId: '', grpcMetadata: [], grpcUseReflection: settings.grpcUseReflection, grpcProtoFilePath: '', grpcProtoFileName: '', grpcProtoImportPaths: [], ...(normalizedType === 'mqtt' ? { mqtt: newMqttConfig() } : {}) };
   },
 
   activeRequestDraftTarget(this: RequestStateHost, forPersistence = false) {
@@ -403,7 +403,7 @@ export const requestStateFeature = {
       aiThinking: this.aiThinking,
       aiStream: this.aiStream,
       aiToolRequestIds: [...(this.aiToolRequestIds ?? [])],
-      aiKurloTools: this.aiKurloTools,
+      aiPirloTools: this.aiPirloTools,
       aiConnectionId: this.aiConnectionId,
       grpcMetadata: cloneRowsForStore(this.grpcMetadata),
       grpcUseReflection: this.grpcUseReflection,
@@ -464,7 +464,7 @@ export const requestStateFeature = {
         Boolean(req.aiSystem?.trim()) ||
         Boolean(req.aiModel?.trim()) ||
         Boolean((req.aiToolRequestIds ?? []).length) ||
-        Boolean(req.aiKurloTools);
+        Boolean(req.aiPirloTools);
       return Boolean(hasName || hasSharedContent || hasAiContent);
     }
     if (requestType === 'grpc') {
@@ -547,7 +547,7 @@ export const requestStateFeature = {
     this.aiThinking = req.aiThinking ?? '';
     this.aiStream = req.aiStream ?? true;
     this.aiToolRequestIds = [...(req.aiToolRequestIds ?? [])];
-    this.aiKurloTools = req.aiKurloTools ?? false;
+    this.aiPirloTools = req.aiPirloTools ?? false;
     this.aiConnectionId = req.aiConnectionId ?? '';
     this.grpcMetadata = restoreRows(req.grpcMetadata ?? []);
     this.grpcUseReflection = req.settings.grpcUseReflection ?? req.grpcUseReflection ?? true;

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const (
@@ -22,8 +22,8 @@ const (
 	aiModelListLimit         = 8 << 20
 	aiLocalCapabilityLimit   = 40
 	anthropicVersionHeader   = "2023-06-01"
-	openRouterRefererHeader  = "https://kurlo.dev"
-	openRouterTitleHeader    = "Kurlo"
+	openRouterRefererHeader  = "https://github.com/hairift/Pirlo"
+	openRouterTitleHeader    = "Pirlo"
 	aiLocalOllamaName        = "Ollama"
 	aiLocalLMStudioName      = "LM Studio"
 	aiLocalOllamaDefaultBase = "http://127.0.0.1:11434"
@@ -255,6 +255,13 @@ func redactAiKey(message, key string) string {
 
 func listAiConnectionModels(ctx context.Context, client *http.Client, kind, base, key string) model.AiConnectionTestResult {
 	result := listAiConnectionModelsRaw(ctx, client, kind, base, key)
+	if base == alamatPtero && result.OK {
+		result.Models = saringPtero(result.Models)
+		if len(result.Models) == 0 {
+			result.OK = false
+			result.Error = "Ptero tidak menawarkan model gratis yang dikenali."
+		}
+	}
 	result.Error = redactAiKey(result.Error, key)
 	return result
 }
@@ -384,6 +391,9 @@ func (a *App) TestAiConnection(input model.AiConnectionInput) model.AiConnection
 			base = saved.BaseURL
 		}
 		if key == "" {
+			if base != saved.BaseURL {
+				return model.AiConnectionTestResult{Error: "Masukkan ulang kunci untuk alamat baru"}
+			}
 			if key, err = savedAiConnectionKey(saved); err != nil {
 				return model.AiConnectionTestResult{Models: []model.AiConnectionModel{}, Error: err.Error()}
 			}
@@ -398,6 +408,9 @@ func (a *App) TestAiConnection(input model.AiConnectionInput) model.AiConnection
 	normalized, err := normalizeAiBaseURL(base)
 	if err != nil {
 		return model.AiConnectionTestResult{Models: []model.AiConnectionModel{}, Error: err.Error()}
+	}
+	if normalized == alamatPtero && len(key) < 12 {
+		return model.AiConnectionTestResult{Error: "Masukkan kunci Ptero yang lengkap"}
 	}
 	if key == "" && aiConnectionNeedsKey(kind) {
 		return model.AiConnectionTestResult{Models: []model.AiConnectionModel{}, Error: "Enter the API key"}

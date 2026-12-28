@@ -18,7 +18,7 @@ import type { K6Info, LoadRunResult, LoadRunState, LoadTest } from '../../wire';
 import type { LoadTestTab } from './loadTests';
 import { listenRuntime } from '../../runtimeEvents';
 
-const K6_PATH_STORAGE_KEY = 'kurlo.k6Path.v1';
+const K6_PATH_STORAGE_KEY = 'pirlo.k6Path.v1';
 const LOAD_RUN_LOG_LIMIT = 500;
 const requestedLastRuns = new Set<string>();
 

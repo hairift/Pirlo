@@ -98,7 +98,7 @@ describe('JWT Bearer auth', () => {
   it('writes a placeholder token in code snippets instead of signing with redacted secrets', () => {
     const header = buildSnippet('curl', snippetRequest({ jwtHeaderPrefix: 'JWT' }), toCurl);
     expect(header).toContain('Authorization: JWT {{jwtToken}}');
-    expect(header).toContain('Kurlo signs a fresh token on every send');
+    expect(header).toContain('Pirlo signs a fresh token on every send');
 
     const query = buildSnippet('python', snippetRequest({ jwtAddTo: 'query', jwtQueryParam: 'access_token' }), toCurl);
     expect(query).toContain('access_token={{jwtToken}}');

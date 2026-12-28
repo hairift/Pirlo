@@ -2,7 +2,7 @@
   import BirdSpinner from './BirdSpinner.svelte';
   import AgentMcpSettings from './AgentMcpSettings.svelte';
   import AgentGlyph from './AgentGlyph.svelte';
-  import KurloGlyph from './KurloGlyph.svelte';
+  import PirloGlyph from './PirloGlyph.svelte';
   import RowMenu from './RowMenu.svelte';
   import Chevron from './Chevron.svelte';
   import { codexConnectionStore } from '../stores/codex.svelte';
@@ -23,10 +23,10 @@
     type AiLocalServer, type AiConnectState, type AiSignInKind,
   } from '../backend';
 
-  type KeyKind = 'anthropic' | 'openai' | 'compatible';
-  type AgentView = 'overview' | 'kurlo' | 'codex' | 'claude';
+  type KeyKind = 'ptero' | 'anthropic' | 'openai' | 'compatible';
+  type AgentView = 'overview' | 'pirlo' | 'codex' | 'claude';
   type Tone = 'ok' | 'warn' | 'off' | 'error' | 'busy';
-  type AgentCard = { id: 'kurlo' | 'codex' | 'claude'; name: string; status: string; detail: string; tone: Tone; inUse: boolean };
+  type AgentCard = { id: 'pirlo' | 'codex' | 'claude'; name: string; status: string; detail: string; tone: Tone; inUse: boolean };
 
   const KIND_LABELS: Record<string, string> = {
     openrouter: 'OpenRouter',
@@ -37,11 +37,13 @@
     local: 'Local model',
   };
   const KEY_KINDS: Array<{ value: KeyKind; label: string }> = [
+    { value: 'ptero', label: 'Ptero AI' },
     { value: 'anthropic', label: 'Anthropic' },
     { value: 'openai', label: 'OpenAI' },
     { value: 'compatible', label: 'OpenAI-compatible' },
   ];
   const KEY_PLACEHOLDERS: Record<KeyKind, string> = {
+    ptero: 'Kunci API Ptero',
     anthropic: 'sk-ant-…',
     openai: 'sk-proj-…',
     compatible: 'Optional for servers without auth',
@@ -91,15 +93,15 @@
     return { ...card, status: 'Sign in to use' };
   }
 
-  function kurloCard(): AgentCard {
-    const card: AgentCard = { id: 'kurlo', name: 'Kurlo agent', status: '', detail: '', tone: 'off', inUse: agentNavigation.mode === 'kurlo' };
+  function pirloCard(): AgentCard {
+    const card: AgentCard = { id: 'pirlo', name: 'Pirlo agent', status: '', detail: '', tone: 'off', inUse: agentNavigation.mode === 'pirlo' };
     if (!loaded) return { ...card, status: 'Loading…', tone: 'busy' };
     if (!fallback) return { ...card, status: 'No model yet', detail: 'Set up in a minute' };
     const model = (aiConnectionsStore.models[fallback.id] ?? []).find(item => item.id === fallback.model)?.name || fallback.model;
     return { ...card, status: model || fallback.label, detail: fallback.label, tone: 'ok' };
   }
 
-  const cards = $derived([kurloCard(), claudeCard(), codexCard()]);
+  const cards = $derived([pirloCard(), claudeCard(), codexCard()]);
 
   let signIn = $state<AiConnectState>({ status: 'idle', authUrl: '' });
 
@@ -128,7 +130,7 @@
   const addItems = [
     { kind: 'openrouter', icon: openrouterIcon, label: 'OpenRouter', hint: 'Sign in once for Claude, GPT, Gemini and more.', onselect: () => void connect('openrouter') },
     { kind: 'routerai', icon: routeraiIcon, label: 'RouterAI', hint: 'Sign in at routerai.ru and pay in rubles.', onselect: () => void connect('routerai') },
-    { kind: 'key', icon: keyIcon, label: 'API key', hint: 'Anthropic, OpenAI or any OpenAI-compatible endpoint.', onselect: () => void openAdd('key') },
+    { kind: 'key', icon: keyIcon, label: 'API key', hint: 'Ptero AI, Anthropic, OpenAI atau server kompatibel.', onselect: () => void openAdd('key') },
     { kind: 'local', icon: localIcon, label: 'Local model', hint: 'Ollama or LM Studio. Nothing leaves your computer.', onselect: () => void openAdd('local') },
   ];
 
@@ -247,6 +249,10 @@
   });
 
   function keyInput(): AiConnectionInput {
+    if (keyKind === 'ptero') {
+      return input({ kind: 'compatible', label: 'Ptero AI', baseUrl: 'https://ptero.pro/wp-json/mlp/v1',
+        key: keyValue, model: keyModel || 'gpt-6-luna:voyageage' });
+    }
     return input({ kind: keyKind, key: keyValue, baseUrl: keyKind === 'compatible' ? keyBaseURL : '', model: keyModel });
   }
 
@@ -258,13 +264,20 @@
     keyModel = '';
   }
 
+  function kunciValid() {
+    if (keyKind !== 'ptero' || keyValue.trim().length >= 12) return true;
+    keyError = 'Masukkan kunci API Ptero yang lengkap.';
+    return false;
+  }
+
   async function testKey() {
+    if (!kunciValid()) return;
     keyBusy = true;
     keyError = '';
     const result = await testAiConnection(keyInput());
     keyBusy = false;
     if (!result.ok) {
-      keyError = result.error ?? 'Kurlo could not check the key.';
+      keyError = result.error ?? 'Pirlo could not check the key.';
       keyModels = [];
       return;
     }
@@ -273,6 +286,7 @@
   }
 
   async function saveKey() {
+    if (!kunciValid()) return;
     keyBusy = true;
     keyError = '';
     const state = await saveAiConnection(keyInput());
@@ -317,7 +331,7 @@
     const result = await testAiConnection(input({ kind: 'local', baseUrl: localManualURL }));
     localBusy = false;
     if (!result.ok) {
-      localError = result.error ?? 'Kurlo could not reach that server.';
+      localError = result.error ?? 'Pirlo could not reach that server.';
       localManualModels = [];
       return;
     }
@@ -332,7 +346,7 @@
   }
 
   async function openAdd(mode: 'key' | 'local') {
-    view = 'kurlo';
+    view = 'pirlo';
     addMode = mode;
     if (mode === 'local' && !localSearched) void findLocal();
     await tick();
@@ -349,14 +363,14 @@
     root?.querySelector<HTMLElement>(next === 'overview' ? '.ai-agent-card' : '.ai-back')?.focus({ preventScroll: true });
   }
 
-  const viewName = $derived(view === 'kurlo' ? 'Kurlo agent' : view === 'codex' ? 'Codex' : 'Claude Code');
+  const viewName = $derived(view === 'pirlo' ? 'Pirlo agent' : view === 'codex' ? 'Codex' : 'Claude Code');
 
   onMount(() => {
     void refresh();
     if (!codexConnectionStore.loaded) void codexConnectionStore.refresh();
     if (!claudeConnectionStore.loaded) void claudeConnectionStore.refresh();
-    if (revealed === 'codex' || revealed === 'claude' || revealed === 'kurlo') view = revealed;
-    else if (revealed === 'models') view = 'kurlo';
+    if (revealed === 'codex' || revealed === 'claude' || revealed === 'pirlo') view = revealed;
+    else if (revealed === 'models') view = 'pirlo';
     const intent = aiConnectionsStore.intent;
     aiConnectionsStore.intent = '';
     const unsubscribe = onAiConnect(applySignIn);
@@ -390,7 +404,7 @@
           <button class="ai-agent-card" type="button" aria-label={`${card.name}: ${card.status}${card.inUse ? ', in the Agent tab' : ''}`} onclick={() => void show(card.id)}>
             <span class="ai-agent-card-head">
               <span class="settings-glyph ai-agent-glyph ai-agent-glyph-{card.id}" aria-hidden="true">
-                {#if card.id === 'kurlo'}<KurloGlyph size="1.125rem" />{:else}<AgentGlyph driver={card.id === 'claude' ? 'claude-code' : 'codex'} size="1.125rem" />{/if}
+                {#if card.id === 'pirlo'}<PirloGlyph size="1.125rem" />{:else}<AgentGlyph driver={card.id === 'claude' ? 'claude-code' : 'codex'} size="1.125rem" />{/if}
               </span>
               {#if card.inUse}<span class="settings-pill accent">In use</span>{/if}
               <span class="ai-agent-card-go" aria-hidden="true"><Chevron direction="right" /></span>
@@ -406,7 +420,7 @@
       </div>
     </section>
 
-    <p class="settings-group-note">Claude Code and Codex run with their own account and reach this workspace through Kurlo's tools. Every agent's changes wait for your approval.</p>
+    <p class="settings-group-note">Claude Code and Codex run with their own account and reach this workspace through Pirlo's tools. Every agent's changes wait for your approval.</p>
   {:else}
     <header class="settings-page-head">
       <div class="settings-page-head-text">
@@ -417,7 +431,7 @@
         </nav>
       </div>
     </header>
-    {#if view === 'kurlo'}
+    {#if view === 'pirlo'}
       <section class="settings-block ai-models" aria-labelledby="ai-models-label">
         <div class="ai-section-head">
           <h4 class="settings-group-label" id="ai-models-label">Models <span class="ai-section-sub">also used by AI requests</span></h4>
@@ -510,7 +524,7 @@
 
         {#if signIn.error}<p class="settings-group-note error" role="alert">{signIn.error}</p>{/if}
         {#if atLimit}
-          <p class="settings-group-note ai-limit" role="status">You have {AI_CONNECTION_LIMIT} connections, the most Kurlo keeps. Remove one to add another.</p>
+          <p class="settings-group-note ai-limit" role="status">You have {AI_CONNECTION_LIMIT} connections, the most Pirlo keeps. Remove one to add another.</p>
         {/if}
 
         {#if addMode === 'key'}
@@ -523,10 +537,13 @@
             </div>
             <div class="ai-form-row">
               <span class="ai-form-label">Provider</span>
-              <Select value={keyKind} options={KEY_KINDS} ariaLabel="Provider" onChange={value => { keyKind = value as KeyKind; keyModels = []; keyModel = ''; keyError = ''; }}>
+              <Select value={keyKind} options={KEY_KINDS} ariaLabel="Provider" onChange={value => { resetKeyForm(); keyKind = value as KeyKind; }}>
                 {#snippet optionIcon(kind: string)}<AiProviderIcon {kind} />{/snippet}
               </Select>
             </div>
+            {#if keyKind === 'ptero'}
+              <p class="ai-form-hint">Uji kunci untuk melihat model gratis yang tersedia. Model awal memakai GPT-6 Luna.</p>
+            {/if}
             {#if keyKind === 'compatible'}
               <div class="ai-form-row">
                 <label class="ai-form-label" for="ai-key-base-url">Base URL</label>
@@ -642,7 +659,7 @@
   .ai-agent-card-go { margin-left: auto; color: var(--text-3); display: inline-flex; }
   .ai-agent-card:hover .ai-agent-card-go { color: var(--text-2); }
   .ai-agent-glyph { width: 1.75rem; height: 1.75rem; }
-  .ai-agent-glyph-kurlo { background: var(--accent-dim); color: var(--accent-badge-text); }
+  .ai-agent-glyph-pirlo { background: var(--accent-dim); color: var(--accent-badge-text); }
   .ai-agent-glyph-claude { background: var(--claude-tile); color: #d97757; }
   .ai-agent-glyph-codex { background: var(--text); color: var(--bg); }
   .ai-agent-card-name { font-size: var(--text-body); font-weight: var(--weight-medium); }

@@ -13,18 +13,18 @@ const site = Astro.site ? new URL(base, Astro.site).toString() : base;
 const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
 const pageUrl = new URL('mcp/', site).href;
 
-const title = 'MCP client for testing MCP servers — Kurlo';
-const description = 'Kurlo is a free desktop MCP client: discover a server’s tools, call them with arguments from their schema, and read the raw JSON-RPC exchange, over HTTP or with a local server started as a command. It is also an MCP server that lets your AI agent run and write your API requests.';
+const title = 'MCP client for testing MCP servers — Pirlo';
+const description = 'Pirlo is a free desktop MCP client: discover a server’s tools, call them with arguments from their schema, and read the raw JSON-RPC exchange, over HTTP or with a local server started as a command. It is also an MCP server that lets your AI agent run and write your API requests.';
 
-const terms = /(tools\/call|resources\/read|prompts\/get|subscriptions\/listen|structuredContent|outputSchema|x-mcp-header|Mcp-Session-Id|initialize|pm\.\*|pm\.test|npx some-server|--read-only|\[secret\]|list_requests|get_request|list_environments|list_globals|check_openapi_sync|code_snippet|patch_request|apply_changes|save_docs|git_create_branch|list_captured|get_captured|check_captured_openapi|create_captured_collection|--capture-har|list_history|get_history_entry|run_request|run_collection|send_request|import_preview|import_apply|--project-root|search_code|start_load_test|compare_load_runs|start_mock_server|mock_server_log|create_collection|save_request|delete_request|save_example|set_variable|generate_tests|diagnose_last_failure|git_status|git_diff|git_commit|git_push|pull_request_url|sync_collection|cover_endpoint|debug_last_failure|kurlo mcp|@kurlo\/cli|dev\.kurlo\/kurlo)/g;
+const terms = /(tools\/call|resources\/read|prompts\/get|subscriptions\/listen|structuredContent|outputSchema|x-mcp-header|Mcp-Session-Id|initialize|pm\.\*|pm\.test|npx some-server|--read-only|\[secret\]|list_requests|get_request|list_environments|list_globals|check_openapi_sync|code_snippet|patch_request|apply_changes|save_docs|git_create_branch|list_captured|get_captured|check_captured_openapi|create_captured_collection|--capture-har|list_history|get_history_entry|run_request|run_collection|send_request|import_preview|import_apply|--project-root|search_code|start_load_test|compare_load_runs|start_mock_server|mock_server_log|create_collection|save_request|delete_request|save_example|set_variable|generate_tests|diagnose_last_failure|git_status|git_diff|git_commit|git_push|pull_request_url|sync_collection|cover_endpoint|debug_last_failure|pirlo mcp|@pirlo\/cli|dev\.pirlo\/pirlo)/g;
 
 const clientAbilities = [
-  { title: 'Discover', text: 'Press Discover and Kurlo shows the server’s name, version, tools, resources and prompts. It only asks for the capabilities the server declares.' },
+  { title: 'Discover', text: 'Press Discover and Pirlo shows the server’s name, version, tools, resources and prompts. It only asks for the capabilities the server declares.' },
   { title: 'Call tools', text: 'tools/call, resources/read and prompts/get. Picking a tool fills the Arguments editor from its input schema, and arguments that are not a JSON object are stopped before they are sent.' },
   { title: 'Raw exchange', text: 'The JSON-RPC envelope exactly as it arrived, frame by frame when the server streams its answer. This is the view that makes a failing tool call readable.' },
   { title: 'Notifications', text: 'The progress and log notifications a streamed answer carried before its result.' },
   { title: 'Spec checks', text: 'A tool whose structuredContent does not match its own outputSchema is flagged, and a tool whose x-mcp-header annotations the specification forbids is named with the reason instead of quietly hidden.' },
-  { title: 'Old and new servers', text: 'Kurlo tries the stateless 2026-07-28 revision first. Servers on 2025-11-25, 2025-06-18 or 2025-03-26 get a session with initialize and Mcp-Session-Id, and the panel names the revision.' },
+  { title: 'Old and new servers', text: 'Pirlo tries the stateless 2026-07-28 revision first. Servers on 2025-11-25, 2025-06-18 or 2025-03-26 get a session with initialize and Mcp-Session-Id, and the panel names the revision.' },
   { title: 'Local servers too', text: 'Start a server as a command, such as npx some-server, with its own Env. Its stderr shows in Server log, the process stays up between calls, and Restart server starts it fresh.' },
   { title: 'Saved like any request', text: 'An MCP call lives in your collection as YAML in Git, with environment variables, pm.* pre-request and test scripts, auth, proxy and client certificates.' },
 ];
@@ -51,15 +51,15 @@ const revisions = [
   { part: 'stdio', details: 'Servers started as a local command, such as npx some-server.', status: 'Yes', tone: 'yes' },
   { part: '2024-11-05', details: 'The old HTTP+SSE transport.', status: 'Not yet', tone: 'later' },
   { part: 'Subscriptions', details: 'subscriptions/listen.', status: 'Not yet', tone: 'later' },
-  { part: 'Sampling', details: 'Declined. Kurlo has no model and is not going to grow one.', status: 'No', tone: 'no' },
+  { part: 'Sampling', details: 'Declined. Pirlo has no model and is not going to grow one.', status: 'No', tone: 'no' },
 ];
 
 const faq = [
-  { q: 'What is an MCP client?', a: 'A program that talks to Model Context Protocol servers. AI agents such as Claude Code or Cursor are MCP clients that call tools on their own. Kurlo is one you drive by hand, so you can see each call and its answer before an agent depends on them.' },
+  { q: 'What is an MCP client?', a: 'A program that talks to Model Context Protocol servers. AI agents such as Claude Code or Cursor are MCP clients that call tools on their own. Pirlo is one you drive by hand, so you can see each call and its answer before an agent depends on them.' },
   { q: 'How do I test an MCP server I am building?', a: 'Run it on a local port, put its endpoint in a new MCP request, press Discover and call each tool. Save the calls in a collection and add pm.test checks, and the same calls tell you when a change breaks a tool.' },
-  { q: 'Does it work with servers made with the official SDKs or FastMCP?', a: 'Yes. Those servers mostly speak the session-based revisions, and Kurlo opens the session for them.' },
-  { q: 'How do I give my agent my API requests?', a: 'Run npx -y @kurlo/cli mcp install once. It adds kurlo mcp to the AI clients it finds, and the agent works with the same collection you see in the app.' },
-  { q: 'Is it free?', a: 'Yes. Kurlo is MIT licensed, with no account, no paid plan and no telemetry.' },
+  { q: 'Does it work with servers made with the official SDKs or FastMCP?', a: 'Yes. Those servers mostly speak the session-based revisions, and Pirlo opens the session for them.' },
+  { q: 'How do I give my agent my API requests?', a: 'Run npx -y @pirlo/cli mcp install once. It adds pirlo mcp to the AI clients it finds, and the agent works with the same collection you see in the app.' },
+  { q: 'Is it free?', a: 'Yes. Pirlo is MIT licensed, with no account, no paid plan and no telemetry.' },
 ];
 
 const ldJson = structuredData({
@@ -93,7 +93,7 @@ const ldJson = structuredData({
       <p class="k-kicker" data-live-kicker>Pick a tool, hit Call</p>
     </div>
     <div class="k-app" data-mcp>
-      <div class="k-app-bar"><i></i><i></i><i></i><span>Kurlo — Shop MCP</span></div>
+      <div class="k-app-bar"><i></i><i></i><i></i><span>Pirlo — Shop MCP</span></div>
       <div class="k-app-body">
         <aside class="k-app-side" aria-label="Server">
           <div class="k-server">
@@ -135,7 +135,7 @@ const ldJson = structuredData({
   <section class="k-wrap" aria-labelledby="client-title">
     <p class="k-label">Test an MCP server</p>
     <h2 class="k-display" id="client-title">Every call, readable.</h2>
-    <p class="k-sub">Point Kurlo at the server’s endpoint. Everything below works the same for a server you are writing on localhost and for a hosted one.</p>
+    <p class="k-sub">Point Pirlo at the server’s endpoint. Everything below works the same for a server you are writing on localhost and for a hosted one.</p>
     <div class="k-reasons">
       {clientAbilities.map((item, i) => (
         <div>
@@ -149,8 +149,8 @@ const ldJson = structuredData({
 
   <section class="k-wrap" id="agents" aria-labelledby="agents-title">
     <p class="k-label">And the other way round</p>
-    <h2 class="k-display" id="agents-title">Kurlo is a server too.</h2>
-    <p class="k-sub">kurlo mcp gives your agent your saved API requests. It runs them with their auth and tests and adds new ones to the collection you see in the app. It ships as <a href="https://www.npmjs.com/package/@kurlo/cli"><code>@kurlo/cli</code> on npm</a> and is listed in the official MCP Registry as <code>dev.kurlo/kurlo</code>.</p>
+    <h2 class="k-display" id="agents-title">Pirlo is a server too.</h2>
+    <p class="k-sub">pirlo mcp gives your agent your saved API requests. It runs them with their auth and tests and adds new ones to the collection you see in the app. It ships as <a href="https://www.npmjs.com/package/@pirlo/cli"><code>@pirlo/cli</code> on npm</a> and is listed in the official MCP Registry as <code>dev.pirlo/pirlo</code>.</p>
     <div class="k-install"><InstallButton tag="Copy" /></div>
     <ul class="k-chips" aria-label="Works with">
       {clients.map(client => <li>{client}</li>)}
@@ -310,7 +310,7 @@ const ldJson = structuredData({
             void out.offsetWidth;
             out.classList.add('flash');
             title.textContent = 'Told you.';
-            kicker.textContent = tool.check ? 'Kurlo caught that one' : 'Now try get_order';
+            kicker.textContent = tool.check ? 'Pirlo caught that one' : 'Now try get_order';
           }, still ? 0 : 260 + tool.ms * 3);
         };
         call.addEventListener('click', fire);

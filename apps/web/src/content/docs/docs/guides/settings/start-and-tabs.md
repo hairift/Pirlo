@@ -1,9 +1,9 @@
 ---
 title: "Startup and tabs"
-description: "Browse requests in preview tabs, and choose what Kurlo opens on launch."
+description: "Browse requests in preview tabs, and choose what Pirlo opens on launch."
 ---
 
-Choose how request tabs behave and what Kurlo shows when it starts.
+Choose how request tabs behave and what Pirlo shows when it starts.
 
 ## Preview tabs
 
@@ -15,7 +15,7 @@ The switch is off by default. Turning it on leaves existing tabs open; turning i
 
 ## Find the open request in the sidebar
 
-When you switch to another tab, Kurlo opens the collection and folders that hold its request and scrolls the tree to it. A folder you close afterwards stays closed until you switch again.
+When you switch to another tab, Pirlo opens the collection and folders that hold its request and scrolls the tree to it. A folder you close afterwards stays closed until you switch again.
 
 To find the open request at any other time, press `Cmd/Ctrl K` and choose **Show in sidebar**. It also clears the sidebar filter and shows a hidden sidebar.
 
@@ -31,7 +31,7 @@ Use the close button on the dimmed request to return to a single editor. Closing
 
 ## On launch
 
-The **On launch** list chooses the screen Kurlo opens on; the row describes the current choice:
+The **On launch** list chooses the screen Pirlo opens on; the row describes the current choice:
 
 | Option | What you see |
 |--------|--------------|

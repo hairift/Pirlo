@@ -3,7 +3,7 @@ title: "Timeouts and scripts"
 description: "Set how long a request may take, and allow scripts to send requests of their own."
 ---
 
-Set how long a request may take before Kurlo gives up, and what its scripts may do.
+Set how long a request may take before Pirlo gives up, and what its scripts may do.
 
 ## Timeout
 
@@ -17,7 +17,7 @@ The timeout includes:
 - Server processing time
 - Full response body read
 
-If the timeout fires, the response shows a friendly error: *"The request timed out after 30 s. Check the URL and try again."* The duration counter still shows how long Kurlo actually waited.
+If the timeout fires, the response shows a friendly error: *"The request timed out after 30 s. Check the URL and try again."* The duration counter still shows how long Pirlo actually waited.
 
 ## Script settings
 
@@ -25,4 +25,4 @@ If the timeout fires, the response shows a friendly error: *"The request timed o
 
 **Allow pm.sendRequest** lets this request's scripts make their own HTTP calls — fetching a token before the send, or chaining setup. It is **off** by default: the script sandbox has no network access unless you ask for it. See [`pm.sendRequest`](/docs/reference/scripting-api/send-request/) for its limits.
 
-Both live under *Collection settings → Settings* as well, and a request that has not touched them inherits the collection's value — in the app and in [`kurlo run`](/docs/guides/cli-runner/) alike. `--script-timeout` and `--allow-send-request` override the whole run.
+Both live under *Collection settings → Settings* as well, and a request that has not touched them inherits the collection's value — in the app and in [`pirlo run`](/docs/guides/cli-runner/) alike. `--script-timeout` and `--allow-send-request` override the whole run.

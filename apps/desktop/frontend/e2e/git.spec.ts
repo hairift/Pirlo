@@ -2,7 +2,7 @@ import type { E2EWindow } from './support/bridge';
 import { reviewShot } from './support/reviewShot';
 import { fillPrompt } from './support/actions';
 
-import { installKurloBridge } from './support/bridge';
+import { installPirloBridge } from './support/bridge';
 
 import { openGitPanel, setGitBranches, setGitStatus } from './support/git';
 
@@ -12,9 +12,9 @@ import { tmpdir } from 'node:os';
 
 import { join } from 'node:path';
 
-test.describe("Kurlo desktop browser E2E", () => {
+test.describe("Pirlo desktop browser E2E", () => {
   test('shows the branch, sync state and changes in the status bar as the only Git entry point', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', false);
+    await installPirloBridge(page, '', 'browser/e2e', false);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await expect(page.locator('.activity-rail').getByRole('button', { name: 'Git', exact: true })).toHaveCount(0);
@@ -40,18 +40,18 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(git.locator('.storage-sync .sr-only')).toHaveText('2 commits to push · 1 to pull');
     await expect(git.locator('.storage-change-count')).toHaveText('2 changed');
     await expect(git.locator('.storage-flag')).toHaveText(['merge', 'gone']);
-    await reviewShot(git, { path: join(tmpdir(), 'kurlo-status-git.png'), animations: 'disabled' });
+    await reviewShot(git, { path: join(tmpdir(), 'pirlo-status-git.png'), animations: 'disabled' });
     await page.getByRole('tab', { name: 'Overview' }).click();
     await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-    await reviewShot(page.locator('.status-bar'), { path: join(tmpdir(), 'kurlo-status-git-dark.png'), animations: 'disabled' });
+    await reviewShot(page.locator('.status-bar'), { path: join(tmpdir(), 'pirlo-status-git-dark.png'), animations: 'disabled' });
   });
 
-  test('Git panel commits Kurlo changes, and writes the pending edit first', { tag: '@smoke' }, async ({ page }) => {
-    await installKurloBridge(page);
+  test('Git panel commits Pirlo changes, and writes the pending edit first', { tag: '@smoke' }, async ({ page }) => {
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      localStorage.setItem('kurlo.autosave.v1', 'true');
-      localStorage.setItem('kurlo.autosaveDelay.v1', '30000');
-      const store = window.__kurloE2E.store as Record<string, unknown>;
+      localStorage.setItem('pirlo.autosave.v1', 'true');
+      localStorage.setItem('pirlo.autosaveDelay.v1', '30000');
+      const store = window.__pirloE2E.store as Record<string, unknown>;
       store.collections = [{ id: 'collection-git', workspaceId: 'workspace-e2e', name: 'API', filesystemName: 'API' }];
       store.requests = [{ id: 'login', name: 'Login', collectionId: 'collection-git', collection: 'API', folderPath: [], requestType: 'http', method: 'POST', url: 'https://api.example.test/login' }];
       store.activeId = 'login';
@@ -59,7 +59,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     });
     await page.goto('/');
     await expect(page.getByLabel('Request URL')).toHaveValue('https://api.example.test/login');
-    await page.evaluate(() => { window.__kurloE2E.calls.length = 0; });
+    await page.evaluate(() => { window.__pirloE2E.calls.length = 0; });
     await page.getByLabel('Request URL').fill('https://api.example.test/v2/login');
 
     await setGitStatus(page, {
@@ -78,9 +78,9 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByText('Login.yml')).toBeVisible();
 
     await page.getByRole('button', { name: 'Commit all', exact: true }).first().click();
-    await fillPrompt(page, 'Commit Kurlo workspace', 'Update the login request');
+    await fillPrompt(page, 'Commit Pirlo workspace', 'Update the login request');
 
-    const calls = await page.evaluate(() => window.__kurloE2E.calls);
+    const calls = await page.evaluate(() => window.__pirloE2E.calls);
     const saveIndex = calls.indexOf('SaveRequestStore');
     const commitIndex = calls.findIndex(call => call.startsWith('GitCommitWorkspace:'));
 
@@ -88,14 +88,14 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(calls[commitIndex]).toBe('GitCommitWorkspace:Update the login request');
     expect(saveIndex).toBeGreaterThan(-1);
     expect(saveIndex).toBeLessThan(commitIndex);
-    expect(await page.evaluate(() => (window.__kurloE2E.store as { requests: Array<{ id: string; url: string }> }).requests.find(request => request.id === 'login')?.url)).toBe('https://api.example.test/v2/login');
+    expect(await page.evaluate(() => (window.__pirloE2E.store as { requests: Array<{ id: string; url: string }> }).requests.find(request => request.id === 'login')?.url)).toBe('https://api.example.test/v2/login');
   });
 
   for (const layout of [{ width: 1500, scale: 1 }, { width: 1000, scale: 1.25 }]) {
     test(`Git panel keeps workspace issues, history and output readable at ${layout.width}px and ${layout.scale} scale`, async ({ page }) => {
       await page.setViewportSize({ width: layout.width, height: 780 });
-      await installKurloBridge(page);
-      await page.addInitScript(scale => localStorage.setItem('kurlo.uiScale.v1', String(scale)), layout.scale);
+      await installPirloBridge(page);
+      await page.addInitScript(scale => localStorage.setItem('pirlo.uiScale.v1', String(scale)), layout.scale);
       await page.goto('/');
       await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
       await setGitStatus(page, {
@@ -124,7 +124,7 @@ test.describe("Kurlo desktop browser E2E", () => {
           })),
         });
         app.GitPullWorkspaceWithStrategy = async () => ({
-          ok: true, root: '/workspace', payload: JSON.stringify(window.__kurloE2E.store),
+          ok: true, root: '/workspace', payload: JSON.stringify(window.__pirloE2E.store),
           git: await app.GitStatus(), diagnostics: await app.LoadWorkspaceDiagnostics(),
           missingSecrets: [], error: '',
           output: 'Updating 2e346da..55a5b55\nFast-forward\nworkspaces/Main/workspace.yml | 2 +-\n1 file changed, 1 insertion(+), 1 deletion(-)',
@@ -177,7 +177,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('Git branch picker lists each branch once and keeps remote actions on the tracking branch', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 820 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await setGitStatus(page, {
@@ -222,13 +222,13 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('Git changes and history share the left panel and a commit opens in the diff', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 820 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await setGitStatus(page, {
       isRepo: true, root: '/workspace', workspaceRoot: '/workspace',
       branch: 'main', head: 'a1b2c3d', upstream: 'origin/main', remotes: ['origin'], clean: false,
-      files: [{ path: 'kurlo.yml', index: ' ', worktree: 'M', status: 'modified', managed: true }],
+      files: [{ path: 'pirlo.yml', index: ' ', worktree: 'M', status: 'modified', managed: true }],
     });
     await page.evaluate(() => {
       const app = (window as E2EWindow).go.api.App;
@@ -254,7 +254,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('pushes the previous file header away instead of stacking it in a commit diff', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 820 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await setGitStatus(page, {
@@ -298,7 +298,7 @@ test.describe("Kurlo desktop browser E2E", () => {
 
   test('renders a large commit diff in a window of rows and scrolls to its end', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 820 });
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await setGitStatus(page, {
@@ -354,7 +354,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git panel shows a pulled syntax error in a workspace that is not open', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await setGitStatus(page, {
@@ -368,7 +368,7 @@ test.describe("Kurlo desktop browser E2E", () => {
         line: 5, message: "line 5: could not find expected ':'",
       }];
       app.GitPullWorkspaceWithStrategy = async () => ({
-        ok: true, root: '/workspace', payload: JSON.stringify(window.__kurloE2E.store),
+        ok: true, root: '/workspace', payload: JSON.stringify(window.__pirloE2E.store),
         git: await app.GitStatus(), diagnostics: await app.LoadWorkspaceDiagnostics(),
         missingSecrets: [], error: '', output: '',
       });
@@ -383,7 +383,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git history loads older commits while scrolling a 5000-commit repository', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     await setGitStatus(page, {
@@ -418,10 +418,10 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: /Load more/ })).toHaveCount(0);
 
     await list.evaluate(element => element.scrollTo(0, element.scrollHeight));
-    await expect(list.getByRole('status', { name: 'Loading older commits' }).locator('.kurlo-bird-flying')).toBeVisible();
+    await expect(list.getByRole('status', { name: 'Loading older commits' }).locator('.pirlo-bird-flying')).toBeVisible();
     await expect(list.locator('.virtual-list-more')).toHaveText('');
     await list.evaluate(element => element.scrollTo(0, element.scrollHeight));
-    await reviewShot(list, { path: join(tmpdir(), 'kurlo-git-history-loading.png'), animations: 'disabled' });
+    await reviewShot(list, { path: join(tmpdir(), 'pirlo-git-history-loading.png'), animations: 'disabled' });
     await expect(page.getByRole('button', { name: 'Fetch', exact: true })).toBeEnabled();
     await expect.poll(loadedOffsets).toEqual([100]);
     await expect(list.getByRole('status')).toHaveCount(0);
@@ -432,7 +432,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git history fills a tall panel and retries older commits after a failure', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.setViewportSize({ width: 1280, height: 1400 });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
@@ -475,7 +475,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await list.evaluate(element => element.scrollTo(0, element.scrollHeight - 1));
     await page.waitForTimeout(300);
     expect((await calls()).length).toBe(afterFailure);
-    await reviewShot(list, { path: join(tmpdir(), 'kurlo-git-history-failed.png'), animations: 'disabled' });
+    await reviewShot(list, { path: join(tmpdir(), 'pirlo-git-history-failed.png'), animations: 'disabled' });
     await failure.getByRole('button', { name: 'Try again' }).click();
     await expect(failure).toHaveCount(0);
     await expect.poll(async () => (await calls()).length).toBeGreaterThan(afterFailure);
@@ -483,7 +483,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('fills in a long Git change list in the background and keeps it windowed', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
     const files = Array.from({ length: 1500 }, (_, index) => ({ path: `collections/Big/requests/request-${index}.yml`, status: 'M', staged: false, unstaged: true, x: ' ', y: 'M' }));
@@ -502,10 +502,10 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git pull asks about unsaved request edits in manual-save mode before it reloads the workspace', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      localStorage.setItem('kurlo.autosave.v1', 'false');
-      const store = window.__kurloE2E.store as Record<string, unknown>;
+      localStorage.setItem('pirlo.autosave.v1', 'false');
+      const store = window.__pirloE2E.store as Record<string, unknown>;
       store.collections = [{ id: 'collection-git', workspaceId: 'workspace-e2e', name: 'API', filesystemName: 'API' }];
       store.requests = [
         { id: 'first', name: 'First', collectionId: 'collection-git', collection: 'API', folderPath: [], requestType: 'http', method: 'GET', url: 'https://api.example.test/one' },
@@ -522,8 +522,8 @@ test.describe("Kurlo desktop browser E2E", () => {
     await openGitPanel(page);
     const pull = page.locator('.git-workspace').getByRole('button', { name: /^Pull/ });
     const dialog = page.getByRole('dialog').filter({ hasText: 'Unsaved changes' });
-    const pulls = () => page.evaluate(() => window.__kurloE2E.calls.filter(call => call.startsWith('GitPullWorkspace')).length);
-    const storedUrl = () => page.evaluate(() => (window.__kurloE2E.store as { requests: Array<{ id: string; url: string }> }).requests.find(request => request.id === 'first')?.url);
+    const pulls = () => page.evaluate(() => window.__pirloE2E.calls.filter(call => call.startsWith('GitPullWorkspace')).length);
+    const storedUrl = () => page.evaluate(() => (window.__pirloE2E.store as { requests: Array<{ id: string; url: string }> }).requests.find(request => request.id === 'first')?.url);
 
     await pull.click();
     await expect(dialog).toContainText('Save changes to “First”?');
@@ -551,7 +551,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git conflict resolver keeps each file’s choices and never turns a repeated hunk click into a whole-file pick', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     const first = 'workspaces/Main/collections/API/requests/First.yml';
     const second = 'workspaces/Main/collections/API/requests/Second.yml';
@@ -625,7 +625,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(actions.getByRole('button', { name: 'Use ours' })).toBeDisabled();
     await expect(resolver).toContainText('Every hunk is chosen');
     await expect(actions.getByRole('button', { name: 'Save resolved' })).toHaveCSS('opacity', '1');
-    await reviewShot(page, { path: join(tmpdir(), 'kurlo-git-conflict-all-chosen.png') });
+    await reviewShot(page, { path: join(tmpdir(), 'pirlo-git-conflict-all-chosen.png') });
     expect(await page.evaluate(() => (window as unknown as { __resolved: string[] }).__resolved)).toEqual([]);
 
     await actions.getByRole('button', { name: 'Save resolved' }).click();
@@ -636,7 +636,7 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git panel refuses to switch branches while the workspace has local changes', async ({ page }) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Collections' })).toBeVisible();
 
@@ -666,7 +666,7 @@ test.describe("Kurlo desktop browser E2E", () => {
     });
 
     await openGitPanel(page);
-    await page.evaluate(() => { window.__kurloE2E.calls.length = 0; });
+    await page.evaluate(() => { window.__pirloE2E.calls.length = 0; });
 
     await page.locator('.git-branch-chip').click();
     const picker = page.getByRole('dialog', { name: 'Switch branch' });
@@ -677,12 +677,12 @@ test.describe("Kurlo desktop browser E2E", () => {
     await expect(blocked).toBeVisible();
     await blocked.getByRole('button').first().click();
 
-    const calls = await page.evaluate(() => window.__kurloE2E.calls);
+    const calls = await page.evaluate(() => window.__pirloE2E.calls);
     expect(calls.some(call => call.startsWith('GitCheckoutBranch:'))).toBe(false);
   });
 
   test('centres local storage in the status bar without clipping its text', async ({ page }, testInfo) => {
-    await installKurloBridge(page, '', 'browser/e2e', false);
+    await installPirloBridge(page, '', 'browser/e2e', false);
     await page.goto('/');
     const button = page.getByLabel('Open Git and storage status');
     await expect(button).toContainText('Local storage');
@@ -703,11 +703,11 @@ test.describe("Kurlo desktop browser E2E", () => {
     expect(layout.textTop).toBeGreaterThanOrEqual(0);
     expect(layout.textBottom).toBeGreaterThanOrEqual(0);
     expect(Math.abs(layout.offset)).toBeLessThan(1);
-    await reviewShot(page.locator('.status-bar'), { path: join(tmpdir(), `kurlo-local-storage-${testInfo.project.name}.png`), animations: 'disabled' });
+    await reviewShot(page.locator('.status-bar'), { path: join(tmpdir(), `pirlo-local-storage-${testInfo.project.name}.png`), animations: 'disabled' });
   });
 
   test('keeps the branch name and change counters of the status bar on one baseline', async ({ page }) => {
-    await installKurloBridge(page, '', 'browser/e2e', true);
+    await installPirloBridge(page, '', 'browser/e2e', true);
     await page.goto('/');
     const button = page.locator('.storage-status-btn.git');
     await expect(button.locator('.storage-change-count')).toBeVisible();
@@ -730,9 +730,9 @@ test.describe("Kurlo desktop browser E2E", () => {
   });
 
   test('Git panel opens a pull request for a pushed branch', async ({ page }, testInfo) => {
-    await installKurloBridge(page);
+    await installPirloBridge(page);
     await page.addInitScript(() => {
-      const e2e = window.__kurloE2E as unknown as Record<string, unknown>;
+      const e2e = window.__pirloE2E as unknown as Record<string, unknown>;
       e2e.pullRequestCalls = 0;
       ((window as E2EWindow).go.api.App as Record<string, unknown>).GitPullRequestURL = async () => {
         e2e.pullRequestCalls = (e2e.pullRequestCalls as number) + 1;
@@ -753,13 +753,13 @@ test.describe("Kurlo desktop browser E2E", () => {
     await page.getByRole('menuitem', { name: 'Refresh status' }).click();
     const create = page.getByRole('button', { name: 'Create PR' });
     await expect(create).toBeVisible();
-    await reviewShot(page.locator('.git-toolbar'), { path: join(tmpdir(), `kurlo-git-create-pr-${testInfo.project.name}.png`), animations: 'disabled' });
-    await page.evaluate(() => { window.__kurloE2E.calls.length = 0; });
+    await reviewShot(page.locator('.git-toolbar'), { path: join(tmpdir(), `pirlo-git-create-pr-${testInfo.project.name}.png`), animations: 'disabled' });
+    await page.evaluate(() => { window.__pirloE2E.calls.length = 0; });
     await create.click();
-    await expect.poll(() => page.evaluate(() => window.__kurloE2E.calls)).toContain('open:https://github.com/acme/api/compare/main...feature%2Forders?expand=1');
+    await expect.poll(() => page.evaluate(() => window.__pirloE2E.calls)).toContain('open:https://github.com/acme/api/compare/main...feature%2Forders?expand=1');
 
     await page.evaluate(() => {
-      ((window as E2EWindow).go.api.App as Record<string, unknown>).GitPullRequestURL = async () => ({ url: '', branch: 'feature/orders', base: 'main', error: 'Kurlo builds pull request links for GitHub, GitLab and Bitbucket only; git.example.com is not one of them.' });
+      ((window as E2EWindow).go.api.App as Record<string, unknown>).GitPullRequestURL = async () => ({ url: '', branch: 'feature/orders', base: 'main', error: 'Pirlo builds pull request links for GitHub, GitLab and Bitbucket only; git.example.com is not one of them.' });
     });
     await create.click();
     await expect(page.getByRole('alert').filter({ hasText: 'GitHub, GitLab and Bitbucket only' })).toBeVisible();

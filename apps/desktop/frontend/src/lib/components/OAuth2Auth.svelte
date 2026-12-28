@@ -134,7 +134,7 @@
   </dl>
   <OAuth2TokenStatus auth={tokenAuth} busy={profileBusy} prompt={vm.oauth2RequestId === tokenOwner ? vm.oauth2DevicePrompt : null} {disabled} renews={profileCanSignInAlone(profile.auth)} label={tokenLabel} onFetch={() => signIn(false)} onRefresh={() => signIn(true)} />
   {#if !tokenAuth.oauth2Token}
-    <span class="field-label-hint">{profileCanSignInAlone(profile.auth) ? `${tokenLabel}: Kurlo gets it on the next send.` : `${tokenLabel}: not signed in yet.`}</span>
+    <span class="field-label-hint">{profileCanSignInAlone(profile.auth) ? `${tokenLabel}: Pirlo gets it on the next send.` : `${tokenLabel}: not signed in yet.`}</span>
   {/if}
 {:else if profileId}
   <p class="oauth2-profile-missing" role="alert">This profile was deleted, so requests that use it fail. Choose another profile or custom settings.</p>

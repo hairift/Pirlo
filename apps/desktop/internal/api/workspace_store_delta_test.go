@@ -262,7 +262,7 @@ func TestDeltaSaveRefusesAStaleBase(t *testing.T) {
 	}
 }
 
-func TestDeltaSaveLeavesAFileChangedOutsideKurloAlone(t *testing.T) {
+func TestDeltaSaveLeavesAFileChangedOutsidePirloAlone(t *testing.T) {
 	app, root := appWorkspaceForTest(t)
 	store := saveFlowStoreForTest(t)
 	saver := newDeltaSaver(t, app)
@@ -292,7 +292,7 @@ func TestDeltaSaveLeavesAFileChangedOutsideKurloAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 	if string(data) != string(external) {
-		t.Fatalf("the file changed outside Kurlo was rewritten:\n%s", data)
+		t.Fatalf("the file changed outside Pirlo was rewritten:\n%s", data)
 	}
 }
 

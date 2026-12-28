@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 const mcpStdioStatelessVersion = model.McpDefaultProtocolVersion
@@ -136,7 +136,7 @@ func mcpStdioSpecFor(req model.HttpRequest) (mcpStdioSpec, error) {
 	dir, _ := os.UserHomeDir()
 	requested := strings.TrimSpace(req.McpProtocolVersion)
 	if requested != "" && requested != mcpStdioStatelessVersion && !mcpIsSessionVersion(requested) {
-		return mcpStdioSpec{}, fmt.Errorf("Kurlo does not speak MCP %s; it speaks %s", requested, mcpSpokenVersions())
+		return mcpStdioSpec{}, fmt.Errorf("Pirlo does not speak MCP %s; it speaks %s", requested, mcpSpokenVersions())
 	}
 	sum := sha256.New()
 	_ = json.NewEncoder(sum).Encode([]any{req.WorkspaceID, argv, env, dir, requested})
@@ -266,7 +266,7 @@ func (s *mcpStdioServer) start(spec mcpStdioSpec) {
 	if offered == "" {
 		offered = mcpSessionProtocolVersions[0]
 	}
-	result, err := client.initialize(context.Background(), offered, "Kurlo")
+	result, err := client.initialize(context.Background(), offered, "Pirlo")
 	if err != nil {
 		client.close()
 		s.err = fmt.Errorf("the MCP server did not accept initialize: %w", err)
@@ -278,7 +278,7 @@ func (s *mcpStdioServer) start(spec mcpStdioSpec) {
 	_ = json.Unmarshal(result, &negotiated)
 	if !mcpIsSessionVersion(negotiated.ProtocolVersion) {
 		client.close()
-		s.err = fmt.Errorf("the server answered initialize with MCP %q, which Kurlo does not speak; it speaks %s", negotiated.ProtocolVersion, mcpSpokenVersions())
+		s.err = fmt.Errorf("the server answered initialize with MCP %q, which Pirlo does not speak; it speaks %s", negotiated.ProtocolVersion, mcpSpokenVersions())
 		return
 	}
 	s.version = negotiated.ProtocolVersion
@@ -433,7 +433,7 @@ func mcpValidateStdioCall(req model.HttpRequest) (model.HttpRequest, error) {
 		return req, fmt.Errorf("choose a method to send")
 	}
 	if !mcpMethodIsKnown(req.McpMethod) {
-		return req, fmt.Errorf("%q is not a method Kurlo knows how to send", req.McpMethod)
+		return req, fmt.Errorf("%q is not a method Pirlo knows how to send", req.McpMethod)
 	}
 	if req.McpMethod == mcpMethodToolsCall {
 		if reason := McpToolRejection(req.McpInputSchema); reason != "" {

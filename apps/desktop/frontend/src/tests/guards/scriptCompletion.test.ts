@@ -42,7 +42,7 @@ describe('script completions', () => {
       resStatus: () => 'OK', resTime: () => 1, reqGetAuth: () => ({ type: 'bearer', values: {} }),
       reqGetBodyMode: () => 'formdata',
     };
-    const pm = runInNewContext(prelude + '\npm', { __kurloHost: host });
+    const pm = runInNewContext(prelude + '\npm', { __pirloHost: host });
     const groups = {
       pm, 'pm.request': pm.request, 'pm.response': pm.response, 'pm.response.headers': pm.response.headers,
       'pm.request.body': pm.request.body, 'pm.request.body.formdata': pm.request.body.formdata,
@@ -54,7 +54,7 @@ describe('script completions', () => {
       const keys = Object.getOwnPropertyNames(value).filter(key => key !== 'constructor');
       expect([...scriptMembers(group)!.keys()].sort(), group).toEqual(keys.sort());
     }
-    const globals = runInNewContext(prelude + '\n({ _, console, CryptoJS })', { __kurloHost: host });
+    const globals = runInNewContext(prelude + '\n({ _, console, CryptoJS })', { __pirloHost: host });
     const runtime = {
       _: globals._, console: globals.console, CryptoJS: globals.CryptoJS, 'CryptoJS.enc': globals.CryptoJS.enc,
       ...Object.fromEntries(['Hex', 'Base64', 'Utf8'].map(key => [`CryptoJS.enc.${key}`, globals.CryptoJS.enc[key]])),

@@ -1,7 +1,7 @@
 import type { Environment } from './types/models';
 
 export const MATRIX_DEFAULT_COLUMNS = 5;
-export const MATRIX_COLUMNS_KEY = 'kurlo.environmentMatrixColumns.v1';
+export const MATRIX_COLUMNS_KEY = 'pirlo.environmentMatrixColumns.v1';
 
 export function defaultMatrixColumns(environments: Environment[], activeId: string, limit = MATRIX_DEFAULT_COLUMNS): string[] {
   const picked = new Set<string>();

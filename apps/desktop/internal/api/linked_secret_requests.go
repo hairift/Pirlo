@@ -14,8 +14,8 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
-	secretmgr "github.com/stormhop/kurlo/apps/desktop/internal/secrets"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
+	secretmgr "github.com/hairift/Pirlo/apps/desktop/internal/secrets"
 )
 
 var linkedSecretVariableMaps = map[string]bool{
@@ -27,7 +27,7 @@ var linkedSecretVariableMaps = map[string]bool{
 	"IterationData":       true,
 }
 
-var linkedURLMarkerPattern = regexp.MustCompile(`\{\{kurloRef:[A-Za-z0-9_-]+\}\}`)
+var linkedURLMarkerPattern = regexp.MustCompile(`\{\{pirloRef:[A-Za-z0-9_-]+\}\}`)
 
 type linkedStringSlot struct {
 	value   string

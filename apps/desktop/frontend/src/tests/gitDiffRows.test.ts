@@ -48,9 +48,9 @@ describe('gitDiffRows', () => {
 
   it('labels each file when a commit diff touches several', () => {
     const rows = gitDiffRows([
-      'diff --git a/kurlo.yml b/kurlo.yml',
-      '--- a/kurlo.yml',
-      '+++ b/kurlo.yml',
+      'diff --git a/pirlo.yml b/pirlo.yml',
+      '--- a/pirlo.yml',
+      '+++ b/pirlo.yml',
       '@@ -1 +1 @@',
       '-a',
       '+b',

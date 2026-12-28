@@ -16,8 +16,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const site = Astro.site ? new URL(base, Astro.site).toString() : base;
 const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
 
-const title = 'Kurlo — free, open-source API client and Postman alternative';
-const description = 'A free, open-source desktop API client for HTTP, GraphQL, gRPC streams, Kafka, NATS, RabbitMQ, MQTT, SOAP, WebSocket, Socket.IO, SSE, MCP and AI requests. Capture browser traffic, browse the API specs you depend on, link variables to Vault, 1Password, AWS, Google Cloud, Azure or Passwork, and let the Kurlo agent with any model, Claude Code or Codex run your requests, explain failures and write tests, asking before every change. Saved as YAML in your repo. No account, no cloud, no telemetry.';
+const title = 'Pirlo — free, open-source API client and Postman alternative';
+const description = 'A free, open-source desktop API client for HTTP, GraphQL, gRPC streams, Kafka, NATS, RabbitMQ, MQTT, SOAP, WebSocket, Socket.IO, SSE, MCP and AI requests. Capture browser traffic, browse the API specs you depend on, link variables to Vault, 1Password, AWS, Google Cloud, Azure or Passwork, and let the Pirlo agent with any model, Claude Code or Codex run your requests, explain failures and write tests, asking before every change. Saved as YAML in your repo. No account, no cloud, no telemetry.';
 const smaller = Math.floor(Math.min(...platforms.map(platform => timesSmaller(platform.id))));
 
 const ldJson = structuredData({

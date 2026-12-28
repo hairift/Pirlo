@@ -70,11 +70,11 @@ describe('proto specs', () => {
 });
 
 describe('AsyncAPI specs', () => {
-  it('says which side Kurlo plays', () => {
+  it('says which side Pirlo plays', () => {
     const model = buildApiReference(events('kafka'));
     expect(model.operations.map(operation => [operation.method, operation.path, operation.summary])).toEqual([['SEND', 'orders', 'Order placed'], ['RECEIVE', 'orders', 'Place an order']]);
     const detail = operationDetail(model, 'onPlaced')!;
-    expect(detail.note).toBe('The service sends this message. In Kurlo you consume it.');
+    expect(detail.note).toBe('The service sends this message. In Pirlo you consume it.');
     expect(detail.sections[0]).toMatchObject({ title: 'OrderPlaced', headers: [{ name: 'trace' }] });
     expect(detail.sections[0].contents[0].rows[0]).toMatchObject({ name: 'id', required: true });
     expect(schemaUsage(model, 'Order')).toEqual(['onPlaced', 'place']);
@@ -101,7 +101,7 @@ describe('AsyncAPI specs', () => {
   it('keeps a spec for a protocol without requests to read', () => {
     const spec = events('redis');
     expect(apiSpecIsCallable(spec)).toBe(false);
-    expect(operationDetail(buildApiReference(spec), 'onPlaced')!.note).toBe('The service sends this message. Kurlo has no redis requests, so it is here to read.');
+    expect(operationDetail(buildApiReference(spec), 'onPlaced')!.note).toBe('The service sends this message. Pirlo has no redis requests, so it is here to read.');
   });
 });
 

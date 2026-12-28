@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/model"
+	"github.com/hairift/Pirlo/apps/desktop/internal/model"
 )
 
 func seedAgentActivity(t *testing.T, count int, now time.Time) {
@@ -21,7 +21,7 @@ func seedAgentActivity(t *testing.T, count int, now time.Time) {
 			files = []string{fmt.Sprintf("collections/API/requests/R-%d.yml", index)}
 		}
 		entry := model.AgentActivityEntry{AgentActivitySummary: model.AgentActivitySummary{
-			ID: newAgentActivityID(at), Time: at.UnixMilli(), Client: "Kurlo agent", Tool: fmt.Sprintf("tool_%d", index), Status: status, Files: files,
+			ID: newAgentActivityID(at), Time: at.UnixMilli(), Client: "Pirlo agent", Tool: fmt.Sprintf("tool_%d", index), Status: status, Files: files,
 		}}
 		if err := writeAgentActivity(entry); err != nil {
 			t.Fatal(err)
@@ -95,7 +95,7 @@ func TestAgentActivitySearchMatchesWordsFilesBranchAndClient(t *testing.T) {
 	useTempConfigDir(t, t.TempDir())
 	now := time.Now()
 	entries := []model.AgentActivitySummary{
-		{ID: newAgentActivityID(now.Add(-time.Hour)), Time: now.Add(-time.Hour).UnixMilli(), Client: "Kurlo agent", Tool: "save_request", Status: "ok", Files: []string{"workspaces/Demo/collections/Shop/requests/Create-order.yml"}, Commit: "abc1234", Branch: "kurlo-agent/orders-1a2b3c"},
+		{ID: newAgentActivityID(now.Add(-time.Hour)), Time: now.Add(-time.Hour).UnixMilli(), Client: "Pirlo agent", Tool: "save_request", Status: "ok", Files: []string{"workspaces/Demo/collections/Shop/requests/Create-order.yml"}, Commit: "abc1234", Branch: "pirlo-agent/orders-1a2b3c"},
 		{ID: newAgentActivityID(now.Add(-2 * time.Hour)), Time: now.Add(-2 * time.Hour).UnixMilli(), Client: "Claude Code", Tool: "list_requests", Status: "ok", Files: []string{}},
 	}
 	for _, entry := range entries {

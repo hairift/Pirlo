@@ -14,10 +14,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/stormhop/kurlo/apps/desktop/internal/loadtest"
+	"github.com/hairift/Pirlo/apps/desktop/internal/loadtest"
 )
 
-const cliLinkedCanary = "kurlo-cli-canary-7c41"
+const cliLinkedCanary = "pirlo-cli-canary-7c41"
 
 func writeLinkedCLIWorkspace(t *testing.T, baseURL string) string {
 	t.Helper()
@@ -63,14 +63,14 @@ func linkCLIWorkspace(t *testing.T, root, baseURL string) string {
 		"      secret: true",
 		"      secretRef:",
 		"        provider: ci-env",
-		"        path: KURLO_TEST_API_TOKEN",
+		"        path: PIRLO_TEST_API_TOKEN",
 		"    - id: 3",
 		"      enabled: true",
 		"      key: unusedLink",
 		"      secret: true",
 		"      secretRef:",
 		"        provider: ci-env",
-		"        path: KURLO_TEST_NOT_SET",
+		"        path: PIRLO_TEST_NOT_SET",
 		"",
 	}, "\n"))
 	requestPath := filepath.Join(wsDir, "collections", "Smoke", "requests", "GET-1-ok.yml")
@@ -100,7 +100,7 @@ func linkedCLIServer(t *testing.T) (*httptest.Server, *atomic.Value) {
 }
 
 func TestRunCLIGetsLinkedSecretsFromProviders(t *testing.T) {
-	t.Setenv("KURLO_TEST_API_TOKEN", cliLinkedCanary)
+	t.Setenv("PIRLO_TEST_API_TOKEN", cliLinkedCanary)
 	server, seen := linkedCLIServer(t)
 	root := writeLinkedCLIWorkspace(t, server.URL)
 	exported := filepath.Join(t.TempDir(), "env.json")
@@ -132,7 +132,7 @@ func TestRunCLIGetsLinkedSecretsFromProviders(t *testing.T) {
 }
 
 func TestRunCLIExportsMaskLinkedValuesCopiedByScripts(t *testing.T) {
-	t.Setenv("KURLO_TEST_API_TOKEN", cliLinkedCanary)
+	t.Setenv("PIRLO_TEST_API_TOKEN", cliLinkedCanary)
 	server, _ := linkedCLIServer(t)
 	root := writeLinkedCLIWorkspace(t, server.URL)
 	requestPath := filepath.Join(root, "workspaces", "Demo", "collections", "Smoke", "requests", "GET-1-ok.yml")
@@ -184,8 +184,8 @@ func TestRunCLIExportsMaskLinkedValuesCopiedByScripts(t *testing.T) {
 }
 
 func TestRunCLIStopsBeforeTheFirstRequestWhenALinkFails(t *testing.T) {
-	t.Setenv("KURLO_TEST_API_TOKEN", "")
-	os.Unsetenv("KURLO_TEST_API_TOKEN")
+	t.Setenv("PIRLO_TEST_API_TOKEN", "")
+	os.Unsetenv("PIRLO_TEST_API_TOKEN")
 	server, seen := linkedCLIServer(t)
 	root := writeLinkedCLIWorkspace(t, server.URL)
 	var out, errOut bytes.Buffer
@@ -194,7 +194,7 @@ func TestRunCLIStopsBeforeTheFirstRequestWhenALinkFails(t *testing.T) {
 		t.Fatalf("exit %d, want 2\n%s%s", code, out.String(), errOut.String())
 	}
 	message := errOut.String()
-	for _, want := range []string{"cannot get linked secrets", "apiToken ← ci-env:KURLO_TEST_API_TOKEN", "environment variable KURLO_TEST_API_TOKEN is not set", "--var apiToken="} {
+	for _, want := range []string{"cannot get linked secrets", "apiToken ← ci-env:PIRLO_TEST_API_TOKEN", "environment variable PIRLO_TEST_API_TOKEN is not set", "--var apiToken="} {
 		if !strings.Contains(message, want) {
 			t.Fatalf("stderr is missing %q:\n%s", want, message)
 		}
@@ -208,7 +208,7 @@ func TestRunCLIStopsBeforeTheFirstRequestWhenALinkFails(t *testing.T) {
 }
 
 func TestRunCLIWithSecretProvidersOff(t *testing.T) {
-	t.Setenv("KURLO_TEST_API_TOKEN", cliLinkedCanary)
+	t.Setenv("PIRLO_TEST_API_TOKEN", cliLinkedCanary)
 	server, seen := linkedCLIServer(t)
 	root := writeLinkedCLIWorkspace(t, server.URL)
 	opts, err := parseCLIArgs([]string{root, "--env", "Local", "--secret-providers=off"}, io.Discard, io.Discard)
@@ -273,7 +273,7 @@ func TestRunCLIRunsSecretCommandsOnlyWhenAllowed(t *testing.T) {
 	if code := runCLI(opts); code != 0 {
 		t.Fatalf("exit %d: %s", code, errOut.String())
 	}
-	if seen.Load() != "cmd-KURLO_TEST_API_TOKEN" {
+	if seen.Load() != "cmd-PIRLO_TEST_API_TOKEN" {
 		t.Fatalf("the server got %q", seen.Load())
 	}
 }
@@ -324,7 +324,7 @@ func TestMCPRunUsesTheAppTrustForLinkedSecrets(t *testing.T) {
 	}
 
 	outside := newMCPServer(mcpServerOptions{workspace: f.root}, io.Discard)
-	if _, err := outside.prepareRun(ws, "Prod", nil, cliSavedRequest{URL: "{{dbPassword}}"}); err == nil || !strings.Contains(err.Error(), "only for the workspace open in the Kurlo app") || !strings.Contains(err.Error(), "in variables") {
+	if _, err := outside.prepareRun(ws, "Prod", nil, cliSavedRequest{URL: "{{dbPassword}}"}); err == nil || !strings.Contains(err.Error(), "only for the workspace open in the Pirlo app") || !strings.Contains(err.Error(), "in variables") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -434,7 +434,7 @@ func TestMCPImportWarnsAboutPostmanVault(t *testing.T) {
 }
 
 func TestLoadCLIRunGetsLinkedValuesAndExportLeavesThemToK6(t *testing.T) {
-	t.Setenv("KURLO_TEST_API_TOKEN", cliLinkedCanary)
+	t.Setenv("PIRLO_TEST_API_TOKEN", cliLinkedCanary)
 	fixture, _ := writeCLILoadFixture(t, "http://127.0.0.1:1")
 	root := linkCLIWorkspace(t, fixture, "http://127.0.0.1:1")
 	workspaces, collections, requests, environments, err := loadCLIWorkspace(root)

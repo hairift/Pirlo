@@ -7,9 +7,9 @@ import type { HttpRequest } from '../lib/backend';
 describe('linked secret markers', () => {
   it('encodes references exactly like the Go side', () => {
     expect(linkedSecretMarker({ provider: 'vault-prod', path: 'secret/data/app', field: 'password' }))
-      .toBe('{{kurloRef:eyJwIjoidmF1bHQtcHJvZCIsInBhdGgiOiJzZWNyZXQvZGF0YS9hcHAiLCJmIjoicGFzc3dvcmQifQ}}');
+      .toBe('{{pirloRef:eyJwIjoidmF1bHQtcHJvZCIsInBhdGgiOiJzZWNyZXQvZGF0YS9hcHAiLCJmIjoicGFzc3dvcmQifQ}}');
     expect(linkedSecretMarker({ provider: 'op', path: 'op://Payments/Stripe/api key', field: 'crédential', version: '3' }))
-      .toBe('{{kurloRef:eyJwIjoib3AiLCJwYXRoIjoib3A6Ly9QYXltZW50cy9TdHJpcGUvYXBpIGtleSIsImYiOiJjcsOpZGVudGlhbCIsInYiOiIzIn0}}');
+      .toBe('{{pirloRef:eyJwIjoib3AiLCJwYXRoIjoib3A6Ly9QYXltZW50cy9TdHJpcGUvYXBpIGtleSIsImYiOiJjcsOpZGVudGlhbCIsInYiOiIzIn0}}');
   });
 
   it('accepts only complete references', () => {

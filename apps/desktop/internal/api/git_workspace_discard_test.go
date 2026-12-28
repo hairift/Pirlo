@@ -8,39 +8,39 @@ import (
 	"testing"
 )
 
-func TestGitDiscardWorkspaceFileRestoresTrackedKurloFile(t *testing.T) {
+func TestGitDiscardWorkspaceFileRestoresTrackedPirloFile(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\ndirty: true\n"), 0644); err != nil {
-		t.Fatalf("write dirty kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\ndirty: true\n"), 0644); err != nil {
+		t.Fatalf("write dirty pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "history.json"), []byte(`{"history":["keep"]}`+"\n"), 0644); err != nil {
-		t.Fatalf("write non-kurlo file: %v", err)
+		t.Fatalf("write non-pirlo file: %v", err)
 	}
 
-	result := gitDiscardWorkspaceFileForRoot(dir, "kurlo.yml")
+	result := gitDiscardWorkspaceFileForRoot(dir, "pirlo.yml")
 	if !result.Ok {
 		t.Fatalf("discard file failed: %s\n%s", result.Error, result.Output)
 	}
-	kurloData, err := os.ReadFile(filepath.Join(dir, "kurlo.yml"))
+	pirloData, err := os.ReadFile(filepath.Join(dir, "pirlo.yml"))
 	if err != nil {
-		t.Fatalf("read kurlo index: %v", err)
+		t.Fatalf("read pirlo index: %v", err)
 	}
-	if strings.Contains(string(kurloData), "dirty") {
-		t.Fatalf("kurlo file was not restored:\n%s", kurloData)
+	if strings.Contains(string(pirloData), "dirty") {
+		t.Fatalf("pirlo file was not restored:\n%s", pirloData)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "history.json")); err != nil {
-		t.Fatalf("non-kurlo file should not be touched: %v", err)
+		t.Fatalf("non-pirlo file should not be touched: %v", err)
 	}
 }
 
@@ -50,16 +50,16 @@ func TestGitDiscardWorkspaceFileClearsStaleManagedGitignore(t *testing.T) {
 	useTempConfigDir(t, configDir)
 
 	root := t.TempDir()
-	writeKurloWorkspaceFiles(t, root)
+	writePirloWorkspaceFiles(t, root)
 	runGitForTest(t, root, "init", "-b", "main")
 	configureGitUserForTest(t, root)
 
-	staleGitignore := ".kurlo-local/\n.env\n.env.*\n*-????-??-??T??-??-??.html\n.DS_Store\nThumbs.db\n"
+	staleGitignore := ".pirlo-local/\n.env\n.env.*\n*-????-??-??T??-??-??.html\n.DS_Store\nThumbs.db\n"
 	if err := os.WriteFile(filepath.Join(root, ".gitignore"), []byte(staleGitignore), 0644); err != nil {
 		t.Fatalf("write stale .gitignore: %v", err)
 	}
 	runGitForTest(t, root, "add", ".")
-	runGitForTest(t, root, "commit", "-m", "Initial Kurlo workspace")
+	runGitForTest(t, root, "commit", "-m", "Initial Pirlo workspace")
 
 	app := NewApp()
 	opened := app.OpenWorkspaceRoot(root)
@@ -91,14 +91,14 @@ func TestGitDiscardWorkspaceFileRemovesRunnerReportArtifact(t *testing.T) {
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	runGitForTest(t, dir, "init", "-b", "main")
 	configureGitUserForTest(t, dir)
-	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(".kurlo-local/\n.env\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(".pirlo-local/\n.env\n"), 0644); err != nil {
 		t.Fatalf("write stale .gitignore: %v", err)
 	}
 	runGitForTest(t, dir, "add", ".")
-	runGitForTest(t, dir, "commit", "-m", "Initial Kurlo workspace")
+	runGitForTest(t, dir, "commit", "-m", "Initial Pirlo workspace")
 
 	reportName := "collection-1-2026-05-17T19-25-24.html"
 	if err := os.WriteFile(filepath.Join(dir, reportName), []byte("<!doctype html><title>report</title>"), 0644); err != nil {
@@ -126,17 +126,17 @@ func TestGitDiscardWorkspaceFileRemovesRunnerReportArtifact(t *testing.T) {
 	}
 }
 
-func TestGitDiscardWorkspaceFileRemovesUntrackedKurloFile(t *testing.T) {
+func TestGitDiscardWorkspaceFileRemovesUntrackedPirloFile(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	requestPath := filepath.Join(dir, "workspaces", "Main", "collections", "Default", "requests", "New.yml")
@@ -161,12 +161,12 @@ func TestGitDiscardWorkspaceFileRestoresCollectionOrderForNewRequest(t *testing.
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	requestRel := "workspaces/Main/collections/Default/requests/New.yml"
@@ -216,12 +216,12 @@ func TestGitDiscardWorkspaceFilesRestoresCollectionOrderForSelectedNewRequest(t 
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	requestRel := "workspaces/Main/collections/Default/requests/New.yml"
@@ -261,12 +261,12 @@ requestOrder:
 	}
 }
 
-func TestGitDiscardWorkspaceFileRemovesUntrackedKurloFileBeforeInitialCommit(t *testing.T) {
+func TestGitDiscardWorkspaceFileRemovesUntrackedPirloFileBeforeInitialCommit(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	runGitForTest(t, dir, "init")
 	requestPath := filepath.Join(dir, "workspaces", "Main", "collections", "Default", "requests", "New.yml")
 	if err := os.MkdirAll(filepath.Dir(requestPath), 0755); err != nil {
@@ -285,15 +285,15 @@ func TestGitDiscardWorkspaceFileRemovesUntrackedKurloFileBeforeInitialCommit(t *
 	}
 }
 
-func TestGitDiscardWorkspaceFilesBeforeInitialCommitRejectsKurloIndex(t *testing.T) {
+func TestGitDiscardWorkspaceFilesBeforeInitialCommitRejectsPirloIndex(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	runGitForTest(t, dir, "init")
 
-	result := gitDiscardWorkspaceFilesForRoot(dir, []string{"kurlo.yml"})
+	result := gitDiscardWorkspaceFilesForRoot(dir, []string{"pirlo.yml"})
 	if result.Ok {
 		t.Fatalf("expected discarding root index before initial commit to fail")
 	}
@@ -302,24 +302,24 @@ func TestGitDiscardWorkspaceFilesBeforeInitialCommitRejectsKurloIndex(t *testing
 	}
 }
 
-func TestGitDiscardWorkspaceChangesOnlyTouchesKurloFiles(t *testing.T) {
+func TestGitDiscardWorkspaceChangesOnlyTouchesPirloFiles(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\ndirty: true\n"), 0644); err != nil {
-		t.Fatalf("write dirty kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\ndirty: true\n"), 0644); err != nil {
+		t.Fatalf("write dirty pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("keep\n"), 0644); err != nil {
-		t.Fatalf("write non-kurlo file: %v", err)
+		t.Fatalf("write non-pirlo file: %v", err)
 	}
 
 	result := gitDiscardWorkspaceChangesForRoot(dir)
@@ -328,30 +328,30 @@ func TestGitDiscardWorkspaceChangesOnlyTouchesKurloFiles(t *testing.T) {
 	}
 	status := gitStatusForWorkspace(dir)
 	if len(managedChangedGitPaths(dir, status)) != 0 {
-		t.Fatalf("expected managed Kurlo changes to be clean, got %#v", status.Files)
+		t.Fatalf("expected managed Pirlo changes to be clean, got %#v", status.Files)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "notes.txt")); err != nil {
-		t.Fatalf("non-kurlo file should not be touched: %v", err)
+		t.Fatalf("non-pirlo file should not be touched: %v", err)
 	}
 }
 
-func TestGitDiscardWorkspaceFilesOnlyTouchesSelectedKurloFiles(t *testing.T) {
+func TestGitDiscardWorkspaceFilesOnlyTouchesSelectedPirloFiles(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	workspaceRel := "workspaces/Main/workspace.yml"
 	requestRel := "workspaces/Main/collections/Default/requests/New.yml"
-	if err := os.WriteFile(filepath.Join(dir, "kurlo.yml"), []byte("version: 1\ndirty: true\n"), 0644); err != nil {
-		t.Fatalf("write dirty kurlo index: %v", err)
+	if err := os.WriteFile(filepath.Join(dir, "pirlo.yml"), []byte("version: 1\ndirty: true\n"), 0644); err != nil {
+		t.Fatalf("write dirty pirlo index: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, filepath.FromSlash(workspaceRel)), []byte("version: 1\nworkspace:\n  id: workspace-main\n  name: Keep Dirty\n  filesystemName: Main\n"), 0644); err != nil {
 		t.Fatalf("write dirty workspace: %v", err)
@@ -364,19 +364,19 @@ func TestGitDiscardWorkspaceFilesOnlyTouchesSelectedKurloFiles(t *testing.T) {
 		t.Fatalf("write untracked request: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("keep\n"), 0644); err != nil {
-		t.Fatalf("write non-kurlo file: %v", err)
+		t.Fatalf("write non-pirlo file: %v", err)
 	}
 
-	result := gitDiscardWorkspaceFilesForRoot(dir, []string{"kurlo.yml", requestRel})
+	result := gitDiscardWorkspaceFilesForRoot(dir, []string{"pirlo.yml", requestRel})
 	if !result.Ok {
 		t.Fatalf("discard selected failed: %s\n%s", result.Error, result.Output)
 	}
-	kurloData, err := os.ReadFile(filepath.Join(dir, "kurlo.yml"))
+	pirloData, err := os.ReadFile(filepath.Join(dir, "pirlo.yml"))
 	if err != nil {
-		t.Fatalf("read kurlo index: %v", err)
+		t.Fatalf("read pirlo index: %v", err)
 	}
-	if strings.Contains(string(kurloData), "dirty") {
-		t.Fatalf("selected kurlo file was not restored:\n%s", kurloData)
+	if strings.Contains(string(pirloData), "dirty") {
+		t.Fatalf("selected pirlo file was not restored:\n%s", pirloData)
 	}
 	if _, err := os.Stat(requestPath); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("selected untracked request should be removed, err=%v", err)
@@ -389,32 +389,32 @@ func TestGitDiscardWorkspaceFilesOnlyTouchesSelectedKurloFiles(t *testing.T) {
 		t.Fatalf("unselected workspace file should remain dirty:\n%s", workspaceData)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "notes.txt")); err != nil {
-		t.Fatalf("non-kurlo file should not be touched: %v", err)
+		t.Fatalf("non-pirlo file should not be touched: %v", err)
 	}
 }
 
-func TestGitDiscardWorkspaceFileRejectsNonKurloPath(t *testing.T) {
+func TestGitDiscardWorkspaceFileRejectsNonPirloPath(t *testing.T) {
 	t.Parallel()
 
 	requireGitForTest(t)
 	dir := t.TempDir()
-	writeKurloWorkspaceFiles(t, dir)
+	writePirloWorkspaceFiles(t, dir)
 	if initResult := gitInitWorkspaceForRoot(dir); !initResult.Ok {
 		t.Fatalf("init failed: %s\n%s", initResult.Error, initResult.Output)
 	}
 	configureGitUserForTest(t, dir)
-	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Kurlo workspace"); !commitResult.Ok {
+	if commitResult := gitCommitWorkspaceForRoot(dir, "Initial Pirlo workspace"); !commitResult.Ok {
 		t.Fatalf("commit failed: %s\n%s", commitResult.Error, commitResult.Output)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("keep\n"), 0644); err != nil {
-		t.Fatalf("write non-kurlo file: %v", err)
+		t.Fatalf("write non-pirlo file: %v", err)
 	}
 
 	result := gitDiscardWorkspaceFileForRoot(dir, "notes.txt")
 	if result.Ok {
-		t.Fatalf("expected discard to reject non-kurlo path")
+		t.Fatalf("expected discard to reject non-pirlo path")
 	}
-	if !strings.Contains(result.Error, "Kurlo workspace files") {
+	if !strings.Contains(result.Error, "Pirlo workspace files") {
 		t.Fatalf("expected managed path error, got %q", result.Error)
 	}
 }

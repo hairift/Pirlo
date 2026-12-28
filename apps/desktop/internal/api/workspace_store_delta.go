@@ -372,7 +372,7 @@ func (a *App) saveRequestStoreDelta(payload string) (int64, []string, error) {
 		return 0, nil, err
 	}
 	if len(writes) > 0 && secretsChanged {
-		if err := saveLocalKurloStore(local, buildLocalKurloStore(store, root, secrets, "", storageMode)); err != nil {
+		if err := saveLocalPirloStore(local, buildLocalPirloStore(store, root, secrets, "", storageMode)); err != nil {
 			return 0, nil, err
 		}
 	}
@@ -387,7 +387,7 @@ func (a *App) saveRequestStoreDelta(payload string) (int64, []string, error) {
 	if err := journal.finish(); err != nil {
 		return 0, nil, err
 	}
-	if err := saveLocalKurloStore(local, buildLocalKurloStore(store, root, secrets, "", storageMode)); err != nil {
+	if err := saveLocalPirloStore(local, buildLocalPirloStore(store, root, secrets, "", storageMode)); err != nil {
 		return 0, nil, err
 	}
 	next := *disk.shape
