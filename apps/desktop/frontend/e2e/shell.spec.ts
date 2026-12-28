@@ -340,7 +340,7 @@ test.describe("Pirlo desktop browser E2E", () => {
       if (!header || !tabs || !save || !settings || !controls) return;
 
       expect(tabs.x + tabs.width).toBeLessThanOrEqual(save.x);
-      expect(settings.x + settings.width).toBeLessThanOrEqual(controls.x);
+      expect(settings.y + settings.height).toBeLessThanOrEqual(controls.y);
       expect(controls.x + controls.width).toBeLessThanOrEqual(header.x + header.width);
       expect(tabs.x).toBeGreaterThanOrEqual(header.x);
     };
@@ -348,6 +348,9 @@ test.describe("Pirlo desktop browser E2E", () => {
     await expectHeaderNotToOverlap();
 
     await page.setViewportSize({ width: 1120, height: 800 });
+    await expect(page.locator('.save-btn-label')).toBeVisible();
+    await expectHeaderNotToOverlap();
+    await page.setViewportSize({ width: 1040, height: 800 });
     await expect(page.locator('.save-btn-label')).toBeHidden();
     await expectHeaderNotToOverlap();
   });
@@ -770,11 +773,11 @@ test.describe('Window title bar', () => {
       await page.goto('/');
       await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.dataset.platform)).toBe(runtime.split('/')[0]);
-      const cat = page.locator('.workspace-mark .pirlo-cat-still');
+      const cat = page.locator('.activity-rail-titlebar img');
       await expect(cat).toBeVisible();
       expect(await cat.evaluate(node => {
         const box = node.getBoundingClientRect();
-        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.classList.contains('sidebar-titlebar');
+        return Boolean(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('.activity-rail-titlebar'));
       })).toBe(true);
       const minimise = page.getByRole('button', { name: 'Minimize' });
       if (ownControls) {
@@ -788,7 +791,7 @@ test.describe('Window title bar', () => {
     });
   }
 
-  test('keeps the cat on its branch in place and hides it when the workspace name needs the space', async ({ page }) => {
+  test('Posisi logo Pirlo tetap saat lebar panel dan nama ruang kerja berubah', async ({ page }) => {
     const name = 'Customer integrations and reporting';
     await installPirloBridge(page, '', 'darwin/e2e', false, {
       workspaces: [{ id: 'workspace-e2e', name }, { id: 'workspace-dev', name: 'Dev' }],
@@ -796,9 +799,9 @@ test.describe('Window title bar', () => {
     await page.goto('/');
     const switcher = page.getByRole('button', { name: 'Workspace switcher' });
     await expect(switcher).toHaveText(name);
-    const cat = page.locator('.workspace-mark .pirlo-cat');
-    await expect(cat).toBeAttached();
-    await expect(cat).toBeHidden();
+    const cat = page.locator('.activity-rail-titlebar img');
+    await expect(cat).toBeVisible();
+    const awal = await cat.boundingBox();
     const divider = page.getByLabel('Resize sidebar');
     const box = (await divider.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -806,12 +809,11 @@ test.describe('Window title bar', () => {
     await page.mouse.move(box.x + 180, box.y + box.height / 2);
     await page.mouse.up();
     await expect(cat).toBeVisible();
-    await expect(cat.locator('.pirlo-cat-branch')).toBeVisible();
+    expect(await cat.boundingBox()).toEqual(awal);
     const catBox = (await cat.boundingBox())!;
     const switcherBox = (await switcher.boundingBox())!;
     expect(catBox.x).toBeGreaterThanOrEqual(80);
-    expect(catBox.x + catBox.width).toBeLessThan(switcherBox.x);
-    expect(catBox.y + catBox.height / 2).toBeCloseTo(switcherBox.y + switcherBox.height / 2, 0);
+    expect(catBox.y + catBox.height).toBeLessThan(switcherBox.y);
     await switcher.click();
     await page.getByRole('button', { name: /^Dev\b/ }).click();
     await expect(switcher).toHaveText('Dev');
@@ -840,7 +842,7 @@ test.describe('Window title bar', () => {
     await reviewShot(page, { path: join(tmpdir(), `pirlo-titlebar-grab-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 1100, height: 60 }, animations: 'disabled' });
   });
 
-  test('keeps one title band with a line across the rail and sidebar on macOS', async ({ page }, testInfo) => {
+  test('Navigasi atas sejajar dengan tepi bilah tab dan panel macOS', async ({ page }, testInfo) => {
     await installPirloBridge(page, '', 'darwin/e2e');
     await page.goto('/');
     await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
@@ -851,15 +853,14 @@ test.describe('Window title bar', () => {
       const sidebarBand = document.querySelector('.sidebar-titlebar') as HTMLElement;
       const filter = document.querySelector('.sidebar-search') as HTMLElement;
       const button = document.querySelector('.activity-rail-btn') as HTMLElement;
-      const line = getComputedStyle(rail, '::before');
       const railBox = rail.getBoundingClientRect();
       const barBox = bar.getBoundingClientRect();
       const bandBox = sidebarBand.getBoundingClientRect();
       return {
-        railLineTop: railBox.top + parseFloat(line.top),
-        railLineWidth: parseFloat(line.width),
-        railLineColor: line.backgroundColor,
-        railWidth: railBox.width,
+        bawahMenu: railBox.bottom,
+        atasTab: barBox.top,
+        lebarMenu: railBox.width,
+        lebarJendela: window.innerWidth,
         barLineTop: barBox.bottom - parseFloat(getComputedStyle(bar).borderBottomWidth),
         barLineColor: getComputedStyle(bar).borderBottomColor,
         sidebarLineTop: bandBox.bottom - parseFloat(getComputedStyle(sidebarBand).borderBottomWidth),
@@ -869,22 +870,21 @@ test.describe('Window title bar', () => {
       };
     });
     const open = await measure();
-    expect(open.railLineTop).toBeCloseTo(open.barLineTop, 1);
+    expect(open.bawahMenu).toBeCloseTo(open.atasTab, 1);
     expect(open.sidebarLineTop).toBeCloseTo(open.barLineTop, 1);
     expect(open.sidebarLineColor).toBe(open.barLineColor);
-    expect(open.railLineColor).toBe(open.barLineColor);
-    expect(open.railLineWidth).toBeCloseTo(open.railWidth, 1);
-    expect(open.buttonTop).toBeGreaterThan(open.barLineTop + 1);
-    expect(open.filterTop).toBeCloseTo(open.buttonTop, 0);
+    expect(open.lebarMenu).toBe(open.lebarJendela);
+    expect(open.buttonTop).toBeLessThan(open.atasTab);
+    expect(open.filterTop).toBeGreaterThan(open.barLineTop);
     const switcher = page.getByRole('button', { name: 'Workspace switcher' });
     await expect(page.locator('.workspace-searchbar .workspace-switcher')).toHaveCount(0);
     const switcherBox = (await switcher.boundingBox())!;
     const sidebarBox = (await page.locator('.sidebar').boundingBox())!;
-    expect(switcherBox.x).toBeGreaterThanOrEqual(80);
+    expect(switcherBox.x).toBeGreaterThanOrEqual(sidebarBox.x);
     expect(sidebarBox.x + sidebarBox.width - (switcherBox.x + switcherBox.width)).toBeCloseTo(8, 0);
     const stripStart = await page.locator('.workspace-searchbar').evaluate(bar => (bar.querySelector('.request-tab-strip') as HTMLElement).getBoundingClientRect().left - bar.getBoundingClientRect().left);
     expect(stripStart).toBeLessThanOrEqual(12.5);
-    expect(switcherBox.y + switcherBox.height / 2).toBeCloseTo((open.barLineTop + 1) / 2, 0);
+    expect(switcherBox.y + switcherBox.height / 2).toBeCloseTo((open.atasTab + open.barLineTop + 1) / 2, 0);
     await reviewShot(page, { path: join(tmpdir(), `pirlo-title-band-darwin-open-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 480, height: 140 }, animations: 'disabled' });
     await switcher.click();
     const menu = page.locator('.workspace-menu');
@@ -902,7 +902,7 @@ test.describe('Window title bar', () => {
     await expect(page.locator('.workspace-searchbar .workspace-switcher')).toHaveCount(1);
     await expect(page.locator('.workspace-switcher.docked')).toHaveCount(0);
     await expect(page.locator('.workspace-mark')).toHaveCount(0);
-    expect(hidden.railLineTop).toBeCloseTo(hidden.barLineTop, 1);
+    expect(hidden.bawahMenu).toBeCloseTo(hidden.atasTab, 1);
     expect(hidden.buttonTop).toBe(open.buttonTop);
     await page.getByRole('button', { name: 'Collections' }).hover();
     await reviewShot(page, { path: join(tmpdir(), `pirlo-title-band-darwin-hidden-${testInfo.project.name}.png`), clip: { x: 0, y: 0, width: 480, height: 140 }, animations: 'disabled' });
