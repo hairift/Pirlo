@@ -30,6 +30,9 @@ test('Pirlo menjaga isi editor saat tema dan aksesibilitas berubah', async ({pag
   await foto('pirlo-akses');
   await page.getByText('Kontras tinggi',{exact:true}).click();
   await page.getByRole('button',{name:'Selesai'}).click();
+  await page.getByRole('button',{name:'Aksesibilitas'}).click();
+  await page.keyboard.press('Escape');
+  await expect(alamat).toBeVisible();
   await tema.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await expect(page.locator('html')).toHaveAttribute('data-tenang','true');
@@ -40,4 +43,5 @@ test('Pirlo menjaga isi editor saat tema dan aksesibilitas berubah', async ({pag
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-warna','true');
 });
+
 
