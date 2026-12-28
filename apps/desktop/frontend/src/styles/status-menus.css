@@ -211,7 +211,7 @@
   padding: 0 var(--space-1-5);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: var(--text-micro);
+  font-size: max(11px, var(--text-micro));
   font-weight: var(--weight-semibold);
   line-height: var(--leading-none);
   letter-spacing: 0.04em;
