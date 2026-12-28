@@ -3,7 +3,7 @@
   import { chainWheel } from '../chainWheel';
   import ShowMore from './ShowMore.svelte';
   import Chevron from './Chevron.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import EmptyState from './EmptyState.svelte';
   import ResponseIdleState from './ResponseIdleState.svelte';
   import StreamHeader from './StreamHeader.svelte';
@@ -299,7 +299,7 @@
 
 {#snippet statusSummary()}
   <span class="status-badge {status === 'error' || status === 'disconnected' ? 'status-5xx' : status === 'connected' ? 'status-2xx' : 'sse-status-neutral'}">{statusLabel()}</span>
-  {#if status === 'reconnecting'}<BirdSpinner size="0.875rem" />{/if}
+  {#if status === 'reconnecting'}<IndikatorKucing size="0.875rem" />{/if}
 {/snippet}
 
 {#snippet streamMeta()}

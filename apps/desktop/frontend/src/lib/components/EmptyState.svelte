@@ -2,12 +2,12 @@
   import type MenuIcon from './MenuIcon.svelte';
   import type { ComponentProps } from 'svelte';
 
-  export type EmptyStateIcon = 'bird' | ComponentProps<typeof MenuIcon>['name'];
+  export type EmptyStateIcon = 'cat' | ComponentProps<typeof MenuIcon>['name'];
 </script>
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import PirloBird from './PirloBird.svelte';
+  import KucingPirlo from './KucingPirlo.svelte';
   import Keycaps from './Keycaps.svelte';
   import MenuIconGlyph from './MenuIcon.svelte';
   import { editorVm } from '../stores/editorVm';
@@ -36,7 +36,7 @@
     children?: Snippet;
   } = $props();
 
-  const birdSize = $derived(size === 'sidebar' ? '2.75rem' : '3rem');
+  const catSize = $derived(size === 'sidebar' ? '2.75rem' : '3rem');
 </script>
 
 {#if size === 'inline'}
@@ -47,8 +47,8 @@
   </p>
 {:else}
   <div class={['empty-state', `empty-state-${size}`, className]} role={role === 'none' ? undefined : role} data-testid={testId}>
-    {#if icon === 'bird'}
-      <PirloBird size={birdSize} />
+    {#if icon === 'cat'}
+      <KucingPirlo size={catSize} />
     {:else if typeof icon === 'string'}
       <span class="empty-state-icon"><MenuIconGlyph name={icon} /></span>
     {:else if icon}

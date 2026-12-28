@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AgentMcpSettings from './AgentMcpSettings.svelte';
   import AgentGlyph from './AgentGlyph.svelte';
   import PirloGlyph from './PirloGlyph.svelte';
@@ -411,7 +411,7 @@
             </span>
             <span class="ai-agent-card-name">{card.name}</span>
             <span class="ai-agent-card-status">
-              {#if card.tone === 'busy'}<BirdSpinner size="0.75rem" />{:else}<span class="ai-dot ai-dot-{card.tone}" aria-hidden="true"></span>{/if}
+              {#if card.tone === 'busy'}<IndikatorKucing size="0.75rem" />{:else}<span class="ai-dot ai-dot-{card.tone}" aria-hidden="true"></span>{/if}
               <span class="ai-agent-card-status-text">{card.status}</span>
             </span>
             {#if card.detail}<span class="ai-agent-card-detail">{card.detail}</span>{/if}
@@ -440,7 +440,7 @@
         {#if listError}<p class="settings-group-note error" role="alert">{listError}</p>{/if}
 
         {#if !loaded}
-          <div class="settings-group"><div class="settings-row ai-loading"><BirdSpinner size="0.875rem" label="Loading connections" /></div></div>
+          <div class="settings-group"><div class="settings-row ai-loading"><IndikatorKucing size="0.875rem" label="Loading connections" /></div></div>
         {:else if connections.length}
           <ul class="settings-group ai-connection-list" aria-label="AI connections">
             {#each connections as connection (connection.id)}
@@ -481,7 +481,7 @@
             {/each}
             {#if waiting}
               <li class="settings-row ai-waiting-row" role="status">
-                <BirdSpinner size="0.875rem" />
+                <IndikatorKucing size="0.875rem" />
                 <span class="settings-row-text"><span class="settings-row-title">{KIND_LABELS[signIn.kind ?? '']}</span><span class="settings-row-desc">Finish signing in in your browser.</span></span>
                 <div class="settings-row-control">
                   <button class="btn btn-secondary btn-sm" type="button" onclick={reopenSignIn}>Reopen browser</button>
@@ -502,7 +502,7 @@
                 <div class="settings-row-text">
                   <span class="settings-row-title">{item.label}</span>
                   {#if pending}
-                    <span class="settings-row-desc ai-waiting" role="status"><BirdSpinner size="0.75rem" /> Finish signing in in your browser.</span>
+                    <span class="settings-row-desc ai-waiting" role="status"><IndikatorKucing size="0.75rem" /> Finish signing in in your browser.</span>
                   {:else}
                     <span class="settings-row-desc">{item.hint}</span>
                   {/if}
@@ -564,7 +564,7 @@
             {#if keyError}<span class="ai-error ai-form-note" role="alert">{keyError}</span>{/if}
             <div class="ai-form-actions">
               <span class="ai-form-hint">Encrypted with your system keychain, never written to workspace files.</span>
-              <button class="btn btn-secondary btn-sm" type="button" disabled={keyBusy} onclick={testKey}>{#if keyBusy}<BirdSpinner />{/if}Test</button>
+              <button class="btn btn-secondary btn-sm" type="button" disabled={keyBusy} onclick={testKey}>{#if keyBusy}<IndikatorKucing />{/if}Test</button>
               <button class="btn btn-primary btn-sm" type="submit" disabled={keyBusy}>Save</button>
             </div>
           </form>
@@ -577,7 +577,7 @@
               </button>
             </div>
             {#if localBusy && !localSearched}
-              <span class="ai-waiting" role="status"><BirdSpinner size="0.875rem" /> Looking for Ollama and LM Studio…</span>
+              <span class="ai-waiting" role="status"><IndikatorKucing size="0.875rem" /> Looking for Ollama and LM Studio…</span>
             {:else if localSearched && !localServers.length}
               <span class="ai-option-text">No Ollama or LM Studio found on this machine. Start one, or enter the URL of an OpenAI-compatible server.</span>
             {/if}
@@ -609,7 +609,7 @@
             {/if}
             {#if localError}<span class="ai-error ai-form-note" role="alert">{localError}</span>{/if}
             <div class="ai-form-actions">
-              <button class="btn btn-secondary btn-sm" type="button" disabled={localBusy} onclick={findLocal}>{#if localBusy}<BirdSpinner />{/if}Search again</button>
+              <button class="btn btn-secondary btn-sm" type="button" disabled={localBusy} onclick={findLocal}>{#if localBusy}<IndikatorKucing />{/if}Search again</button>
             </div>
           </div>
         {/if}

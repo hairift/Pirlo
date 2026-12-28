@@ -14,7 +14,7 @@ const cases: Array<[file: string, selector: string, animation: RegExp]> = [
   ['lib/components/KafkaResponsePanel.svelte', '.live-dot', /animation:\s*status-pulse[^;]*\s3;/],
   ['lib/components/BrokerResponsePanel.svelte', '.live-dot', /animation:\s*status-pulse[^;]*\s3;/],
   ['lib/components/AboutNight.svelte', '.about-night-eye', /animation:\s*about-night-blink[^;]*\s2;/],
-  ['lib/components/AboutNight.svelte', '.about-night-bird', /animation:\s*about-night-breathe[^;]*\s3;/],
+  ['lib/components/AboutNight.svelte', '.wajah-pirlo', /animation:\s*about-night-breathe[^;]*\s3;/],
 ];
 
 function rule(source: string, selector: string) {

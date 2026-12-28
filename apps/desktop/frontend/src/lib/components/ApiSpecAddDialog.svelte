@@ -1,9 +1,9 @@
 <script lang="ts">
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import Notice from './Notice.svelte';
   import { vm } from '../stores/app.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import Select from './Select.svelte';
   import { trapFocus } from '../a11y';
   import { inspectApiSpecFolder, inspectApiSpecRepo, openDirectoryDialog, openFileDialog, readApiSpecFile, resolveApiSpecFilePath, sendHttpRequest, type ApiSpecCandidate, type ApiSpecFilePath, type ApiSpecFolderInfo, type ApiSpecRepoInfo } from '../backend';
@@ -357,7 +357,7 @@
 {#snippet candidateList(heading: string, emptyText: string, truncatedText: string)}
   <div class="apispec-add-candidates" class:refreshing role="group" aria-label="Specs found" aria-busy={refreshing}>
     <div class="apispec-add-candidates-head">
-      <span class="apispec-add-candidates-title">{heading}{#if refreshing}<BirdSpinner label={follow === 'tag' ? 'Reading the tag' : 'Reading the branch'} />{/if}</span>
+      <span class="apispec-add-candidates-title">{heading}{#if refreshing}<IndikatorKucing label={follow === 'tag' ? 'Reading the tag' : 'Reading the branch'} />{/if}</span>
       <span>{chosen.length} of {selectable.length} selected</span>
       {#if shownSelectable.length}
         <button class="btn-link apispec-add-toggle" type="button" onclick={toggleShown}>{shownChosen.length ? 'Clear all' : 'Select all'}</button>
@@ -429,7 +429,7 @@
           </span>
         </label>
         {#if loading}
-          <BirdLoader label="Fetching the repository" />
+          <PemuatanKucing label="Fetching the repository" />
         {:else if info?.error}
           <Notice>{info.error}</Notice>
         {:else if info && repoChanged}
@@ -503,7 +503,7 @@
             <p class="apispec-add-hint apispec-add-path" data-state="missing">A variable in this path is not set in the active environment.</p>
           {:else if folderMode}
             {#if folderLoading}
-              <BirdLoader label="Reading the folder" />
+              <PemuatanKucing label="Reading the folder" />
             {:else if folder?.error}
               <Notice>{folder.error}</Notice>
             {:else if folder}

@@ -4,7 +4,7 @@
   import { inspectApiSpecRepo, type ApiSpecVersion } from '../backend';
   import { API_SPEC_FOLLOW_LABELS, API_SPEC_FOLLOWS, API_SPEC_KIND_LABELS, apiSpecFollow, apiSpecKindOf, apiSpecProtoPaths, apiSpecVersionText, apiSpecSourceAddress, apiSpecSourceKind, apiSpecSourceLabel } from '../apiSpecs';
   import type { ApiSpec, ApiSpecFollow } from '../types/models';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import EmptyState from './EmptyState.svelte';
   import Select from './Select.svelte';
   import MenuIcon from './MenuIcon.svelte';
@@ -122,7 +122,7 @@
       <span class="apiref-chip">{apiSpecSourceKind(source) === 'git' ? 'Git' : apiSpecSourceKind(source) === 'url' ? 'URL' : 'File'} · read only</span>
       <span class="apiref-source apiref-mono">{apiSpecSourceAddress(source)}</span>
       <div class="apiref-head-actions">
-        <button class="btn btn-secondary btn-sm" type="button" onclick={() => vm.checkApiSpecSource(source.id, { fetch: true })} disabled={checking}>{#if checking}<BirdSpinner />{/if}{source.git ? 'Fetch now' : 'Check now'}</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick={() => vm.checkApiSpecSource(source.id, { fetch: true })} disabled={checking}>{#if checking}<IndikatorKucing />{/if}{source.git ? 'Fetch now' : 'Check now'}</button>
         {#if source.git}<button class="btn btn-secondary btn-sm" type="button" onclick={() => vm.openAddApiSpecs(source.id)} disabled={vm.workspaceBlocked}>Add spec</button>{/if}
         <button class="btn btn-ghost btn-sm btn-danger" type="button" onclick={() => vm.removeApiSpecSource(source.id)} disabled={vm.workspaceBlocked}>Remove</button>
       </div>

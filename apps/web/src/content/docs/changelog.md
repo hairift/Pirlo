@@ -47,7 +47,7 @@ shorter.
 - **Save as example**, **Save to file**, **Fold all** and **Wrap lines** are now in the **•••** menu of the response, which leaves room for the status in narrow panes.
 - `pirlo run` and `run_collection` in the MCP server [fail a request with a 4xx or 5xx status](/docs/guides/cli-runner/run/#error-statuses) when it has no tests, as the Collection Runner does. A CI job that used to pass may start to fail: add a test for the status you expect.
 - Workspace tool tabs (**Git**, **Mock**, **Capture**, **Cookies**, **Runner**, **Agent**, **History**) now fit their labels instead of reserving the minimum width of request tabs.
-- Loading, errors and empty screens look the same across the app. A screen that failed to load shows its error in one card, warnings and errors above content share one style, and the loading bird appears only when loading takes longer than a moment.
+- Loading, errors and empty screens look the same across the app. A screen that failed to load shows its error in one card, warnings and errors above content share one style, and the loading cat appears only when loading takes longer than a moment.
 
 ### Fixed
 
@@ -144,7 +144,7 @@ shorter.
 
 ### Added
 
-- **Title bar.** The Pirlo bird sits on a branch above the sidebar when there's room beside the workspace name.
+- **Title bar.** The Pirlo cat appears above the sidebar when there's room beside the workspace name.
 - **Code font and Beautify for scripts.** Pick the [code font and its size](/docs/guides/settings/appearance/#code-font) for code editors and response bodies, and format scripts and bodies with **Beautify** or `Cmd/Ctrl B`.
 - **Script editor navigation.** `Cmd/Ctrl` + click or `F12` jumps to a function or variable's declaration and a shortcut jumps back, other occurrences of the selected name are highlighted, and long scripts reopen at the same line after you switch tabs or requests. [Work in long scripts](/docs/guides/scripting/#work-in-long-scripts).
 - **Syntax errors in scripts** are [marked on their line as you type](/docs/guides/scripting/#work-in-long-scripts), not only after the request is sent.
@@ -291,7 +291,7 @@ shorter.
 - **Consistent wording and selection.** Fields that narrow a list say **Filter**, such as **Filter environments…** and **Filter models…**, and search fields say **Search**. Names in messages are quoted with “ ”, and the open row in the sidebar, history, environments, Git, examples, Settings, secret providers, agent chats and cookies is marked with the same accent tint.
 - **Deleting a secret provider** asks in the same dialog as every other deletion.
 - **Wider page tabs.** The Runner, Mock, Cookies, Agent, Git, History and load test tabs are as wide as request tabs, so the close button no longer covers their name on hover.
-- **One response panel for every protocol.** Before the first send, every response panel shows the bird, what to do and the shortcut, such as **Connect to see messages** or **Invoke a method to see the response**, in the app font instead of the monospaced line of WebSocket, Socket.IO, MQTT and SSE. WebSocket, Socket.IO, SSE, MQTT, gRPC and Kafka share one header: the status, the message count and size, **Messages** with its count, a second tab for headers (Socket.IO now shows the handshake headers, MQTT a **Connection** tab with the broker, client ID, version and subscriptions), and the same filter, search, clear and **Restore** buttons. The filter offers **Received**, **Sent** and **Connection events**, SSE gets a filter, a search with no match offers **Clear filter**, and gRPC and Kafka can clear and restore their list. A cleared gRPC stream shows only the messages that arrive after the clear. A gRPC stream shows 200 messages at a time with **Show 200 older**, and older messages you opened stay shown as new ones arrive. Kafka calls its list **Messages**, its test results **Scripts**, and switches **Value**, **Key**, **Headers** and **Metadata** with the same tabs as the rest of the app. An opened message wraps long lines to the width of the panel instead of scrolling sideways, and at its end the wheel moves on through the log. [The message log](/docs/guides/request-types/websocket/#the-message-log).
+- **One response panel for every protocol.** Before the first send, every response panel shows the cat, what to do and the shortcut, such as **Connect to see messages** or **Invoke a method to see the response**, in the app font instead of the monospaced line of WebSocket, Socket.IO, MQTT and SSE. WebSocket, Socket.IO, SSE, MQTT, gRPC and Kafka share one header: the status, the message count and size, **Messages** with its count, a second tab for headers (Socket.IO now shows the handshake headers, MQTT a **Connection** tab with the broker, client ID, version and subscriptions), and the same filter, search, clear and **Restore** buttons. The filter offers **Received**, **Sent** and **Connection events**, SSE gets a filter, a search with no match offers **Clear filter**, and gRPC and Kafka can clear and restore their list. A cleared gRPC stream shows only the messages that arrive after the clear. A gRPC stream shows 200 messages at a time with **Show 200 older**, and older messages you opened stay shown as new ones arrive. Kafka calls its list **Messages**, its test results **Scripts**, and switches **Value**, **Key**, **Headers** and **Metadata** with the same tabs as the rest of the app. An opened message wraps long lines to the width of the panel instead of scrolling sideways, and at its end the wheel moves on through the log. [The message log](/docs/guides/request-types/websocket/#the-message-log).
 - **Narrower gRPC method picker.** The method picker beside the gRPC target is at most 22.5rem wide and its label starts at the left, so the target gets the rest of the row.
 - **Protocol of saved requests.** A saved request with a URL, or an AI request that uses a Pirlo AI connection, keeps its protocol again, as before 3.2.0. Switching it dropped settings that belong to the old protocol, such as assertions, the GraphQL body, unsupported auth or the MQTT and Kafka configuration. Drafts and saved requests without a URL can still switch, the picker still changes the method of an HTTP request, and **File** still lets you edit `requestType` in the YAML. [Choose a request type](/docs/guides/request-types/choose/).
 
@@ -303,7 +303,7 @@ shorter.
 - **Editor errors.** The line with a JSON, GraphQL or YAML error has its number marked in red and a wavy underline in the theme's colour. Hovering shows the message with its line in the app font. When the line is scrolled out of view, a note in the corner names it and takes you there. MCP arguments that are not a JSON object are marked in the editor instead of a second message below it, and the File tab and YAML editor show a syntax error once, in the editor.
 - **File fields.** A **File** row in **Form data** and the OpenAPI spec source take a dropped file, keep the path relative to the workspace, accept `{{variables}}` and mark a file that is not found, like the binary body and certificate fields. [Send a file as the body](/docs/guides/request-types/http/#send-a-file-as-the-body).
 - **MCP tab order.** **Examples** comes before **File** and **Settings**, as in HTTP and GraphQL requests.
-- **Empty states look the same everywhere.** Every empty screen has a title in the same size, weight and colour, without a closing period, and its text is easier to read. The bird marks places where nothing has happened yet, such as the response before you send, the history, the environments list, the cookies page and the mock server; a filter that finds nothing shows **Clear filter** instead. The send shortcut under the empty response uses the same keycaps as the rest of the app.
+- **Empty states look the same everywhere.** Every empty screen has a title in the same size, weight and colour, without a closing period, and its text is easier to read. The cat marks places where nothing has happened yet, such as the response before you send, the history, the environments list, the cookies page and the mock server; a filter that finds nothing shows **Clear filter** instead. The send shortcut under the empty response uses the same keycaps as the rest of the app.
 - **One look for settings and switches.** The **Settings** tabs of every protocol, the collection settings and the OpenAPI sync settings use the same rows as the Settings window, and every switch is announced to screen readers as a switch.
 - **Longer lists load the same way.** WebSocket, Socket.IO and SSE messages, the cookie table and the cookie domains show **Showing N of M** with a **Show K more** or **Show K older** button.
 - **Key-value tables.** Params, headers, request variables, gRPC metadata and Kafka headers share one table: the key placeholder is **Key** (**Name** for variables), and every table has resizable columns.
@@ -467,7 +467,7 @@ shorter.
 - **Saves no longer lose or undo edits**: collection settings are written when you leave early, Reset defaults clears
   JavaScript scripts too, and an older queued save cannot overwrite a newer one.
 - **Environment pages behave**: editing on page 2 or later stays on that page, and the page count is right.
-- **Idle windows stop burning CPU**: the perched bird and the status indicators settle after a few moves instead of
+- **Idle windows stop burning CPU**: the perched cat and the status indicators settle after a few moves instead of
   redrawing the window every frame.
 - **Imported names keep their slashes**: `Billing / Invoices` stays one request instead of becoming a folder.
 - **`pirlo run` fixes**: flags around the workspace folder, environments scoped to their workspace, `--export-globals`
@@ -496,7 +496,7 @@ shorter.
 ### Changed
 
 - **One loader everywhere**: every wait in the app — responses, gRPC and MCP calls, diffs, history, cookies, examples,
-  the mock server, model lists, settings checks and the Cancel button — shows the flying Pirlo bird instead of spinners
+  the mock server, model lists, settings checks and the Cancel button — shows the flying Pirlo cat instead of spinners
   and *Loading…* captions.
 - **Claude Code models stay current**: models, the default and effort levels come from your installed CLI. Pirlo keeps
   the last successful list for temporary failures and preserves the model in existing chats.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Chevron from './Chevron.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { tick } from 'svelte';
   import type { AiConnectionModel } from '../backend';
 
@@ -207,7 +207,7 @@
       />
       {#if loading}
         <div class="ai-combo-loading">
-          <span class="ai-combo-loading-text"><BirdSpinner size="0.875rem" label={source ? `Loading models from ${source}` : 'Loading models'} /></span>
+          <span class="ai-combo-loading-text"><IndikatorKucing size="0.875rem" label={source ? `Loading models from ${source}` : 'Loading models'} /></span>
           {#each [70, 52, 62] as width (width)}<span class="ai-combo-skeleton" style:width={`${width}%`}></span>{/each}
         </div>
       {:else if error}

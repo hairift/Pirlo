@@ -496,7 +496,7 @@
     {/if}
     <SecretSourcesSection environment={activeEnvironment} {environments} onChange={sources => setEnvironmentSecretSources(activeEnvironment.id, sources)} />
   {:else if environments.length}
-    <EmptyState icon="bird" title="No environment in use" text="Requests go out without variables. Pick an environment to edit its variables and send requests with it." className="environment-none-state" testId="environment-none-state">
+    <EmptyState icon="cat" title="No environment in use" text="Requests go out without variables. Pick an environment to edit its variables and send requests with it." className="environment-none-state" testId="environment-none-state">
       {#each environments.slice(0, ENVIRONMENT_PICK_LIMIT) as environment (environment.id)}
         <button class="btn btn-secondary" type="button" onclick={() => openEnvironment(environment.id)}>
           {#if environment.color}<span class="env-color-dot" style:--env-color={environmentColorVar(environment)} aria-hidden="true"></span>{/if}
@@ -508,7 +508,7 @@
       {/if}
     </EmptyState>
   {:else}
-    <EmptyState icon="bird" title="No environments yet" text="Create one to reuse variables in URLs, headers, params, auth, and bodies." className="environment-none-state" testId="environment-empty-state">
+    <EmptyState icon="cat" title="No environments yet" text="Create one to reuse variables in URLs, headers, params, auth, and bodies." className="environment-none-state" testId="environment-empty-state">
       <button class="btn btn-primary" type="button" onclick={createEnvironment}><AddCloseIcon add /> Create environment</button>
     </EmptyState>
   {/if}

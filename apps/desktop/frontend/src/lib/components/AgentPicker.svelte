@@ -1,6 +1,6 @@
 <script lang="ts">
   import Chevron from './Chevron.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import AgentGlyph from './AgentGlyph.svelte';
   import { tick } from 'svelte';
@@ -316,7 +316,7 @@
               <span class="agent-glyph agent-glyph-codex agent-glyph-lg" aria-hidden="true"><AgentGlyph driver="codex" size="1rem" /></span>
               <span class="agent-pick-text">
                 <span class="agent-pick-title">Codex</span>
-                <span class="agent-pick-meta">{#if codex.installed}Not connected{:else if codexConnectionStore.loaded}Not installed{:else}<BirdSpinner size="0.875rem" label="Checking Codex" />{/if}</span>
+                <span class="agent-pick-meta">{#if codex.installed}Not connected{:else if codexConnectionStore.loaded}Not installed{:else}<IndikatorKucing size="0.875rem" label="Checking Codex" />{/if}</span>
               </span>
               <button class="btn btn-secondary btn-xs" type="button" data-pick onclick={() => manage()}>Connect</button>
             </div>
@@ -336,7 +336,7 @@
           {:else}
             <div class="agent-pick-agent">
               <span class="agent-glyph agent-glyph-codex agent-glyph-claude agent-glyph-lg" aria-hidden="true"><AgentGlyph driver="claude-code" size="1rem" /></span>
-              <span class="agent-pick-text"><span class="agent-pick-title">Claude Code</span><span class="agent-pick-meta">{#if !claude.loaded}<BirdSpinner size="0.875rem" label="Checking Claude Code" />{:else}{claude.status.authenticated ? 'Not connected' : claude.status.installed ? 'Not signed in' : 'Not installed'}{/if}</span></span>
+              <span class="agent-pick-text"><span class="agent-pick-title">Claude Code</span><span class="agent-pick-meta">{#if !claude.loaded}<IndikatorKucing size="0.875rem" label="Checking Claude Code" />{:else}{claude.status.authenticated ? 'Not connected' : claude.status.installed ? 'Not signed in' : 'Not installed'}{/if}</span></span>
               <button class="btn btn-secondary btn-xs" type="button" data-pick onclick={() => manage()}>Connect</button>
             </div>
           {/if}
@@ -382,7 +382,7 @@
             {/if}
           </label>
           {#if current.loading}
-            <span class="agent-model-note"><BirdSpinner size="1.125rem" label="Loading models" /></span>
+            <span class="agent-model-note"><IndikatorKucing size="1.125rem" label="Loading models" /></span>
           {:else if current.error}
             <span class="agent-model-note agent-model-error" role="alert">{current.error} <button class="btn-link" type="button" onclick={current.retry}>Retry</button></span>
           {:else}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import PageHeader from './PageHeader.svelte';
   import type { HttpResponse } from '../backend';
   import { AUTH_OPTIONS } from '../constants';
@@ -152,7 +152,7 @@
       <section class="history-detail-section history-detail-response" aria-label="Response">
         <h2>Response</h2>
         {#if loading}
-          <BirdLoader label="Loading the stored response" />
+          <PemuatanKucing label="Loading the stored response" />
         {:else if error}
           <Notice>{error}</Notice>
         {:else if response}

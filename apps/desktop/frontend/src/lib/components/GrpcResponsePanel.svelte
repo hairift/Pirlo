@@ -1,6 +1,6 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import ErrorState from './ErrorState.svelte';
   import { untrack } from 'svelte';
   import { chainWheel } from '../chainWheel';
@@ -377,7 +377,7 @@
 
 <div class="response-area ws-panel grpc-response-area">
   {#if vm.loading && !response}
-    <BirdLoader label="Invoking gRPC method" envelope className="response-loading-state" />
+    <PemuatanKucing label="Invoking gRPC method" envelope className="response-loading-state" />
 
   {:else if vm.requestError && !response}
     <ErrorState role="textbox" title="Could not invoke method" message={vm.requestError} />

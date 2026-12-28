@@ -382,7 +382,7 @@ test('keeps a mock server with thousands of examples to a window of rendered rou
   await page.goto('/');
   await page.getByLabel('Mock server', { exact: true }).click();
   const panel = page.locator('section[aria-label="Mock server"]');
-  await expect(panel.locator('.mock-route-list').getByRole('status', { name: 'Loading examples' }).locator('.pirlo-bird-flying')).toBeVisible();
+  await expect(panel.locator('.mock-route-list').getByRole('status', { name: 'Loading examples' }).locator('.pirlo-cat-flying')).toBeVisible();
   await expect(panel.locator('.mock-route-list')).toHaveText('');
   await expect(panel.getByText(/Loading|No examples in this collection/)).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { __openExamples: () => void }).__openExamples());

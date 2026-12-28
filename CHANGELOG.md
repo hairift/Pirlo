@@ -1,5 +1,10 @@
 # Catatan rilis Pirlo
 
+## [1.0.1] - 2026-12-28
+
+- Ilustrasi senja dengan maskot kucing di halaman Tentang dan enam ikon aplikasi.
+- Ikon navigasi baru, label penyimpanan minimal 11 piksel dan galeri terbaru.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added
@@ -18,5 +23,3 @@
 ### Fixed
 
 - Petunjuk kunci yang sangat pendek tidak lagi menyebabkan kesalahan indeks.
-
-Pirlo berangkat dari sumber Kurlo 3.4.0. Riwayat sebelum pemisahan proyek tersedia di [repositori asal](https://github.com/stormhop/kurlo/blob/main/CHANGELOG.md).

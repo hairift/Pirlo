@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import CodeEditor from '../CodeEditor.svelte';
   import { checkWorkspaceYAML } from '../backend';
@@ -46,7 +46,7 @@
     </div>
     <div class="yaml-editor-body">
       {#if vm.yamlEditorLoading}
-        <BirdLoader label="Loading YAML" />
+        <PemuatanKucing label="Loading YAML" />
       {:else}
         <CodeEditor
           bind:value={vm.yamlEditorContent}

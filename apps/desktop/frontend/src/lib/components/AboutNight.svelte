@@ -1,98 +1,54 @@
 <script lang="ts">
-  import night from '../assets/about-night.webp';
-  import { BIRD_BODY, BIRD_CENTER, BIRD_EYE, BIRD_LEGS, BIRD_STRIPE, BIRD_WING } from '../bird';
+  import wajah from '../assets/pirlo-mark.png';
 
-  const wire = { x0: -40, y0: 520, cx: 800, cy: 660, x1: 1640, y1: 470 };
-  const t = 0.6;
-  const perch = {
-    x: (1 - t) ** 2 * wire.x0 + 2 * (1 - t) * t * wire.cx + t ** 2 * wire.x1,
-    y: (1 - t) ** 2 * wire.y0 + 2 * (1 - t) * t * wire.cy + t ** 2 * wire.y1,
-  };
-  const scale = 0.27;
-  const feet = BIRD_LEGS[0].y + BIRD_LEGS[0].height;
-  const birdTransform = `translate(${perch.x.toFixed(1)} ${(perch.y - scale * (feet - BIRD_CENTER.y)).toFixed(1)}) scale(${scale}) translate(${-BIRD_CENTER.x} ${-BIRD_CENTER.y})`;
+  const gedung = [46, 73, 54, 89, 67, 42, 81, 92, 65, 54, 83, 49, 68, 90, 59, 78];
+  const bintang = [[28,31],[70,66],[112,27],[164,47],[221,22],[264,63],[293,32],[402,27],[462,59],[486,34]];
 </script>
 
-<div class="about-night" aria-hidden="true">
-  <img src={night} alt="" draggable="false" />
-  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
-    <g transform={birdTransform}>
-      <g class="about-night-bird">
-        {#each BIRD_LEGS as leg (leg.x)}
-          <rect class="about-night-body" x={leg.x} y={leg.y} width={leg.width} height={leg.height} rx="12" />
+<div class="about-night" role="img" aria-label="Pirlo, kucing belang di ambang jendela saat senja">
+  <svg viewBox="0 0 500 200" aria-hidden="true">
+    <defs>
+      <linearGradient id="langit-senja" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="#29243f" /><stop offset=".55" stop-color="#995462" /><stop offset="1" stop-color="#ffb468" />
+      </linearGradient>
+      <radialGradient id="cahaya-bulan"><stop stop-color="#fff3b9" stop-opacity=".58"/><stop offset="1" stop-color="#ffc886" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="500" height="200" fill="url(#langit-senja)" />
+    <circle cx="366" cy="60" r="92" fill="url(#cahaya-bulan)"/>
+    <circle cx="366" cy="60" r="32" fill="#ffdf9a" />
+    {#each bintang as titik}
+      <path transform="translate({titik[0]} {titik[1]})" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z" fill="#ffeac4" />
+    {/each}
+    <path d="M0 104Q46 73 98 105T222 98T357 94T500 81V200H0Z" fill="#85505a"/>
+    {#each gedung as tinggi, i}
+      <g transform="translate({i*32} {190-tinggi})">
+        <path d="M0 0H34V100H0Z" fill={i%2 ? '#4e3445' : '#684050'}/>
+        {#each [0,1,2] as baris}
+          <path d="M7 {9+baris*14}h5v7H7Z M21 {9+baris*14}h5v7H21Z" fill="#ffc57e" opacity={((i+baris)%3)*.36+.12}/>
         {/each}
-        <path class="about-night-body" d={BIRD_BODY} />
-        <path class="about-night-stripe" d={BIRD_STRIPE} />
-        <circle class="about-night-eye" cx={BIRD_EYE.cx} cy={BIRD_EYE.cy} r={BIRD_EYE.r} />
-        <path class="about-night-wing" d={BIRD_WING} />
       </g>
+    {/each}
+    <path fill="#2c1d2c" d="M0 153 45 129 92 155 124 142 164 165 348 166 397 132 424 147 468 118 500 135V200H0Z"/>
+    <path d="M0 171H500V200H0Z" fill="#45272b"/>
+    <path d="M0 171H500" stroke="#ed9a64" stroke-width="6"/>
+    <ellipse cx="247" cy="179" rx="113" ry="9" fill="#241520"/>
+    <g stroke="#42231c" stroke-width="6" stroke-linejoin="round">
+      <path d="M197 176Q147 185 133 142T101 146" fill="none" stroke-width="22" stroke-linecap="round"/>
+      <path d="M197 176Q147 185 133 142T101 146" fill="none" stroke="#e98e50" stroke-width="11" stroke-linecap="round"/>
+      <path d="M156 166Q176 104 231 118T313 163Q326 187 285 181H176Q148 181 156 166Z" fill="#e88b48"/>
+      <path d="M190 128l8 18 5-23M214 120l5 18 8-18" stroke="#9f4d32" fill="#9f4d32"/>
+      <path d="M212 178q0-24 33-14t-3 20h-20q-11 0-10-6ZM281 177q0-19 24-16t15 21h-31q-8 0-8-5Z" fill="#ffe3b2"/>
     </g>
   </svg>
+  <img class="wajah-pirlo" src={wajah} alt="" />
 </div>
 
 <style>
-  .about-night {
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 26.25rem;
-    aspect-ratio: 5 / 2;
-    margin-bottom: var(--space-4);
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: #0b0c26;
-    -webkit-user-select: none;
-    user-select: none;
+  .about-night { position:relative; width:100%; max-width:26.25rem; aspect-ratio:5/2; margin-bottom:var(--space-4); overflow:hidden; border-radius:18px; }
+  svg { display:block; width:100%; }
+  .wajah-pirlo { position:absolute; width:23%; left:41%; bottom:16%; transform-origin:50% 80%; transform:rotate(6deg); }
+  @media (prefers-reduced-motion:no-preference) {
+    .wajah-pirlo { animation:menyapa 4s ease-in-out 2; }
   }
-  .about-night img,
-  .about-night svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .about-night img {
-    object-fit: cover;
-    object-position: 50% 50%;
-    -webkit-user-drag: none;
-  }
-  .about-night-body {
-    fill: var(--accent-text);
-  }
-  .about-night-stripe {
-    fill: none;
-    stroke: var(--accent-highlight);
-    stroke-width: 34;
-    stroke-linecap: round;
-  }
-  .about-night-wing {
-    fill: var(--accent-highlight);
-  }
-  .about-night-eye {
-    fill: #ffffff;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: about-night-blink 5s 2;
-  }
-  .about-night-bird {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: about-night-breathe 3.2s ease-in-out 3;
-  }
-
-  @keyframes about-night-blink {
-    0%, 92%, 100% { transform: scaleY(1); }
-    95% { transform: scaleY(0.1); }
-  }
-  @keyframes about-night-breathe {
-    50% { transform: scale(1.02, 0.98); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .about-night-eye,
-    .about-night-bird {
-      animation: none;
-    }
-  }
+  @keyframes menyapa { 50% { transform:translateY(-3%) rotate(-4deg); } }
 </style>

@@ -5,7 +5,7 @@
 
 **Klien API desktop untuk menyusun, mengirim, dan menguji permintaan dari satu ruang kerja.**
 
-[![Versi](https://img.shields.io/badge/versi-1.0.0-99421f)](https://github.com/hairift/Pirlo/releases/tag/v1.0.0)
+[![Versi](https://img.shields.io/badge/versi-1.0.1-99421f)](https://github.com/hairift/Pirlo/releases/tag/v1.0.1)
 [![Windows](https://github.com/hairift/Pirlo/actions/workflows/windows.yml/badge.svg)](https://github.com/hairift/Pirlo/actions/workflows/windows.yml)
 [![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-654c40)](LICENSE)
 
@@ -219,6 +219,6 @@ Untuk Ptero, buka **Settings → AI → API key → Ptero AI**, masukkan kunci A
 
 Gunakan Node.js 24, Go 1.26.10 dan Wails 2.16.0. Lihat [panduan kompilasi](docs/PANDUAN.md#pengembangan-lokal) dan [peta sumber](docs/PANDUAN.md#peta-sumber). Antarmuka utama memakai Svelte 5 dan TypeScript. Sumber situs Astro berada di [apps/web](apps/web).
 
-## Asal kode dan lisensi
+## Lisensi
 
-Pirlo dikembangkan oleh [hairift](https://github.com/hairift) dari [Kurlo](https://github.com/stormhop/kurlo) karya Kurlo, © 2026, berdasarkan [lisensi MIT](LICENSE). Pirlo mempertahankan mesin protokol dan pengujian dari proyek asal. Identitas kucing, pengaturan aksesibilitas, tema, integrasi Ptero dan panduan Indonesia dikembangkan untuk Pirlo.
+Pirlo dikembangkan oleh [hairift](https://github.com/hairift) dan tersedia dengan [lisensi MIT](LICENSE).

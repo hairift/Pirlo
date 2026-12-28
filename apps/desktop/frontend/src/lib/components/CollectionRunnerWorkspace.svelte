@@ -14,7 +14,7 @@
   import { requestKindFromTransportLabel, requestKindShortLabel } from '../utils';
   import RequestTypeIcon from './RequestTypeIcon.svelte';
   import { COLLECTION_RUN_VERDICT_LABELS, collectionRunVerdict, relativeTime } from '../collectionRuns';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
 
   let {
     collections,
@@ -323,7 +323,7 @@
         {#if running}
           <button class="btn btn-secondary btn-danger" type="button" onclick={onStop}>Stop</button>
         {:else if preflighting}
-          <button class="btn btn-secondary" type="button" onclick={onStop}><BirdSpinner size="1rem" label="Checking linked secrets" /> Cancel check</button>
+          <button class="btn btn-secondary" type="button" onclick={onStop}><IndikatorKucing size="1rem" label="Checking linked secrets" /> Cancel check</button>
         {:else}
           <button class="btn btn-primary runner-run-btn" type="button" onclick={onRun} disabled={!selectedCount || !collections.length || dataLoading || Boolean(dataError)}>
             <svg width="0.75rem" height="0.75rem" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>

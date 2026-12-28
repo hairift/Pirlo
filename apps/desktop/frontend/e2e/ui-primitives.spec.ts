@@ -30,22 +30,22 @@ async function newHttpRequest(page: Page) {
 const TITLE = { size: '13px', weight: '500', color: true, period: false };
 
 test.describe('UI primitives', () => {
-  test('draws empty states with one title style and a bird where nothing happened yet', async ({ page }) => {
+  test('draws empty states with one title style and a cat where nothing happened yet', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
     await newHttpRequest(page);
     const idle = page.locator('.response-idle');
-    await expect(idle.locator('.pirlo-bird')).toBeVisible();
+    await expect(idle.locator('.pirlo-cat')).toBeVisible();
     expect(await titleStyle(idle.locator('.empty-state-title'))).toEqual(TITLE);
     await page.getByRole('button', { name: 'History' }).click();
     const history = page.locator('.history-empty');
-    await expect(history.locator('.pirlo-bird')).toBeVisible();
+    await expect(history.locator('.pirlo-cat')).toBeVisible();
     expect(await titleStyle(history.locator('.empty-state-title'))).toEqual(TITLE);
     await reviewShot(page, { path: join(tmpdir(), 'pirlo-ui-empty-states.png'), animations: 'disabled' });
     await page.getByRole('button', { name: 'Agent', exact: true }).click();
     for (const title of ['No chats yet', 'No archived chats']) {
       if (title === 'No archived chats') await page.getByRole('button', { name: 'Archived', exact: true }).click();
       const empty = page.locator('.agent-sidebar .empty-state-sidebar');
-      await expect(empty.locator('.pirlo-bird')).toBeVisible();
+      await expect(empty.locator('.pirlo-cat')).toBeVisible();
       await expect(empty.locator('.empty-state-title')).toHaveText(title);
       expect(await titleStyle(empty.locator('.empty-state-title'))).toEqual(TITLE);
     }
@@ -153,14 +153,14 @@ test.describe('UI primitives', () => {
     expect(await dividers.first().evaluate(node => getComputedStyle(node, '::before').content)).toBe('none');
   });
 
-  test('heads the cookies page with the page header and a bird empty state', async ({ page }) => {
+  test('heads the cookies page with the page header and a cat empty state', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
     await newHttpRequest(page);
     await page.getByRole('button', { name: 'Cookies', exact: true }).click();
     const cookies = page.locator('.cookie-workspace');
     await expect(cookies.locator('.page-header h1')).toHaveText('Cookies');
     await expect(cookies.locator('.environment-workspace-head')).toHaveCount(0);
-    await expect(cookies.locator('.empty-state .pirlo-bird')).toBeVisible();
+    await expect(cookies.locator('.empty-state .pirlo-cat')).toBeVisible();
     expect(await titleStyle(cookies.locator('.empty-state-title'))).toEqual(TITLE);
     await reviewShot(page, { path: join(tmpdir(), 'pirlo-ui-cookies-empty.png'), animations: 'disabled' });
   });
@@ -210,7 +210,7 @@ test.describe('UI primitives', () => {
     await reviewShot(page.locator('.request-editor'), { path: join(tmpdir(), 'pirlo-ui-graphql-settings.png'), animations: 'disabled' });
   });
 
-  test('draws one idle response with a bird and a shortcut for every protocol', async ({ page }) => {
+  test('draws one idle response with a cat and a shortcut for every protocol', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 860 });
     await installPirloBridge(page);
     await page.goto('/');
@@ -229,7 +229,7 @@ test.describe('UI primitives', () => {
       await page.getByLabel('New unsaved request').click();
       await chooseRequestType(page, label);
       const idle = page.getByTestId('response-idle');
-      await expect(idle.locator('.pirlo-bird')).toBeVisible();
+      await expect(idle.locator('.pirlo-cat')).toBeVisible();
       await expect(idle.locator('.empty-state-title')).toHaveText(title);
       expect(await titleStyle(idle.locator('.empty-state-title'))).toEqual(TITLE);
       await expect(idle.locator('.empty-state-hint')).toContainText(hint);

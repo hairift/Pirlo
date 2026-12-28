@@ -152,7 +152,7 @@ test.describe("Pirlo desktop browser E2E", () => {
     await page.locator('.environment-menu').getByRole('button', { name: 'Manage environments' }).click();
     const state = page.getByTestId('environment-none-state');
     await expect(state).toBeVisible();
-    await expect(state.locator('.pirlo-bird')).toBeVisible();
+    await expect(state.locator('.pirlo-cat')).toBeVisible();
     await expect(state).toContainText('No environment in use');
     await expect(state.getByRole('button', { name: 'Create environment' })).toHaveCount(0);
     await expect(page.getByTestId('environment-empty-state')).toHaveCount(0);
@@ -175,7 +175,7 @@ test.describe("Pirlo desktop browser E2E", () => {
     await page.locator('.environment-menu').getByRole('button', { name: 'Manage environments' }).click();
     const empty = page.getByTestId('environment-empty-state');
     await expect(empty).toContainText('No environments yet');
-    await expect(empty.locator('.pirlo-bird')).toBeVisible();
+    await expect(empty.locator('.pirlo-cat')).toBeVisible();
     await empty.getByRole('button', { name: 'Create environment' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('textbox', { name: 'Environment name' })).toHaveValue('Environment 1');

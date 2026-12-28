@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import PirloBird from './PirloBird.svelte';
+  import KucingPirlo from './KucingPirlo.svelte';
 
   let {
     label = 'Loading',
@@ -17,13 +17,13 @@
   } = $props();
 </script>
 
-<div class="bird-loader {className}" role="status" aria-label={label}>
-  <span class="bird-loader-bird"><PirloBird mode="flying" {envelope} {size} /></span>
+<div class="cat-loader {className}" role="status" aria-label={label}>
+  <span class="cat-loader-cat"><KucingPirlo mode="flying" {envelope} {size} /></span>
   {@render children?.()}
 </div>
 
 <style>
-  .bird-loader {
+  .cat-loader {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -34,16 +34,16 @@
     min-height: 0;
     padding: var(--space-6) var(--space-4);
   }
-  .bird-loader-bird {
+  .cat-loader-cat {
     opacity: 0;
-    animation: bird-loader-in var(--dur-base) ease-out 0.3s forwards;
+    animation: cat-loader-in var(--dur-base) ease-out 0.3s forwards;
   }
-  @keyframes bird-loader-in {
+  @keyframes cat-loader-in {
     from { opacity: 0; transform: translateY(0.375rem); }
     to { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bird-loader-bird {
+    .cat-loader-cat {
       opacity: 1;
       animation: none;
     }

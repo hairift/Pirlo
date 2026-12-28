@@ -3,7 +3,7 @@
   import ResponseIdleState from './ResponseIdleState.svelte';
   import Chevron from './Chevron.svelte';
   import CheckIcon from './CheckIcon.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import { tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
@@ -347,7 +347,7 @@
                         <pre class="ai-tool-body">{result.text}</pre>
                       </div>
                     {:else if step.done && step.stopReason === 'tool_use' && streaming}
-                      <div class="ai-tool-result ai-tool-pending"><BirdSpinner />Running…</div>
+                      <div class="ai-tool-result ai-tool-pending"><IndikatorKucing />Running…</div>
                     {/if}
                   </div>
                 {/if}

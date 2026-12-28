@@ -16,7 +16,7 @@
   import BeautifyButton from './BeautifyButton.svelte';
   import { FormatFlash } from '../formatFlash.svelte';
   const formatFlash = new FormatFlash();
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import { Prec } from '@codemirror/state';
   import { checkWorkspaceYAML, formatRequestFileYAML } from '../backend';
   import { readRequestFileBar, releaseRequestFileBarCache } from '../requestFileBar';
@@ -157,7 +157,7 @@
   {/if}
 
   {#if draft.loading && !draft.ready}
-    <div class="file-tab-editor-state"><BirdLoader label="Loading request file" /></div>
+    <div class="file-tab-editor-state"><PemuatanKucing label="Loading request file" /></div>
   {:else if managedHint || formatError || fileError || draft.barIssue}
     <div class="file-tab-feedback" class:over-editor={draft.ready}>
       {#if draft.barIssue}<div class="file-tab-managed-hint" role="alert">{draft.barIssue}</div>{/if}

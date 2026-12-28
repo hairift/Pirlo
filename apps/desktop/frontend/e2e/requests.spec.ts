@@ -518,15 +518,15 @@ test.describe('Send races', () => {
     await expect(send).toHaveText(/^Send/);
   });
 
-  test('the bird waits in an empty response and while a request is out, and the status lands', async ({ page }) => {
+  test('the cat waits in an empty response and while a request is out, and the status lands', async ({ page }) => {
     await installPirloBridge(page);
     await page.goto('/');
     await openRequest(page, 'https://api.pirlo.test/slow?ms=1600');
 
-    await expect(page.locator('.response-empty-state .pirlo-bird-perched')).toBeVisible();
+    await expect(page.locator('.response-empty-state .pirlo-cat-perched')).toBeVisible();
 
     await page.locator('.send-split .btn-send').click();
-    await expect(page.locator('.response-loading-state .pirlo-bird-flying')).toBeVisible();
+    await expect(page.locator('.response-loading-state .pirlo-cat-flying')).toBeVisible();
     await expect(page.locator('.response-waiting-time')).toHaveText(/^1\.\d s$/);
 
     const badge = page.locator('.response-status-bar .status-badge');

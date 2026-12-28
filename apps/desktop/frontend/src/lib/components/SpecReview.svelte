@@ -1,11 +1,11 @@
 <script lang="ts">
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import ErrorState from './ErrorState.svelte';
   import { vm } from '../stores/app.svelte';
   import type { SpecChange } from '../specRequests';
   import type { ApiSpecView } from '../stores/features/apiSpecs';
   import { apiSpecKindOf, apiSpecVersionText } from '../apiSpecs';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import EmptyState from './EmptyState.svelte';
   import Select from './Select.svelte';
 
@@ -72,14 +72,14 @@
       <span class="apiref-chip apiref-mono">{current} → {next}</span>
       <div class="apiref-head-actions">
         <button class="btn btn-secondary btn-sm" type="button" onclick={keep}>Keep {current}</button>
-        <button class="btn btn-primary btn-sm" type="button" onclick={move} disabled={!changes || moving || vm.workspaceBlocked}>{#if moving}<BirdSpinner />{/if}Move to {next}</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick={move} disabled={!changes || moving || vm.workspaceBlocked}>{#if moving}<IndikatorKucing />{/if}Move to {next}</button>
       </div>
     </header>
     <div class="apispec-source-body"><div class="spec-review-inner">
       {#if error}
         <ErrorState title="Could not compare the versions" message={error} />
       {:else if !changes}
-        <BirdLoader label="Comparing the versions" />
+        <PemuatanKucing label="Comparing the versions" />
       {:else}
         <p class="apiref-muted">
           {#if !changes.length}The {apiSpecKindOf(spec.kind) === 'proto' ? 'methods and their messages' : 'operations and their messages'} are the same in both versions.

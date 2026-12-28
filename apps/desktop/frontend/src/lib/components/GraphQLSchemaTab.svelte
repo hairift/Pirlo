@@ -1,6 +1,6 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { editorVm } from '../stores/editorVm';
   import CodeEditor from '../CodeEditor.svelte';
 
@@ -79,7 +79,7 @@
           onclick={() => vm.fetchGraphQLSchema()}
           disabled={vm.graphqlSchemaLoading || !vm.url.trim()}
         >
-          {#if vm.graphqlSchemaLoading}<BirdSpinner />{/if}
+          {#if vm.graphqlSchemaLoading}<IndikatorKucing />{/if}
           Refresh introspection
         </button>
         <button
@@ -117,7 +117,7 @@
             onclick={() => vm.fetchGraphQLSchema()}
             disabled={vm.graphqlSchemaLoading}
           >
-            {#if vm.graphqlSchemaLoading}<BirdSpinner />{/if}
+            {#if vm.graphqlSchemaLoading}<IndikatorKucing />{/if}
             Try again
           </button>{/snippet}
         </Notice>
@@ -156,7 +156,7 @@
                 onclick={importUrl}
                 disabled={vm.graphqlSchemaLoading}
               >
-                {#if vm.graphqlSchemaLoading}<BirdSpinner />{/if}
+                {#if vm.graphqlSchemaLoading}<IndikatorKucing />{/if}
                 Import
               </button>
             {/if}
@@ -221,7 +221,7 @@
           disabled={vm.graphqlSchemaLoading}
         >
           {#if vm.graphqlSchemaLoading}
-            <BirdSpinner />
+            <IndikatorKucing />
           {:else}
             <span class="graphql-introspection-check" aria-hidden="true">
               <svg width="0.875rem" height="0.875rem" viewBox="0 0 14 14" fill="none">

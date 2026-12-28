@@ -1,7 +1,7 @@
 <script lang="ts">
   import Switch from './Switch.svelte';
   import type { UpdateMode } from '../updateMode';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { DEFAULT_AUTOSAVE_DELAY_MS, MAX_AUTOSAVE_DELAY_MS, MIN_AUTOSAVE_DELAY_MS } from '../autosaveDelay';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import AiConnectionsSettings from './AiConnectionsSettings.svelte';
@@ -1091,7 +1091,7 @@
             {#if aboutInfo}
               <p class="about-meta">Version {aboutInfo.version} · {aboutInfo.platform}</p>
             {:else}
-              <span class="about-loading"><BirdSpinner /></span>
+              <span class="about-loading"><IndikatorKucing /></span>
             {/if}
           </div>
 
@@ -1152,7 +1152,7 @@
                 {:else if updateState === 'error'}
                   <button class="btn btn-secondary" type="button" onclick={handleCheck}>Try again</button>
                 {:else}
-                  <BirdSpinner size="1.5rem" label={updateState === 'checking' ? 'Checking for updates' : 'Installing update'} />
+                  <IndikatorKucing size="1.5rem" label={updateState === 'checking' ? 'Checking for updates' : 'Installing update'} />
                 {/if}
               {/if}
             </div>

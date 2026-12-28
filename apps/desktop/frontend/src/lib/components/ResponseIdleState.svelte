@@ -12,7 +12,7 @@
 </script>
 
 <EmptyState
-  icon="bird"
+  icon="cat"
   title={idle.title}
   hint={{ combo: vm.shortcutCombo('send-request'), label: idle.hint }}
   className="response-placeholder response-empty-state response-idle"

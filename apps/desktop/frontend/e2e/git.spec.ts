@@ -418,7 +418,7 @@ test.describe("Pirlo desktop browser E2E", () => {
     await expect(page.getByRole('button', { name: /Load more/ })).toHaveCount(0);
 
     await list.evaluate(element => element.scrollTo(0, element.scrollHeight));
-    await expect(list.getByRole('status', { name: 'Loading older commits' }).locator('.pirlo-bird-flying')).toBeVisible();
+    await expect(list.getByRole('status', { name: 'Loading older commits' }).locator('.pirlo-cat-flying')).toBeVisible();
     await expect(list.locator('.virtual-list-more')).toHaveText('');
     await list.evaluate(element => element.scrollTo(0, element.scrollHeight));
     await reviewShot(list, { path: join(tmpdir(), 'pirlo-git-history-loading.png'), animations: 'disabled' });

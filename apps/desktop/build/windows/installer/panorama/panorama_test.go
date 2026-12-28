@@ -156,7 +156,7 @@ func TestPanorama(t *testing.T) {
 					t.Errorf("missing close action at %d dpi", dpi)
 				}
 				if c.measure(display, m.title()).Ceil() > c.px(275) {
-					t.Errorf("uninstall title overlaps the bird at %d dpi", dpi)
+					t.Errorf("uninstall title overlaps the cat at %d dpi", dpi)
 				}
 				saveFrame(t, c, folder, fmt.Sprintf("uninstall-%d-%s-%d.png", dpi, mode, page))
 			}

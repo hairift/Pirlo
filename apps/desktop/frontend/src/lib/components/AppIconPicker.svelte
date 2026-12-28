@@ -58,6 +58,7 @@
     {#each icons as icon (icon.id)}
       <label class="app-icon">
         <img src={icon.src} alt="" draggable="false" />
+        <span class="nama-ikon">{icon.name}</span>
         <input
           class="check"
           type="radio"
@@ -104,9 +105,29 @@
     transition: transform var(--dur-fast);
   }
 
+  .nama-ikon {
+    display: block;
+    font-size: .75rem;
+    text-align: center;
+    margin-top: .4rem;
+    color: var(--text-2);
+  }
+  .app-icon:has(:checked) .nama-ikon {
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+  .app-icon:has(:checked) img {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+    border-radius: 24%;
+  }
+  @media (max-width: 860px) {
+    .app-icons { flex-wrap: wrap; justify-content: center; }
+  }
+
   .app-icon .check {
     position: absolute;
-    bottom: -0.125rem;
+    bottom: 1.2rem;
     right: -0.125rem;
     width: 1.125rem;
     height: 1.125rem;

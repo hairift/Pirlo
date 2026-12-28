@@ -18,9 +18,9 @@ test('welcome appears once, survives reload as dismissed and reopens from comman
   await expect(page.getByRole('heading', { name: 'Mulai dengan Pirlo' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Welcome', exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('pirlo:welcome-seen'))).toBe('1');
-  const bird = page.locator('.welcome-illustration .pirlo-bird');
-  await expect(bird).toBeVisible();
-  const animations = await bird.evaluate(element => element.getAnimations({ subtree: true }).length);
+  const cat = page.locator('.welcome-illustration .pirlo-cat');
+  await expect(cat).toBeVisible();
+  const animations = await cat.evaluate(element => element.getAnimations({ subtree: true }).length);
   expect(animations).toBe(0);
   await expect(page.locator('main.shell')).toHaveClass(/sidebar-hidden/);
   await expect(page.getByRole('tab', { name: /New Request/ })).toHaveCount(0);

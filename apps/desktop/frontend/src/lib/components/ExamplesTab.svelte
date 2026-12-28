@@ -1,7 +1,7 @@
 <script lang="ts">
   import EmptyState from './EmptyState.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import { editorVm } from '../stores/editorVm';
   import { statusClass } from '../utils';
   import ExampleDetail from './ExampleDetail.svelte';
@@ -13,7 +13,7 @@
 
 <div class="examples-tab">
   {#if !vm.requestExamplesLoaded}
-    <BirdLoader label="Loading examples" />
+    <PemuatanKucing label="Loading examples" />
   {:else if vm.requestExamples.length === 0}
     <EmptyState title="No saved examples" className="examples-empty">
       {#snippet text()}

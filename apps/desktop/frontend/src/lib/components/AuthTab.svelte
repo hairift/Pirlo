@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { editorVm } from '../stores/editorVm';
   import { AUTH_OPTIONS, BROKER_ONLY_AUTH, JWT_ALGORITHM_OPTIONS, OAUTH1_SIGNATURE_OPTIONS } from '../constants';
   import Select from './Select.svelte';
@@ -319,7 +319,7 @@
       </details>
       <div class="jwt-preview-row">
         <button class="btn btn-secondary" type="button" onclick={previewJwt} disabled={jwtPreviewLoading}>
-          {#if jwtPreviewLoading}<BirdSpinner />{/if}
+          {#if jwtPreviewLoading}<IndikatorKucing />{/if}
           Preview token
         </button>
         <span class="field-label-hint">Shows the token as it would go out now, with variables and iat/exp filled in. Pirlo signs a fresh one on every send.</span>

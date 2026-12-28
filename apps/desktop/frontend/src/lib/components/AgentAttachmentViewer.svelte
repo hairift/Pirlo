@@ -1,6 +1,6 @@
 <script lang="ts">
   import ErrorState from './ErrorState.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import { onMount } from 'svelte';
   import { trapFocus } from '../a11y';
   import { agentAttachmentData, type AgentAttachment } from '../backend';
@@ -68,7 +68,7 @@
     </div>
     {#if error}<ErrorState title="Could not open the attachment" message={error} />{/if}
     {#if source === undefined && !error}
-      <BirdLoader label="Opening attachment" />
+      <PemuatanKucing label="Opening attachment" />
     {:else if source !== undefined && image}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div class="attachment-canvas" role="region" aria-label="Image preview" tabindex="0" bind:clientWidth={width} bind:clientHeight={height}>

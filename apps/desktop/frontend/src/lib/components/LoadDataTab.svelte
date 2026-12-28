@@ -1,7 +1,7 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdLoader from './BirdLoader.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import LoadValidationMessages from './LoadValidationMessages.svelte';
   import { formatDuration, parseDuration } from '../loadPresets';
   import type { LoadDataPreview, LoadTest } from '../wire';
@@ -123,10 +123,10 @@
       <span class="loadtest-label">File</span>
       <input class="field field-mono loadtest-path" value={draft.data?.path ?? ''} placeholder="data/users.csv" aria-invalid={problems.some(problem => !problem.includes('timeout')) || Boolean(selectionError || preview?.error)} spellcheck="false" {disabled} oninput={(event) => setPath(inputValue(event))} autocomplete="off" autocorrect="off" autocapitalize="none" />
     </label>
-    <button class="btn btn-secondary" type="button" disabled={disabled || choosing} onclick={choose}>{#if choosing}<BirdSpinner />{/if}Choose file…</button>
+    <button class="btn btn-secondary" type="button" disabled={disabled || choosing} onclick={choose}>{#if choosing}<IndikatorKucing />{/if}Choose file…</button>
     </div>
     <LoadValidationMessages problems={problems.filter(problem => !problem.includes('timeout'))} />
-    {#if loading}<BirdLoader label="Reading test data" />{/if}
+    {#if loading}<PemuatanKucing label="Reading test data" />{/if}
     {#if selectionError || preview?.error}<Notice>{selectionError || preview?.error}</Notice>{/if}
     {#if preview && !preview.error}
       <p class="loadtest-hint" role="status">{preview.total} rows · showing first {preview.rows.length}</p>

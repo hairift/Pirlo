@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -39,42 +39,31 @@ async function bmp(input, path) {
 
 const windows = join(build, 'windows/installer/assets');
 const panorama = join(build, 'windows/installer/panorama/art');
-const frontend = join(root, 'apps/desktop/frontend/src/lib');
 mkdirSync(panorama, { recursive: true });
-copyFileSync(join(frontend, 'assets/about-night.webp'), join(panorama, 'night.webp'));
-const shapes = readFileSync(join(frontend, 'bird.ts'), 'utf8');
-const shape = name => shapes.match(new RegExp(name + " =\\s*'([^']+)'"))[1];
-const bird = (i) => `<g transform="translate(${i * 232 - 88} -116) scale(.4)">
-  ${i ? `<g transform="translate(495 752) rotate(-5)">
-    <rect x="-62" width="124" height="82" rx="6" fill="#f7f3ea" stroke="#d9cfb8" stroke-width="4"/>
-    <path d="M-62 2L0 44L62 2" fill="none" stroke="#b9ad93" stroke-width="6"/>
-  </g>` : ''}
-  <g fill="#8f98ff">
-    <rect x="450" y="640" width="24" height="95" rx="12"/>
-    <rect x="516" y="640" width="24" height="95" rx="12"/>
-    <path d="${shape('BIRD_BODY')}"/>
-  </g>
-  <path d="${shape('BIRD_STRIPE')}" fill="none" stroke="#c4caff" stroke-width="34" stroke-linecap="round"/>
-  <circle cx="660" cy="366" r="19" fill="white"/>
-  <path d="${shape('BIRD_WING')}" fill="#c4caff" transform="rotate(${i ? -10 + (i - 1) * 6.5 : 0} 574 502)"/>
-</g>`;
-await sharp(svg(2320, 224, Array.from({ length: 10 }, (_, i) => bird(i)).join('')))
-  .png().toFile(join(panorama, 'bird.png'));
+copyFileSync(join(root, 'apps/web/src/assets/scenes/night.webp'), join(panorama, 'night.webp'));
+// Sepuluh bingkai maskot untuk pemasang Windows.
+const bingkai = await Promise.all(Array.from({length: 10}, async (_, i) => ({
+  input: await sharp(icon).resize(186,186,{fit:'contain',background:'#0000'}).png().toBuffer(),
+  left: i * 232 + 23,
+  top: Math.round(18 + 12 * Math.cos(i * Math.PI / 5)),
+})));
+await sharp({create:{width:2320,height:224,channels:4,background:'#0000'}})
+  .composite(bingkai).png().toFile(join(panorama, 'kucing.png'));
 if (process.argv.includes('--panorama')) process.exit(0);
 const darwin = join(build, 'darwin/assets');
 mkdirSync(windows, { recursive: true });
 mkdirSync(darwin, { recursive: true });
 const welcome = svg(328, 628, `
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111322"/><stop offset="1" stop-color="#232a63"/></linearGradient></defs>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#311b16"/><stop offset="1" stop-color="#8a4225"/></linearGradient></defs>
   <rect width="328" height="628" fill="url(#bg)"/>
-  <circle cx="305" cy="350" r="175" fill="none" stroke="#6672df" stroke-opacity=".18"/>
-  <circle cx="305" cy="350" r="125" fill="none" stroke="#6672df" stroke-opacity=".18"/>
+  <circle cx="305" cy="350" r="175" fill="none" stroke="#e7a26c" stroke-opacity=".18"/>
+  <circle cx="305" cy="350" r="125" fill="none" stroke="#e7a26c" stroke-opacity=".18"/>
   ${logo(36, 54, 90)}
   ${text(36, 194, 46, '#ffffff', 'Pirlo', 'font-weight="bold"')}
-  ${text(36, 240, 21, '#c3c8f6', 'Your APIs.')}
-  ${text(36, 272, 21, '#c3c8f6', 'Your workspace.')}
-  <rect x="36" y="506" width="38" height="4" rx="2" fill="#8993ff"/>
-  ${text(36, 549, 17, '#c3c8f6', 'Local-first API client')}
+  ${text(36, 240, 21, '#ffe7c6', 'Uji API.')}
+  ${text(36, 272, 21, '#ffe7c6', 'Simpan koleksi.')}
+  <rect x="36" y="506" width="38" height="4" rx="2" fill="#f9b372"/>
+  ${text(36, 549, 17, '#ffe7c6', 'Klien API desktop')}
   ${text(36, 577, 15, '#a2a9d3', 'No account required.')}
 `);
 await bmp(welcome, join(windows, 'welcome.bmp'));

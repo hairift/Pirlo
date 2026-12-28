@@ -1,6 +1,6 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import Select from './Select.svelte';
   import { apiSpecVersionText, specReference, specReferenceId } from '../apiSpecs';
@@ -116,7 +116,7 @@
           <button class="btn btn-secondary btn-sm toolbar-btn" type="button" onclick={vm.addGrpcProtoImportPath} disabled={vm.grpcServiceLoading}>Add import path</button>
           {#if vm.grpcProtoFilePath.trim()}
             <button class="btn btn-secondary btn-sm toolbar-btn" type="button" onclick={vm.discoverGrpcServices} disabled={vm.grpcServiceLoading}>
-              {#if vm.grpcServiceLoading}<BirdSpinner />{/if}
+              {#if vm.grpcServiceLoading}<IndikatorKucing />{/if}
               Refresh proto
             </button>
           {/if}
@@ -147,7 +147,7 @@
         disabled={vm.grpcServiceLoading}
       >
         {#if vm.grpcServiceLoading}
-          <BirdSpinner />
+          <IndikatorKucing />
         {:else}
           <span class="graphql-introspection-check" aria-hidden="true">
             <svg width="0.875rem" height="0.875rem" viewBox="0 0 14 14" fill="none">

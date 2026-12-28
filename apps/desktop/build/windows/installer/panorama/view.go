@@ -28,8 +28,8 @@ func (c *canvas) header(m model) {
 			index = 5 + int(math.Round(4*math.Sin(2*math.Pi*m.elapsed/.36)))
 		}
 	}
-	bird := c.birds[index]
-	draw.Draw(c.RGBA, bird.Bounds().Add(image.Pt(c.px(x), c.px(y))), bird, image.Point{}, draw.Over)
+	kucing := c.kucingSemua[index]
+	draw.Draw(c.RGBA, kucing.Bounds().Add(image.Pt(c.px(x), c.px(y))), kucing, image.Point{}, draw.Over)
 	if m.hover == minimize {
 		c.box(478, 0, 44, 34, 0, 0x444775)
 	}

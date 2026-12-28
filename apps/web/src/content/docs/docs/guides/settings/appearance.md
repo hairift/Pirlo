@@ -28,11 +28,11 @@ On Windows and Linux Pirlo draws its own title bar: drag the top bar to move the
 
 ## App icon
 
-Select a bird in the **App icon** row. A check mark shows your choice. The first icon, **Classic**, restores the original. The icon stays the same when you switch themes or workspaces. Pirlo saves it on this device and reapplies it at launch.
+Select a cat in the **App icon** row. A check mark shows your choice. The first icon, **Classic**, restores the original. The icon stays the same when you switch themes or workspaces. Pirlo saves it on this device and reapplies it at launch.
 
 On macOS, Pirlo updates the Dock and asks Finder to save the icon on the app bundle so it stays visible after you quit. If the bundle is read-only, the icon changes only while Pirlo is running. Finder stores a custom icon as metadata, which can cause a strict code signature check to fail. Choose **Classic** to remove that metadata before running a strict check.
 
-On Windows and Linux, Pirlo changes the window icon. Pinned shortcuts and launchers can keep a separate icon even after a restart. If your shortcut editor lets you choose an icon, point it to the file Pirlo updates each time you choose a bird.
+On Windows and Linux, Pirlo changes the window icon. Pinned shortcuts and launchers can keep a separate icon even after a restart. If your shortcut editor lets you choose an icon, point it to the file Pirlo updates each time you choose a cat.
 
 - Windows uses `%APPDATA%\Pirlo\app-icon.ico`.
 - Linux uses `$XDG_CONFIG_HOME/Pirlo/app-icon.png`, normally `~/.config/Pirlo/app-icon.png`. For a user launcher named `pirlo.desktop` with `Icon=pirlo`, Pirlo also links this image into the user’s hicolor theme if the icon slot is free.

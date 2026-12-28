@@ -1,6 +1,6 @@
 <script lang="ts">
   import EmptyState from './EmptyState.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import ErrorState from './ErrorState.svelte';
   import { untrack } from 'svelte';
   import ResponseIdleState from './ResponseIdleState.svelte';
@@ -78,7 +78,7 @@
 
 <div class="response-area ws-panel mcp-response-area">
   {#if vm.loading && !response}
-    <BirdLoader label="Sending the call" envelope className="response-loading-state" />
+    <PemuatanKucing label="Sending the call" envelope className="response-loading-state" />
 
   {:else if vm.requestError && !response}
     <ErrorState role="textbox" title="Could not send the call" message={vm.requestError} />

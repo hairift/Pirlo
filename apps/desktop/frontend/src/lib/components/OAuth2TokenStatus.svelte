@@ -2,7 +2,7 @@
   import type { OAuth2DevicePrompt } from '../backend';
   import type { AuthState } from '../types/models';
   import { isWorkspaceSecretReference } from '../variables';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import CheckIcon from './CheckIcon.svelte';
 
   let {
@@ -58,7 +58,7 @@
 {/if}
 <div class="oauth2-token-row">
   <button class="btn btn-secondary" type="button" disabled={busy || disabled} onclick={() => onFetch()}>
-    {#if busy}<BirdSpinner />{/if}
+    {#if busy}<IndikatorKucing />{/if}
     {actionLabel}
   </button>
   {#if auth.oauth2RefreshToken && !isWorkspaceSecretReference(auth.oauth2RefreshToken)}

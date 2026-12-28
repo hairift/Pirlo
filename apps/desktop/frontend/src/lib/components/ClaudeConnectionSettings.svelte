@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { onMount } from 'svelte';
   import AgentGlyph from './AgentGlyph.svelte';
   import Select from './Select.svelte';
@@ -61,11 +61,11 @@
   <div class="settings-row">
     <span class="settings-glyph claude-glyph" aria-hidden="true"><AgentGlyph driver="claude-code" size="1.25rem" /></span>
     <div class="settings-row-text">
-      <span class="settings-row-title claude-title">Claude Code <span class="settings-pill" class:ok={status.connected && ready} class:warn={(!status.installed && claude.loaded) || signedOut} role="status">{#if claude.checking}<BirdSpinner size="0.875rem" />{:else}{label}{/if}</span></span>
+      <span class="settings-row-title claude-title">Claude Code <span class="settings-pill" class:ok={status.connected && ready} class:warn={(!status.installed && claude.loaded) || signedOut} role="status">{#if claude.checking}<IndikatorKucing size="0.875rem" />{:else}{label}{/if}</span></span>
       {#if claude.signingIn}
         <span class="settings-row-desc">Complete sign-in with Claude in your browser.</span>
       {:else if claude.checking && !claude.loaded}
-        <span class="settings-row-desc"><BirdSpinner label="Checking Claude Code" /></span>
+        <span class="settings-row-desc"><IndikatorKucing label="Checking Claude Code" /></span>
       {:else if status.installed}
         <span class="settings-row-desc">Claude Code CLI detected · {status.version}{#if status.authenticated}{' · '}Signed in: {status.account}{:else if signedOut}{' · '}Signed out. Sign in to use your Claude subscription again.{/if}</span>
       {:else if claude.loaded}

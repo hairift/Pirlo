@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import ErrorState from './ErrorState.svelte';
   import Notice from './Notice.svelte';
   import { vm } from '../stores/app.svelte';
@@ -12,7 +12,7 @@
   import { methodColor, requestKindFor } from '../utils';
   import { floatingMenu } from '../floatingMenu';
   import ApiSchemaTable from './ApiSchemaTable.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import EmptyState from './EmptyState.svelte';
   import Markdown from './Markdown.svelte';
   import MenuIcon from './MenuIcon.svelte';
@@ -304,7 +304,7 @@
               <button class="segmented-item" type="button" role="radio" aria-checked={pickerTab === 'branches'} onclick={() => { pickerTab = 'branches'; void loadVersions(); }}>Branches</button>
             </div>
             {#if versionsLoading}
-              <div class="apiref-picker-note"><BirdSpinner /></div>
+              <div class="apiref-picker-note"><IndikatorKucing /></div>
             {:else if versionsError}
               <div class="apiref-picker-note apiref-error-text">{versionsError}</div>
             {:else}
@@ -378,7 +378,7 @@
   {/if}
 
   {#if loading && !model && !loadError}
-    <BirdLoader label="Reading the spec" />
+    <PemuatanKucing label="Reading the spec" />
   {:else if loadError}
     <ErrorState title="Could not read the spec" message={loadError} onRetry={load} retrying={loading} />
   {:else if model}

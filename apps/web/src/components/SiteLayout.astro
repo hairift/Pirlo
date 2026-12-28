@@ -89,7 +89,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
   </main>
 
   <footer class="k-foot">
-    <p class="k-foot-line">The bird always comes back.</p>
+    <p class="k-foot-line">Pirlo · Klien API desktop</p>
     <div class="k-foot-cols">
       <nav aria-label="Product">
         <b>Pirlo</b>
@@ -214,9 +214,9 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
 
       document.querySelectorAll('[data-hero]').forEach(section => {
         const scene = section.querySelector('[data-scene]');
-        const bird = section.querySelector('[data-bird]');
-        if (!scene || !bird) return;
-        const flip = bird.querySelector('[data-bird-flip]');
+        const cat = section.querySelector('[data-cat]');
+        if (!scene || !cat) return;
+        const flip = cat.querySelector('[data-cat-flip]');
         const hint = section.querySelector('[data-hint]');
         const counter = section.querySelector('[data-counter]');
         const count = section.querySelector('[data-count]');
@@ -225,10 +225,10 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
         let flight = 0;
         let delivered = 0;
         const place = (x, y, dir) => {
-          bird.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+          cat.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
           if (!dir) return;
           flip.setAttribute('transform', dir < 0 ? 'scale(-1 1)' : '');
-          bird.querySelectorAll('[data-scarf-text]').forEach(text => {
+          cat.querySelectorAll('[data-scarf-text]').forEach(text => {
             text.setAttribute('transform', dir < 0 ? `translate(${2 * Number(text.dataset.scarfCx)} 0) scale(-1 1)` : '');
           });
         };
@@ -237,7 +237,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
           if (!ctm) return;
           const rect = scene.getBoundingClientRect();
           const narrow = rect.width < 720;
-          const [hx, hy] = (section.dataset.birdHome || '0.7 0.32').split(' ').map(Number);
+          const [hx, hy] = (section.dataset.catHome || '0.7 0.32').split(' ').map(Number);
           const point = new DOMPoint(rect.left + rect.width * (narrow ? 0.78 : hx), rect.top + rect.height * (narrow ? 0.19 : hy)).matrixTransform(ctm.inverse());
           pos = { x: point.x, y: point.y };
           place(pos.x, pos.y);
@@ -271,7 +271,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
           const dist = Math.hypot(target.x - from.x, target.y - from.y);
           const duration = still ? 0 : Math.min(1600, 400 + dist * 1.1);
           const start = performance.now();
-          bird.classList.add('flying');
+          cat.classList.add('flying');
           const step = now => {
             const t = duration ? Math.min(1, (now - start) / duration) : 1;
             const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -279,7 +279,7 @@ const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
             pos = { x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e - arc };
             place(pos.x, pos.y, dir);
             if (t < 1) { flight = requestAnimationFrame(step); return; }
-            bird.classList.remove('flying');
+            cat.classList.remove('flying');
             drop(pos.x, pos.y);
           };
           flight = requestAnimationFrame(step);

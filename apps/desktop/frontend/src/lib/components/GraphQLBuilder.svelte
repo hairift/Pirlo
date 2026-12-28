@@ -5,7 +5,7 @@
   import { branchSelections, editBuilder, newOperation, operationDocument, type ArgumentEdit, type Branch, type OperationKind } from '../graphqlBuilder';
   import type { BuilderSchema } from '../graphql';
   import { editorVm } from '../stores/editorVm';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import Select from './Select.svelte';
 
   const vm = editorVm();
@@ -61,7 +61,7 @@
 <div class="graphql-explorer-toolbar">
   <strong>Query builder</strong>
   <button class="btn btn-secondary btn-sm" type="button" onclick={() => vm.fetchGraphQLSchema()} disabled={vm.graphqlSchemaLoading || !vm.url.trim()}>
-    {#if vm.graphqlSchemaLoading}<BirdSpinner />{/if}
+    {#if vm.graphqlSchemaLoading}<IndikatorKucing />{/if}
     Refresh
   </button>
 </div>

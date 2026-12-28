@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
 
   let { discovery, disabled, inspect }: {
     discovery: { busy: boolean; tested: boolean; error: string };
@@ -13,7 +13,7 @@
 
 <div class="broker-connection">
   <button type="button" class="btn btn-ghost btn-sm connection connection--{state}" disabled={disabled || discovery.busy} onclick={inspect}>
-    {#if state === 'busy'}<BirdSpinner tone="current" />{:else if state !== 'idle'}<span class="connection-dot" aria-hidden="true"></span>{/if}
+    {#if state === 'busy'}<IndikatorKucing tone="current" />{:else if state !== 'idle'}<span class="connection-dot" aria-hidden="true"></span>{/if}
     {label}
   </button>
 </div>

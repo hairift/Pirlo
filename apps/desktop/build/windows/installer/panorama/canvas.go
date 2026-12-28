@@ -41,10 +41,10 @@ const (
 
 type canvas struct {
 	*image.RGBA
-	scale float64
-	sky   *image.RGBA
-	birds [10]*image.RGBA
-	faces map[style]font.Face
+	scale       float64
+	sky         *image.RGBA
+	kucingSemua [10]*image.RGBA
+	faces       map[style]font.Face
 	palette
 }
 
@@ -65,14 +65,14 @@ func newCanvas(dpi int) *canvas {
 	}
 	c.sky = image.NewRGBA(c.area(0, 0, width, banner))
 	xdraw.CatmullRom.Scale(c.sky, c.area(0, -53, width, 354), sky, sky.Bounds(), draw.Src, nil)
-	strip, err := png.Decode(bytes.NewReader(asset("bird.png")))
+	strip, err := png.Decode(bytes.NewReader(asset("kucing.png")))
 	if err != nil {
 		panic(err)
 	}
-	for i := range c.birds {
-		bird := image.NewRGBA(c.area(0, 0, 65, 63))
-		xdraw.CatmullRom.Scale(bird, bird.Bounds(), strip, image.Rect(i*232, 0, (i+1)*232, 224), draw.Src, nil)
-		c.birds[i] = bird
+	for i := range c.kucingSemua {
+		kucing := image.NewRGBA(c.area(0, 0, 65, 63))
+		xdraw.CatmullRom.Scale(kucing, kucing.Bounds(), strip, image.Rect(i*232, 0, (i+1)*232, 224), draw.Src, nil)
+		c.kucingSemua[i] = kucing
 	}
 	for _, spec := range []struct {
 		key  style

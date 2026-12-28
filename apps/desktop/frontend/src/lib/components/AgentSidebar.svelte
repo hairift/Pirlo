@@ -311,7 +311,7 @@
   {:else if loaded}
     <EmptyState
       size="sidebar"
-      icon="bird"
+      icon="cat"
       title={archived ? 'No archived chats' : 'No chats yet'}
       text={archived ? undefined : 'Ask the agent to run requests, explain failures or add tests. Chats stay on this computer.'}
       className="history-empty"

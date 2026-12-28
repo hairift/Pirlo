@@ -2,7 +2,7 @@
   import SettingRow from './SettingRow.svelte';
   import Switch from './Switch.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { vm } from '../stores/app.svelte';
   import FilePathField from './FilePathField.svelte';
   import { useClock } from '../clock.svelte';
@@ -93,7 +93,7 @@
     <div class="openapi-sync-status" data-state={status.state} role="status">
       <span class="openapi-sync-dot" aria-hidden="true"></span>
       <span class="openapi-sync-status-text">
-        <strong>{#if status.state === 'checking'}<BirdSpinner label="Checking the spec" />{:else}{statusLabel}{/if}</strong>
+        <strong>{#if status.state === 'checking'}<IndikatorKucing label="Checking the spec" />{:else}{statusLabel}{/if}</strong>
         {#if status.state === 'error'}<span class="openapi-sync-error">{status.message}</span>{:else if checkedLabel}<span>{checkedLabel}</span>{/if}
       </span>
       <span class="openapi-sync-actions">

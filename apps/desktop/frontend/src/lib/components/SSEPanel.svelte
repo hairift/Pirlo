@@ -3,7 +3,7 @@
   import { chainWheel } from '../chainWheel';
   import ShowMore from './ShowMore.svelte';
   import Chevron from './Chevron.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import EmptyState from './EmptyState.svelte';
   import ResponseIdleState from './ResponseIdleState.svelte';
   import StreamHeader from './StreamHeader.svelte';
@@ -360,7 +360,7 @@
 
 {#snippet statusSummary()}
   <span class="status-badge {sseStatusClass()}">{summaryStatusLabel()}</span>
-  {#if status === 'connecting'}<BirdSpinner size="0.875rem" />{/if}
+  {#if status === 'connecting'}<IndikatorKucing size="0.875rem" />{/if}
 {/snippet}
 
 {#snippet streamMeta()}

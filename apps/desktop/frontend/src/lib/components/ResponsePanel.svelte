@@ -1,7 +1,7 @@
 <script lang="ts">
   import EmptyState from './EmptyState.svelte';
   import Notice from './Notice.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import ErrorState from './ErrorState.svelte';
   import ResponseIdleState from './ResponseIdleState.svelte';
   import ScriptResults from './ScriptResults.svelte';
@@ -374,9 +374,9 @@
   {/if}
 
   {#if loading && !response}
-    <BirdLoader label="Sending request" envelope className="response-loading-state">
+    <PemuatanKucing label="Sending request" envelope className="response-loading-state">
       {#if waitingSeconds >= 1}<span class="response-placeholder-hint response-waiting-time">{waitingSeconds.toFixed(1)} s</span>{/if}
-    </BirdLoader>
+    </PemuatanKucing>
 
   {:else if response?.linkedSecretFailures?.length}
     <div class="secret-failure-host">

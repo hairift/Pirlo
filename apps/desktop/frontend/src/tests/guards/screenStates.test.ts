@@ -34,8 +34,8 @@ describe('screen states', () => {
   });
 
   it('keeps the loader of a content area out of buttons', () => {
-    expect(offenders(/<button(?:(?!<\/button>)[\s\S])*<BirdLoader/g, /\.svelte$/)).toEqual([]);
-    expect(offenders(/<PirloBird mode="flying"/g, /\.svelte$/, ['BirdLoader.svelte', 'BirdSpinner.svelte'])).toEqual([]);
+    expect(offenders(/<button(?:(?!<\/button>)[\s\S])*<PemuatanKucing/g, /\.svelte$/)).toEqual([]);
+    expect(offenders(/<KucingPirlo mode="flying"/g, /\.svelte$/, ['PemuatanKucing.svelte', 'IndikatorKucing.svelte'])).toEqual([]);
   });
 
   it('times transitions with the duration tokens', () => {

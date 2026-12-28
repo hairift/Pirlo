@@ -5,7 +5,7 @@
   import PageHeader from './PageHeader.svelte';
   import EmptyState from './EmptyState.svelte';
   import Switch from './Switch.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import MenuIcon from './MenuIcon.svelte';
   import Select from './Select.svelte';
@@ -571,10 +571,10 @@
         </p>
       </div>
     {:else if loading && jarEmpty}
-      <BirdLoader label="Loading cookies" />
+      <PemuatanKucing label="Loading cookies" />
     {:else if jarEmpty || !currentGroup}
       <PageHeader title="Cookies" subtitle="Pirlo keeps cookies per workspace and sends them with matching requests." />
-      <EmptyState icon="bird" title="No cookies yet" text="They appear here after a response sets one. You can also add one by hand or pull them in from your browser." className="cookie-empty-state">
+      <EmptyState icon="cat" title="No cookies yet" text="They appear here after a response sets one. You can also add one by hand or pull them in from your browser." className="cookie-empty-state">
         {#if visibleError}
           <Notice>{visibleError}</Notice>
         {/if}

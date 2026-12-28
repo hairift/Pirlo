@@ -1,6 +1,6 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import CodeEditor from '../CodeEditor.svelte';
   import Select from './Select.svelte';
   import { editorVm } from '../stores/editorVm';
@@ -123,7 +123,7 @@
       onclick={() => void vm.discoverMcpServer()}
       disabled={vm.mcpCatalogLoading}
     >
-      {#if vm.mcpCatalogLoading}<BirdSpinner />{/if}
+      {#if vm.mcpCatalogLoading}<IndikatorKucing />{/if}
       Discover
     </button>
   </div>

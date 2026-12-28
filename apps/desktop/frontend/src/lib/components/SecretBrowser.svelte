@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import MenuIcon from './MenuIcon.svelte';
   import { browseSecretProvider } from '../secretProvidersBackend';
   import type { SecretBrowseEntry, SecretBrowseResult } from '../wire';
@@ -100,7 +100,7 @@
   {/if}
   <div class="secret-browser-list">
     {#if loading}
-      <BirdLoader label="Loading secrets" />
+      <PemuatanKucing label="Loading secrets" />
     {:else if result && !result.ok}
       <div class="secret-browser-empty error" role="status"><MenuIcon name="warning" /><span>{result.message}</span></div>
     {:else if !visible.length}

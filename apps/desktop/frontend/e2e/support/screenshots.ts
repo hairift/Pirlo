@@ -34,6 +34,10 @@ export async function docsElementClip(page: Page, target: Locator) {
 
 export async function captureDocsScreenshot(page: Page, name: string, cropTo?: Locator) {
   if (!docsScreenshotDir) return;
+  // Tunggu ikon dan maskot siap sebelum menyimpan tangkapan dokumentasi.
+  await page.locator('.app-icon img, .wajah-pirlo').evaluateAll(async daftar => {
+    await Promise.all(daftar.map(ikon => (ikon as HTMLImageElement).decode()));
+  });
   await waitForTransientToasts(page);
   await page.evaluate(() => {
     window.scrollTo(0, 0);

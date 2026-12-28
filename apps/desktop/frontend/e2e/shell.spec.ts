@@ -770,9 +770,9 @@ test.describe('Window title bar', () => {
       await page.goto('/');
       await expect(page.getByPlaceholder('Enter request URL or paste cURL…')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.dataset.platform)).toBe(runtime.split('/')[0]);
-      const bird = page.locator('.workspace-mark .pirlo-bird-still');
-      await expect(bird).toBeVisible();
-      expect(await bird.evaluate(node => {
+      const cat = page.locator('.workspace-mark .pirlo-cat-still');
+      await expect(cat).toBeVisible();
+      expect(await cat.evaluate(node => {
         const box = node.getBoundingClientRect();
         return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.classList.contains('sidebar-titlebar');
       })).toBe(true);
@@ -788,7 +788,7 @@ test.describe('Window title bar', () => {
     });
   }
 
-  test('keeps the bird on its branch in place and hides it when the workspace name needs the space', async ({ page }) => {
+  test('keeps the cat on its branch in place and hides it when the workspace name needs the space', async ({ page }) => {
     const name = 'Customer integrations and reporting';
     await installPirloBridge(page, '', 'darwin/e2e', false, {
       workspaces: [{ id: 'workspace-e2e', name }, { id: 'workspace-dev', name: 'Dev' }],
@@ -796,27 +796,27 @@ test.describe('Window title bar', () => {
     await page.goto('/');
     const switcher = page.getByRole('button', { name: 'Workspace switcher' });
     await expect(switcher).toHaveText(name);
-    const bird = page.locator('.workspace-mark .pirlo-bird');
-    await expect(bird).toBeAttached();
-    await expect(bird).toBeHidden();
+    const cat = page.locator('.workspace-mark .pirlo-cat');
+    await expect(cat).toBeAttached();
+    await expect(cat).toBeHidden();
     const divider = page.getByLabel('Resize sidebar');
     const box = (await divider.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + 180, box.y + box.height / 2);
     await page.mouse.up();
-    await expect(bird).toBeVisible();
-    await expect(bird.locator('.pirlo-bird-branch')).toBeVisible();
-    const birdBox = (await bird.boundingBox())!;
+    await expect(cat).toBeVisible();
+    await expect(cat.locator('.pirlo-cat-branch')).toBeVisible();
+    const catBox = (await cat.boundingBox())!;
     const switcherBox = (await switcher.boundingBox())!;
-    expect(birdBox.x).toBeGreaterThanOrEqual(80);
-    expect(birdBox.x + birdBox.width).toBeLessThan(switcherBox.x);
-    expect(birdBox.y + birdBox.height / 2).toBeCloseTo(switcherBox.y + switcherBox.height / 2, 0);
+    expect(catBox.x).toBeGreaterThanOrEqual(80);
+    expect(catBox.x + catBox.width).toBeLessThan(switcherBox.x);
+    expect(catBox.y + catBox.height / 2).toBeCloseTo(switcherBox.y + switcherBox.height / 2, 0);
     await switcher.click();
     await page.getByRole('button', { name: /^Dev\b/ }).click();
     await expect(switcher).toHaveText('Dev');
-    await expect(bird).toBeVisible();
-    expect(await bird.boundingBox()).toEqual(birdBox);
+    await expect(cat).toBeVisible();
+    expect(await cat.boundingBox()).toEqual(catBox);
   });
 
   test('keeps an empty spot to drag the window by however many tabs are open', async ({ page }, testInfo) => {

@@ -1687,7 +1687,7 @@
             <button class="btn btn-secondary" type="button" onclick={() => { historyQuery = ''; historyStatusFilter = 'all'; }}>Clear filter</button>
           </EmptyState>
         {:else}
-        <EmptyState size="sidebar" icon="bird" title="No request history yet" text="Sent requests will be stored here for 14 days." className="history-empty" />
+        <EmptyState size="sidebar" icon="cat" title="No request history yet" text="Sent requests will be stored here for 14 days." className="history-empty" />
         {/if}
       {/if}
     </div>
@@ -1746,7 +1746,7 @@
           <div class="sidebar-virtual-spacer" style={`height: ${visibleEnvironmentRows.after}px`}></div>
         </div>
       {:else}
-        <EmptyState size="sidebar" icon="bird" title="No environments yet" text={'Create one and use values as {{baseUrl}} in requests.'} className="history-empty">
+        <EmptyState size="sidebar" icon="cat" title="No environments yet" text={'Create one and use values as {{baseUrl}} in requests.'} className="history-empty">
           <button class="btn btn-secondary" type="button" onclick={createEnvironment} disabled={workspaceBlocked}>Create environment</button>
         </EmptyState>
       {/if}

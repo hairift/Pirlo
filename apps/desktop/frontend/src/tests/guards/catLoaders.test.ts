@@ -25,9 +25,9 @@ describe('loaders', () => {
     expect(markup('<div>Loading…</div>')).toMatch(LOADING_TEXT);
   });
 
-  it('uses the flying bird instead of spinners', () => {
+  it('uses the flying cat instead of spinners', () => {
     const offenders = walk(SRC, /\.(svelte|css)$/)
-      .filter(file => /class="[^"]*\bspinner\b|\.spinner\b|-spinner\b(?![-\w]*bird)|@keyframes (sse-)?spin\b/.test(readFileSync(file, 'utf8').replace(/bird-spinner/g, '')))
+      .filter(file => /class="[^"]*\bspinner\b|\.spinner\b|-spinner\b(?![-\w]*cat)|@keyframes (sse-)?spin\b/.test(readFileSync(file, 'utf8').replace(/cat-spinner/g, '')))
       .map(file => relative(SRC, file));
     expect(offenders).toEqual([]);
   });
@@ -40,21 +40,17 @@ describe('loaders', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('labels every bird loader for assistive technology', () => {
-    const loader = readFileSync(join(SRC, 'lib/components/BirdLoader.svelte'), 'utf8');
+  it('labels every cat loader for assistive technology', () => {
+    const loader = readFileSync(join(SRC, 'lib/components/PemuatanKucing.svelte'), 'utf8');
     expect(loader).toMatch(/role="status" aria-label=\{label\}/);
-    expect(loader).toMatch(/<PirloBird mode="flying"/);
+    expect(loader).toMatch(/<KucingPirlo mode="flying"/);
   });
 
-  it('settles the perched bird instead of animating it forever', () => {
-    const bird = readFileSync(join(SRC, 'lib/components/PirloBird.svelte'), 'utf8');
-    const rules = (selector: string) => [...bird.matchAll(new RegExp(`${selector}[^{]*\\{[^}]*\\}`, 'g'))].map(match => match[0]).join('\n');
-    const perched = rules('\\.pirlo-bird-perched');
-    const flying = rules('\\.pirlo-bird-flying');
-    expect(perched).not.toMatch(/infinite/);
-    expect(perched).toMatch(/animation:\s*pirlo-bird-bob[^;]*\s3;/);
-    expect(perched).toMatch(/animation-iteration-count:\s*2/);
-    expect(flying).toMatch(/infinite/);
-    expect(bird).toMatch(/<svg[^>]*class="[^"]*pirlo-bird-bob/);
+  it('membatasi gerak maskot dan menghormati preferensi pengguna', () => {
+    const kode = readFileSync(join(SRC, 'lib/components/KucingPirlo.svelte'), 'utf8');
+    expect(kode).toContain('pirlo-mark.png');
+    expect(kode).toMatch(/pirlo-cat-flying[^}]*infinite/);
+    expect(kode).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(kode).not.toMatch(/pirlo-cat-perched[^}]*infinite/);
   });
 });

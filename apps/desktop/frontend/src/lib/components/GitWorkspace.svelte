@@ -4,7 +4,7 @@
   import Notice from './Notice.svelte';
   import { untrack } from 'svelte';
   import VirtualList from './VirtualList.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import { tabListKeyboard, trapFocus } from '../a11y';
   import { gitDiffRows } from '../gitDiffRows';
@@ -1423,21 +1423,21 @@
                   <strong>Ours</strong>
                   {#if conflict.oursTruncated}<small>truncated</small>{/if}
                 </div>
-                {#if !conflictLoaded && !conflictOursLines.length}<BirdLoader label="Loading local version" />{:else}<pre>{conflictOursLines.slice(0, 80).join('\n') || sideFallbackLabel('ours')}</pre>{/if}
+                {#if !conflictLoaded && !conflictOursLines.length}<PemuatanKucing label="Loading local version" />{:else}<pre>{conflictOursLines.slice(0, 80).join('\n') || sideFallbackLabel('ours')}</pre>{/if}
               </div>
               <div class="git-conflict-side incoming">
                 <div class="git-conflict-side-head">
                   <strong>Theirs</strong>
                   {#if conflict.theirsTruncated}<small>truncated</small>{/if}
                 </div>
-                {#if !conflictLoaded && !conflictTheirsLines.length}<BirdLoader label="Loading remote version" />{:else}<pre>{conflictTheirsLines.slice(0, 80).join('\n') || sideFallbackLabel('theirs')}</pre>{/if}
+                {#if !conflictLoaded && !conflictTheirsLines.length}<PemuatanKucing label="Loading remote version" />{:else}<pre>{conflictTheirsLines.slice(0, 80).join('\n') || sideFallbackLabel('theirs')}</pre>{/if}
               </div>
             </div>
             <textarea class="git-conflict-editor" bind:value={conflictDraft} spellcheck="false" aria-label="Conflict file content"></textarea>
           {/if}
         {/if}
         {#if diffLoading}
-          <BirdLoader label="Loading diff" />
+          <PemuatanKucing label="Loading diff" />
         {:else if diff.error}
           <ErrorState title="Could not load the diff" message={diff.error} />
         {:else if diff.binary}
@@ -1481,7 +1481,7 @@
         {:else if expandedPanel === 'diff'}
           <div class="git-review-body">
             {#if diffLoading}
-              <BirdLoader label="Loading diff" />
+              <PemuatanKucing label="Loading diff" />
             {:else if diff.error}
               <ErrorState title="Could not load the diff" message={diff.error} />
             {:else if diff.binary}
@@ -1558,7 +1558,7 @@
                         <strong>Ours</strong>
                         {#if conflict.oursTruncated}<small>truncated</small>{/if}
                       </div>
-                      {#if !conflictLoaded && !conflict.oursContent}<BirdLoader label="Loading local version" />{:else}<pre class="git-conflict-code">{conflict.oursContent || sideFallbackLabel('ours')}</pre>{/if}
+                      {#if !conflictLoaded && !conflict.oursContent}<PemuatanKucing label="Loading local version" />{:else}<pre class="git-conflict-code">{conflict.oursContent || sideFallbackLabel('ours')}</pre>{/if}
                     </section>
                     <section class="git-conflict-pane result" aria-label="Resolved result">
                       <div class="git-conflict-pane-head">
@@ -1631,7 +1631,7 @@
                         <strong>Theirs</strong>
                         {#if conflict.theirsTruncated}<small>truncated</small>{/if}
                       </div>
-                      {#if !conflictLoaded && !conflict.theirsContent}<BirdLoader label="Loading remote version" />{:else}<pre class="git-conflict-code">{conflict.theirsContent || sideFallbackLabel('theirs')}</pre>{/if}
+                      {#if !conflictLoaded && !conflict.theirsContent}<PemuatanKucing label="Loading remote version" />{:else}<pre class="git-conflict-code">{conflict.theirsContent || sideFallbackLabel('theirs')}</pre>{/if}
                     </section>
                   </div>
                 </div>

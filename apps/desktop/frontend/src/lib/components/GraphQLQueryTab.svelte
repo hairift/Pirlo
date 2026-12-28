@@ -2,7 +2,7 @@
   import Notice from './Notice.svelte';
   import GraphQLBuilder from './GraphQLBuilder.svelte';
   import { graphQLBuilderSchema } from '../graphql';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { onMount } from 'svelte';
   import { editorVm } from '../stores/editorVm';
   import CodeEditor from '../CodeEditor.svelte';
@@ -152,7 +152,7 @@
               onclick={useGraphQLIntrospection}
               disabled={vm.graphqlSchemaLoading}
             >
-              {#if vm.graphqlSchemaLoading}<BirdSpinner />{/if}
+              {#if vm.graphqlSchemaLoading}<IndikatorKucing />{/if}
               Try again
             </button>{/snippet}
         </Notice>
@@ -166,7 +166,7 @@
             disabled={vm.graphqlSchemaLoading}
           >
             {#if vm.graphqlSchemaLoading}
-              <BirdSpinner />
+              <IndikatorKucing />
             {:else}
               <svg width="1.25rem" height="1.25rem" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M10 3v3M10 14v3M3 10h3M14 10h3M5.8 5.8l2.1 2.1M12.1 12.1l2.1 2.1M14.2 5.8l-2.1 2.1M7.9 12.1l-2.1 2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>

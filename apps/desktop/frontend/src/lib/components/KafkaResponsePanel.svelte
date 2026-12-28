@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import Notice from './Notice.svelte';
   import ErrorState from './ErrorState.svelte';
   import { untrack } from 'svelte';
@@ -159,7 +159,7 @@
       <div class="response-tab-panel test-results-panel" role="tabpanel" bind:this={testResultsPanel}><ScriptResults preRequestResult={vm.response?.preRequestResult} testResult={vm.response?.testResult} stateKey={vm.activeRequestId} scrollEl={testResultsPanel} /></div>
     {:else if !records.length}
       {#if vm.loading}
-        <BirdLoader label="Waiting for messages" envelope className="response-loading-state"><span class="response-placeholder-text">Waiting for messages…</span></BirdLoader>
+        <PemuatanKucing label="Waiting for messages" envelope className="response-loading-state"><span class="response-placeholder-text">Waiting for messages…</span></PemuatanKucing>
       {:else}
         <EmptyState title="No messages received" />
       {/if}

@@ -5,7 +5,7 @@
   import { WindowGrowth } from '../windowGrowth.svelte';
   import { onShellResize } from '../shellResize';
   import { uiScale } from '../uiScale';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
 
   let {
     rows,
@@ -220,7 +220,7 @@
   <div class="virtual-list-spacer" style={`height: ${visible.after}px`}></div>
   {#if footer}{@render footer()}{/if}
   {#if loadingMore}
-    <div class="virtual-list-more"><BirdSpinner size="1.5rem" label={loadingLabel} /></div>
+    <div class="virtual-list-more"><IndikatorKucing size="1.5rem" label={loadingLabel} /></div>
   {/if}
 </div>
 

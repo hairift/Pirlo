@@ -1,6 +1,6 @@
 <script lang="ts">
   import Chevron from './Chevron.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import { autoSizeTextarea } from '../textareaSizing';
   import { agentEffortChoice, agentEffortToStore, formatAgentCost } from '../agent';
@@ -696,7 +696,7 @@
           {/if}
 
           {#if agentStore.activeChat?.messageOffset && agentStore.loadingEarlier}
-            <div class="agent-earlier"><BirdSpinner size="1.5rem" label="Loading earlier messages" /></div>
+            <div class="agent-earlier"><IndikatorKucing size="1.5rem" label="Loading earlier messages" /></div>
           {/if}
           {#if agentStore.historyError}<div class="agent-note agent-history-error"><span role="alert">{agentStore.historyError}</span><button class="btn btn-ghost btn-sm" type="button" onclick={loadEarlier}>Retry</button></div>{/if}
           {#key `${agentStore.workspaceId}:${agentStore.activeChatId}`}
@@ -774,7 +774,7 @@
                             {:else if approval}
                               <span class="agent-tool-state agent-tool-waiting" role="img" aria-label="Waiting for you"><svg width="0.875rem" height="0.875rem" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.75 2.75 4v3.6c0 3.2 2.2 5.7 5.25 6.65 3.05-.95 5.25-3.45 5.25-6.65V4L8 1.75Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
                             {:else if turn.live}
-                              <span class="agent-tool-state" role="img" aria-label="Running"><BirdSpinner /></span>
+                              <span class="agent-tool-state" role="img" aria-label="Running"><IndikatorKucing /></span>
                             {:else}
                               <span class="agent-tool-state" aria-hidden="true"></span>
                             {/if}
@@ -802,7 +802,7 @@
                 {/if}
               {/each}
               {#if turn.live && !agentStore.compacting && !turn.steps.some(step => step.blocks.length)}
-                <div class="agent-waiting"><BirdSpinner />Thinking…</div>
+                <div class="agent-waiting"><IndikatorKucing />Thinking…</div>
               {/if}
               {#if !turn.live && agentTurnAnswer(turn.steps)}
                 <div class="agent-message-actions agent-answer-actions">{@render copyButton(`${turn.id}:answer`, agentTurnAnswer(turn.steps), 'Copy answer')}</div>
@@ -839,9 +839,9 @@
             {#if runningElsewhere}
               <div class="agent-note" role="status">The agent is working in another chat. You can send here when it finishes.</div>
             {:else if agentStore.compacting && agentStore.liveInActiveChat}
-              <div class="agent-status" role="status"><BirdSpinner />Compacting context…</div>
+              <div class="agent-status" role="status"><IndikatorKucing />Compacting context…</div>
             {:else if agentStore.retrying && agentStore.liveInActiveChat}
-              <div class="agent-status" role="status"><BirdSpinner />The provider is busy. Codex will retry on its own.</div>
+              <div class="agent-status" role="status"><IndikatorKucing />The provider is busy. Codex will retry on its own.</div>
             {:else if approvals.length && agentStore.liveInActiveChat}
               <div class="agent-status agent-status-wait" role="status"><span class="agent-status-dot"></span>{agentStore.driver === 'codex' ? 'Codex' : agentStore.driver === 'claude-code' ? 'Claude Code' : 'The agent'} is waiting for your approval</div>
             {/if}

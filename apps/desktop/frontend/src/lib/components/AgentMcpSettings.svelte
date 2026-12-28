@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { NAME_MAX_LENGTH } from '../constants';
   import { onMount } from 'svelte';
   import Select from './Select.svelte';
@@ -226,7 +226,7 @@
       {#if formError}<p class="agent-mcp-error" role="alert">{formError}</p>{/if}
       <div class="agent-mcp-actions">
         <button class="btn btn-ghost btn-sm" type="button" onclick={() => (editing = null)}>Cancel</button>
-        <button class="btn btn-secondary btn-sm" type="button" disabled={busy} onclick={() => void test()}>{#if busy}<BirdSpinner />{/if}Test</button>
+        <button class="btn btn-secondary btn-sm" type="button" disabled={busy} onclick={() => void test()}>{#if busy}<IndikatorKucing />{/if}Test</button>
         <button class="btn btn-primary btn-sm" type="submit" disabled={busy}>Save</button>
       </div>
     </form>
@@ -249,7 +249,7 @@
               {#if server.auth === 'oauth' && !server.signedIn && signingIn !== server.id}
                 <button class="btn btn-secondary btn-sm" type="button" disabled={Boolean(signingIn)} onclick={() => void signIn(server)}>Sign in</button>
               {:else if signingIn === server.id}
-                <span class="agent-mcp-confirm" role="status"><BirdSpinner size="0.75rem" /> Signing in…</span>
+                <span class="agent-mcp-confirm" role="status"><IndikatorKucing size="0.75rem" /> Signing in…</span>
               {/if}
               <Switch standalone checked={server.enabled} aria-label={`Use ${server.name}`} onchange={() => void toggle(server)} />
               <RowMenu label={`${server.name} options`} items={serverMenu(server)} />

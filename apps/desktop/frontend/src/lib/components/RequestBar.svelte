@@ -11,7 +11,7 @@
   import RequestTypeIcon from './RequestTypeIcon.svelte';
   import Chevron from './Chevron.svelte';
   import CheckIcon from './CheckIcon.svelte';
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import { normalizeHttpMethod, NAME_MAX_LENGTH } from '../constants';
   import { onMount } from 'svelte';
   import RequestShortcutHint from './RequestShortcutHint.svelte';
@@ -503,7 +503,7 @@
             </div>
 
             <button class="btn btn-secondary grpc-method-refresh" type="button" disabled={grpcServiceLoading} onclick={() => onGrpcDiscover()}>
-              {#if grpcServiceLoading}<BirdSpinner tone="current" />{/if}
+              {#if grpcServiceLoading}<IndikatorKucing tone="current" />{/if}
               <span>{grpcMethods.length ? 'Refresh methods' : 'Load methods'}</span>
             </button>
 
@@ -549,7 +549,7 @@
         onclick={onSend}
         type="button"
       >
-        {#if connecting}<BirdSpinner tone="current" />
+        {#if connecting}<IndikatorKucing tone="current" />
         {:else if connectionActive}<span class="sse-dot-live"></span>{/if}
         {connectionActive ? 'Unsubscribe' : 'Subscribe'}
         <RequestShortcutHint />
@@ -563,7 +563,7 @@
         type="button"
       >
         {#if loading}
-          <BirdSpinner tone="current" />{sendType === 'ai' || sendType === 'kafka' || (sendType === 'nats' && vm.nats.mode === 'subscribe') || (sendType === 'amqp' && vm.amqp.mode === 'consume') ? 'Stop' : 'Cancel'}
+          <IndikatorKucing tone="current" />{sendType === 'ai' || sendType === 'kafka' || (sendType === 'nats' && vm.nats.mode === 'subscribe') || (sendType === 'amqp' && vm.amqp.mode === 'consume') ? 'Stop' : 'Cancel'}
         {:else}
           {sendType === 'amqp' ? (vm.amqp.mode === 'consume' ? 'Consume' : vm.amqp.mode === 'request' ? 'Send' : 'Publish') : sendType === 'nats' ? (vm.nats.mode === 'subscribe' ? 'Subscribe' : vm.nats.mode === 'publish' ? 'Publish' : 'Send') : sendType === 'kafka' ? (vm.kafka.mode === 'consume' ? 'Consume' : 'Produce') : sendType === 'graphql' ? 'Query' : sendType === 'grpc' ? 'Invoke' : 'Send'}
         {/if}
@@ -579,7 +579,7 @@
         onclick={onSend}
         type="button"
       >
-        {#if connecting}<BirdSpinner tone="current" />
+        {#if connecting}<IndikatorKucing tone="current" />
         {:else if connectionActive}<span class="sse-dot-live"></span>{/if}
         {connectionActive ? 'Disconnect' : 'Connect'}
         <RequestShortcutHint />
@@ -592,7 +592,7 @@
           onclick={onSend}
           type="button"
         >
-          {#if loading}<BirdSpinner tone="current" />Cancel
+          {#if loading}<IndikatorKucing tone="current" />Cancel
           {:else}
             Send
           {/if}

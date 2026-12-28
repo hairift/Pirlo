@@ -2,7 +2,7 @@
   import EmptyState from './EmptyState.svelte';
   import ErrorState from './ErrorState.svelte';
   import Notice from './Notice.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import PageHeader from './PageHeader.svelte';
   import { onMount, tick } from 'svelte';
   import AgentFileDiff from './AgentFileDiff.svelte';
@@ -173,7 +173,7 @@
       {/if}
     </div>
   {:else if activity.selectedId}
-    <div class="history-detail-body"><BirdLoader /></div>
+    <div class="history-detail-body"><PemuatanKucing /></div>
   {:else}
     <PageHeader title="Agent activity" subtitle={`Tool calls in ${scopeLabel}, kept on this computer for 30 days.`} className="history-detail-head">
       {#snippet actions()}

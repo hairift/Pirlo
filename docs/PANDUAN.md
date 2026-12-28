@@ -12,7 +12,7 @@ Pirlo adalah klien API desktop berbasis Go, Wails 2, Svelte 5 dan TypeScript. Ko
 
 ## Koleksi dan lingkungan
 
-Gunakan **Import a collection** atau seret berkas Postman, Insomnia, Bruno, OpenAPI, AsyncAPI, WSDL, HAR atau HTTP. Tinjau skrip dan alamat dari berkas impor sebelum menjalankan koleksi. Untuk pindah dari Kurlo, kerjakan pada salinan dan gunakan fitur impor atau ekspor. Pirlo memakai nama berkas dan direktori konfigurasi sendiri.
+Gunakan **Import a collection** atau seret berkas Postman, Insomnia, Bruno, OpenAPI, AsyncAPI, WSDL, HAR atau HTTP. Tinjau skrip dan alamat dari berkas impor sebelum menjalankan koleksi. Saat memindahkan koleksi, buat salinan cadangan sebelum mengimpor. Pirlo memakai nama berkas dan direktori konfigurasi sendiri.
 
 Di **Environments**, buat lingkungan `Lokal` dan variabel `baseUrl` bernilai `http://127.0.0.1:8080`. Jika server menyediakan rute produk, pakai `{{baseUrl}}/produk` sebagai URL. Ganti lingkungan untuk memindahkan tujuan tanpa menyunting setiap permintaan. Tandai token sebagai rahasia. Gunakan referensi pengelola rahasia bila bekerja bersama tim.
 

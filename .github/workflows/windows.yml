@@ -28,7 +28,7 @@ jobs:
         working-directory: apps/desktop
         shell: pwsh
         run: |
-          $flags = '-s -w -X github.com/hairift/Pirlo/apps/desktop/internal/api.appVersion=1.0.0 -X github.com/hairift/Pirlo/apps/desktop/internal/api.githubRepo=hairift/Pirlo'
+          $flags = '-s -w -X github.com/hairift/Pirlo/apps/desktop/internal/api.appVersion=1.0.1 -X github.com/hairift/Pirlo/apps/desktop/internal/api.githubRepo=hairift/Pirlo'
           go run github.com/akavel/rsrc@v0.10.2 -ico build/windows/icon.ico -o pirlo_windows_amd64.syso
           if ($LASTEXITCODE) { exit 1 }
           go build -tags 'desktop,production' -trimpath -ldflags "$flags -H windowsgui" -o ../../Pirlo.exe .

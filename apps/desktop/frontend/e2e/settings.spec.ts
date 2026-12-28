@@ -34,6 +34,12 @@ test.describe("Pirlo desktop browser E2E", () => {
     const group = page.getByRole('radiogroup', { name: 'App icon' });
     const option = (name: string) => group.getByRole('radio', { name, exact: true });
     await expect(group.getByRole('radio')).toHaveCount(6);
+    const gambar = group.locator('img');
+    await expect(gambar).toHaveCount(6);
+    await gambar.evaluateAll(async daftar => {
+      await Promise.all(daftar.map(ikon => (ikon as HTMLImageElement).decode()));
+    });
+    await captureDocsScreenshot(page, 'settings-theme');
     await expect(option('Classic')).toBeChecked();
     await option('Classic').press('ArrowRight');
     await expect(option('Luna')).toBeChecked();
@@ -439,7 +445,7 @@ test.describe('Update release notes', () => {
     }
   });
 
-  test('About shows the bird perched on the wire in the night scene', async ({ page }) => {
+  test('About shows the Pirlo cat at sunset', async ({ page }) => {
     await installPirloBridge(page);
     await page.goto('/');
 
@@ -447,12 +453,12 @@ test.describe('Update release notes', () => {
     await page.getByRole('tab', { name: 'About', exact: true }).click();
     const scene = page.locator('#settings-panel-about .about-night');
     await expect(scene).toBeVisible();
-    await expect.poll(() => scene.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => scene.locator('.wajah-pirlo').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
 
     const sceneBox = await scene.boundingBox();
-    const birdBox = await scene.locator('.about-night-bird').boundingBox();
-    expect(birdBox && sceneBox && birdBox.x > sceneBox.x && birdBox.x + birdBox.width < sceneBox.x + sceneBox.width).toBe(true);
-    expect(birdBox && sceneBox && birdBox.y > sceneBox.y && birdBox.y + birdBox.height < sceneBox.y + sceneBox.height).toBe(true);
+    const catBox = await scene.locator('.wajah-pirlo').boundingBox();
+    expect(catBox && sceneBox && catBox.x > sceneBox.x && catBox.x + catBox.width < sceneBox.x + sceneBox.width).toBe(true);
+    expect(catBox && sceneBox && catBox.y > sceneBox.y && catBox.y + catBox.height < sceneBox.y + sceneBox.height).toBe(true);
     await expect(page.locator('#settings-panel-about')).toContainText('Pirlo');
   });
 });

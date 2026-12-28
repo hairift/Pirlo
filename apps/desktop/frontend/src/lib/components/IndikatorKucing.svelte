@@ -1,17 +1,17 @@
 <script lang="ts">
-  import PirloBird from './PirloBird.svelte';
+  import KucingPirlo from './KucingPirlo.svelte';
 
   let { size = '1.125rem', label = '', tone = 'brand' }: { size?: string; label?: string; tone?: 'brand' | 'current' } = $props();
 </script>
 
 {#if label}
-  <span class="bird-spinner" role="status" aria-label={label}><PirloBird mode="flying" {tone} {size} /></span>
+  <span class="cat-spinner" role="status" aria-label={label}><KucingPirlo mode="flying" {tone} {size} /></span>
 {:else}
-  <span class="bird-spinner" aria-hidden="true"><PirloBird mode="flying" {tone} {size} /></span>
+  <span class="cat-spinner" aria-hidden="true"><KucingPirlo mode="flying" {tone} {size} /></span>
 {/if}
 
 <style>
-  .bird-spinner {
+  .cat-spinner {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;

@@ -640,13 +640,13 @@ function expandShortcutRanges(text) {
 }
 
 function checkWinterLandingPages() {
-  for (const [route, snow, scarves] of [['/', 2, 2], ['/features/', 2, 2], ['/mcp/', 2, 2], ['/agent/', 2, 3], ['/pricing/', 1, 1], ['/vs/postman/', 2, 2], ['/vs/insomnia/', 2, 2], ['/vs/bruno/', 2, 2], [DOCS_HOME, 0, 0]]) {
+  for (const [route, snow, jumlahKucing] of [['/', 2, 2], ['/features/', 2, 2], ['/mcp/', 2, 2], ['/agent/', 2, 2], ['/pricing/', 1, 1], ['/vs/postman/', 2, 2], ['/vs/insomnia/', 2, 2], ['/vs/bruno/', 2, 2], [DOCS_HOME, 0, 0]]) {
     const file = distCandidates(route).find(existsSync);
     const html = file ? read(file) : '';
     const layers = html.match(/<div class="landing-snow(?:\s|")/g) ?? [];
-    const birds = html.match(/<g class="bird-hat(?:\s|")/g) ?? [];
-    if (!file || layers.length !== snow || birds.length !== scarves) {
-      fail(`Unexpected snow or scarf count on ${route}`);
+    const kucingSemua = html.match(/<g class="cat(?:\s|")/g) ?? [];
+    if (!file || layers.length !== snow || kucingSemua.length !== jumlahKucing) {
+      fail(`Unexpected snow or cat count on ${route}`);
     }
   }
 }

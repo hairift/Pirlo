@@ -21,10 +21,10 @@
     gantiDenganTinta(() => gantiTema(tujuan));
   }
 </script>
-<button type="button" class="activity-rail-btn" aria-label="Ganti tema" title="Ganti tema terang atau gelap" onclick={alihkan}>
+<button type="button" class="activity-rail-btn" aria-label="Ganti tema" onclick={alihkan}>
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"/></svg>
 </button>
-<button type="button" class="activity-rail-btn" aria-label="Aksesibilitas" title="Aksesibilitas" onclick={() => panel.showModal()}>
+<button type="button" class="activity-rail-btn" aria-label="Aksesibilitas" onclick={() => panel.showModal()}>
   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M3 8q9 3 18 0M12 10v4m-5 7 5-7 5 7"/></svg>
 </button>
 <dialog bind:this={panel} aria-labelledby="judul-akses">

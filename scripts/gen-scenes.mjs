@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const output = join(root, 'apps', 'web', 'src', 'assets', 'scenes');
-const { BIRD_BODY } = await import(join(root, 'apps', 'web', 'src', 'lib', 'bird.ts'));
 
 const W = 1600;
 const H = 1000;
@@ -191,17 +190,7 @@ const painting = name => {
   });
 
   const wire = { x0: -40, y0: 520, cx: 800, cy: 660, x1: W + 40, y1: 470 };
-  const onWire = t => ({
-    x: (1 - t) ** 2 * wire.x0 + 2 * (1 - t) * t * wire.cx + t ** 2 * wire.x1,
-    y: (1 - t) ** 2 * wire.y0 + 2 * (1 - t) * t * wire.cy + t ** 2 * wire.y1,
-  });
   const ink = p.layers[2];
-  const perched = [0.16, 0.2, 0.47, 0.71].map((t, i) => {
-    const pt = onWire(t);
-    const flip = i % 2 ? -1 : 1;
-    return `<g transform="translate(${f(pt.x)} ${f(pt.y + 1)}) scale(${0.055 * flip} 0.055) translate(-509 -735)"><path d="${BIRD_BODY}" fill="${ink}"/><rect x="450" y="640" width="24" height="95" fill="${ink}"/><rect x="516" y="640" width="24" height="95" fill="${ink}"/></g>`;
-  });
-
   parts.push(`<rect x="-80" y="-80" width="${W + 160}" height="${H + 160}" fill="url(#sky)"/>`);
   parts.push(stars.join(''));
   parts.push(`<g filter="url(#bristle)">${skyStrokes.join('')}</g>`);
@@ -212,7 +201,7 @@ const painting = name => {
   parts.push(layerParts.join(''));
   parts.push(`<path d="M 1384 ${H} L 1384 452 L 1392 452 L 1392 ${H} Z" fill="${ink}"/><path d="M 1356 476 L 1420 476 M 1364 490 L 1412 490" stroke="${ink}" stroke-width="5"/>`);
   parts.push(`<path d="M ${wire.x0} ${wire.y0} Q ${wire.cx} ${wire.cy} ${wire.x1} ${wire.y1}" fill="none" stroke="${ink}" stroke-width="2.4"/>`);
-  parts.push(perched.join(''));
+
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="2688" height="1680" viewBox="-40 -25 ${W + 80} ${H + 50}">
   <defs>
@@ -255,6 +244,6 @@ const only = process.argv.slice(2);
 for (const name of Object.keys(palettes).filter(name => !only.length || only.includes(name))) {
   const started = Date.now();
   const path = join(output, `${name}.webp`);
-  await sharp(Buffer.from(painting(name)), { limitInputPixels: false }).extract({ left: 64, top: 40, width: 2560, height: 1600 }).webp({ quality: 86, effort: 6 }).toFile(path);
+  await sharp(Buffer.from(painting(name).replace(/ filter="url\(#[a-z]+\)"/g, '')), { limitInputPixels: false }).extract({ left: 64, top: 40, width: 2560, height: 1600 }).webp({ quality: 86, effort: 6 }).toFile(path);
   console.log('wrote', path, `${Date.now() - started} ms`);
 }

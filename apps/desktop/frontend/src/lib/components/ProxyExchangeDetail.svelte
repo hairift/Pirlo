@@ -1,6 +1,6 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import ResponseBodyViewer from './ResponseBodyViewer.svelte';
   import ResponseTimeTooltip from './ResponseTimeTooltip.svelte';
   import type { ProxyEntry, ProxyExchange } from '../wire';
@@ -123,7 +123,7 @@
     </div>
     <div class="capture-detail-body" bind:this={detailBodyEl}>
       {#if !exchange || !message}
-        <BirdLoader label="Loading the exchange" />
+        <PemuatanKucing label="Loading the exchange" />
       {:else if activePane === 'frames'}
         <p class="history-detail-note">First 16 KiB in each direction{entry.inProgress ? ', updating while the stream is open' : ''}.</p>
         {#each exchange.frames || [] as frame, index (index)}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AddCloseIcon from './AddCloseIcon.svelte';
   import MenuIcon from './MenuIcon.svelte';
   import ProviderLogo from './ProviderLogo.svelte';
@@ -173,7 +173,7 @@
           {#if !unsupported && provider && !provider.trusted}
             <button class="btn btn-secondary btn-sm" type="button" onclick={() => { openSecretProviders(provider.id); secretProviders.trustPromptId = provider.id; }}><MenuIcon name="lock" />Review</button>
           {:else}
-            <button class="btn btn-ghost btn-sm" type="button" onclick={() => loadKeys(source)} disabled={unsupported || loading || !provider?.valid}>{#if loading}<BirdSpinner size="1rem" />{:else}<MenuIcon name="refresh" />{/if}Load keys</button>
+            <button class="btn btn-ghost btn-sm" type="button" onclick={() => loadKeys(source)} disabled={unsupported || loading || !provider?.valid}>{#if loading}<IndikatorKucing size="1rem" />{:else}<MenuIcon name="refresh" />{/if}Load keys</button>
           {/if}
           <div class="env-more" onfocusout={closeMenu}>
             <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label={`Actions for ${source.path}`} aria-haspopup="menu" aria-expanded={menuFor === id} onclick={() => (menuFor = menuFor === id ? '' : id)}>•••</button>

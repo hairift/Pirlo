@@ -1,5 +1,5 @@
 <script lang="ts">
-  import BirdSpinner from './BirdSpinner.svelte';
+  import IndikatorKucing from './IndikatorKucing.svelte';
   import AgentGlyph from './AgentGlyph.svelte';
   import { onMount } from 'svelte';
   import { aiErrorView, aiConnectionProblem } from '../stores/features/ai';
@@ -73,9 +73,9 @@
   <div class="settings-row">
     <span class="settings-glyph codex-glyph" aria-hidden="true"><AgentGlyph driver="codex" size="1.25rem" /></span>
     <div class="settings-row-text">
-      <span class="settings-row-title codex-title">Codex <span class="settings-pill" class:ok={status.connected && ready} class:warn={!status.installed && codexConnectionStore.loaded}>{#if codexConnectionStore.checking}<BirdSpinner size="0.875rem" />{:else}{connectionLabel}{/if}</span></span>
+      <span class="settings-row-title codex-title">Codex <span class="settings-pill" class:ok={status.connected && ready} class:warn={!status.installed && codexConnectionStore.loaded}>{#if codexConnectionStore.checking}<IndikatorKucing size="0.875rem" />{:else}{connectionLabel}{/if}</span></span>
       {#if codexConnectionStore.checking}
-        <span class="settings-row-desc"><BirdSpinner label="Checking Codex" /></span>
+        <span class="settings-row-desc"><IndikatorKucing label="Checking Codex" /></span>
       {:else if status.installed}
         <span class="settings-row-desc">Codex CLI detected · {status.version}{#if status.authenticated}{' · '}Signed in: {status.account || status.authType}{/if}</span>
       {:else if codexConnectionStore.loaded}

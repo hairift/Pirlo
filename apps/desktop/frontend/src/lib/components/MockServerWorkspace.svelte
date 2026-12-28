@@ -2,7 +2,7 @@
   import Notice from './Notice.svelte';
   import EmptyState from './EmptyState.svelte';
   import PageHeader from './PageHeader.svelte';
-  import BirdLoader from './BirdLoader.svelte';
+  import PemuatanKucing from './PemuatanKucing.svelte';
   import type { MockRequestLog, MockRoute, MockServerStatus } from '../backend';
   import { methodColor, statusClass } from '../utils';
   import { untrack } from 'svelte';
@@ -292,9 +292,9 @@
       {:else}
       <div class="mock-pane mock-route-list">
       {#if loadingRoutes}
-        <BirdLoader label="Loading examples" />
+        <PemuatanKucing label="Loading examples" />
       {:else if routes.length === 0}
-        <EmptyState icon="bird" title="No examples in this collection" text="Capture a response as an example and it becomes a route here." className="mock-empty" />
+        <EmptyState icon="cat" title="No examples in this collection" text="Capture a response as an example and it becomes a route here." className="mock-empty" />
       {:else if filteredRoutes.length === 0}
         <EmptyState title={`No route matches “${filter}”`} className="mock-empty">
           <button class="btn btn-secondary" type="button" onclick={() => (filter = '')}>Clear filter</button>
@@ -315,7 +315,7 @@
       </div>
       <div class="mock-pane">
       {#if log.length === 0}
-        <EmptyState icon="bird" title={status.running ? 'Waiting for the first request' : 'Not running'} text={status.running ? 'Point a client at the base URL and every call shows up here.' : 'Start the server to watch what your client asks for.'} className="mock-empty" />
+        <EmptyState icon="cat" title={status.running ? 'Waiting for the first request' : 'Not running'} text={status.running ? 'Point a client at the base URL and every call shows up here.' : 'Start the server to watch what your client asks for.'} className="mock-empty" />
       {:else}
         {#each reversedLog as entry (entry.id)}
           <div class="mock-row mock-log-row" class:unmatched={!entry.matched}>

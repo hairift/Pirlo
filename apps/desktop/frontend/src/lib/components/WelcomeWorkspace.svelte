@@ -1,7 +1,7 @@
 <script lang="ts">
   import MenuIcon from './MenuIcon.svelte';
   import Keycaps from './Keycaps.svelte';
-  import PirloBird from './PirloBird.svelte';
+  import KucingPirlo from './KucingPirlo.svelte';
 
   let {
     shortcut = '',
@@ -60,7 +60,7 @@
         <p>Tempel URL atau perintah cURL untuk menguji API.</p>
       </div>
       <div class="welcome-illustration" aria-hidden="true">
-        <PirloBird mode="still" envelope size="6rem" />
+        <KucingPirlo mode="still" envelope size="6rem" />
       </div>
     </header>
     <form class="welcome-send" onsubmit={submit}>
@@ -143,7 +143,7 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .welcome-illustration :global(.pirlo-bird) { transform: scaleX(-1); }
+  .welcome-illustration :global(.pirlo-cat) { transform: scaleX(-1); }
   .welcome-heading h1 {
     font-size: var(--text-display);
     line-height: var(--leading-tight);
@@ -220,7 +220,7 @@
   @container workspace (max-width: 30rem) {
     .welcome-content { padding: var(--space-5) var(--space-4) var(--space-6); }
     .welcome-heading { gap: var(--space-3); }
-    .welcome-illustration :global(.pirlo-bird) { max-width: 100%; }
+    .welcome-illustration :global(.pirlo-cat) { max-width: 100%; }
     .welcome-action { gap: var(--space-2); padding-inline: var(--space-2); }
     .welcome-footer { padding-left: var(--space-1); }
   }

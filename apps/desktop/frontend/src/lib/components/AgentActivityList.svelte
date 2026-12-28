@@ -82,7 +82,7 @@
     <button class="btn btn-secondary" type="button" onclick={clearFilters}>Clear filters</button>
   </EmptyState>
 {:else if activity.loaded}
-  <EmptyState size="sidebar" icon="bird" title="No activity yet" text={activity.allWorkspaces ? 'Tool calls from the Pirlo agent, Codex, Claude Code and MCP clients show up here, with the files they changed.' : 'Nothing was recorded in this workspace yet. Choose All workspaces to see the rest.'} className="history-empty" />
+  <EmptyState size="sidebar" icon="cat" title="No activity yet" text={activity.allWorkspaces ? 'Tool calls from the Pirlo agent, Codex, Claude Code and MCP clients show up here, with the files they changed.' : 'Nothing was recorded in this workspace yet. Choose All workspaces to see the rest.'} className="history-empty" />
 {/if}
 
 <style>
