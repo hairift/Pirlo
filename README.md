@@ -21,6 +21,7 @@ Tempel URL atau cURL lalu tekan Enter. Lihat isi respons, tambahkan pemeriksaan 
 | Fitur | Yang bisa Anda kerjakan |
 | --- | --- |
 | Permintaan | Uji HTTP, GraphQL, SOAP, gRPC, WebSocket, Socket.IO, SSE, MCP dan AI. |
+| Contoh kode | Salin permintaan HTTP, GraphQL atau AI sebagai kode siap pakai dalam 14 pilihan bahasa dan pustaka. |
 | Pesan | Kirim dan baca pesan Kafka, NATS, MQTT atau RabbitMQ. |
 | Koleksi | Impor Postman, Insomnia, Bruno, OpenAPI, AsyncAPI, HAR dan WSDL. Tinjau perubahan YAML lewat Git. |
 | Lingkungan | Pilih variabel per lingkungan, kelola cookie, autentikasi, sertifikat dan referensi rahasia. |

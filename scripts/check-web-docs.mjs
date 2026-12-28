@@ -710,7 +710,11 @@ function checkMarkdownEndpoints() {
     fail('Built llms-full.txt is missing or empty');
   }
   const llmsText = read(llmsFile);
-  const mdLinks = [...llmsText.matchAll(/\]\(https:\/\/pirlo\.dev(\/[^)\s]+\.md)\)/g)].map(match => match[1]);
+  const origin = new URL(absolute('/')).origin;
+  const mdLinks = [...llmsText.matchAll(/\]\((https?:\/\/[^)\s]+\.md)\)/g)]
+    .map(match => new URL(match[1]))
+    .filter(url => url.origin === origin)
+    .map(url => url.pathname);
   if (!mdLinks.length) {
     fail('llms.txt does not link to standalone .md endpoints');
     return;
