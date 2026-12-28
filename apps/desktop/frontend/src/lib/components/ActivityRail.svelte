@@ -1,4 +1,5 @@
 <script lang="ts">
+  import wajah from "../assets/pirlo-mark.png";
   import Tampilan from './Tampilan.svelte';
 
   import IkonNavigasi from './IkonNavigasi.svelte';
@@ -49,20 +50,20 @@
 </script>
 
 <nav class="activity-rail" aria-label="Pirlo">
-  <div class="activity-rail-titlebar titlebar-drag-region"><span aria-hidden="true">&lt;/&gt;</span></div>
+  <div class="activity-rail-titlebar titlebar-drag-region"><img src={wajah} alt="" width="32" height="32" /><strong>Pirlo</strong></div>
 
   <div class="activity-rail-group">
     <button class="activity-rail-btn" class:active={sidebarActive('collections') && !railViewOpen} class:panel-open={sidebarActive('collections') && railViewOpen} type="button" aria-label="Collections" aria-pressed={sidebarActive('collections')} onclick={() => showSidebarView('collections')} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="koleksi" />
+      <IkonNavigasi nama="koleksi" /><span class="nama-alat">Collections</span>
     </button>
     <button class="activity-rail-btn" class:active={sidebarActive('environments') && !railViewOpen} class:panel-open={sidebarActive('environments') && railViewOpen} type="button" aria-label="Environments" aria-pressed={sidebarActive('environments')} onclick={() => showSidebarView('environments')} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="lingkungan" />
+      <IkonNavigasi nama="lingkungan" /><span class="nama-alat">Environments</span>
     </button>
     <button class="activity-rail-btn" class:active={sidebarActive('history') && !railViewOpen} class:panel-open={sidebarActive('history') && railViewOpen} type="button" aria-label="History" aria-pressed={sidebarActive('history')} onclick={() => showSidebarView('history')} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="riwayat" />
+      <IkonNavigasi nama="riwayat" /><span class="nama-alat">History</span>
     </button>
     <button class="activity-rail-btn" class:active={sidebarActive('agent') && !railViewOpen} class:panel-open={sidebarActive('agent') && railViewOpen} type="button" aria-label="Agent" aria-pressed={sidebarActive('agent')} onclick={() => { showSidebarView('agent'); openAgent(); }} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="asisten" />
+      <IkonNavigasi nama="asisten" /><span class="nama-alat">Agent</span>
       {#if agentNew}<span class="activity-rail-dot activity-rail-dot-new" aria-hidden="true"></span>{/if}
     </button>
   </div>
@@ -71,14 +72,14 @@
 
   <div class="activity-rail-group">
     <button class="activity-rail-btn" class:active={topView === 'runner'} type="button" aria-label="Collection runner" onclick={() => openCollectionRunner()} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="jalankan" />
+      <IkonNavigasi nama="jalankan" /><span class="nama-alat">Runner</span>
     </button>
     <button class="activity-rail-btn" class:active={topView === 'mock'} type="button" aria-label="Mock server" onclick={openMockTab} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="tiruan" />
+      <IkonNavigasi nama="tiruan" /><span class="nama-alat">Mock</span>
       {#if mockRunning}<span class="activity-rail-dot" aria-hidden="true"></span>{/if}
     </button>
     <button class="activity-rail-btn" class:active={topView === 'proxy'} type="button" aria-label="Capture proxy" onclick={openProxyTab} disabled={workspaceBlocked}>
-      <IkonNavigasi nama="proksi" />
+      <IkonNavigasi nama="proksi" /><span class="nama-alat">Capture</span>
       {#if proxyRecording}<span class="activity-rail-dot" aria-hidden="true"></span>{/if}
     </button>
   </div>

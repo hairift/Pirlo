@@ -1,0 +1,132 @@
+/* Studio Pirlo. Tinggi navigasi juga dipakai panel yang diposisikan absolut. */
+:root .shell {
+  --rail-w: 0px;
+  --tinggi-menu: 3.6rem;
+  --kertas: color-mix(in srgb,var(--bg) 68%,var(--surface));
+  --kanvas: color-mix(in srgb,var(--surface) 76%,var(--border));
+  --garis: color-mix(in srgb,var(--border) 72%,transparent);
+  padding-top: var(--tinggi-menu);
+  background: var(--kanvas);
+  grid-template-rows: minmax(0,1fr) var(--status-bar-h);
+}
+:root .shell > .sidebar {grid-column:2}
+:root .shell > .sidebar-divider {grid-column:3}
+:root .shell > .workspace {grid-column:4}
+:root .shell > .workspace-switcher.docked {top:calc(var(--tinggi-menu) + (2.8125rem - var(--control-md)) / 2)}
+:root .shell > .code-snippet-panel {top:var(--tinggi-menu)}
+:root .shell .activity-rail {
+  position:absolute; inset:0 0 auto; grid-area:auto;
+  width:100%; height:var(--tinggi-menu); flex-direction:row;
+  background:#2c1c1a; padding:0 1rem; gap:.55rem; overflow-x:auto; scrollbar-width:thin;
+}
+:root .shell .activity-rail::before {display:none}
+:root .shell .activity-rail-titlebar {
+  display:flex; align-items:center; gap:.48rem; height:100%; min-height:0;
+  color:#fff4df; font-size:1.42rem; letter-spacing:-.055em; padding-right:1rem;
+}
+:root[data-platform="darwin"] .shell .activity-rail {padding-left:5.25rem}
+:root .shell .activity-rail-group {flex-direction:row;gap:.25rem}
+:root .shell .activity-rail-separator {height:1.3rem;width:1px;flex:none;margin:0 .2rem}
+:root .shell .activity-rail .activity-rail-btn {
+  display:flex; align-items:center; justify-content:center; gap:.48rem; width:auto;
+  min-width:2.15rem; height:2.16rem; min-height:0; border-radius:.62rem;
+  font-size:.8rem; font-weight:550; color:#efdbca;
+}
+:root .shell .activity-rail-btn:has(.nama-alat) {padding:0 .72rem}
+:root .shell .activity-rail .activity-rail-btn:hover {color:#fff5df;background:#513932;box-shadow:none}
+:root .shell .activity-rail .activity-rail-btn.active {color:#371e15;background:#ffc18b}
+:root .shell .activity-rail-btn:focus-visible {outline:2px solid #fff}
+:root .shell .activity-rail-spacer {height:100%;--wails-draggable:drag;-webkit-app-region:drag}
+:root .shell .activity-rail-dot {top:.1rem;right:.1rem}
+@media(max-width:72rem){
+  :root .shell .nama-alat {display:none}
+  :root .shell .activity-rail-btn:has(.nama-alat) {padding:0}
+}
+@media(max-width:40rem),(max-height:36rem){
+  :root .shell {--tinggi-menu:2.65rem}
+  :root .shell .activity-rail-titlebar strong {display:none}
+  :root .shell .activity-rail {padding-inline:.25rem;gap:.15rem}
+  :root .shell .activity-rail .activity-rail-btn {min-width:1.95rem}
+}
+
+/* Permukaan kerja dan penanda tab aktif */
+:root .shell .workspace {background:var(--kanvas)}
+:root .shell .workspace-searchbar, :root .shell .sidebar-titlebar {
+  background:var(--surface); border-bottom:1px solid var(--garis)
+}
+:root .shell .sidebar {border-right:1px solid var(--garis);background:var(--kertas)}
+:root .shell .sidebar-search input {background:var(--bg);border-radius:.65rem}
+:root .shell .sidebar-section-head {font-weight:650;letter-spacing:.015em}
+:root .shell .saved-request-tab.active {background:var(--bg);box-shadow:inset 0 -3px var(--accent);border-radius:.45rem}
+:root .shell .request-pane {background:var(--kanvas);padding:.8rem;gap:.7rem}
+:root .shell .request-composer {
+  border:1px solid var(--garis);border-radius:1rem;padding:.72rem .95rem .92rem;
+  box-shadow:0 2px 4px #28120a06;
+}
+:root .shell .request-title-input {font-size:1.04rem;letter-spacing:-.025em;font-weight:680}
+:root .shell .url-field {border-radius:.62rem;background:var(--kertas);border:1px solid var(--border)}
+:root .shell .url-field:focus-within {border-color:var(--accent)}
+:root .shell .method-trigger {border-radius:.48rem;background:var(--accent-dim);font-weight:700}
+:root .shell .request-bar .btn-send {font-weight:700}
+:root .shell .request-split > :is(.request-editor,:last-child) {
+  background:var(--bg);border-radius:.95rem;box-shadow:0 0 0 1px var(--garis);overflow:hidden;
+}
+:root .shell .request-split > .panel-divider-vertical {margin-inline:.4rem}
+:root .shell .request-split > .panel-divider:not(.panel-divider-vertical) {margin-block:.4rem}
+:root .shell .request-split > .panel-divider {--divider-line:transparent}
+:root .shell .request-editor .tab-bar.tabs,:root .shell .response-mini-tabs {
+  background:var(--kertas);gap:.35rem;padding-inline:.8rem;
+}
+:root .shell .tab-bar .tab[aria-selected=true] {
+  background:var(--accent-dim);color:var(--accent-text);border-radius:.42rem;
+  font-weight:650;padding-inline:.6rem;
+}
+:root .shell .response-status-bar {background:var(--kertas)}
+:root .shell .status-bar {background:var(--surface);border-top:1px solid var(--garis)}
+@media(max-width:850px),(max-height:640px) {
+  :root .shell .request-pane {padding:.32rem;gap:.35rem}
+  :root .shell .request-composer {padding:.4rem .6rem}
+  :root .shell .request-meta {margin-bottom:.25rem}
+}
+:root .shell .request-editor:has(.request-tab-compact-trigger.open) {overflow:visible}
+:root .shell .request-editor-tabs-shell.compact .request-tab-compact-menu {
+  display:flex;align-items:center;gap:.55rem;background:var(--kertas);padding:.56rem .72rem;
+}
+:root .shell .request-tab-compact-trigger {min-width:0; flex:none;max-width:48%;font-weight:600}
+.pintas-editor {display:flex;gap:.2rem;overflow:auto;scrollbar-width:thin}
+.pintas-editor button {
+  background:none;border:0;color:var(--text-2);font:inherit;font-size:.76rem;
+  cursor:pointer;white-space:nowrap;padding:.4rem .45rem;border-radius:.4rem;
+}
+.pintas-editor button:is(:hover,[aria-pressed=true]) {color:var(--accent-text);background:var(--accent-dim)}
+.pintas-editor button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+:root .shell .response-status-bar {padding-block:.62rem;border-bottom:1px solid var(--garis)}
+:root .shell .response-status-bar .status-badge {background:color-mix(in srgb,currentColor 10%,transparent);padding:.2rem .42rem;border-radius:.38rem}
+:root .shell .workspace-mark {display:none}
+:root .shell > .workspace-switcher.docked {
+  max-width:calc(var(--switcher-right) - 1rem);width:calc(var(--switcher-right) - 1rem);
+}
+:root .shell .workspace-switcher.docked .workspace-switcher-trigger {width:100%;justify-content:flex-start;font-weight:650}
+:root .shell .sidebar-search {background:transparent}
+:root .shell .sidebar-search input {background:transparent}
+:root .shell .activity-rail-titlebar {align-self:center}
+:root .shell .activity-rail-titlebar img {display:block}
+:root .shell .welcome-content {max-width:53rem;border-radius:1.35rem}
+:root .shell .welcome-heading {flex-direction:row-reverse;justify-content:flex-end}
+:root .shell .welcome-illustration {transform:none}
+@media(min-width:58rem) {
+  :root .shell .welcome-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+  :root .shell .welcome-action {flex-direction:column;align-items:flex-start;position:relative;border:1px solid var(--border);background:var(--kertas)}
+  :root .shell .welcome-action:hover {background:var(--hover)}
+  :root .shell .welcome-action-icon {width:2rem;height:2rem;align-items:center}
+  :root .shell .welcome-action-copy strong {font-size:.94rem;font-weight:650}
+  :root .shell .welcome-arrow {position:absolute;right:.9rem;top:1.3rem}
+}
+:root .settings-modal {border-radius:1.2rem}
+:root .settings-modal .settings-sidebar {background:#30201e;color:#fff0e3;padding:1.35rem .85rem}
+:root .settings-modal .settings-sidebar-title {color:#fff0e3;font-size:1.3rem;letter-spacing:-.035em}
+:root .settings-modal .settings-nav-item {color:#f1dbcd;border-radius:.55rem}
+:root .settings-modal .settings-nav-item:hover {background:#594039}
+:root .settings-modal .settings-nav-item.active {background:#ffc18b;color:#301b12}
+:root .settings-modal .settings-nav-item:focus-visible {outline:2px solid white}
+:root .settings-modal .settings-page-title {font-size:1.32rem;letter-spacing:-.03em}

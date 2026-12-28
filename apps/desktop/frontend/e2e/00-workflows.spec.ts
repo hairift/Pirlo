@@ -122,7 +122,13 @@ test.describe("Pirlo desktop browser E2E", () => {
     await captureDocsScreenshot(page, 'headers-tab');
 
     await chooseRequestSection(page, 'Body');
-    await page.locator('label.body-mode-label').filter({ hasText: 'raw' }).click();
+    const pilihanIsi = page.getByRole('button', {name: 'Body type', exact: true});
+    if (await pilihanIsi.isVisible()) {
+      await pilihanIsi.click();
+      await page.getByRole('option', {name: 'Raw', exact: true}).click();
+    } else {
+      await page.locator('label.body-mode-label').filter({ hasText: 'raw' }).click();
+    }
     const requestPassword = docsScreenshotDir ? '<redacted>' : 'visible-test';
     await fillCodeEditor(
       page,

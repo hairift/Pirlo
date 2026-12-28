@@ -22,11 +22,11 @@ const SIDEBAR_MAX_WIDTH = 460;
 const CODE_PANEL_MIN_WIDTH = 280;
 const CODE_PANEL_MAX_WIDTH = 760;
 const CODE_PANEL_MIN_WORKSPACE_WIDTH = 560;
-const ACTIVITY_RAIL_WIDTH = 52;
+const ACTIVITY_RAIL_WIDTH = 0; // Navigasi kini menempati baris atas.
 
 export type ResponseLayout = 'right' | 'below';
 export const RESPONSE_LAYOUT_KEY = 'pirlo.responseLayout.v1';
-export const RESPONSE_RIGHT_MIN_WIDTH = 1000;
+export const RESPONSE_RIGHT_MIN_WIDTH = 850;
 export const RESPONSE_RIGHT_CHOSEN_MIN_WIDTH = 760;
 const SPLIT_MIN_RATIO = 0.28;
 const SPLIT_MAX_RATIO = 0.72;

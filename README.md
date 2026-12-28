@@ -5,7 +5,7 @@
 
 **Klien API desktop untuk menyusun, mengirim, dan menguji permintaan dari satu ruang kerja.**
 
-[![Versi](https://img.shields.io/badge/versi-1.0.1-99421f)](https://github.com/hairift/Pirlo/releases/tag/v1.0.1)
+[![Versi](https://img.shields.io/badge/versi-1.1.0-99421f)](https://github.com/hairift/Pirlo/releases/tag/v1.1.0)
 [![Windows](https://github.com/hairift/Pirlo/actions/workflows/windows.yml/badge.svg)](https://github.com/hairift/Pirlo/actions/workflows/windows.yml)
 [![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-654c40)](LICENSE)
 
@@ -30,6 +30,8 @@ Tempel URL atau cURL lalu tekan Enter. Lihat isi respons, tambahkan pemeriksaan 
 | AI opsional | Hubungkan Ptero AI, model lokal, penyedia kompatibel OpenAI, Claude Code atau Codex. |
 
 ## Tampilan Pirlo
+
+Gunakan bilah atas untuk berpindah dari koleksi ke riwayat, agen atau alat pengujian. Pada layar lebar, Anda bisa menyunting permintaan sambil membaca respons di sebelahnya. [Pelajari tata letak dan pintasan](docs/PANDUAN.md#ruang-kerja).
 
 | Susu karamel | Kopi kayu manis |
 | --- | --- |

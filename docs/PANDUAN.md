@@ -44,9 +44,17 @@ Pirlo memanggil `https://ptero.pro/wp-json/mlp/v1/models` dan `/chat/completions
 
 Jika uji gagal, periksa kunci, kuota, jaringan dan model. Respons 401 atau 403 berarti layanan menolak akses. Untuk 429, tunggu sampai batas pemakaian pulih. Jangan kirim token, data pelanggan atau isi lingkungan privat ke model. Obrolan dengan penyedia eksternal mengirim isi pesan ke penyedia tersebut.
 
+## Ruang kerja
+
+Di bilah atas, buka **Collections**, **Environments**, **History** atau **Agent** untuk berpindah isi panel kiri. **Runner**, **Mock** dan **Capture** membuka alat pengujian. Gunakan tombol di bilah status untuk menyembunyikan panel kiri saat membutuhkan ruang tambahan.
+
+Masukkan URL di bawah judul permintaan. Di layar lebar, baca respons di sebelah kanan sambil mengubah isi permintaan di sebelah kiri. Geser pembatas atau fokuskan pembatas dengan Tab lalu gunakan tombol panah. Pilihan posisi respons di bilah status tetap tersimpan. Saat ruang terlalu sempit, respons otomatis berpindah ke bawah.
+
+Jika tab editor tidak muat, klik nama bagian aktif untuk membuka daftar lengkap. Pintasan di sebelahnya mengikuti protokol yang dipilih.
+
 ## Tampilan dan aksesibilitas
 
-- Tombol lingkaran setengah gelap di kiri beralih antara terang dan gelap. Di **Settings**, pilih tema sistem atau varian lain.
+- Tombol lingkaran setengah gelap di kanan atas beralih antara terang dan gelap. Di **Settings**, pilih tema sistem atau varian lain.
 - Ikon orang membuka **Aksesibilitas**. Aktifkan palet biru dan jingga agar status berhasil dan gagal mudah dibedakan. Nama metode dan kode HTTP tetap terlihat.
 - Aktifkan **Kontras tinggi** untuk memperjelas teks dan batas panel. **Kurangi gerakan** meniadakan transisi tinta. Pengaturan pengurangan gerakan sistem juga mematikan tinta.
 - Gunakan Tab dan Shift+Tab untuk berpindah, Spasi untuk mencentang dan Escape untuk menutup dialog. Lihat **Settings → Shortcuts** untuk pintasan lain.

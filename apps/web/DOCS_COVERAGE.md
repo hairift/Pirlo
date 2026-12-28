@@ -2,7 +2,7 @@
 
 This matrix keeps documentation work honest. Update it whenever a feature ships or a guide changes.
 
-Pemeriksaan 28 Desember 2026 untuk desktop tag **v1.0.1** mencakup galeri, ikon, ilustrasi halaman Tentang, tautan Markdown dan jumlah pilihan generator kode. Status fitur lain tercantum dalam tabel berikut.
+Pemeriksaan 28 Desember 2026 untuk desktop tag **v1.1.0** mencakup galeri, ikon, ilustrasi halaman Tentang, tautan Markdown dan jumlah pilihan generator kode. Status fitur lain tercantum dalam tabel berikut.
 Last design and screenshot pass: **2026-12-24** — retook the desktop and capture proxy screenshots for Specs below Collections in the sidebar, the shared loading, error and empty screens, and the shorter response toolbar, and added the form of values asked on send (`ask-on-send`). Earlier: 2026-12-05 — refreshed the desktop screenshots with `make screenshots` for the Runs button and the capture proxy in the activity bar. Earlier: 2026-11-20 — desktop screenshots and the README capture with `make readme-screenshot`. Reviewed the GraphQL field tree and variables, script completion hints, collection documentation and request controls. Earlier: 2026-11-13 — OpenAPI sync, request variables, environment colors and Recently deleted. Earlier: 2026-11-07 — every screenshot retaken for 3.0 with `make screenshots`. Earlier: 2026-09-30, the redesigned app. Every guide that shows a Pirlo window now has one; `cli-runner` is terminal-only, and the reference pages carry code rather than pictures.
 
 | Area | User docs | Reference / source of truth | Screenshot status | Notes |

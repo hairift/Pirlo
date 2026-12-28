@@ -1,5 +1,12 @@
 # Catatan rilis Pirlo
 
+## [1.1.0] - 2026-12-28
+
+- Navigasi utama berpindah ke atas. Label menyusut menjadi ikon saat jendela menyempit.
+- Di layar lebar, editor dan respons tampil berdampingan. Pilihan tata letak yang tersimpan tetap berlaku.
+- Pintasan parameter, autentikasi, header, isi dan skrip mengikuti jenis permintaan. Menu bagian tetap memuat semua pilihan.
+- Halaman awal menampilkan tiga tindakan berdampingan. Panel pengaturan memakai navigasi cokelat gelap.
+
 ## [1.0.1] - 2026-12-28
 
 - Ilustrasi senja dengan maskot kucing di halaman Tentang dan enam ikon aplikasi.

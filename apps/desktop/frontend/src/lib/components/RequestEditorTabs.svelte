@@ -187,6 +187,15 @@
       <Chevron />
     </button>
 
+    {#if compact}
+      <div class="pintas-editor">
+        {#each tabItems.filter(item => ['params','auth','headers','body','scripts'].includes(item.id)) as item (item.id)}
+          <button type="button" aria-pressed={requestTab === item.id} onclick={() => selectTab(item.id)}>
+            {item.short ?? item.label}
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if compactMenuOpen}
       <div class="menu request-tab-compact-list" role="listbox" aria-label="Request sections">
         {#each tabItems as item (item.id)}
