@@ -1,0 +1,214 @@
+<script lang="ts">
+  import BulkEditToggle from './BulkEditToggle.svelte';
+  import Chevron from './Chevron.svelte';
+  import CheckIcon from './CheckIcon.svelte';
+  import AddCloseIcon from './AddCloseIcon.svelte';
+  import { rem } from '../uiScale';
+  import { editorVm } from '../stores/editorVm';
+  import { guardTrailing, removeRow } from '../utils';
+  import CodeEditor from '../CodeEditor.svelte';
+  import VariableInput from './VariableInput.svelte';
+  import FilePathField from './FilePathField.svelte';
+  import BulkEditPanel from './BulkEditPanel.svelte';
+  import { jsonKeyGhost, jsonKeySchema } from '../ghostText';
+
+  const vm = editorVm();
+
+  let bodyEditorRef = $state<CodeEditor>();
+
+  const bodyKeySchema = $derived(vm.bodyLang === 'json'
+    ? jsonKeySchema(vm.requestExamples.map(example => example.snapshot.bodyContent))
+    : new Map<string, string[]>());
+  const bodyGhost = $derived(bodyKeySchema.size ? (doc: string, pos: number) => jsonKeyGhost(doc, pos, bodyKeySchema) : undefined);
+
+  const FORM_TYPE_MENU_HEIGHT = 132;
+  let formTypeMenuPos = $state({ top: 0, left: 0 });
+
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
+
+  function openFormTypeMenu(rowId: number, event: MouseEvent) {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const roomBelow = window.innerHeight - rect.bottom;
+    formTypeMenuPos = {
+      top: roomBelow >= FORM_TYPE_MENU_HEIGHT + 8
+        ? rect.bottom + 4
+        : Math.max(8, rect.top - FORM_TYPE_MENU_HEIGHT - 4),
+      left: rect.left,
+    };
+    vm.toggleFormTypeMenu(rowId, event);
+  }
+
+  $effect(() => {
+    const ref = bodyEditorRef;
+    vm.registerBodyEditorFormat(ref ? () => ref.format() : null);
+    return () => vm.registerBodyEditorFormat(null);
+  });
+</script>
+
+<div class="body-section">
+  {#if vm.bodyType === 'none'}
+    <p class="body-none-hint">This request has no body.</p>
+
+  {:else if vm.bodyType === 'form'}
+    <div class="request-section-bar">
+      <span class="request-section-title">Form data</span>
+      <BulkEditToggle bind:active={vm.bulkEditTables.form} />
+    </div>
+    {#if vm.bulkEditTables.form}
+      <BulkEditPanel
+        rows={vm.formRows}
+        apply={(next) => (vm.formRows = next)}
+        hint="One key:value per line. Prefix a line with // to disable it. Attached files stay with their key."
+      />
+    {:else}
+    <div class="kv-table form-kv-table headers-kv-table" style="--kw: {rem(vm.kvKeyW)}; --tw: {rem(vm.kvTypeW)}; --vw: {rem(vm.kvValW)}">
+      <div class="kv-head form-kv-head">
+        <span></span>
+        <span class="kv-head-cell">Key</span>
+        <span class="kv-head-cell">Type</span>
+        <span class="kv-head-cell">Value</span>
+        <span class="kv-head-cell">Description</span>
+        <span></span>
+      </div>
+      <button class="kv-col-resizer kv-col-resizer--key" type="button" onmousedown={(e) => vm.startColResize('key', e)} aria-label="Resize key column"></button>
+      <button class="kv-col-resizer kv-col-resizer--form-type" type="button" onmousedown={(e) => vm.startColResize('type', e)} aria-label="Resize type column"></button>
+      <button class="kv-col-resizer kv-col-resizer--form-value" type="button" onmousedown={(e) => vm.startColResize('val', e)} aria-label="Resize value column"></button>
+      {#each vm.formRows as row, i (row.id)}
+        <div class="kv-row form-kv-row" class:inactive-row={!row.enabled && (row.key || row.value || row.description || row.isFile)}>
+          <input type="checkbox" class="check" bind:checked={row.enabled} aria-label="Enable" disabled={!row.key && !row.value} />
+          <VariableInput className="field field-bare kv-input" bind:value={row.key} suggestions={vm.variableSuggestions} placeholder="Key" oninput={() => guardTrailing(vm.formRows, i)} />
+          <div class="form-type-cell">
+            <div class="form-type-menu">
+              <button
+                class="field field-sm select-trigger form-type-trigger"
+                type="button"
+                onclick={(e) => openFormTypeMenu(row.id, e)}
+                aria-label="Field type"
+                aria-expanded={vm.openFormTypeMenuId === row.id}
+              >
+                <span>{row.isFile ? 'File' : 'Text'}</span>
+                <Chevron />
+              </button>
+              {#if vm.openFormTypeMenuId === row.id}
+                <div class="menu form-type-options" use:portal style="top: {formTypeMenuPos.top}px; left: {formTypeMenuPos.left}px;">
+                  <button class="menu-item" class:active={!row.isFile} type="button" onclick={() => vm.setFormRowKind(row, 'text', i)}>
+                    <span class="form-type-check">{#if !row.isFile}<CheckIcon />{/if}</span>
+                    Text
+                  </button>
+                  <button class="menu-item" class:active={row.isFile} type="button" onclick={() => vm.setFormRowKind(row, 'file', i)}>
+                    <span class="form-type-check">{#if row.isFile}<CheckIcon />{/if}</span>
+                    File
+                  </button>
+                  <div
+                    class="form-type-content-type"
+                    role="none"
+                    onclick={(e) => e.stopPropagation()}
+                    onkeydown={(e) => e.stopPropagation()}
+                  >
+                    <label for="form-part-type-{row.id}">Content-Type</label>
+                    <input
+                      id="form-part-type-{row.id}"
+                      class="field field-bare kv-input"
+                      bind:value={row.contentType}
+                      placeholder={row.isFile ? 'application/octet-stream' : 'auto'}
+                      oninput={() => guardTrailing(vm.formRows, i)}
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck={false}
+                    />
+                  </div>
+                </div>
+              {/if}
+            </div>
+          </div>
+          {#if row.isFile}
+            <FilePathField
+              variant="cell"
+              value={row.value}
+              ariaLabel="File for {row.key || 'form field'}"
+              dialogTitle="Select file"
+              suggestions={vm.variableSuggestions}
+              onchange={(path) => vm.setFormRowFile(row, path, i)}
+            />
+          {:else}
+            <VariableInput className="field field-bare kv-input" bind:value={row.value} suggestions={vm.variableSuggestions} placeholder="Value" oninput={() => guardTrailing(vm.formRows, i)} />
+          {/if}
+          <input class="field field-bare kv-input kv-desc" bind:value={row.description} placeholder="Description" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck={false} />
+          <button class="btn btn-ghost btn-icon btn-sm kv-del" type="button" onclick={() => removeRow(vm.formRows, i)} aria-label="Remove"><AddCloseIcon /></button>
+        </div>
+      {/each}
+    </div>
+    {/if}
+
+  {:else if vm.bodyType === 'urlencoded'}
+    <div class="request-section-bar">
+      <span class="request-section-title">URL-encoded</span>
+      <BulkEditToggle bind:active={vm.bulkEditTables.form} />
+    </div>
+    {#if vm.bulkEditTables.form}
+      <BulkEditPanel rows={vm.formRows} apply={(next) => (vm.formRows = next)} />
+    {:else}
+    <div class="kv-table headers-kv-table" style="--kw: {rem(vm.kvKeyW)}; --vw: {rem(vm.kvValW)}">
+      <div class="kv-head">
+        <span></span>
+        <span class="kv-head-cell">Key</span>
+        <span class="kv-head-cell">Value</span>
+        <span class="kv-head-cell">Description</span>
+        <span></span>
+      </div>
+      <button class="kv-col-resizer kv-col-resizer--key" type="button" onmousedown={(e) => vm.startColResize('key', e)} aria-label="Resize key column"></button>
+      <button class="kv-col-resizer kv-col-resizer--value" type="button" onmousedown={(e) => vm.startColResize('val', e)} aria-label="Resize value column"></button>
+      {#each vm.formRows as row, i (row.id)}
+        <div class="kv-row" class:inactive-row={!row.enabled && (row.key || row.value || row.description)}>
+          <input type="checkbox" class="check" bind:checked={row.enabled} aria-label="Enable" disabled={!row.key && !row.value} />
+          <VariableInput className="field field-bare kv-input" bind:value={row.key} suggestions={vm.variableSuggestions} placeholder="Key" oninput={() => guardTrailing(vm.formRows, i)} />
+          <VariableInput className="field field-bare kv-input" bind:value={row.value} suggestions={vm.variableSuggestions} placeholder="Value" oninput={() => { row.isFile = false; row.fileName = undefined; guardTrailing(vm.formRows, i); }} />
+          <input class="field field-bare kv-input kv-desc" bind:value={row.description} placeholder="Description" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck={false} />
+          <button class="btn btn-ghost btn-icon btn-sm kv-del" type="button" onclick={() => removeRow(vm.formRows, i)} aria-label="Remove"><AddCloseIcon /></button>
+        </div>
+      {/each}
+    </div>
+    {/if}
+
+  {:else if vm.bodyType === 'binary'}
+    <div class="binary-body">
+      <FilePathField
+        variant="panel"
+        value={vm.bodyFilePath}
+        ariaLabel="Body file path"
+        dialogTitle="Select file to send"
+        suggestions={vm.variableSuggestions}
+        contentTypeHeader={vm.binaryContentTypeHeader()}
+        onUseContentType={(type) => vm.useBinaryContentType(type)}
+        onchange={(path) => vm.setBinaryFilePath(path)}
+        testId="binary-body"
+      />
+    </div>
+
+  {:else}
+    <div class="body-editor-wrap">
+      <CodeEditor
+        bind:this={bodyEditorRef}
+        bind:value={vm.bodyContent}
+        viewStateKey={vm.activeRequestId ? `body:${vm.activeRequestId}` : ''}
+        language={vm.bodyLang}
+        placeholder={vm.requestBodyPlaceholder()}
+        fillHeight={true}
+        compact={true}
+        testId="request-body-editor"
+        ariaLabel="Request body editor"
+        variableSuggestions={vm.variableSuggestions}
+        onformat={vm.markBodyFormatted}
+        ghost={bodyGhost}
+      />
+    </div>
+  {/if}
+</div>

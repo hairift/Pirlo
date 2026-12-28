@@ -1,0 +1,245 @@
+package api
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestNormalizeGitHost(t *testing.T) {
+	t.Parallel()
+	cases := map[string]string{
+		"https://github.com/org/repo.git":                "github.com",
+		"https://gitlab.com/group/sub/repo.git":          "gitlab.com",
+		"https://gitlab.example.com:8443/group/repo.git": "gitlab.example.com",
+		"git@github.com:org/repo.git":                    "github.com",
+		"git@gitlab.example.com:group/repo.git":          "gitlab.example.com",
+		"ssh://git@gitlab.example.com:2222/group/repo":   "gitlab.example.com",
+		"GitHub.com": "github.com",
+		"":           "",
+	}
+	for in, want := range cases {
+		if got := normalizeGitHost(in); got != want {
+			t.Errorf("normalizeGitHost(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestAnnotateGitAuthFailure(t *testing.T) {
+	t.Parallel()
+	t.Run("ssh publickey", func(t *testing.T) {
+		var s GitWorkspaceStatus
+		annotateGitAuthFailureWithLookup(&s, "git@github.com: Permission denied (publickey).", "git@github.com:org/repo.git", func(string) bool { return false })
+		if !s.AuthRequired || s.AuthScheme != "ssh" || s.AuthHost != "github.com" {
+			t.Fatalf("got %+v", s)
+		}
+	})
+	t.Run("https no creds", func(t *testing.T) {
+		var s GitWorkspaceStatus
+		annotateGitAuthFailureWithLookup(&s, "fatal: could not read Username for 'https://gitlab.com': terminal prompts disabled", "https://gitlab.com/g/r.git", func(string) bool { return false })
+		if !s.AuthRequired || s.AuthScheme != "https" || s.AuthHost != "gitlab.com" || s.TokenRejected {
+			t.Fatalf("got %+v", s)
+		}
+	})
+	t.Run("non-auth error untouched", func(t *testing.T) {
+		var s GitWorkspaceStatus
+		annotateGitAuthFailureWithLookup(&s, "fatal: not a git repository", "https://github.com/o/r.git", func(string) bool { return false })
+		if s.AuthRequired {
+			t.Fatalf("should not be auth: %+v", s)
+		}
+	})
+}
+
+func withIsolatedStore(t *testing.T) *gitCredentialStore {
+	t.Helper()
+	dir := t.TempDir()
+	return &gitCredentialStore{dir: func() string { return dir }, codec: isolatedRequestStoreCodec(t)}
+}
+
+func TestGitCredentialRoundtrip(t *testing.T) {
+	t.Parallel()
+	store := withIsolatedStore(t)
+
+	if _, ok := store.lookup("gitlab.com"); ok {
+		t.Fatal("expected no credential before set")
+	}
+	if err := store.set("https://gitlab.com/g/r.git", "oauth2", "glpat-xxx"); err != nil {
+		t.Fatalf("set: %v", err)
+	}
+	cred, ok := store.lookup("gitlab.com")
+	if !ok || cred.Username != "oauth2" || cred.Token != "glpat-xxx" {
+		t.Fatalf("lookup mismatch: %+v ok=%v", cred, ok)
+	}
+
+	if _, ok := store.lookup("github.com"); ok {
+		t.Fatal("github.com should not resolve to gitlab token")
+	}
+
+	store.erase("gitlab.com")
+	if _, ok := store.lookup("gitlab.com"); ok {
+		t.Fatal("credential should be gone after erase")
+	}
+}
+
+func TestTokenRejectedWhenStoredTokenFails(t *testing.T) {
+	t.Parallel()
+	store := withIsolatedStore(t)
+	if err := store.set("github.com", "x-access-token", "ghp_dead"); err != nil {
+		t.Fatalf("set: %v", err)
+	}
+	var s GitWorkspaceStatus
+	annotateGitAuthFailureWithLookup(&s, "remote: HTTP Basic: Access denied\nfatal: Authentication failed for 'https://github.com/o/r.git/'", "https://github.com/o/r.git", store.hasToken)
+	if !s.AuthRequired || s.AuthScheme != "https" || !s.TokenRejected {
+		t.Fatalf("expected tokenRejected, got %+v", s)
+	}
+}
+
+func TestHttpsToSSHRemoteURL(t *testing.T) {
+	t.Parallel()
+	ok := map[string]string{
+		"https://github.com/org/repo.git":                "git@github.com:org/repo.git",
+		"https://gitlab.com/group/sub/repo.git":          "git@gitlab.com:group/sub/repo.git",
+		"https://gitlab.example.com:8443/group/repo.git": "git@gitlab.example.com:group/repo.git",
+		"http://gitlab.local/g/r":                        "git@gitlab.local:g/r",
+		"git@github.com:org/repo.git":                    "git@github.com:org/repo.git",
+	}
+	for in, want := range ok {
+		got, valid := httpsToSSHRemoteURL(in)
+		if !valid || got != want {
+			t.Errorf("httpsToSSHRemoteURL(%q) = %q,%v want %q,true", in, got, valid, want)
+		}
+	}
+	for _, bad := range []string{"", "   ", "ftp://x/y", "not a url"} {
+		if got, valid := httpsToSSHRemoteURL(bad); valid {
+			t.Errorf("httpsToSSHRemoteURL(%q) should be invalid, got %q", bad, got)
+		}
+	}
+}
+
+func TestGitAuthGlobalArgsShape(t *testing.T) {
+	t.Parallel()
+	args := gitAuthGlobalArgs()
+
+	if len(args) != 2 || args[0] != "-c" {
+		t.Fatalf("unexpected args: %v", args)
+	}
+	if got := args[1]; got[:18] != "credential.helper=" {
+		t.Fatalf("unexpected helper arg: %q", got)
+	}
+}
+
+func TestShellQuoteDoesNotAllowShellExpansion(t *testing.T) {
+	t.Parallel()
+	got := shellQuote(`/tmp/key-$(touch /tmp/kurlo-pwn)-'quoted'`)
+	want := `'/tmp/key-$(touch /tmp/kurlo-pwn)-'\''quoted'\'''`
+	if got != want {
+		t.Fatalf("shellQuote mismatch:\n got %q\nwant %q", got, want)
+	}
+	if strings.HasPrefix(got, "\"") {
+		t.Fatalf("shellQuote must not use double quotes for shell-controlled values: %q", got)
+	}
+}
+
+func TestGitSSHCommandEnvQuotesKeyPath(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	keyPath := filepath.Join(dir, `id_$(touch kurlo-pwn)`)
+	if err := os.WriteFile(keyPath, []byte("x"), 0o600); err != nil {
+		t.Fatalf("seed key: %v", err)
+	}
+	env := gitSSHCommandEnv(keyPath)
+	if len(env) != 1 {
+		t.Fatalf("unexpected env: %v", env)
+	}
+	quoted := "'" + strings.ReplaceAll(filepath.ToSlash(keyPath), "'", `'\''`) + "'"
+	if !strings.Contains(env[0], quoted) {
+		t.Fatalf("key path was not safely single-quoted: %q (want substring %q)", env[0], quoted)
+	}
+	if strings.Contains(env[0], `"`+filepath.ToSlash(keyPath)) {
+		t.Fatalf("key path used unsafe double quotes: %q", env[0])
+	}
+}
+
+func TestGitSSHCommandEnvRejectsMissingKeyFile(t *testing.T) {
+	t.Parallel()
+	if env := gitSSHCommandEnv("/does/not/exist/kurlo-key"); env != nil {
+		t.Fatalf("expected nil env for missing key file, got %v", env)
+	}
+}
+
+func TestGitCredentialSetPreservesOnLoadError(t *testing.T) {
+	t.Parallel()
+	store := withIsolatedStore(t)
+	workingProvider := store.codec.provideKey
+	workingLoader := store.codec.loadKey
+
+	if err := store.set("gitlab.com", "oauth2", "glpat-1"); err != nil {
+		t.Fatalf("seed gitlab: %v", err)
+	}
+	if err := store.set("github.com", "x-access-token", "ghp-2"); err != nil {
+		t.Fatalf("seed github: %v", err)
+	}
+
+	store.codec.provideKey = func() ([]byte, error) {
+		return nil, errors.New("keychain temporarily unavailable")
+	}
+	store.codec.loadKey = store.codec.provideKey
+	if err := store.set("example.com", "user", "tok-3"); err == nil {
+		t.Fatal("expected gitCredentialSet to fail when the store is unreadable")
+	}
+
+	store.codec.provideKey = workingProvider
+	store.codec.loadKey = workingLoader
+	if cred, ok := store.lookup("gitlab.com"); !ok || cred.Token != "glpat-1" {
+		t.Fatalf("gitlab credential lost: %+v ok=%v", cred, ok)
+	}
+	if cred, ok := store.lookup("github.com"); !ok || cred.Token != "ghp-2" {
+		t.Fatalf("github credential lost: %+v ok=%v", cred, ok)
+	}
+	if _, ok := store.lookup("example.com"); ok {
+		t.Fatal("example.com should not have been persisted after a failed set")
+	}
+}
+
+func TestGitClearTokenReportsStoreFailure(t *testing.T) {
+	t.Parallel()
+	store := withIsolatedStore(t)
+	if err := store.set("github.com", "x-access-token", "ghp-1"); err != nil {
+		t.Fatalf("seed github token: %v", err)
+	}
+
+	workingProvider := store.codec.provideKey
+	workingLoader := store.codec.loadKey
+	store.codec.provideKey = func() ([]byte, error) {
+		return nil, errors.New("credential store unavailable")
+	}
+	store.codec.loadKey = store.codec.provideKey
+	t.Cleanup(func() {
+		store.codec.provideKey = workingProvider
+		store.codec.loadKey = workingLoader
+	})
+
+	result := (&App{credentialStore: store}).GitClearToken("github.com")
+	if result.Ok || !strings.Contains(result.Error, "could not clear token") {
+		t.Fatalf("expected token clear failure, got %+v", result)
+	}
+}
+
+func TestGitCredentialLookupReportsAnUnreadableStore(t *testing.T) {
+	t.Parallel()
+	store := withIsolatedStore(t)
+	if err := store.set("https://gitlab.com/g/r.git", "oauth2", "glpat-xxx"); err != nil {
+		t.Fatalf("set: %v", err)
+	}
+	if err := os.WriteFile(store.path(), []byte("not an encrypted store"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := store.lookupErr("gitlab.com"); ok || err == nil {
+		t.Fatalf("ok=%v err=%v, want the read error", ok, err)
+	}
+	if _, ok := store.lookup("gitlab.com"); ok {
+		t.Fatal("an unreadable store has no token")
+	}
+}

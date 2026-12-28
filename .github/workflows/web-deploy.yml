@@ -1,0 +1,189 @@
+name: web-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - '.github/workflows/web-deploy.yml'
+  workflow_call:
+    inputs:
+      target:
+        required: true
+        type: string
+      ref:
+        required: true
+        type: string
+    secrets:
+      DEPLOY_SSH_KEY:
+        required: true
+      DEPLOY_KNOWN_HOSTS:
+        required: true
+      DEPLOY_HOST:
+        required: true
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Site to publish
+        required: true
+        type: choice
+        options: [production, preview]
+      ref:
+        description: Hotfix branch or commit; empty means the latest release for production and main for preview
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy-${{ inputs.target || 'preview' }}
+  cancel-in-progress: false
+
+env:
+  TARGET: ${{ inputs.target || 'preview' }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.target || 'preview' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.target || 'preview' }}
+      url: ${{ inputs.target == 'production' && 'https://kurlo.dev' || 'https://next.kurlo.dev' }}
+    steps:
+      - name: Choose the source
+        id: source
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          case "$TARGET" in
+            production) ref="${REF:-$tag}"; domain=kurlo.dev ;;
+            preview) ref="${REF:-main}"; domain=next.kurlo.dev ;;
+            *) echo "::error::unknown target: $TARGET"; exit 1 ;;
+          esac
+          printf 'tag=%s\nref=%s\n' "$tag" "$ref" >> "$GITHUB_OUTPUT"
+          echo "SITE_ROOT=/srv/$domain" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.source.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Allow only site changes on top of the release
+        if: env.TARGET == 'production'
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor "$TAG" HEAD; then
+            echo "::error::the source does not contain $TAG, the latest release"
+            exit 1
+          fi
+          other="$(git diff --name-only "$TAG" HEAD | grep -vE '^(apps/web/|scripts/|\.github/|README\.md$|CHANGELOG\.md$)' || true)"
+          if [ -n "$other" ]; then
+            echo "::error::the source has unreleased app changes; branch a site hotfix from $TAG"
+            echo "$other"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Use the download sizes of the latest release
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: node scripts/update-receipts.mjs "$TAG"
+
+      - name: Build site
+        env:
+          KURLO_SITE_CHANNEL: ${{ env.TARGET }}
+          KURLO_SITE_URL: ${{ vars.KURLO_SITE_URL }}
+          KURLO_SITE_BASE: ${{ vars.KURLO_SITE_BASE }}
+        run: npm run web:build
+
+      - name: Check docs
+        run: npm run web:check-docs
+
+      - name: Check download links
+        run: npm run web:check-downloads
+
+      - name: Record the source of the build
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          echo "COMMIT=$commit" >> "$GITHUB_ENV"
+          jq -n --arg commit "$commit" --arg version "${TAG#v}" '{commit: $commit, version: $version}' > apps/web/dist/deploy.json
+
+      - name: Get the deploy scripts
+        uses: actions/checkout@v7
+        with:
+          path: .deploy-tools
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Set up the connection
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 0600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 0644 ~/.ssh/known_hosts
+          echo "DEPLOY_SSH=ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" >> "$GITHUB_ENV"
+
+      - name: Publish
+        id: publish
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: .deploy-tools/scripts/deploy-site.sh publish apps/web/dist
+
+      - name: Check the live site
+        id: live
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: node .deploy-tools/scripts/check-live-site.mjs "$TARGET" "$COMMIT" "${TAG#v}"
+
+      - name: Return to the previous version
+        if: ${{ failure() && steps.live.outcome == 'failure' }}
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          PREVIOUS: ${{ steps.publish.outputs.previous }}
+          RELEASE_DIR: ${{ steps.publish.outputs.release-dir }}
+        run: .deploy-tools/scripts/deploy-site.sh rollback "$PREVIOUS" "$RELEASE_DIR"
+
+      - name: Remove old versions
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          KEEP_RELEASES: '5'
+        run: .deploy-tools/scripts/deploy-site.sh finish
+
+      - name: Summarize
+        if: always()
+        env:
+          SITE: ${{ env.TARGET == 'production' && 'https://kurlo.dev' || 'https://next.kurlo.dev' }}
+          TAG: ${{ steps.source.outputs.tag }}
+          LIVE: ${{ steps.live.outcome }}
+        run: |
+          case "$LIVE" in
+            success) result="published and checked" ;;
+            failure) result="failed its checks; see the rollback step" ;;
+            *) result="not published" ;;
+          esac
+          printf '### %s\n\n%s: `%s`, downloads of %s.\n' "$SITE" "$result" "${COMMIT:-unknown}" "${TAG:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the deploy key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

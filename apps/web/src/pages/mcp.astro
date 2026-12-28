@@ -1,0 +1,324 @@
+---
+import SiteLayout from '../components/SiteLayout.astro';
+import Scene from '../components/Scene.astro';
+import DownloadButton from '../components/site/DownloadButton.astro';
+import InstallButton from '../components/site/InstallButton.astro';
+import EndCta from '../components/site/EndCta.astro';
+import Rich from '../components/site/Rich.astro';
+import requestMcp from '../assets/screenshots/request-mcp.png';
+import { structuredData } from '../../site.schema.mjs';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const site = Astro.site ? new URL(base, Astro.site).toString() : base;
+const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
+const pageUrl = new URL('mcp/', site).href;
+
+const title = 'MCP client for testing MCP servers — Kurlo';
+const description = 'Kurlo is a free desktop MCP client: discover a server’s tools, call them with arguments from their schema, and read the raw JSON-RPC exchange, over HTTP or with a local server started as a command. It is also an MCP server that lets your AI agent run and write your API requests.';
+
+const terms = /(tools\/call|resources\/read|prompts\/get|subscriptions\/listen|structuredContent|outputSchema|x-mcp-header|Mcp-Session-Id|initialize|pm\.\*|pm\.test|npx some-server|--read-only|\[secret\]|list_requests|get_request|list_environments|list_globals|check_openapi_sync|code_snippet|patch_request|apply_changes|save_docs|git_create_branch|list_captured|get_captured|check_captured_openapi|create_captured_collection|--capture-har|list_history|get_history_entry|run_request|run_collection|send_request|import_preview|import_apply|--project-root|search_code|start_load_test|compare_load_runs|start_mock_server|mock_server_log|create_collection|save_request|delete_request|save_example|set_variable|generate_tests|diagnose_last_failure|git_status|git_diff|git_commit|git_push|pull_request_url|sync_collection|cover_endpoint|debug_last_failure|kurlo mcp|@kurlo\/cli|dev\.kurlo\/kurlo)/g;
+
+const clientAbilities = [
+  { title: 'Discover', text: 'Press Discover and Kurlo shows the server’s name, version, tools, resources and prompts. It only asks for the capabilities the server declares.' },
+  { title: 'Call tools', text: 'tools/call, resources/read and prompts/get. Picking a tool fills the Arguments editor from its input schema, and arguments that are not a JSON object are stopped before they are sent.' },
+  { title: 'Raw exchange', text: 'The JSON-RPC envelope exactly as it arrived, frame by frame when the server streams its answer. This is the view that makes a failing tool call readable.' },
+  { title: 'Notifications', text: 'The progress and log notifications a streamed answer carried before its result.' },
+  { title: 'Spec checks', text: 'A tool whose structuredContent does not match its own outputSchema is flagged, and a tool whose x-mcp-header annotations the specification forbids is named with the reason instead of quietly hidden.' },
+  { title: 'Old and new servers', text: 'Kurlo tries the stateless 2026-07-28 revision first. Servers on 2025-11-25, 2025-06-18 or 2025-03-26 get a session with initialize and Mcp-Session-Id, and the panel names the revision.' },
+  { title: 'Local servers too', text: 'Start a server as a command, such as npx some-server, with its own Env. Its stderr shows in Server log, the process stays up between calls, and Restart server starts it fresh.' },
+  { title: 'Saved like any request', text: 'An MCP call lives in your collection as YAML in Git, with environment variables, pm.* pre-request and test scripts, auth, proxy and client certificates.' },
+];
+
+const agentTools = [
+  { title: 'Capture', text: 'With --capture-har, list_captured finds observed endpoints and get_captured reads an exchange with headers, bodies and timings. check_captured_openapi compares the capture to a saved specification. create_captured_collection builds request templates for one host.' },
+  { title: 'Read', text: 'list_requests, get_request, list_environments and list_globals, and list_history with get_history_entry for the requests you just sent from the app. diagnose_last_failure says why one failed, check_openapi_sync compares a collection with its spec, and code_snippet writes the call in 14 languages.' },
+  { title: 'Run', text: 'run_request sends saved HTTP, GraphQL, unary gRPC, MCP and AI requests. Use run_collection for data-driven runs, start_load_test and compare_load_runs for k6, or start_mock_server and mock_server_log to serve examples.' },
+  { title: 'Write', text: 'create_collection, save_request, patch_request, delete_request, save_example and set_variable change the same YAML files the app writes, and apply_changes sends a batch for one review. generate_tests turns a response into status and JSON schema tests, and save_docs writes request docs.' },
+  { title: 'Project and imports', text: 'Connect source with --project-root and find routes with search_code. Review the workspace diff with import_preview before saving a collection with import_apply.' },
+  { title: 'Git', text: 'git_status and git_diff show what changed in the workspace files, git_create_branch starts a branch, git_commit commits only those files, git_push pushes when you ask, and pull_request_url opens the pull request page.' },
+  { title: 'Prompts', text: 'sync_collection adds a request with tests for every route in your code the collection lacks, cover_endpoint does it for one, and debug_last_failure explains your last failed request.' },
+  { title: 'Guardrails', text: 'Secrets reach your API but come back to the model as [secret]. Environments marked protected are refused, and --read-only leaves out every write tool.' },
+];
+
+const clients = ['Claude Code', 'Codex', 'Cursor', 'VS Code', 'Windsurf', 'Gemini CLI', 'Claude Desktop'];
+
+const revisions = [
+  { part: '2026-07-28', details: 'Stateless. Tried first.', status: 'Yes', tone: 'yes' },
+  { part: '2025-11-25', details: 'Session with initialize and Mcp-Session-Id.', status: 'Yes', tone: 'yes' },
+  { part: '2025-06-18', details: 'Session with initialize and Mcp-Session-Id.', status: 'Yes', tone: 'yes' },
+  { part: '2025-03-26', details: 'Session with initialize and Mcp-Session-Id.', status: 'Yes', tone: 'yes' },
+  { part: 'Streamed answers', details: 'Frame by frame, with progress and log notifications.', status: 'Yes', tone: 'yes' },
+  { part: 'stdio', details: 'Servers started as a local command, such as npx some-server.', status: 'Yes', tone: 'yes' },
+  { part: '2024-11-05', details: 'The old HTTP+SSE transport.', status: 'Not yet', tone: 'later' },
+  { part: 'Subscriptions', details: 'subscriptions/listen.', status: 'Not yet', tone: 'later' },
+  { part: 'Sampling', details: 'Declined. Kurlo has no model and is not going to grow one.', status: 'No', tone: 'no' },
+];
+
+const faq = [
+  { q: 'What is an MCP client?', a: 'A program that talks to Model Context Protocol servers. AI agents such as Claude Code or Cursor are MCP clients that call tools on their own. Kurlo is one you drive by hand, so you can see each call and its answer before an agent depends on them.' },
+  { q: 'How do I test an MCP server I am building?', a: 'Run it on a local port, put its endpoint in a new MCP request, press Discover and call each tool. Save the calls in a collection and add pm.test checks, and the same calls tell you when a change breaks a tool.' },
+  { q: 'Does it work with servers made with the official SDKs or FastMCP?', a: 'Yes. Those servers mostly speak the session-based revisions, and Kurlo opens the session for them.' },
+  { q: 'How do I give my agent my API requests?', a: 'Run npx -y @kurlo/cli mcp install once. It adds kurlo mcp to the AI clients it finds, and the agent works with the same collection you see in the app.' },
+  { q: 'Is it free?', a: 'Yes. Kurlo is MIT licensed, with no account, no paid plan and no telemetry.' },
+];
+
+const ldJson = structuredData({
+  siteRoot: site,
+  description,
+  screenshot: new URL(requestMcp.src, site).href,
+  page: { url: pageUrl, name: title, description },
+});
+---
+
+<SiteLayout title={title} description={description} canonical={pageUrl} ldJson={ldJson} links={[{ label: 'Test a server', href: '#client' }, { label: 'For agents', href: '#agents' }, { label: 'Support', href: '#support' }, { label: 'FAQ', href: '#faq' }]}>
+  <section class="k-hero" data-hero data-replies="tools/call · 112 ms|tools/list · 3 tools|resources/read · 38 ms|prompts/get · 21 ms|initialize · 2025-06-18" aria-labelledby="hero-title">
+    <Scene variant="dawn" bird />
+    <p class="k-hint" data-hint aria-hidden="true">Click the sky <svg width="38" height="22" viewBox="0 0 38 22" fill="none"><path d="M2 4c10 0 22 2 32 14m0 0-1-8m1 8-8-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+    <div class="k-hero-copy">
+      <p class="k-label k-label-hero">MCP client and MCP server</p>
+      <h1 id="hero-title"><span>Call it</span><span>first.</span></h1>
+      <p class="k-lead">Call an MCP server’s tools yourself, before an agent does. Discover what it offers, call a tool with arguments from its schema, and read the exact JSON-RPC that came back.</p>
+      <div class="k-cta">
+        <DownloadButton />
+        <InstallButton />
+        <a class="k-source" href={href('docs/guides/request-types/mcp/#mcp')}>Read the guide</a>
+      </div>
+    </div>
+    <p class="k-counter" data-counter hidden>Calls <b data-count>0</b></p>
+  </section>
+
+  <section class="k-live" id="client" aria-labelledby="live-title">
+    <div class="k-live-head">
+      <h2 id="live-title" data-live-title>Not a screenshot.</h2>
+      <p class="k-kicker" data-live-kicker>Pick a tool, hit Call</p>
+    </div>
+    <div class="k-app" data-mcp>
+      <div class="k-app-bar"><i></i><i></i><i></i><span>Kurlo — Shop MCP</span></div>
+      <div class="k-app-body">
+        <aside class="k-app-side" aria-label="Server">
+          <div class="k-server">
+            <b>shop-mcp 1.4.0</b>
+            <span><span class="ok">●</span> MCP 2025-06-18 · session</span>
+          </div>
+          <div class="k-app-folder">Tools</div>
+          <div class="k-mcp-tools" role="listbox" aria-label="Tools" data-tools></div>
+        </aside>
+        <div class="k-app-main">
+          <div class="k-app-url">
+            <span class="k-method m-mcp">MCP</span>
+            <span class="k-url"><span class="v">&#123;&#123;baseUrl&#125;&#125;</span>/mcp</span>
+            <button class="k-send" type="button" data-call><span>Call</span><kbd>⌘↵</kbd></button>
+          </div>
+          <div class="k-app-req">
+            <div class="k-app-tabs"><span class="on">Arguments</span><span>Headers</span><span>Auth</span><span>Scripts</span></div>
+            <label class="k-sr" for="mcp-args">Tool arguments as JSON</label>
+            <textarea class="k-args" id="mcp-args" spellcheck="false" data-args></textarea>
+          </div>
+          <div class="k-app-res">
+            <div class="k-app-res-head">
+              <div class="k-app-tabs" role="tablist" aria-label="Result">
+                <button type="button" role="tab" class="on" data-view="result" aria-selected="true">Result</button>
+                <button type="button" role="tab" data-view="raw" aria-selected="false">Raw</button>
+                <button type="button" role="tab" data-view="notes" aria-selected="false">Notifications</button>
+              </div>
+              <div class="k-app-stat" data-stat aria-live="polite"></div>
+            </div>
+            <div class="k-app-res-body" data-out>
+              <p class="k-empty">Pick a tool and hit Call</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="k-wrap" aria-labelledby="client-title">
+    <p class="k-label">Test an MCP server</p>
+    <h2 class="k-display" id="client-title">Every call, readable.</h2>
+    <p class="k-sub">Point Kurlo at the server’s endpoint. Everything below works the same for a server you are writing on localhost and for a hosted one.</p>
+    <div class="k-reasons">
+      {clientAbilities.map((item, i) => (
+        <div>
+          <p class="k-no"><span class="k-dot" aria-hidden="true"></span>No. {String(i + 1).padStart(2, '0')}</p>
+          <h3>{item.title}</h3>
+          <p><Rich text={item.text} terms={terms} /></p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="k-wrap" id="agents" aria-labelledby="agents-title">
+    <p class="k-label">And the other way round</p>
+    <h2 class="k-display" id="agents-title">Kurlo is a server too.</h2>
+    <p class="k-sub">kurlo mcp gives your agent your saved API requests. It runs them with their auth and tests and adds new ones to the collection you see in the app. It ships as <a href="https://www.npmjs.com/package/@kurlo/cli"><code>@kurlo/cli</code> on npm</a> and is listed in the official MCP Registry as <code>dev.kurlo/kurlo</code>.</p>
+    <div class="k-install"><InstallButton tag="Copy" /></div>
+    <ul class="k-chips" aria-label="Works with">
+      {clients.map(client => <li>{client}</li>)}
+    </ul>
+    <div class="k-tool-groups">
+      {agentTools.map(item => (
+        <div>
+          <h3>{item.title}</h3>
+          <p><Rich text={item.text} terms={terms} /></p>
+        </div>
+      ))}
+    </div>
+    <p class="k-fine"><a href={href('docs/guides/mcp-server/')}>Setup and the full tool list</a></p>
+  </section>
+
+  <section class="k-parts" id="support" aria-labelledby="support-title">
+    <p class="k-label">Protocol support</p>
+    <h2 class="k-display" id="support-title">What it speaks.</h2>
+    <p class="k-sub">Every revision a server is likely to run today, and the parts that are still missing.</p>
+    <table class="k-table">
+      <thead><tr><th>Part</th><th>Details</th><th>Status</th></tr></thead>
+      <tbody>
+        {revisions.map(p => (
+          <tr>
+            <th>{p.part}</th>
+            <td><Rich text={p.details} terms={terms} /></td>
+            <td><span class={`k-status k-s-${p.tone}`}>{p.status}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="k-faq" id="faq" aria-labelledby="faq-title">
+    <p class="k-label">FAQ</p>
+    <h2 class="k-display" id="faq-title">Fair questions.</h2>
+    <div class="k-faq-list">
+      {faq.map(item => (
+        <details>
+          <summary>{item.q}</summary>
+          <p><Rich text={item.a} terms={terms} /></p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <EndCta label="MCP client and server · Free" title="Call it." lead="Test the server you are building, then hand your agent the requests that prove it works." />
+
+  <Fragment slot="scripts">
+    <script is:inline>
+      (() => {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const tools = [
+          { name: 'search_orders', about: 'Find orders by status', args: { status: 'refunded', limit: 2 }, ms: 112,
+            result: (a) => ({ content: [{ type: 'text', text: `${Math.min(a.limit ?? 2, 2)} orders with status ${a.status ?? 'any'}` }], structuredContent: { orders: [{ id: 42, total: 19, status: a.status ?? 'refunded' }, { id: 38, total: 54.5, status: a.status ?? 'refunded' }].slice(0, Math.max(1, Math.min(a.limit ?? 2, 2))) } }),
+            notes: [['notifications/progress', '1 of 2 shards'], ['notifications/progress', '2 of 2 shards'], ['notifications/message', 'info · cache hit on orders index']], check: null },
+          { name: 'get_order', about: 'One order with its items', args: { id: 42 }, ms: 64,
+            result: (a) => ({ content: [{ type: 'text', text: `Order ${a.id ?? 42}` }], structuredContent: { id: a.id ?? 42, total: '19.00', items: 1 } }),
+            notes: [], check: 'structuredContent does not match outputSchema: total must be number, got string' },
+          { name: 'refund_order', about: 'Refund a paid order', args: { id: 42, reason: 'damaged' }, ms: 91,
+            result: (a) => ({ content: [{ type: 'text', text: `Refunded order ${a.id ?? 42}` }], structuredContent: { orderId: a.id ?? 42, refunded: 19, status: 'refunded' } }),
+            notes: [['notifications/message', 'info · refund queued with the payment provider']], check: null },
+        ];
+
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const json = value => esc(JSON.stringify(value, null, 2))
+          .replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
+          .replace(/: (&quot;[^&]*?&quot;)/g, ': <span class="s">$1</span>')
+          .replace(/: (-?\d+(?:\.\d+)?|null|true|false)/g, ': <span class="n">$1</span>');
+
+        const app = document.querySelector('[data-mcp]');
+        const list = app.querySelector('[data-tools]');
+        const args = app.querySelector('[data-args]');
+        const call = app.querySelector('[data-call]');
+        const stat = app.querySelector('[data-stat]');
+        const out = app.querySelector('[data-out]');
+        const views = [...app.querySelectorAll('[data-view]')];
+        const title = document.querySelector('[data-live-title]');
+        const kicker = document.querySelector('[data-live-kicker]');
+        let current = 0;
+        let view = 'result';
+        let last = null;
+        let id = 0;
+
+        const render = () => {
+          if (!last) {
+            stat.innerHTML = '';
+            out.innerHTML = '<p class="k-empty">Pick a tool and hit Call</p>';
+            return;
+          }
+          if (last.error) {
+            stat.innerHTML = '<b class="bad">Not sent</b>';
+            out.innerHTML = `<p class="k-arg-error" style="padding:0.8rem 0">${esc(last.error)}</p>`;
+            return;
+          }
+          stat.innerHTML = `<b class="ok">result</b><span>${last.ms} ms</span><span>${last.response.result.content.length} block</span>`;
+          if (view === 'result') {
+            const check = last.check
+              ? `<ul class="k-tests"><li class="bad"><b>!</b>Spec check<span>${esc(last.check)}</span></li></ul>`
+              : '<ul class="k-tests"><li class="ok"><b>✓</b>structuredContent matches outputSchema</li></ul>';
+            out.innerHTML = `${check}<pre class="k-code">${json(last.response.result.structuredContent)}</pre>`;
+          } else if (view === 'raw') {
+            out.innerHTML = `<pre class="k-code"><span class="n">→</span> ${json(last.request)}\n\n<span class="n">←</span> ${json(last.response)}</pre>`;
+          } else {
+            out.innerHTML = last.notes.length
+              ? `<ul class="k-notes">${last.notes.map(([m, t]) => `<li><b>${esc(m)}</b> ${esc(t)}</li>`).join('')}</ul>`
+              : '<p class="k-empty">No notifications before the result</p>';
+          }
+        };
+        const select = i => {
+          current = i;
+          [...list.children].forEach((row, j) => { row.classList.toggle('on', j === i); row.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+          args.value = JSON.stringify(tools[i].args, null, 2);
+          last = null;
+          render();
+        };
+        tools.forEach((tool, i) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.setAttribute('role', 'option');
+          row.innerHTML = `<b>${tool.name}</b><span>${esc(tool.about)}</span>`;
+          row.addEventListener('click', () => select(i));
+          list.appendChild(row);
+        });
+        views.forEach(button => button.addEventListener('click', () => {
+          view = button.dataset.view;
+          views.forEach(b => { b.classList.toggle('on', b === button); b.setAttribute('aria-selected', b === button ? 'true' : 'false'); });
+          render();
+        }));
+        const fire = () => {
+          if (call.disabled) return;
+          const tool = tools[current];
+          let parsed;
+          try { parsed = JSON.parse(args.value); } catch { parsed = undefined; }
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            last = { error: 'Arguments must be a JSON object. Nothing was sent.' };
+            render();
+            return;
+          }
+          call.disabled = true;
+          call.classList.add('busy');
+          stat.innerHTML = '<span>Calling…</span>';
+          setTimeout(() => {
+            id += 1;
+            last = {
+              ms: tool.ms,
+              check: tool.check,
+              notes: tool.notes,
+              request: { jsonrpc: '2.0', id, method: 'tools/call', params: { name: tool.name, arguments: parsed } },
+              response: { jsonrpc: '2.0', id, result: tool.result(parsed) },
+            };
+            call.disabled = false;
+            call.classList.remove('busy');
+            render();
+            out.classList.remove('flash');
+            void out.offsetWidth;
+            out.classList.add('flash');
+            title.textContent = 'Told you.';
+            kicker.textContent = tool.check ? 'Kurlo caught that one' : 'Now try get_order';
+          }, still ? 0 : 260 + tool.ms * 3);
+        };
+        call.addEventListener('click', fire);
+        app.addEventListener('keydown', event => {
+          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); fire(); }
+        });
+        select(0);
+      })();
+    </script>
+  </Fragment>
+</SiteLayout>

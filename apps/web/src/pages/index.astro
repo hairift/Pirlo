@@ -1,0 +1,73 @@
+---
+import SiteLayout from '../components/SiteLayout.astro';
+import Scene from '../components/Scene.astro';
+import DownloadButton from '../components/site/DownloadButton.astro';
+import EndCta from '../components/site/EndCta.astro';
+import Showcase from '../components/site/Showcase.astro';
+import StartRace from '../components/site/StartRace.astro';
+import TeamBill from '../components/site/TeamBill.astro';
+import requestEditor from '../assets/screenshots/request-editor.png';
+import { structuredData } from '../../site.schema.mjs';
+import { GITHUB_SOURCE } from '../../site.constants.mjs';
+import { bench } from '../lib/bench';
+import { platforms, timesSmaller } from '../lib/receipts';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const site = Astro.site ? new URL(base, Astro.site).toString() : base;
+const href = (path: string) => `${base}${path.replace(/^\//, '')}`;
+
+const title = 'Kurlo — free, open-source API client and Postman alternative';
+const description = 'A free, open-source desktop API client for HTTP, GraphQL, gRPC streams, Kafka, NATS, RabbitMQ, MQTT, SOAP, WebSocket, Socket.IO, SSE, MCP and AI requests. Capture browser traffic, browse the API specs you depend on, link variables to Vault, 1Password, AWS, Google Cloud, Azure or Passwork, and let the Kurlo agent with any model, Claude Code or Codex run your requests, explain failures and write tests, asking before every change. Saved as YAML in your repo. No account, no cloud, no telemetry.';
+const smaller = Math.floor(Math.min(...platforms.map(platform => timesSmaller(platform.id))));
+
+const ldJson = structuredData({
+  siteRoot: site,
+  description,
+  screenshot: new URL(requestEditor.src, site).href,
+  page: { url: site, name: title, description },
+});
+---
+
+<SiteLayout title={title} description={description} canonical={site} ldJson={ldJson} links={[{ label: 'Speed', href: '#speed' }, { label: 'Price', href: '#price' }, { label: 'Features', href: '#features' }, { label: 'What’s new', href: href('changelog/') }]}>
+  <section class="k-hero hero" data-hero data-bird-home="0.72 0.3" aria-labelledby="hero-title">
+    <Scene variant="dusk" bird />
+    <p class="k-hint" data-hint aria-hidden="true">Click the sky <svg width="38" height="22" viewBox="0 0 38 22" fill="none"><path d="M2 4c10 0 22 2 32 14m0 0-1-8m1 8-8-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+    <div class="k-hero-copy">
+      <h1 id="hero-title"><span>Send</span><span>it.</span></h1>
+      <div class="under">
+        <p class="k-lead">The fast, free API client. HTTP, GraphQL, gRPC, Kafka, NATS, RabbitMQ, MQTT and SOAP, saved as YAML in your repo.</p>
+        <div class="k-cta"><DownloadButton /><a class="k-source" href={GITHUB_SOURCE}>Read the source</a></div>
+        <ul class="quick">
+          <li><b>{bench[0].start.toFixed(1)} s</b>to open</li>
+          <li><b>{smaller}×</b>smaller than the rest</li>
+          <li><b>$0</b>for any team</li>
+          <li><b>0</b>accounts</li>
+        </ul>
+      </div>
+    </div>
+    <p class="k-counter" data-counter hidden>Delivered <b data-count>0</b></p>
+  </section>
+
+  <StartRace />
+  <TeamBill />
+
+  <Showcase />
+
+  <EndCta />
+</SiteLayout>
+
+<style>
+  .hero { --wire: calc(0.39 * max(62.5vw, 34rem, 100svh)); min-height: max(34rem, 100svh); }
+  .hero .k-hero-copy { display: flex; flex-direction: column; min-height: max(34rem, 100svh); padding-top: clamp(5.5rem, 13svh, 8rem); padding-bottom: 0; }
+  .hero h1 { font-size: min(clamp(5rem, 2rem + 14vw, 13rem), 21svh); }
+  .under { display: flex; flex-direction: column; min-height: var(--wire); margin-top: auto; padding-bottom: 4rem; }
+  .hero .k-lead { margin: 0 0 clamp(1rem, 2.5svh, 1.75rem); }
+  .quick { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1rem; margin: auto 0 0; padding: 0; list-style: none; font-size: 1.1rem; text-shadow: 0 1px 12px rgba(16, 14, 50, 0.9); }
+  .quick b { display: block; font: 400 clamp(2.4rem, 8svh, 4.2rem)/1.05 var(--display); }
+  @media (max-width: 640px) {
+    .under { display: contents; }
+    .hero .k-lead { margin-top: 1.25rem; }
+    .quick { order: 4; grid-template-columns: 1fr 1fr; align-content: start; width: 100%; min-height: var(--wire); margin-top: auto; padding: 1rem 0; }
+    .hero .k-hint { display: none; }
+  }
+</style>

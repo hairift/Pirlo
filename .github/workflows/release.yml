@@ -1,0 +1,579 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  WAILS_VERSION: v2.16.0
+  GO_MODULE: github.com/stormhop/kurlo/apps/desktop/internal/api
+  UPDATE_REPOSITORY: stormhop/kurlo
+  UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Stop if this version is already published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish-release.sh check "$GITHUB_REF_NAME"
+
+  ci:
+    name: CI
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build ${{ matrix.artifact }}
+    needs: preflight
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows/amd64
+            artifact: windows
+            arch: amd64
+          - os: windows-11-arm
+            platform: windows/arm64
+            artifact: windows-arm64
+            arch: arm64
+          - os: ubuntu-22.04
+            platform: linux/amd64
+            artifact: linux
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-desktop-release
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev build-essential pkg-config libfuse2
+
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          Add-Content -Path $env:GITHUB_PATH -Value "C:\Program Files (x86)\NSIS"
+
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          UPDATE_REPOSITORY: ${{ env.UPDATE_REPOSITORY }}
+          UPDATE_PUBLIC_KEY: ${{ env.UPDATE_PUBLIC_KEY }}
+        run: |
+          wails build -platform ${{ matrix.platform }} -nsis -ldflags `
+            "-X ${{ env.GO_MODULE }}.appVersion=${{ env.VERSION }} `
+             -X ${{ env.GO_MODULE }}.githubRepo=$env:UPDATE_REPOSITORY `
+             -X ${{ env.GO_MODULE }}.updatePublicKey=$env:UPDATE_PUBLIC_KEY"
+        working-directory: apps/desktop
+
+      - name: Build Windows MSIX
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MSIX_CERTIFICATE_BASE64: ${{ secrets.MSIX_CERTIFICATE_BASE64 }}
+          MSIX_CERTIFICATE_PASSWORD: ${{ secrets.MSIX_CERTIFICATE_PASSWORD }}
+        run: |
+          $certificatePath = ""
+          if (-not [string]::IsNullOrWhiteSpace($env:MSIX_CERTIFICATE_BASE64)) {
+            $certificatePath = Join-Path $env:RUNNER_TEMP "kurlo-msix.pfx"
+            [System.IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:MSIX_CERTIFICATE_BASE64))
+          }
+
+          ./build/windows/package-msix.ps1 `
+            -Version "$env:VERSION" `
+            -Architecture "${{ matrix.arch }}" `
+            -OutputPath "build/bin/kurlo-$env:VERSION-windows-${{ matrix.arch }}.msix" `
+            -CertificatePath "$certificatePath" `
+            -CertificatePassword "$env:MSIX_CERTIFICATE_PASSWORD"
+        working-directory: apps/desktop
+
+      - name: Build Linux binary
+        if: runner.os == 'Linux'
+        run: |
+          wails build -platform ${{ matrix.platform }} -tags webkit2_41 -ldflags "\
+            -X ${{ env.GO_MODULE }}.appVersion=${{ env.VERSION }} \
+            -X ${{ env.GO_MODULE }}.githubRepo=${{ env.UPDATE_REPOSITORY }} \
+            -X ${{ env.GO_MODULE }}.updatePublicKey=${{ env.UPDATE_PUBLIC_KEY }}"
+        working-directory: apps/desktop
+
+      - name: Package Windows artifacts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Write-Host "Build output:"; Get-ChildItem apps\desktop\build\bin\ -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force release | Out-Null
+          $installer = Get-ChildItem apps\desktop\build\bin\*installer.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer not found in build\bin — check that NSIS is installed and wails build -nsis succeeded" }
+          Copy-Item $installer.FullName "release\kurlo-$env:VERSION-windows-${{ matrix.arch }}-installer.exe"
+          $msix = Get-ChildItem apps\desktop\build\bin\*.msix -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $msix) { throw "MSIX package not found in build\bin — check that package-msix.ps1 succeeded" }
+          Copy-Item $msix.FullName "release\kurlo-$env:VERSION-windows-${{ matrix.arch }}.msix"
+
+          $raw = Get-ChildItem apps\desktop\build\bin\*.exe -Exclude *installer* -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $raw) { throw "Raw Windows binary not found in build\bin — the portable app and auto-update artifact is required" }
+          Copy-Item $raw.FullName "release\kurlo-$env:VERSION-windows-${{ matrix.arch }}-portable.exe"
+
+      - name: Package Linux raw binary
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p release
+          cp apps/desktop/build/bin/kurlo release/kurlo-linux-amd64
+          chmod +x release/kurlo-linux-amd64
+
+      - name: Package Linux AppImage
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          mkdir -p AppDir/usr/bin \
+                   AppDir/usr/share/applications \
+                   AppDir/usr/share/icons/hicolor/512x512/apps \
+                   release
+
+          cp apps/desktop/build/bin/kurlo          AppDir/usr/bin/kurlo
+          cp apps/desktop/build/appicon.png        AppDir/usr/share/icons/hicolor/512x512/apps/kurlo.png
+          cp apps/desktop/build/appicon.png        AppDir/kurlo.png
+
+          printf '%s\n' \
+            '[Desktop Entry]' \
+            'Type=Application' \
+            'Name=Kurlo' \
+            'Exec=kurlo' \
+            'Icon=kurlo' \
+            'Categories=Development;' \
+            'Comment=Cross-platform desktop API client' \
+            > AppDir/kurlo.desktop
+          cp AppDir/kurlo.desktop AppDir/usr/share/applications/kurlo.desktop
+
+          printf '%s\n' \
+            '#!/bin/sh' \
+            'HERE="$(dirname "$(readlink -f "$0")")"' \
+            'exec "$HERE/usr/bin/kurlo" "$@"' \
+            > AppDir/AppRun
+          chmod +x AppDir/AppRun AppDir/usr/bin/kurlo
+
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run \
+            AppDir "release/kurlo-${VERSION}-linux-amd64.AppImage"
+
+      - name: Smoke test the Windows binary
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "kurlo-version.txt"
+          $process = Start-Process -FilePath "release\kurlo-$env:VERSION-windows-${{ matrix.arch }}-portable.exe" `
+            -ArgumentList "--version" -Wait -PassThru -NoNewWindow -RedirectStandardOutput $out
+          if ($process.ExitCode -ne 0) {
+            throw "built binary exited with $($process.ExitCode)"
+          }
+          $output = (Get-Content $out -Raw).Trim()
+          Write-Host $output
+          if ($output -notlike "*$env:VERSION*") {
+            throw "built binary reports '$output', expected version $env:VERSION"
+          }
+
+      - name: Smoke test the Linux binary and AppImage
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(release/kurlo-linux-amd64 --version)"
+          echo "$output"
+          case "$output" in
+            *"$VERSION"*) ;;
+            *) echo "::error::built binary reports '$output', expected version $VERSION"; exit 1 ;;
+          esac
+          release/kurlo-linux-amd64 --diagnostics
+          appimage="release/kurlo-${VERSION}-linux-amd64.AppImage"
+          chmod +x "$appimage"
+          packaged="$("$appimage" --appimage-extract-and-run --version)"
+          echo "$packaged"
+          case "$packaged" in
+            *"$VERSION"*) ;;
+            *) echo "::error::AppImage reports '$packaged', expected version $VERSION"; exit 1 ;;
+          esac
+
+      - name: Smoke test the Linux binary on newer Ubuntu releases
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for image in ubuntu:24.04 ubuntu:26.04; do
+            output="$(docker run --rm -v "$PWD/release:/release:ro" "$image" bash -c \
+              'apt-get update -qq >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libgtk-3-0 libwebkit2gtk-4.1-0 >/dev/null && /release/kurlo-linux-amd64 --version')"
+            echo "$image: $output"
+            case "$output" in
+              *"$VERSION"*) ;;
+              *) echo "::error::$image: binary reports '$output', expected version $VERSION"; exit 1 ;;
+            esac
+          done
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: kurlo-${{ matrix.artifact }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  build-macos:
+    name: Build macos
+    needs: preflight
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-desktop-release
+
+      - name: Build macOS app
+        run: |
+          wails build -platform darwin/universal -tags webkit2_41 -ldflags "\
+            -X ${{ env.GO_MODULE }}.appVersion=${{ env.VERSION }} \
+            -X ${{ env.GO_MODULE }}.githubRepo=${{ env.UPDATE_REPOSITORY }} \
+            -X ${{ env.GO_MODULE }}.updatePublicKey=${{ env.UPDATE_PUBLIC_KEY }}"
+        working-directory: apps/desktop
+
+      - name: Archive macOS app for signing
+        run: ditto -c -k --keepParent apps/desktop/build/bin/Kurlo.app unsigned.zip
+
+      - name: Upload unsigned macOS app
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-macos
+          path: unsigned.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+  sign-macos:
+    name: Sign and notarize macOS
+    needs: build-macos
+    runs-on: macos-latest
+    environment: macos-signing
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned-macos
+
+      - name: Prepare app and disk image tools
+        run: |
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          ditto -x -k unsigned.zip "$RUNNER_TEMP/unsigned"
+          brew install create-dmg
+
+      - name: Sign and notarize the app and disk image
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: apps/desktop/build/darwin/sign-ci.sh "$RUNNER_TEMP/unsigned/Kurlo.app" release "$VERSION"
+
+      - name: Smoke test the macOS binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(release/kurlo-darwin-universal --version)"
+          echo "$output"
+          case "$output" in
+            *"$VERSION"*) ;;
+            *) echo "::error::built binary reports '$output', expected version $VERSION"; exit 1 ;;
+          esac
+          release/kurlo-darwin-universal --diagnostics
+          bundle_dir="$(mktemp -d)"
+          ditto -x -k release/kurlo-darwin-universal.app.zip "$bundle_dir"
+          bundle_version="$(plutil -extract CFBundleShortVersionString raw -o - "$bundle_dir/Kurlo.app/Contents/Info.plist")"
+          if [ "$bundle_version" != "$VERSION" ]; then
+            echo "::error::the app bundle reports version '$bundle_version', expected $VERSION"
+            exit 1
+          fi
+          test -f "$bundle_dir/Kurlo.app/Contents/Resources/iconfile.icns"
+          test -x "$bundle_dir/Kurlo.app/Contents/MacOS/kurlo"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kurlo-macos
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  npm-build:
+    name: Build npm packages
+    needs: preflight
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: |
+            apps/desktop/go.sum
+            scripts/build-npm-packages.mjs
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build packages
+        run: node scripts/build-npm-packages.mjs --version "${GITHUB_REF_NAME#v}"
+
+      - name: Pack with file permissions
+        run: tar -cf npm-packages.tar release/npm
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: npm-packages.tar
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish release
+    needs: [ci, build, sign-macos, npm-build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > release-notes.md
+          git fetch --force origin "refs/tags/${{ github.ref_name }}:refs/tags/${{ github.ref_name }}"
+          TYPE=$(git for-each-ref --format='%(objecttype)' "refs/tags/${{ github.ref_name }}")
+          if [ "$TYPE" = "tag" ]; then
+            git for-each-ref --format='%(contents)' "refs/tags/${{ github.ref_name }}" \
+              | sed '/^-----BEGIN PGP SIGNATURE-----$/,/^-----END PGP SIGNATURE-----$/d' \
+              | awk 'NF { last=NR } { line[NR]=$0 } END { for (i=1; i<=last; i++) print line[i] }' \
+              > release-notes.md
+          fi
+          if [ ! -s release-notes.md ]; then
+            printf '%s\n' 'Bug fixes and improvements' > release-notes.md
+          fi
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: kurlo-*
+          path: release
+          merge-multiple: true
+
+      - name: Sign update artifacts
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${UPDATE_PUBLIC_KEY:-}" ]; then
+            echo "::error::Repository variable UPDATE_PUBLIC_KEY is required for signed updates."
+            exit 1
+          fi
+          if [ -z "${UPDATE_SIGNING_KEY:-}" ]; then
+            echo "::error::UPDATE_SIGNING_KEY secret is required for signed updates."
+            exit 1
+          fi
+          if ! grep -qxF "$UPDATE_PUBLIC_KEY" apps/web/public/minisign.pub; then
+            echo "::error::apps/web/public/minisign.pub does not match the UPDATE_PUBLIC_KEY repository variable."
+            exit 1
+          fi
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          key_file="$(mktemp)"
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key_file"
+          trap 'rm -f "$key_file"' EXIT
+          for asset in release/kurlo-darwin-universal release/kurlo-darwin-universal.app.zip "release/kurlo-${GITHUB_REF_NAME#v}-windows-amd64-portable.exe" "release/kurlo-${GITHUB_REF_NAME#v}-windows-arm64-portable.exe" release/kurlo-linux-amd64 "release/kurlo-${GITHUB_REF_NAME#v}-linux-amd64.AppImage"; do
+            if [ ! -f "$asset" ]; then
+              echo "::error::missing asset for signing: $asset"
+              exit 1
+            fi
+
+            minisign -S -W -s "$key_file" -t "kurlo $GITHUB_REF_NAME $(basename "$asset")" -m "$asset"
+            test -f "${asset}.minisig"
+          done
+
+      - name: Generate update manifest
+        env:
+          UPDATE_REPOSITORY: ${{ env.UPDATE_REPOSITORY }}
+          UPDATE_PUBLIC_KEY: ${{ env.UPDATE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          args=(
+            --release-dir release
+            --tag "$GITHUB_REF_NAME"
+            --repo "$UPDATE_REPOSITORY"
+            --notes-file release-notes.md
+            --platforms darwin-universal,darwin-universal-app,windows-amd64,windows-arm64,linux-amd64,linux-amd64-appimage
+            --require-signature
+          )
+          python3 scripts/make-latest-json.py "${args[@]}"
+
+      - name: Package the browser extension
+        run: python3 scripts/package-browser-extension.py --version "${GITHUB_REF_NAME#v}" --out release
+
+      - name: Generate checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Sign checksums
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          key_file="$(mktemp)"
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key_file"
+          trap 'rm -f "$key_file"' EXIT
+          minisign -S -W -s "$key_file" -t "kurlo $GITHUB_REF_NAME SHA256SUMS.txt" -m release/SHA256SUMS.txt
+          test -f release/SHA256SUMS.txt.minisig
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_REPOSITORY: ${{ env.UPDATE_REPOSITORY }}
+        run: scripts/publish-release.sh publish "$GITHUB_REF_NAME" release release-notes.md
+
+  web:
+    name: Publish the site
+    needs: publish
+    if: ${{ !contains(github.ref_name, '-') }}
+    uses: ./.github/workflows/web-deploy.yml
+    with:
+      target: production
+      ref: ${{ github.ref_name }}
+    secrets:
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+
+  homebrew:
+    name: Update Homebrew cask
+    needs: publish
+    runs-on: ubuntu-22.04
+    if: ${{ vars.HOMEBREW_TAP_REPOSITORY != '' && !contains(github.ref_name, '-') }}
+
+    steps:
+      - name: Checkout tap
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.HOMEBREW_TAP_REPOSITORY }}
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: Update cask
+        env:
+          UPDATE_REPOSITORY: ${{ env.UPDATE_REPOSITORY }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          URL="https://github.com/${UPDATE_REPOSITORY}/releases/download/v${VERSION}/kurlo-${VERSION}-darwin-universal.dmg"
+          SHA="$(curl -fsSL "$URL" | shasum -a 256 | awk '{print $1}')"
+          mkdir -p tap/Casks
+          cat > tap/Casks/kurlo.rb << RUBY
+          cask "kurlo" do
+            version "$VERSION"
+            sha256 "$SHA"
+
+            url "$URL"
+            name "Kurlo"
+            desc "Cross-platform desktop API client"
+            homepage "https://github.com/stormhop/kurlo"
+
+            app "Kurlo.app"
+          end
+          RUBY
+
+      - name: Commit and push tap
+        run: |
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/kurlo.rb
+          git commit -m "Update Kurlo to ${GITHUB_REF_NAME}" || exit 0
+          git push
+
+  npm:
+    name: Publish npm packages
+    needs: publish
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+
+      - name: Unpack packages
+        run: tar -xf npm-packages.tar
+
+      - name: Publish packages
+        run: scripts/publish-npm.sh "${GITHUB_REF_NAME#v}"
+
+  mcp-registry:
+    name: Publish to the MCP Registry
+    needs: npm
+    if: ${{ !contains(github.ref_name, '-') }}
+    uses: ./.github/workflows/mcp-registry.yml
+    with:
+      version: ${{ github.ref_name }}
+      wait-minutes: 20
+    secrets:
+      MCP_REGISTRY_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+
+  report:
+    name: Check and report
+    needs: [ci, build, sign-macos, npm-build, publish, web, npm, mcp-registry]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check what was published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/check-published-release.mjs "$GITHUB_REF_NAME"
