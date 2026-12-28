@@ -112,7 +112,7 @@ func TestFolderChoice(t *testing.T) {
 
 func TestPanorama(t *testing.T) {
 	folder := os.Getenv("PIRLO_SETUP_SHOTS")
-	scene, err := os.ReadFile("../../../../frontend/src/lib/assets/about-night.webp")
+	scene, err := os.ReadFile("../../../../../web/src/assets/scenes/night.webp")
 	if err != nil || !bytes.Equal(scene, asset("night.webp")) {
 		t.Fatal("regenerate setup artwork with node scripts/gen-installer-assets.mjs --panorama", err)
 	}

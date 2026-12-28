@@ -13,13 +13,12 @@ const cases: Array<[file: string, selector: string, animation: RegExp]> = [
   ['lib/components/AiConversationPanel.svelte', '.ai-caret', /animation:\s*ai-blink[^;]*\s6;/],
   ['lib/components/KafkaResponsePanel.svelte', '.live-dot', /animation:\s*status-pulse[^;]*\s3;/],
   ['lib/components/BrokerResponsePanel.svelte', '.live-dot', /animation:\s*status-pulse[^;]*\s3;/],
-  ['lib/components/AboutNight.svelte', '.about-night-eye', /animation:\s*about-night-blink[^;]*\s2;/],
-  ['lib/components/AboutNight.svelte', '.wajah-pirlo', /animation:\s*about-night-breathe[^;]*\s3;/],
+  ['lib/components/AboutNight.svelte', '.wajah-pirlo', /animation:\s*menyapa[^;]*\s2;/],
 ];
 
 function rule(source: string, selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+  return Array.from(source.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'g')), match => match[1]).join(' ');
 }
 
 describe('status indicators', () => {
